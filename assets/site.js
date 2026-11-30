@@ -1,0 +1,16 @@
+// Ô tìm mã: gõ mã rồi Enter để mở trang mã (nếu đã có)
+(function () {
+  var PAGES = { HPG: "hpg.html", VCB: "vcb.html" };
+  document.querySelectorAll('input[placeholder^="Tìm mã"]').forEach(function (inp) {
+    inp.setAttribute("aria-label", "Tìm mã cổ phiếu");
+    inp.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      var code = inp.value.trim().toUpperCase();
+      if (!code) return;
+      if (PAGES[code]) { location.href = PAGES[code]; return; }
+      inp.value = "";
+      inp.placeholder = code + " chưa có trang";
+      setTimeout(function () { location.href = "index.html#ma"; }, 900);
+    });
+  });
+})();
