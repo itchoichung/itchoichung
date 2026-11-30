@@ -1,0 +1,14 @@
+/* itchoichung — điều chỉnh chung cho web thật */
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#0B1B2E}
+*{box-sizing:border-box}
+img{max-width:100%}
+input[type=text]{min-width:0}
+@media (max-width: 720px){
+  h1{font-size:28px !important}
+  h2{font-size:20px !important}
+  .nav{gap:12px !important}
+  .card{padding:16px !important}
+  section[style*="padding: 36px"]{padding:24px 20px !important}
+  .row .lb{flex-basis:100% !important}
+}

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vĩ mô và chính sách nóng | itchoichung</title>
+<meta name="description" content="Phân tích cổ phiếu gọn, khách quan, tổng hợp từ báo cáo của các công ty chứng khoán. Không phải khuyến nghị đầu tư.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#F5FAF4}
+a{color:#0B3F6E;text-decoration:none}a:hover{color:#06223F;text-decoration:underline}
+.card{background:#FFFFFF;border:1px solid #E3E6EB;border-radius:12px;padding:24px}
+.sub{margin:0;font-size:13px;color:#475569}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.neg{background:#FDECEA;color:#9B1C1C}
+.pos{background:#E9F8EC;color:#0B6B31}
+.src{font-size:12px;color:#475569}
+.tile{aspect-ratio:1/1;background:#FFFFFF;border:1px solid #E3E6EB;border-radius:14px;padding:0;display:flex;flex-direction:column;text-align:left;font:inherit;color:#0B1B2E;cursor:pointer;box-sizing:border-box;overflow:hidden}
+.tile:hover{border-color:#0B3F6E;box-shadow:0 0 0 1px #0B3F6E}
+.band{flex:0 0 128px;display:flex;align-items:flex-start;justify-content:space-between;padding:16px 16px 0 20px;position:relative;overflow:hidden;box-sizing:border-box}
+.band .ico{align-self:center;margin-top:-16px}
+.bimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.band.photo.risk::after{content:"";position:absolute;inset:0;background:rgba(155,28,28,.22)}
+.band.photo.good::after{content:"";position:absolute;inset:0;background:rgba(14,138,58,.20)}
+.band.risk{background-color:#FDF1EF;background-image:radial-gradient(rgba(180,35,24,.16) 1.3px,transparent 1.3px);background-size:14px 14px;color:#B42318}
+.band.good{background-color:#EFFAF1;background-image:radial-gradient(rgba(14,138,58,.16) 1.3px,transparent 1.3px);background-size:14px 14px;color:#0E8A3A}
+.ico{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mx{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+.mx th{padding:10px 8px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #E3E6EB;text-align:center}
+.mx td{padding:9px 8px;border-bottom:1px solid #EEF0F3;text-align:center;font-weight:700}
+.mx th:first-child,.mx td:first-child{text-align:left;font-weight:500;color:#0B1B2E}
+.up{color:#0B6B31;background:#E9F8EC}.dn{color:#9B1C1C;background:#FDECEA}.na{color:#94A3B8}
+.row{display:flex;gap:12px;font-size:15px;line-height:1.6;flex-wrap:wrap}
+.lb{flex:0 0 120px;font-weight:600;color:#334155}
+.nav a{color:#334155;font-weight:500;font-size:15px;padding:10px 4px}
+</style>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #0B1B2E">
+<div style="background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><img src="assets/logo.png" alt="" style="height: 40px; width: auto; display: block"><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px"><span style="color: #16A34A">it</span><span style="color: #0B3F6E">choichung</span></span></a>
+<nav class="nav" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<a href="vi-mo.html">Vĩ mô</a><a href="nganh-ngan-hang.html">Ngành</a><a href="index.html#ma">Mã cổ phiếu</a><a href="index.html#gioithieu">Giới thiệu</a>
+</nav>
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0 12px; height: 44px; background: #F8FAFC">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm mã cổ phiếu</span>
+<input type="text" placeholder="Tìm mã, ví dụ HPG" style="border: 0; background: transparent; font: inherit; font-size: 15px; outline: none; width: 180px">
+</label>
+</div>
+</div>
+
+</div>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #0B1B2E; padding: 32px 24px 48px; box-sizing: border-box">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #E3E6EB">
+<div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.5px">Vĩ mô và chính sách nóng</h1>
+<p style="margin: 6px 0 0; font-size: 15px; color: #334155">Chính sách nào đang tác động mạnh tới thị trường, ảnh hưởng ra sao tới từng nhóm ngành. Bấm vào từng ô để xem chi tiết.</p>
+</div>
+<span class="tag" style="background: #F1F5F9; color: #334155">Cập nhật 01/12/2026</span>
+</header>
+
+<section style="background: #9B1C1C; color: #FFFFFF; border-radius: 12px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<div style="flex: 1 1 560px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #FECACA">RỦI RO CẦN CHÚ Ý NHẤT THÁNG 12</p>
+<p style="margin: 0; font-size: 22px; font-weight: 700">Fed gần như chắc chắn tăng lãi suất trong cuộc họp tháng 12</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #FEE2E2">Lãi suất USD tăng thì tiền có xu hướng chảy về Mỹ: áp lực lên tỷ giá, khối ngoại dễ bán ròng, và Ngân hàng Nhà nước khó hạ lãi suất trong nước thêm. Cộng với đề xuất thuế 35% của Mỹ và thanh khoản liên ngân hàng đang căng, tháng 12 là giai đoạn cần thận trọng.</p>
+</div>
+<button type="button" data-open="fed" style="background: #FFFFFF; color: #9B1C1C; font: inherit; font-weight: 700; padding: 12px 18px; border-radius: 10px; border: 0; cursor: pointer; min-height: 44px">Xem chi tiết</button>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<p class="sub" style="font-weight: 700; letter-spacing: 0.5px">TÁC ĐỘNG NGẮN HẠN · 1–3 THÁNG</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
+<div id="g-short" style="display: contents"></div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<p class="sub" style="font-weight: 700; letter-spacing: 0.5px">TÁC ĐỘNG DÀI HẠN · 1–5 NĂM</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
+<div id="g-long" style="display: contents"></div>
+</div>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 14px">
+<div>
+<p class="sub" style="font-weight: 700; letter-spacing: 0.5px">MA TRẬN TÁC ĐỘNG THEO NGÀNH</p>
+<p class="src" style="margin: 4px 0 0">▲ có lợi · ▼ bất lợi · · ít ảnh hưởng — chiều tác động phổ biến, từng doanh nghiệp có thể khác</p>
+</div>
+<div style="overflow-x: auto">
+<table class="mx">
+<thead><tr><th>Chính sách / sự kiện</th><th>Ngân hàng</th><th>Chứng khoán</th><th>BĐS dân dụng</th><th>BĐS khu CN</th><th>Thép, VLXD, xây dựng</th><th>Xuất khẩu</th><th>Bán lẻ, tiêu dùng</th><th>Vận tải, hàng không</th></tr></thead>
+<tbody>
+<tr><td>Fed tăng lãi suất</td><td class="dn">▼</td><td class="dn">▼</td><td class="dn">▼</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="dn">▼</td></tr>
+<tr><td>Mỹ đề xuất thuế 35%</td><td class="na">·</td><td class="dn">▼</td><td class="na">·</td><td class="dn">▼</td><td class="dn">▼</td><td class="dn">▼</td><td class="na">·</td><td class="dn">▼</td></tr>
+<tr><td>Thanh khoản căng, tỷ giá tăng</td><td class="dn">▼</td><td class="dn">▼</td><td class="dn">▼</td><td class="na">·</td><td class="na">·</td><td class="up">▲</td><td class="na">·</td><td class="dn">▼</td></tr>
+<tr><td>Giá xăng giảm</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="up">▲</td><td class="up">▲</td></tr>
+<tr><td>Chỉ đạo giảm lãi suất</td><td class="dn">▼</td><td class="up">▲</td><td class="up">▲</td><td class="na">·</td><td class="up">▲</td><td class="na">·</td><td class="up">▲</td><td class="na">·</td></tr>
+<tr><td>Moody's nâng hạng Ba1</td><td class="up">▲</td><td class="up">▲</td><td class="na">·</td><td class="up">▲</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td></tr>
+<tr><td>Nâng hạng FTSE</td><td class="up">▲</td><td class="up">▲</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td></tr>
+<tr><td>Huy động 5,4 triệu tỷ qua TTCK</td><td class="na">·</td><td class="up">▲</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td></tr>
+<tr><td>Đầu tư công tăng tốc</td><td class="up">▲</td><td class="na">·</td><td class="na">·</td><td class="up">▲</td><td class="up">▲</td><td class="na">·</td><td class="na">·</td><td class="na">·</td></tr>
+</tbody>
+</table>
+</div>
+<p class="src" style="margin: 0">Xem mã trong ngành: <a href="vcb.html">VCB (Ngân hàng)</a> · <a href="hpg.html">HPG (Thép)</a></p>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 12px">
+<p class="sub" style="font-weight: 700; letter-spacing: 0.5px">LỊCH SỰ KIỆN CẦN THEO DÕI</p>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700; color: #9B1C1C">Tháng 12/2026</span><span>Fed họp và quyết định lãi suất</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">31/12/2026</span><span>Hết hiệu lực ngoại lệ tính tín dụng bất động sản; chốt giải ngân đầu tư công năm</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">Tháng 1/2027</span><span>Chỉ tiêu tín dụng 2027; doanh nghiệp công bố kết quả quý 4</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">25/1/2027</span><span>USTR mở phiên điều trần về thuế Mục 301</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700; color: #9B1C1C">2/2027 – 11/3/2027</span><span>Mỹ ra quyết định cuối cùng về mức thuế với hàng Việt Nam</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">Đến 9/2027</span><span>Hoàn tất 4 giai đoạn phân bổ vốn theo rổ FTSE</span></div>
+</div>
+</section>
+
+<footer style="padding: 14px 0 0; border-top: 1px solid #E3E6EB; font-size: 13px; line-height: 1.55; color: #8A94A3">Tổng hợp từ báo chí và dữ liệu chính thức, nhằm giải thích tác động; không phải khuyến nghị đầu tư. Mở từng ô để xem link bài báo gốc.</footer>
+
+</div>
+
+</div>
+<div id="modal" hidden></div>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  var P = [
+{ id: "fed", term: "short", risk: true, label: "Rủi ro", when: "Mỹ · tháng 12/2026", title: "Fed có khả năng tăng lãi suất trong tháng 12", sum: "Tỷ giá và dòng vốn ngoại chịu áp lực; khó hạ lãi suất trong nước thêm.",
+what: "Lạm phát PCE cơ bản của Mỹ tháng 10 lên 3,3%. Biên bản họp tháng 10 cho thấy hầu hết thành viên Fed ủng hộ tiếp tục tăng lãi suất, hai người cho rằng có thể tăng hơn 0,25 điểm % trong tháng 12. Thị trường dự báo tăng 0,25 điểm % trong tháng 12 và thêm một lần vào tháng 1.",
+impact: "Chênh lệch lãi suất USD – VND nới rộng, gây áp lực tỷ giá và khiến nhà đầu tư nước ngoài có lý do rút vốn. Ngân hàng Nhà nước khó giảm lãi suất tiếp vì phải giữ tỷ giá.",
+loi: "", hai: "ngân hàng, chứng khoán, bất động sản (nhạy lãi suất); hàng không và doanh nghiệp vay nợ bằng USD.",
+watch: "Mức tăng thực tế (0,25 hay 0,5 điểm %), tín hiệu cho các cuộc họp tháng 1 và tháng 3, tỷ giá ngân hàng và giao dịch của khối ngoại.",
+links: [
+{ t: "Lạm phát tăng tốc, hối thúc Fed tăng lãi suất quyết liệt hơn — Thời báo Ngân hàng, 26/11", u: "https://thoibaonganhang.vn/lam-phat-tang-toc-hoi-thuc-fed-tang-lai-suat-quyet-liet-hon-191215.html" },
+{ t: "Fed sẽ tăng lãi suất trở lại — Doanh Nhân Việt Nam, 19/11", u: "https://doanhnghiepkinhdoanh.doanhnhanvn.vn/fed-se-tang-lai-suat-tro-lai-mot-so-quan-chuc-muon-manh-tay-gap-doi-trong-thang-12-422026111910244805.htm" },
+{ t: "USD vẫn lao dốc dù kỳ vọng Fed tăng lãi suất dâng cao — Thời báo Ngân hàng, 26/11", u: "https://thoibaonganhang.vn/usd-van-lao-doc-du-ky-vong-fed-tang-lai-suat-dang-cao-vi-sao-191239.html" }
+] },
+{ id: "thue", term: "short", risk: true, label: "Rủi ro", when: "Mỹ · 25/11/2026", title: "Mỹ đề xuất thuế bổ sung tới 35% với hàng Việt Nam", sum: "Mới là mức đề xuất, có thể còn 20%. Chốt từ 2/2027 đến 11/3/2027.",
+what: "Kết luận sơ bộ điều tra Mục 301 về dư thừa công suất: thuế bổ sung tối đa 35%, có thể giảm còn 20% nếu hai nước đạt hiệp định thương mại đối ứng; 2.121 mặt hàng được miễn. Điều trần công khai từ 25/1/2027, quyết định cuối cùng sớm nhất tháng 2/2027, muộn nhất 11/3/2027. Thủ tướng cho biết đàm phán đã cơ bản hoàn tất và mức thuế sẽ thấp hơn nhiều.",
+impact: "Thị trường phản ứng mạnh: VN-Index giảm gần 60 điểm (khoảng 3,4%) phiên 26/11. Rủi ro thật sự phụ thuộc mức thuế cuối cùng và danh mục miễn trừ.",
+loi: "", hai: "xuất khẩu sang Mỹ (dệt may, đồ gỗ, thủy sản, điện tử), thép xuất khẩu, khu công nghiệp (thu hút FDI chậm lại), cảng và vận tải biển.",
+watch: "Tiến độ hiệp định thương mại Việt – Mỹ, danh mục 2.121 mặt hàng miễn trừ, phiên điều trần 25/1/2027.",
+links: [
+{ t: "Bộ Công Thương: Thuế bổ sung Mỹ đề xuất có thể giảm — VnExpress, 26/11", u: "https://vnexpress.net/bo-cong-thuong-thue-bo-sung-my-de-xuat-ap-voi-viet-nam-co-the-giam-5148936.html" },
+{ t: "Thủ tướng: Thuế Hoa Kỳ sẽ thấp hơn nhiều dự kiến — MarketTimes, 27/11", u: "https://markettimes.vn/thu-tuong-le-minh-hung-thue-hoa-ky-ap-voi-hang-viet-nam-se-thap-hon-nhieu-du-kien-134905.html" },
+{ t: "VN-Index lao dốc trước đề xuất thuế mới của Mỹ — Hà Nội Mới, 27/11", u: "https://hanoimoi.vn/vn-index-lao-doc-truoc-de-xuat-thue-moi-cua-my-nha-dau-tu-can-uu-tien-quan-tri-rui-ro-1767824.html" }
+] },
+{ id: "thanhkhoan", term: "short", risk: true, label: "Rủi ro", when: "Việt Nam · cuối 11/2026", title: "Thanh khoản ngân hàng căng dù được bơm tiền mạnh", sum: "Lãi suất qua đêm khoảng 6%, tỷ giá bán tại ngân hàng trên 26.000.",
+what: "Từ 25/11 đến 30/11, Ngân hàng Nhà nước bơm ròng khoảng 140.000 tỷ đồng qua thị trường mở, riêng phiên 27/11 hơn 76.000 tỷ. Dù vậy lãi suất liên ngân hàng qua đêm vẫn lên khoảng 6% (6,05% ngày 26/11). Tỷ giá bán tại ngân hàng quanh 26.030 đồng/USD, thị trường tự do khoảng 26.560.",
+impact: "Ngân hàng phải trả giá cao hơn để có vốn ngắn hạn, khó giảm lãi suất cho vay như chỉ đạo. Tỷ giá cao kết hợp Fed tăng lãi suất làm tăng áp lực lên dòng vốn ngoại.",
+loi: "doanh nghiệp xuất khẩu thu USD.", hai: "ngân hàng nhỏ thiếu vốn, chứng khoán (margin đắt), bất động sản, doanh nghiệp nợ USD.",
+watch: "Lãi suất qua đêm có hạ về dưới 5% không; nhu cầu tiền mặt cao điểm trước Tết.",
+links: [
+{ t: "Lãi suất giảm nhanh: Thời kỳ vốn rẻ sẽ duy trì được bao lâu? — VietnamFinance, 7/11", u: "https://vietnamfinance.vn/lai-suat-giam-nhanh-thoi-ky-von-re-se-duy-tri-duoc-bao-lau-d153300.html" }
+] },
+{ id: "xang", term: "short", risk: false, label: "Hỗ trợ", when: "Việt Nam · tháng 11/2026", title: "Giá xăng giảm 6 kỳ liên tiếp", sum: "Giúp kéo lạm phát xuống, hỗ trợ sức mua và chi phí vận tải.",
+what: "Từ đầu tháng 11, giá xăng trong nước giảm 5 kỳ liên tiếp đến 19/11, E10 RON95 về sát 19.000 đồng/lít, và tiếp tục giảm ngày 27/11. Thuế tiêu thụ đặc biệt với xăng đang ở mức 0% từ 1/11 theo Nghị quyết 45/2026. Lạm phát tháng 10 đã vượt 5%.",
+impact: "Xăng là thành phần lớn trong rổ giá tiêu dùng, giảm giá xăng kéo lạm phát xuống, tạo dư địa giữ lãi suất thấp và hỗ trợ sức mua.",
+loi: "vận tải, logistics, hàng không (chi phí nhiên liệu), bán lẻ và tiêu dùng.", hai: "doanh nghiệp phân phối xăng dầu có hàng tồn kho giá cao.",
+watch: "Số liệu lạm phát tháng 11 và 12; giá dầu thế giới.",
+links: [
+{ t: "Giá xăng giảm gần 1.000 đồng, về sát mốc 19.000 đồng/lít — CafeF, 19/11", u: "https://cafef.vn/gia-xang-giam-gan-1000-dong-ve-sat-moc-19000-dong-lit-188261119145328822.chn" },
+{ t: "Ngày 27/11: Giá xăng dầu giảm mạnh — Thị trường Tài chính Tiền tệ", u: "https://thitruongtaichinhtiente.vn/print/74096.html" }
+] },
+{ id: "laisuat", term: "short", risk: false, label: "Hỗ trợ", when: "Việt Nam · từ 18/10/2026", title: "Ngân hàng Nhà nước chỉ đạo giảm lãi suất", sum: "Vay rẻ hơn cho doanh nghiệp và người mua nhà; biên lãi ngân hàng giảm.",
+what: "Các ngân hàng được yêu cầu giảm 0,5%/năm lãi suất tiền gửi kỳ hạn từ 6 tháng trở lên và giảm 1,5–2%/năm lãi suất cho vay sản xuất kinh doanh, lĩnh vực ưu tiên. Hơn 20 ngân hàng đã giảm lãi suất huy động. Tuy vậy, lãi suất cho vay bình quân tháng 10 vẫn trên 11%/năm ở một số ngân hàng.",
+impact: "Chi phí vay của doanh nghiệp và người mua nhà giảm dần; lợi nhuận ngân hàng chịu áp lực vì biên lãi thu hẹp.",
+loi: "bất động sản, chứng khoán, bán lẻ, thép – xây dựng.", hai: "ngân hàng (NIM giảm).",
+watch: "Mức giảm thực tế của lãi suất cho vay; tác động ngược chiều từ Fed và tỷ giá.",
+links: [
+{ t: "Lãi suất cho vay bình quân vượt 11%/năm — VietnamFinance, 20/11", u: "https://vietnamfinance.vn/lai-suat-cho-vay-binh-quan-vuot-11-nam-d153987.html" },
+{ t: "Ngân hàng sẵn sàng giảm lợi nhuận để ưu tiên vốn rẻ cho doanh nghiệp — VnEconomy, 19/10", u: "https://vneconomy.vn/ngan-hang-san-sang-giam-loi-nhuan-de-uu-tien-von-luu-dong-gia-re-cho-doanh-nghiep.htm" }
+] },
+{ id: "moodys", term: "long", risk: false, label: "Tích cực", when: "Quốc tế · 27/11/2026", title: "Moody's nâng tín nhiệm Việt Nam lên Ba1", sum: "Chỉ còn cách ngưỡng đầu tư một bậc; vốn ngoại rẻ hơn.",
+what: "Moody's nâng xếp hạng từ Ba2 lên Ba1, triển vọng ổn định. Trần xếp hạng ngoại tệ được nâng lên Baa3, chạm ngưỡng đầu tư. Lý do: cải cách thể chế, phát triển thị trường vốn, hạ tầng và dòng FDI công nghệ cao.",
+impact: "Chi phí vay nước ngoài của Chính phủ và doanh nghiệp giảm; nhiều quỹ quốc tế chỉ được đầu tư vào nước đạt ngưỡng đầu tư, nên lên thêm một bậc nữa sẽ mở cửa cho dòng vốn lớn.",
+loi: "ngân hàng (huy động vốn quốc tế rẻ hơn), chứng khoán, doanh nghiệp lớn cần vốn ngoại, khu công nghiệp.", hai: "",
+watch: "Động thái của S&P và Fitch; các đợt phát hành trái phiếu quốc tế.",
+links: [
+{ t: "Moody's nâng hạng tín nhiệm Việt Nam — VietnamFinance, 27/11", u: "https://vietnamfinance.vn/moodys-nang-hang-tin-nhiem-viet-nam-d154332.html" },
+{ t: "Moody's nâng hạng: cơ hội hưởng vốn rẻ dành cho ai? — VietnamFinance, 29/11", u: "https://vietnamfinance.vn/moodys-nang-hang-tin-nhiem-viet-nam-co-hoi-huong-von-re-danh-cho-ai-d154362.html" }
+] },
+{ id: "ftse", term: "long", risk: false, label: "Tích cực", when: "Chứng khoán · từ 21/9/2026", title: "Nâng hạng thị trường mới nổi theo FTSE Russell", sum: "Vốn ngoại từ quỹ chỉ số vào dần theo 4 giai đoạn đến 9/2027.",
+what: "Từ 21/9/2026, Việt Nam chính thức là thị trường mới nổi thứ cấp. Tỷ trọng Việt Nam trong rổ FTSE Emerging All Cap tăng từ 0,329% lên 0,49%, phân bổ theo 4 giai đoạn đến tháng 9/2027; FTSE Russell cho rằng có thể đem về dòng vốn hàng tỷ USD.",
+impact: "Các quỹ chỉ số mua dần theo lịch, cổ phiếu vốn hóa lớn, thanh khoản cao được lợi trước. Thanh khoản thị trường tăng.",
+loi: "chứng khoán (phí môi giới), ngân hàng và cổ phiếu vốn hóa lớn trong rổ.", hai: "",
+watch: "Lịch các giai đoạn phân bổ; giao dịch của khối ngoại khi Fed tăng lãi suất.",
+links: [
+{ t: "Việt Nam có thể đón dòng vốn hàng tỷ USD sau nâng hạng — Dòng vốn kinh doanh, 17/9", u: "https://dongvon.doanhnhanvn.vn/tong-giam-doc-ftse-russell-viet-nam-co-the-don-dong-von-hang-ty-usd-sau-nang-hang-42202691719577529.htm" },
+{ t: "Chứng khoán Việt Nam chính thức vào sân chơi FTSE từ 21/9 — Người Đưa Tin, 18/9", u: "https://www.nguoiduatin.vn/chung-khoan-viet-nam-chinh-thuc-buoc-vao-san-choi-ftse-russell-tu-21-9-204260918231309974.htm" }
+] },
+{ id: "ttck", term: "long", risk: false, label: "Tích cực", when: "Việt Nam · 27/11/2026", title: "Mục tiêu huy động 5,4 triệu tỷ đồng qua chứng khoán", sum: "Giai đoạn 2026–2030; chứng khoán thành kênh vốn dài hạn chủ yếu.",
+what: "Thủ tướng định hướng thị trường chứng khoán thành kênh vốn trung dài hạn chủ yếu, giảm phụ thuộc vào tín dụng ngân hàng. Mục tiêu đến 2030: vốn hóa cổ phiếu 120% GDP, dư nợ trái phiếu tối thiểu 58% GDP.",
+impact: "Nhiều đợt IPO, phát hành thêm và trái phiếu hơn trong 5 năm tới; quy mô và thanh khoản thị trường tăng, nhưng nguồn cung cổ phiếu mới cũng tăng.",
+loi: "công ty chứng khoán (môi giới, bảo lãnh phát hành, ngân hàng đầu tư).", hai: "",
+watch: "Các văn bản hướng dẫn cụ thể; lịch IPO lớn năm 2027.",
+links: [
+{ t: "Thủ tướng: Phấn đấu huy động 5,4 triệu tỷ đồng qua thị trường chứng khoán — Dòng vốn kinh doanh, 27/11", u: "https://dongvon.doanhnhanvn.vn/thu-tuong-phan-dau-huy-dong-54-trieu-ty-dong-qua-thi-truong-chung-khoan-trong-5-nam-4220261127141825184.htm" }
+] },
+{ id: "dtc", term: "long", risk: false, label: "Tích cực", when: "Việt Nam · năm 2026", title: "Đầu tư công giải ngân cao kỷ lục", sum: "Kéo nhu cầu thép, xi măng, xây dựng và tín dụng dự án.",
+what: "Đến 1/10/2026 giải ngân 644.013 tỷ đồng, đạt 63% kế hoạch — tỷ lệ cao nhất từ trước tới nay. Sau 10 tháng đạt gần 708.600 tỷ đồng (74,1%). Vẫn còn hơn 400.000 tỷ cần giải ngân trong những tháng cuối năm.",
+impact: "Tiền đổ vào đường, cầu, sân bay kéo nhu cầu vật liệu và tín dụng dự án, hỗ trợ tăng trưởng GDP.",
+loi: "thép, xi măng, đá, nhựa đường, xây dựng hạ tầng; ngân hàng tài trợ dự án; khu công nghiệp nhờ hạ tầng kết nối.", hai: "",
+watch: "Tỷ lệ giải ngân cả năm 2026; kế hoạch vốn đầu tư công 2027.",
+links: [
+{ t: "Giải ngân vốn đầu tư công chạy đua về đích cuối năm — Báo Đầu tư, 26/10", u: "https://baodautu.vn/giai-ngan-von-dau-tu-cong-chay-dua-ve-dich-cuoi-nam-d723748.html" },
+{ t: "Thủ tướng: Năm 2027 cần huy động tới 6,4 triệu tỷ đồng vốn đầu tư — Vietnambiz, 12/11", u: "https://vietnambiz.vn/thu-tuong-nam-2027-can-huy-dong-toi-64-trieu-ty-dong-von-dau-tu-20261112195345781.htm" }
+] }
+];
+  var IMG = {
+    fed: "assets/img/fed.jpg",
+    thue: "assets/img/thue.jpg",
+    thanhkhoan: "assets/img/thanh-khoan.jpg",
+    xang: "assets/img/xang.jpg",
+    laisuat: "assets/img/lai-suat.jpg",
+    ftse: "assets/img/ty-gia.jpg",
+    ttck: "assets/img/chung-khoan.jpg",
+    dtc: "assets/img/dau-tu-cong.jpg"
+  };
+  var STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function tile(p) {
+    var tone = p.risk ? "neg" : "pos", edge = p.risk ? "risk" : "good";
+    var art = IMG[p.id] ? '<img class="bimg" src="' + IMG[p.id] + '" alt="" loading="lazy">' : STAR;
+    return '<button type="button" class="tile" data-open="' + p.id + '">' +
+      '<div class="band ' + edge + (IMG[p.id] ? " photo" : "") + '">' + art +
+      '<span class="tag ' + tone + '" style="background: #FFFFFF; margin-left: auto; position: relative; z-index: 1">' + esc(p.label) + '</span></div>' +
+      '<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto">' +
+      '<p style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35">' + esc(p.title) + '</p>' +
+      '<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #334155">' + esc(p.sum) + '</p>' +
+      '<span style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px"><span style="color: #475569">' + esc(p.when) + '</span><span style="color: #0B3F6E; font-weight: 600">Chi tiết →</span></span>' +
+      '</div></button>';
+  }
+  document.getElementById("g-short").innerHTML = P.filter(function (p) { return p.term === "short"; }).map(tile).join("");
+  document.getElementById("g-long").innerHTML = P.filter(function (p) { return p.term === "long"; }).map(tile).join("");
+
+  var modal = document.getElementById("modal"), lastFocus = null;
+  function row(lb, html) {
+    return '<div class="row"><span class="lb">' + lb + '</span><span style="flex: 1 1 300px">' + html + '</span></div>';
+  }
+  function open(id) {
+    var p = P.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    lastFocus = document.activeElement;
+    var tone = p.risk ? "neg" : "pos", color = p.risk ? "#B42318" : "#0E8A3A";
+    var nganh = (p.loi ? '<span><b style="color: #0B6B31">Có lợi:</b> ' + esc(p.loi) + '</span>' : "") +
+      (p.hai ? '<span><b style="color: #9B1C1C">Bất lợi:</b> ' + esc(p.hai) + '</span>' : "");
+    modal.innerHTML =
+      '<div class="ov" data-close style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; box-sizing: border-box">' +
+      '<div class="dlg" role="dialog" aria-modal="true" aria-label="' + esc(p.title) + '" style="background: #FFFFFF; border-radius: 16px; max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; border-top: 6px solid ' + color + '">' +
+      (IMG[p.id] ? '<div style="margin: -28px -28px 4px; height: 200px; position: relative; overflow: hidden; flex: 0 0 auto"><img class="bimg" src="' + IMG[p.id] + '" alt=""></div>' : "") +
+      '<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><div style="display: flex; flex-direction: column; gap: 8px">' +
+      '<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span class="tag ' + tone + '">' + esc(p.label) + '</span><span class="src">' + esc(p.when) + '</span></div>' +
+      '<p style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">' + esc(p.title) + '</p></div>' +
+      '<button type="button" data-close aria-label="Đóng" style="flex: 0 0 44px; height: 44px; border-radius: 22px; border: 1px solid #E3E6EB; background: #FFFFFF; font: inherit; font-size: 20px; cursor: pointer; color: #334155">✕</button></div>' +
+      row("Chuyện gì", esc(p.what)) + row("Tác động", esc(p.impact)) +
+      '<div class="row"><span class="lb">Ngành</span><span style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">' + nganh + '</span></div>' +
+      row("Cần theo dõi", esc(p.watch)) +
+      '<div style="border-top: 1px solid #EEF0F3; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #334155">Đọc thêm</span>' +
+      p.links.map(function (l) { return '<a href="' + esc(l.u) + '" target="_blank" rel="noopener" style="font-size: 14px">' + esc(l.t) + ' ↗</a>'; }).join("") +
+      '</div></div></div>';
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    modal.querySelector("button[data-close]").focus();
+  }
+  function close() {
+    modal.hidden = true; modal.innerHTML = "";
+    document.body.style.overflow = "";
+    if (lastFocus) lastFocus.focus();
+  }
+  document.addEventListener("click", function (e) {
+    var o = e.target.closest("[data-open]");
+    if (o) { open(o.getAttribute("data-open")); return; }
+    if (e.target.matches("[data-close]") || (e.target.closest("button[data-close]"))) close();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
+  var h = location.hash.slice(1);
+  if (h && P.some(function (p) { return p.id === h; })) open(h);
+})();
+
+</script>
+</body>
+</html>
