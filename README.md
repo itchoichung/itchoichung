@@ -11,6 +11,6 @@ Web tĩnh chạy trên GitHub Pages, không cần build.
 | Ngành Ngân hàng | `nganh-ngan-hang.html` |
 | Mã HPG | `hpg.html` |
 | Mã VCB | `vcb.html` |
-| Mã KDH, MWG, FPT, FRT | `kdh.html`, `mwg.html`, `fpt.html`, `frt.html` |
+| Mã KDH, MWG, FPT, FRT, GAS, KBC, VNM, VJC | `<mã>.html` (chữ thường) |
 
 `assets/` chứa logo, ảnh, `site.css` (chỉnh chung, giao diện điện thoại) và `site.js` (ô tìm mã). Thêm trang mã mới: thêm file `<ma>.html` và khai báo mã trong `assets/site.js`.
