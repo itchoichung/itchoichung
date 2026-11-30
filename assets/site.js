@@ -1,6 +1,6 @@
 // Ô tìm mã: gõ mã rồi Enter để mở trang mã (nếu đã có)
 (function () {
-  var PAGES = { HPG: "hpg.html", VCB: "vcb.html" };
+  var PAGES = { HPG: "hpg.html", VCB: "vcb.html", KDH: "kdh.html", MWG: "mwg.html", FPT: "fpt.html", FRT: "frt.html" };
   document.querySelectorAll('input[placeholder^="Tìm mã"]').forEach(function (inp) {
     inp.setAttribute("aria-label", "Tìm mã cổ phiếu");
     inp.addEventListener("keydown", function (e) {
