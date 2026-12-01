@@ -61,7 +61,7 @@ a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:under
 <div id="sm-chips" style="display: flex; flex-wrap: wrap; gap: 6px"></div>
 <div id="sm-chart" style="position: relative; width: 100%; height: 340px"></div>
 </div>
-<p class="sub" style="font-size: 12px">% thay đổi chỉ số giá ngành theo chuẩn ICB (chưa gồm cổ tức), cập nhật cuối phiên <span id="sm-asof"></span> · Nguồn: nguon-eod · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
+<p class="sub" style="font-size: 12px">% thay đổi chỉ số giá ngành theo chuẩn ICB (chưa gồm cổ tức). Bất động sản: chỉ số tự tính, chia đều cho VRE, NVL, KDH, DXG, PDR, NLG, DIG, không gồm VIC, VHM để không bị 2 mã lớn này chi phối; cập nhật cuối phiên <span id="sm-asof"></span> · Nguồn: nguon-eod · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
 </section>
 <style>
 #sm-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 12px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
@@ -77,9 +77,9 @@ a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:under
 <script src="assets/vendor/lightweight-charts-4.1.3.js"></script>
 <script>
 (function(){
-  var CFG = [{"code": "VNINDEX", "name": "VN-Index"}, {"code": "8355", "name": "Ngân hàng", "page": "nganh-ngan-hang.html"}, {"code": "8633", "name": "Bất động sản", "page": "nganh-bat-dong-san.html"}, {"code": "1757", "name": "Thép, vật liệu", "page": ""}, {"code": "8700", "name": "Chứng khoán", "page": ""}, {"code": "5370", "name": "Bán lẻ", "page": ""}, {"code": "9530", "name": "Công nghệ", "page": ""}, {"code": "0500", "name": "Dầu khí", "page": ""}, {"code": "3577", "name": "Thực phẩm", "page": ""}, {"code": "5751", "name": "Hàng không", "page": ""}, {"code": "8500", "name": "Bảo hiểm", "page": ""}, {"code": "7535", "name": "Điện", "page": ""}, {"code": "2777", "name": "Cảng biển, logistics", "page": ""}, {"code": "1353", "name": "Phân bón, hóa chất", "page": ""}, {"code": "3573", "name": "Nông nghiệp (cao su, chăn nuôi)", "page": ""}, {"code": "3763", "name": "Dệt may, xuất khẩu", "page": ""}];
+  var CFG = [{"code": "VNINDEX", "name": "VN-Index"}, {"code": "8355", "name": "Ngân hàng", "page": "nganh-ngan-hang.html"}, {"code": "BDS", "name": "Bất động sản", "page": "nganh-bat-dong-san.html"}, {"code": "1757", "name": "Thép, vật liệu", "page": ""}, {"code": "8700", "name": "Chứng khoán", "page": ""}, {"code": "5370", "name": "Bán lẻ", "page": ""}, {"code": "9530", "name": "Công nghệ", "page": ""}, {"code": "0500", "name": "Dầu khí", "page": ""}, {"code": "3577", "name": "Thực phẩm", "page": ""}, {"code": "5751", "name": "Hàng không", "page": ""}, {"code": "8500", "name": "Bảo hiểm", "page": ""}, {"code": "7535", "name": "Điện", "page": ""}, {"code": "2777", "name": "Cảng biển, logistics", "page": ""}, {"code": "1353", "name": "Phân bón, hóa chất", "page": ""}, {"code": "3573", "name": "Nông nghiệp (cao su, chăn nuôi)", "page": ""}, {"code": "3763", "name": "Dệt may, xuất khẩu", "page": ""}];
   var PAL = ['#111111','#D71920','#1F6FB2','#0B7A35','#E08A00','#7A3FB0','#00897B','#C2185B','#5D4037','#455A64','#9E9D24','#F06292','#4E342E','#26A69A','#8D6E63','#3949AB'];
-  var DEF = {'VNINDEX':1,'8355':1,'8633':1,'1757':1,'8700':1};
+  var DEF = {'VNINDEX':1,'8355':1,'BDS':1,'1757':1,'8700':1};
   var UP = '#0B7A35', DN = '#D71920';
   function f1(x){ return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1).replace('.', ',') + '%'; }
   fetch('assets/data/nganh.json').then(function(r){ return r.json(); }).then(function(d){
@@ -158,7 +158,7 @@ a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:under
 <div class="card" style="display: flex; flex-direction: column; gap: 8px; border-top: 4px solid #D71920">
 <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><b style="font-size: 17px">Bất động sản</b><span class="tag mid">Trung tính</span></span>
 <span style="font-size: 14px; color: #333333; line-height: 1.5">Hưởng lợi khi lãi suất giảm; chịu áp lực từ Fed và kiểm soát tín dụng.</span>
-<span class="nganh-sm" data-icb="8633" style="font-size: 13px; color: #555555; min-height: 18px"></span>
+<span class="nganh-sm" data-icb="BDS" style="font-size: 13px; color: #555555; min-height: 18px"></span>
 <span style="font-size: 13px">Mã: <a href="vhm.html">VHM</a>, <a href="vic.html">VIC</a>, <a href="kdh.html">KDH</a></span><a href="nganh-bat-dong-san.html" style="font-size: 14px; font-weight: 700">Xem trang ngành →</a>
 </div>
 <div class="card" style="display: flex; flex-direction: column; gap: 8px">
