@@ -9,45 +9,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
 <style>
-body{margin:0;background:#F5FAF4}
-a{color:#0B3F6E;text-decoration:none}a:hover{color:#06223F;text-decoration:underline}
-.card{background:#FFFFFF;border:1px solid #E3E6EB;border-radius:12px;padding:24px}
-.sub{margin:0;font-size:13px;color:#475569}
+body{margin:0;background:#F4F4F4}
+a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:underline}
+.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;padding:24px}
+.sub{margin:0;font-size:13px;color:#555555}
 .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.neg{background:#FDECEA;color:#9B1C1C}
-.pos{background:#E9F8EC;color:#0B6B31}
-.src{font-size:12px;color:#475569}
-.tile{aspect-ratio:1/1;background:#FFFFFF;border:1px solid #E3E6EB;border-radius:14px;padding:0;display:flex;flex-direction:column;text-align:left;font:inherit;color:#0B1B2E;cursor:pointer;box-sizing:border-box;overflow:hidden}
-.tile:hover{border-color:#0B3F6E;box-shadow:0 0 0 1px #0B3F6E}
+.neg{background:#FDECEC;color:#A50F15}
+.pos{background:#E8F5EC;color:#08602A}
+.src{font-size:12px;color:#555555}
+.tile{aspect-ratio:1/1;background:#FFFFFF;border:1px solid #E5E5E5;border-radius:14px;padding:0;display:flex;flex-direction:column;text-align:left;font:inherit;color:#111111;cursor:pointer;box-sizing:border-box;overflow:hidden}
+.tile:hover{border-color:#111111;box-shadow:0 0 0 1px #111111}
 .band{flex:0 0 128px;display:flex;align-items:flex-start;justify-content:space-between;padding:16px 16px 0 20px;position:relative;overflow:hidden;box-sizing:border-box}
 .band .ico{align-self:center;margin-top:-16px}
 .bimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.band.photo.risk::after{content:"";position:absolute;inset:0;background:rgba(155,28,28,.22)}
-.band.photo.good::after{content:"";position:absolute;inset:0;background:rgba(14,138,58,.20)}
-.band.risk{background-color:#FDF1EF;background-image:radial-gradient(rgba(180,35,24,.16) 1.3px,transparent 1.3px);background-size:14px 14px;color:#B42318}
-.band.good{background-color:#EFFAF1;background-image:radial-gradient(rgba(14,138,58,.16) 1.3px,transparent 1.3px);background-size:14px 14px;color:#0E8A3A}
+.band.photo.risk::after{content:"";position:absolute;inset:0;background:rgba(165,15,21,.22)}
+.band.photo.good::after{content:"";position:absolute;inset:0;background:rgba(11,122,53,.20)}
+.band.risk{background-color:#FDF3F3;background-image:radial-gradient(rgba(165,15,21,.16) 1.3px,transparent 1.3px);background-size:14px 14px;color:#A50F15}
+.band.good{background-color:#E8F5EC;background-image:radial-gradient(rgba(11,122,53,.16) 1.3px,transparent 1.3px);background-size:14px 14px;color:#0B7A35}
 .ico{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .mx{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
-.mx th{padding:10px 8px;font-size:12px;font-weight:600;color:#475569;border-bottom:1px solid #E3E6EB;text-align:center}
-.mx td{padding:9px 8px;border-bottom:1px solid #EEF0F3;text-align:center;font-weight:700}
-.mx th:first-child,.mx td:first-child{text-align:left;font-weight:500;color:#0B1B2E}
-.up{color:#0B6B31;background:#E9F8EC}.dn{color:#9B1C1C;background:#FDECEA}.na{color:#94A3B8}
+.mx th{padding:10px 8px;font-size:12px;font-weight:600;color:#555555;border-bottom:1px solid #E5E5E5;text-align:center}
+.mx td{padding:9px 8px;border-bottom:1px solid #EEEEEE;text-align:center;font-weight:700}
+.mx th:first-child,.mx td:first-child{text-align:left;font-weight:500;color:#111111}
+.up{color:#08602A;background:#E8F5EC}.dn{color:#A50F15;background:#FDECEC}.na{color:#999999}
 .row{display:flex;gap:12px;font-size:15px;line-height:1.6;flex-wrap:wrap}
-.lb{flex:0 0 120px;font-weight:600;color:#334155}
-.nav a{color:#334155;font-weight:500;font-size:15px;padding:10px 4px}
+.lb{flex:0 0 120px;font-weight:600;color:#333333}
+.nav a{color:#333333;font-weight:500;font-size:15px;padding:10px 4px}
 </style>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #0B1B2E">
-<div style="background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #111111">
+<div style="background: #FFFFFF; border-bottom: 3px solid #D71920">
 <div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
-<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><img src="assets/logo.png" alt="" style="height: 40px; width: auto; display: block"><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px"><span style="color: #16A34A">it</span><span style="color: #0B3F6E">choichung</span></span></a>
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><svg viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="itchoichung" style="display: block; flex: 0 0 auto"><rect width="120" height="120" rx="26" fill="#111111"/><g transform="translate(2.5 0)"><rect x="28" y="52" width="17" height="42" fill="#FFFFFF"/><polygon points="36.5,21 50,42 23,42" fill="#D71920"/><path d="M66.5 28 V76 a9.5 9.5 0 0 0 9.5 9.5 H92" fill="none" stroke="#FFFFFF" stroke-width="17"/><rect x="52" y="49" width="38" height="14" fill="#FFFFFF"/></g></svg><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px"><span style="color: #D71920">it</span><span style="color: #111111">choichung</span></span></a>
 <nav class="nav" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
 <a href="vi-mo.html">Vĩ mô</a><a href="nganh-ngan-hang.html">Ngành</a><a href="index.html#ma">Mã cổ phiếu</a><a href="index.html#gioithieu">Giới thiệu</a>
 </nav>
-<label style="display: flex; align-items: center; gap: 8px; border: 1px solid #CBD5E1; border-radius: 10px; padding: 0 12px; height: 44px; background: #F8FAFC">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid #D4D4D4; border-radius: 10px; padding: 0 12px; height: 44px; background: #F7F7F7">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
 <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm mã cổ phiếu</span>
 <input type="text" placeholder="Tìm mã, ví dụ HPG" style="border: 0; background: transparent; font: inherit; font-size: 15px; outline: none; width: 180px">
 </label>
@@ -55,24 +55,24 @@ a{color:#0B3F6E;text-decoration:none}a:hover{color:#06223F;text-decoration:under
 </div>
 
 </div>
-<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #0B1B2E; padding: 32px 24px 48px; box-sizing: border-box">
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #111111; padding: 32px 24px 48px; box-sizing: border-box">
 <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
 
-<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #E3E6EB">
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #E5E5E5">
 <div>
 <h1 style="margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.5px">Vĩ mô và chính sách nóng</h1>
-<p style="margin: 6px 0 0; font-size: 15px; color: #334155">Chính sách nào đang tác động mạnh tới thị trường, ảnh hưởng ra sao tới từng nhóm ngành. Bấm vào từng ô để xem chi tiết.</p>
+<p style="margin: 6px 0 0; font-size: 15px; color: #333333">Chính sách nào đang tác động mạnh tới thị trường, ảnh hưởng ra sao tới từng nhóm ngành. Bấm vào từng ô để xem chi tiết.</p>
 </div>
-<span class="tag" style="background: #F1F5F9; color: #334155">Cập nhật 01/12/2026</span>
+<span class="tag" style="background: #F4F4F4; color: #333333">Cập nhật 01/12/2026</span>
 </header>
 
-<section style="background: #9B1C1C; color: #FFFFFF; border-radius: 12px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<section style="background: #A50F15; color: #FFFFFF; border-radius: 12px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
 <div style="flex: 1 1 560px; display: flex; flex-direction: column; gap: 6px">
 <p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #FECACA">RỦI RO CẦN CHÚ Ý NHẤT THÁNG 12</p>
 <p style="margin: 0; font-size: 22px; font-weight: 700">Fed gần như chắc chắn tăng lãi suất trong cuộc họp tháng 12</p>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #FEE2E2">Lãi suất USD tăng thì tiền có xu hướng chảy về Mỹ: áp lực lên tỷ giá, khối ngoại dễ bán ròng, và Ngân hàng Nhà nước khó hạ lãi suất trong nước thêm. Cộng với đề xuất thuế 35% của Mỹ và thanh khoản liên ngân hàng đang căng, tháng 12 là giai đoạn cần thận trọng.</p>
 </div>
-<button type="button" data-open="fed" style="background: #FFFFFF; color: #9B1C1C; font: inherit; font-weight: 700; padding: 12px 18px; border-radius: 10px; border: 0; cursor: pointer; min-height: 44px">Xem chi tiết</button>
+<button type="button" data-open="fed" style="background: #FFFFFF; color: #A50F15; font: inherit; font-weight: 700; padding: 12px 18px; border-radius: 10px; border: 0; cursor: pointer; min-height: 44px">Xem chi tiết</button>
 </section>
 
 <section style="display: flex; flex-direction: column; gap: 12px">
@@ -116,16 +116,16 @@ a{color:#0B3F6E;text-decoration:none}a:hover{color:#06223F;text-decoration:under
 <section class="card" style="display: flex; flex-direction: column; gap: 12px">
 <p class="sub" style="font-weight: 700; letter-spacing: 0.5px">LỊCH SỰ KIỆN CẦN THEO DÕI</p>
 <div style="display: flex; flex-direction: column">
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700; color: #9B1C1C">Tháng 12/2026</span><span>Fed họp và quyết định lãi suất</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">31/12/2026</span><span>Hết hiệu lực ngoại lệ tính tín dụng bất động sản; chốt giải ngân đầu tư công năm</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">Tháng 1/2027</span><span>Chỉ tiêu tín dụng 2027; doanh nghiệp công bố kết quả quý 4</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">25/1/2027</span><span>USTR mở phiên điều trần về thuế Mục 301</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700; color: #9B1C1C">2/2027 – 11/3/2027</span><span>Mỹ ra quyết định cuối cùng về mức thuế với hàng Việt Nam</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEF0F3; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">Đến 9/2027</span><span>Hoàn tất 4 giai đoạn phân bổ vốn theo rổ FTSE</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEEEEE; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700; color: #A50F15">Tháng 12/2026</span><span>Fed họp và quyết định lãi suất</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEEEEE; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">31/12/2026</span><span>Hết hiệu lực ngoại lệ tính tín dụng bất động sản; chốt giải ngân đầu tư công năm</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEEEEE; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">Tháng 1/2027</span><span>Chỉ tiêu tín dụng 2027; doanh nghiệp công bố kết quả quý 4</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEEEEE; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">25/1/2027</span><span>USTR mở phiên điều trần về thuế Mục 301</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEEEEE; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700; color: #A50F15">2/2027 – 11/3/2027</span><span>Mỹ ra quyết định cuối cùng về mức thuế với hàng Việt Nam</span></div>
+<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid #EEEEEE; font-size: 14px"><span style="flex: 0 0 150px; font-weight: 700">Đến 9/2027</span><span>Hoàn tất 4 giai đoạn phân bổ vốn theo rổ FTSE</span></div>
 </div>
 </section>
 
-<footer style="padding: 14px 0 0; border-top: 1px solid #E3E6EB; font-size: 13px; line-height: 1.55; color: #8A94A3">Tổng hợp từ báo chí và dữ liệu chính thức, nhằm giải thích tác động; không phải khuyến nghị đầu tư. Mở từng ô để xem link bài báo gốc.</footer>
+<footer style="padding: 14px 0 0; border-top: 1px solid #E5E5E5; font-size: 13px; line-height: 1.55; color: #888888">Tổng hợp từ báo chí và dữ liệu chính thức, nhằm giải thích tác động; không phải khuyến nghị đầu tư. Mở từng ô để xem link bài báo gốc.</footer>
 
 </div>
 
@@ -245,8 +245,8 @@ links: [
       '<span class="tag ' + tone + '" style="background: #FFFFFF; margin-left: auto; position: relative; z-index: 1">' + esc(p.label) + '</span></div>' +
       '<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto">' +
       '<p style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35">' + esc(p.title) + '</p>' +
-      '<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #334155">' + esc(p.sum) + '</p>' +
-      '<span style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px"><span style="color: #475569">' + esc(p.when) + '</span><span style="color: #0B3F6E; font-weight: 600">Chi tiết →</span></span>' +
+      '<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #333333">' + esc(p.sum) + '</p>' +
+      '<span style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px"><span style="color: #555555">' + esc(p.when) + '</span><span style="color: #D71920; font-weight: 600">Chi tiết →</span></span>' +
       '</div></button>';
   }
   document.getElementById("g-short").innerHTML = P.filter(function (p) { return p.term === "short"; }).map(tile).join("");
@@ -260,22 +260,22 @@ links: [
     var p = P.filter(function (x) { return x.id === id; })[0];
     if (!p) return;
     lastFocus = document.activeElement;
-    var tone = p.risk ? "neg" : "pos", color = p.risk ? "#B42318" : "#0E8A3A";
-    var nganh = (p.loi ? '<span><b style="color: #0B6B31">Có lợi:</b> ' + esc(p.loi) + '</span>' : "") +
-      (p.hai ? '<span><b style="color: #9B1C1C">Bất lợi:</b> ' + esc(p.hai) + '</span>' : "");
+    var tone = p.risk ? "neg" : "pos", color = p.risk ? "#A50F15" : "#0B7A35";
+    var nganh = (p.loi ? '<span><b style="color: #08602A">Có lợi:</b> ' + esc(p.loi) + '</span>' : "") +
+      (p.hai ? '<span><b style="color: #A50F15">Bất lợi:</b> ' + esc(p.hai) + '</span>' : "");
     modal.innerHTML =
-      '<div class="ov" data-close style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; box-sizing: border-box">' +
+      '<div class="ov" data-close style="position: fixed; inset: 0; background: rgba(17, 17, 17, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; box-sizing: border-box">' +
       '<div class="dlg" role="dialog" aria-modal="true" aria-label="' + esc(p.title) + '" style="background: #FFFFFF; border-radius: 16px; max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; border-top: 6px solid ' + color + '">' +
       (IMG[p.id] ? '<div style="margin: -28px -28px 4px; height: 200px; position: relative; overflow: hidden; flex: 0 0 auto"><img class="bimg" src="' + IMG[p.id] + '" alt=""></div>' : "") +
       '<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><div style="display: flex; flex-direction: column; gap: 8px">' +
       '<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span class="tag ' + tone + '">' + esc(p.label) + '</span><span class="src">' + esc(p.when) + '</span></div>' +
       '<p style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">' + esc(p.title) + '</p></div>' +
-      '<button type="button" data-close aria-label="Đóng" style="flex: 0 0 44px; height: 44px; border-radius: 22px; border: 1px solid #E3E6EB; background: #FFFFFF; font: inherit; font-size: 20px; cursor: pointer; color: #334155">✕</button></div>' +
+      '<button type="button" data-close aria-label="Đóng" style="flex: 0 0 44px; height: 44px; border-radius: 22px; border: 1px solid #E5E5E5; background: #FFFFFF; font: inherit; font-size: 20px; cursor: pointer; color: #333333">✕</button></div>' +
       row("Chuyện gì", esc(p.what)) + row("Tác động", esc(p.impact)) +
       '<div class="row"><span class="lb">Ngành</span><span style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">' + nganh + '</span></div>' +
       row("Cần theo dõi", esc(p.watch)) +
-      (FIG[p.id] ? '<figure style="margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px"><a href="' + FIG[p.id][0] + '" target="_blank" rel="noopener"><img src="' + FIG[p.id][0] + '" alt="" style="width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E3E6EB"></a><figcaption class="src">' + esc(FIG[p.id][1]) + '</figcaption></figure>' : "") +
-      '<div style="border-top: 1px solid #EEF0F3; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #334155">Đọc thêm</span>' +
+      (FIG[p.id] ? '<figure style="margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px"><a href="' + FIG[p.id][0] + '" target="_blank" rel="noopener"><img src="' + FIG[p.id][0] + '" alt="" style="width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E5E5E5"></a><figcaption class="src">' + esc(FIG[p.id][1]) + '</figcaption></figure>' : "") +
+      '<div style="border-top: 1px solid #EEEEEE; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #333333">Đọc thêm</span>' +
       p.links.map(function (l) { return '<a href="' + esc(l.u) + '" target="_blank" rel="noopener" style="font-size: 14px">' + esc(l.t) + ' ↗</a>'; }).join("") +
       '</div></div></div>';
     modal.hidden = false;
