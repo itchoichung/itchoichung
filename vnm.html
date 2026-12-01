@@ -66,6 +66,81 @@ a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:under
 <div><p class="sub">P/B</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">3,37</p></div>
 </div>
 </header>
+<section class="card" data-block="bieu-do-gia" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">BIỂU ĐỒ GIÁ</p>
+<div id="lw-range" style="display: flex; gap: 4px; flex-wrap: wrap">
+<button data-m="1">1T</button><button data-m="3">3T</button><button data-m="6" class="on">6T</button><button data-m="12">1N</button>
+<span style="width: 10px"></span>
+<button data-ma="20" class="on">MA20</button><button data-ma="50">MA50</button>
+</div>
+</div>
+<div id="lw-legend" style="font-size: 13px; color: #333333; min-height: 18px; font-variant-numeric: tabular-nums"></div>
+<div id="lw-chart" style="position: relative; width: 100%; height: 380px"></div>
+<p class="src" style="margin: 0; font-size: 12px; color: #888888">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span> · Nguồn: <span id="lw-src"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
+</section>
+<style>
+#lw-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 10px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
+#lw-range button.on{background:#111111;border-color:#111111;color:#FFFFFF}
+#lw-range button[data-ma].on{background:#FDECEC;border-color:#D71920;color:#A50F15}
+</style>
+<script src="assets/vendor/lightweight-charts-4.1.3.js"></script>
+<script>
+(function(){
+  var SYM = 'vnm', UP = '#0B7A35', DN = '#D71920';
+  var el = document.getElementById('lw-chart'), lg = document.getElementById('lw-legend');
+  var nf = new Intl.NumberFormat('vi-VN');
+  fetch('assets/data/' + SYM + '.json').then(function(r){ return r.json(); }).then(function(d){
+    document.getElementById('lw-asof').textContent = d.asof; document.getElementById('lw-src').textContent = d.source;
+    var bars = d.bars.map(function(b){ return {time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], vol: b[5]}; });
+    var chart = LightweightCharts.createChart(el, {
+      autoSize: true,
+      layout: {background: {color: '#FFFFFF'}, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"},
+      grid: {vertLines: {color: '#F2F2F2'}, horzLines: {color: '#F2F2F2'}},
+      rightPriceScale: {borderColor: '#E5E5E5'},
+      timeScale: {borderColor: '#E5E5E5'},
+      crosshair: {mode: 0},
+      localization: {locale: 'vi-VN', priceFormatter: function(p){ return nf.format(Math.round(p)); }},
+      handleScroll: {vertTouchDrag: false}
+    });
+    var candle = chart.addCandlestickSeries({upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineVisible: true});
+    candle.setData(bars);
+    var vol = chart.addHistogramSeries({priceScaleId: '', priceFormat: {type: 'volume'}, lastValueVisible: false, priceLineVisible: false});
+    vol.priceScale().applyOptions({scaleMargins: {top: 0.8, bottom: 0}});
+    vol.setData(bars.map(function(b){ return {time: b.time, value: b.vol, color: b.close >= b.open ? 'rgba(11,122,53,0.35)' : 'rgba(215,25,32,0.35)'}; }));
+    function ma(n){ var out = [], s = 0; bars.forEach(function(b, i){ s += b.close; if (i >= n) s -= bars[i-n].close; if (i >= n-1) out.push({time: b.time, value: s/n}); }); return out; }
+    var maS = {
+      20: chart.addLineSeries({color: '#E5585E', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false}),
+      50: chart.addLineSeries({color: '#4D4D4D', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false})
+    };
+    maS[20].setData(ma(20)); maS[50].setData(ma(50));
+    function show(b){
+      if (!b) return;
+      var prev = bars[bars.indexOf(b) - 1], ch = prev ? (b.close / prev.close - 1) * 100 : 0;
+      var c = ch >= 0 ? UP : DN;
+      lg.innerHTML = '<b>' + b.time.split('-').reverse().join('/') + '</b> &nbsp; Mở ' + nf.format(b.open) + ' · Cao ' + nf.format(b.high) + ' · Thấp ' + nf.format(b.low) + ' · Đóng <b style="color:' + c + '">' + nf.format(b.close) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%)</b> · KL ' + nf.format(b.vol);
+    }
+    var byTime = {}; bars.forEach(function(b){ byTime[b.time] = b; });
+    show(bars[bars.length - 1]);
+    chart.subscribeCrosshairMove(function(p){ show(p && p.time ? byTime[p.time] : bars[bars.length - 1]); });
+    function setRange(m){
+      var last = bars[bars.length - 1].time, dt = new Date(last); dt.setMonth(dt.getMonth() - m);
+      chart.timeScale().setVisibleRange({from: dt.toISOString().slice(0, 10), to: last});
+    }
+    setRange(6);
+    document.querySelectorAll('#lw-range button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if (btn.dataset.m) {
+          document.querySelectorAll('#lw-range button[data-m]').forEach(function(x){ x.classList.remove('on'); });
+          btn.classList.add('on'); setRange(+btn.dataset.m);
+        } else {
+          var on = btn.classList.toggle('on'); maS[btn.dataset.ma].applyOptions({visible: on});
+        }
+      });
+    });
+  }).catch(function(){ el.innerHTML = '<p class="sub" style="padding: 20px">Chưa tải được dữ liệu giá.</p>'; });
+})();
+</script>
 
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
 <section class="card" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
