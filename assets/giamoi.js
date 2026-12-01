@@ -1,0 +1,165 @@
+/* itchoichung — tự cập nhật số liệu theo giá đóng cửa mới nhất (file assets/data/<ma>.json do nguon-eod đẩy lên).
+   Số trong HTML là số tại "ngày gốc" (ngày giá ghi ở đầu trang hoặc dòng "P/E, P/B ngày ..").
+   Mỗi số phụ thuộc giá (giá, vốn hóa, P/E, P/B, % so với giá mục tiêu) được nhân theo tỷ lệ
+   giá mới / giá ngày gốc của chính mã đó. Không có dữ liệu giá thì giữ nguyên số cũ. */
+(function () {
+  var me = document.currentScript;
+  var SYM = (me && me.getAttribute('data-sym') || '').toUpperCase();
+  var BASE_OVERRIDE = me && me.getAttribute('data-base'); // yyyy-mm-dd
+  var cache = {};
+
+  function num(t) { // "1.234,5" -> 1234.5 ; "−5%" -> -5
+    t = (t || '').replace(/[^\d,.\-−]/g, '').replace(/−/g, '-').replace(/\./g, '').replace(',', '.');
+    var v = parseFloat(t); return isNaN(v) ? null : v;
+  }
+  function decs(t) { var m = (t || '').match(/,(\d+)/); return m ? m[1].length : 0; }
+  function fmt(v, d) {
+    var s = Math.abs(v).toFixed(d).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (v < 0 ? '−' : '') + s.join(',');
+  }
+  function pct(x) { return (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100)) + '%'; }
+  function dm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+  function dmy(iso) { return dm(iso) + '/' + iso.slice(0, 4); }
+  function load(sym) {
+    sym = sym.toLowerCase();
+    if (!cache[sym]) cache[sym] = fetch('assets/data/' + sym + '.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return cache[sym];
+  }
+  function closeOn(d, iso) { // giá đóng cửa phiên gần nhất <= iso
+    var b = d.bars, c = null;
+    for (var i = 0; i < b.length; i++) { if (b[i][0] <= iso) c = b[i][4]; else break; }
+    return c;
+  }
+  function info(sym, base) {
+    return load(sym).then(function (d) {
+      if (!d || !d.bars || !d.bars.length) return null;
+      var last = d.bars[d.bars.length - 1], c0 = closeOn(d, base);
+      if (!c0 || last[0] <= base) return null;
+      return { r: last[4] / c0, price: last[4], date: last[0] };
+    });
+  }
+  function baseDate() {
+    if (BASE_OVERRIDE) return BASE_OVERRIDE;
+    var txt = document.body.innerText, m, y;
+    var hdr = Array.prototype.find.call(document.querySelectorAll('header .sub'), function (e) { return /^Giá \(\d\d\/\d\d\)$/.test(e.textContent.trim()); });
+    var full = txt.match(/(?:P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày) (\d\d)\/(\d\d)\/(\d{4})/);
+    if (hdr) {
+      m = hdr.textContent.match(/(\d\d)\/(\d\d)/);
+      y = full ? full[3] : String(new Date().getFullYear());
+      var iso = y + '-' + m[2] + '-' + m[1];
+      if (new Date(iso) > new Date()) iso = (+y - 1) + iso.slice(4);
+      return iso;
+    }
+    return full ? full[3] + '-' + full[2] + '-' + full[1] : null;
+  }
+  function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); var n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; }
+
+  var BASE = baseDate();
+  if (!BASE) return;
+  var jobs = [];
+
+  // ---- 1. Thẻ đầu trang + khối Định giá của các CTCK (trang mã) ----
+  if (SYM) jobs.push(info(SYM, BASE).then(function (x) {
+    if (!x) return;
+    document.querySelectorAll('header .sub').forEach(function (lab) {
+      var t = lab.textContent.trim(), val = lab.nextElementSibling; if (!val) return;
+      var v = num(val.textContent);
+      if (/^Giá \(\d\d\/\d\d\)$/.test(t)) { lab.textContent = 'Giá (' + dm(x.date) + ')'; val.textContent = fmt(x.price, 0) + ' đ'; }
+      else if (t === 'Vốn hóa' && v) val.textContent = fmt(v * x.r, 0) + ' tỷ';
+      else if ((t === 'P/E' || t === 'P/B') && v) val.textContent = fmt(v * x.r, decs(val.textContent));
+    });
+    var vb = document.querySelector('[data-block="dinh-gia-ctck"]'); if (!vb) return;
+    var med = null;
+    vb.querySelectorAll('.sub').forEach(function (lab) {
+      var t = lab.textContent.trim(), val = lab.nextElementSibling; if (!val) return;
+      if (/^Giá ngày \d\d\/\d\d$/.test(t)) { lab.textContent = 'Giá ngày ' + dm(x.date); val.textContent = fmt(x.price, 0) + ' đ'; }
+      else if (t === 'Giá mục tiêu trung vị') med = num(val.textContent);
+      else if (t === 'So với giá hiện tại' && med) { var u = med / x.price - 1; val.textContent = pct(u); val.style.color = u > 0 ? '#0B7A35' : '#A50F15'; }
+    });
+    vb.querySelectorAll('table').forEach(function (tb) {
+      var ths = tb.querySelectorAll('thead th'), it = -1, ip = -1;
+      ths.forEach(function (th, i) { var t = th.textContent; if (/^Giá mục tiêu/.test(t)) it = i; if (/^So với giá/.test(t)) { ip = i; th.textContent = 'So với giá ' + dm(x.date); } });
+      if (it < 0 || ip < 0) return;
+      tb.querySelectorAll('tbody tr').forEach(function (tr) {
+        var td = tr.children, tg = num((td[it].textContent.match(/^[\d.]+/) || [''])[0]);
+        if (!tg) return;
+        td[ip].textContent = pct(tg / x.price - 1); td[ip].className = tg > x.price ? 'g' : 'b';
+      });
+    });
+  }));
+
+  // ---- 2. Bảng so sánh có cột P/E, P/B, Vốn hóa (trang mã và trang ngành) ----
+  document.querySelectorAll('table.tbl').forEach(function (tb) {
+    var cols = [];
+    tb.querySelectorAll('thead th').forEach(function (th, i) { var t = th.textContent.trim(); if (t === 'P/E' || t === 'P/B' || /^Vốn hóa/.test(t)) cols.push({ i: i, low: t !== 'Vốn hóa' && !/^Vốn hóa/.test(t) }); });
+    if (!cols.length) return;
+    var rows = [], medRow = null;
+    tb.querySelectorAll('tbody tr').forEach(function (tr) {
+      var c0 = tr.children[0]; if (!c0) return;
+      var t = c0.textContent.trim();
+      if (/^(Trung vị|Trung bình)/.test(t)) { medRow = tr; return; }
+      var m = t.match(/^([A-Z][A-Z0-9]{2})\b/); if (m) rows.push({ tr: tr, sym: m[1], self: tr.hasAttribute('style') });
+    });
+    if (!rows.length) return;
+    // Trung vị gốc tính trên những dòng nào: tất cả, hay bỏ dòng của mã đang xem
+    var setAll = rows, setPeers = rows.filter(function (r) { return !r.self; });
+    function colVals(set, i) { return set.map(function (r) { return num(r.tr.children[i].textContent); }).filter(function (v) { return v !== null; }); }
+    var useSet = null;
+    if (medRow) {
+      var c = cols[0], target = num(medRow.children[c.i].textContent), d = decs(medRow.children[c.i].textContent);
+      [setPeers, setAll].some(function (s) { var m = median(colVals(s, c.i)); if (m !== null && target !== null && Math.abs(m - target) <= Math.max(0.02 * Math.abs(target), Math.pow(10, -d))) { useSet = s; return true; } });
+    }
+    // ô "best" gốc: chỉ những dòng có giá trị gốc >= ô best mới được xét (giữ nguyên quy tắc loại trừ của trang)
+    var elig = {};
+    cols.forEach(function (c) {
+      var bv = null; rows.forEach(function (r) { var td = r.tr.children[c.i]; if (td.classList.contains('best')) bv = num(td.textContent); });
+      elig[c.i] = rows.filter(function (r) { var v = num(r.tr.children[c.i].textContent); return bv !== null && v !== null && v > 0 && v >= bv; });
+    });
+    jobs.push(Promise.all(rows.map(function (r) { return info(r.sym, BASE); })).then(function (xs) {
+      var upd = 0, newest = null, skipped = [];
+      rows.forEach(function (r, k) {
+        var x = xs[k];
+        if (!x) { skipped.push(r.sym); return; }
+        upd++; if (!newest || x.date > newest) newest = x.date;
+        cols.forEach(function (c) {
+          var td = r.tr.children[c.i], v = num(td.textContent);
+          if (v !== null) td.textContent = fmt(v * x.r, decs(td.textContent));
+        });
+      });
+      if (!upd) return;
+      cols.forEach(function (c) {
+        var med = null;
+        if (medRow && useSet) {
+          var cell = medRow.children[c.i], d = decs(cell.textContent); med = median(colVals(useSet, c.i));
+          if (med !== null) cell.textContent = fmt(med, d);
+        }
+        // tô màu: dòng của mã đang xem (g/b so với trung vị) hoặc ô "best" (thấp nhất với P/E, P/B)
+        var hadBest = rows.some(function (r) { return r.tr.children[c.i].classList.contains('best'); });
+        if (hadBest && c.low) {
+          var best = null; elig[c.i].forEach(function (r) { var v = num(r.tr.children[c.i].textContent); if (v !== null && v > 0 && (best === null || v < best.v)) best = { v: v, r: r }; });
+          rows.forEach(function (r) { r.tr.children[c.i].classList.toggle('best', !!best && r === best.r); });
+        }
+        rows.forEach(function (r) {
+          var td = r.tr.children[c.i];
+          if (med !== null && (td.classList.contains('g') || td.classList.contains('b'))) {
+            var v = num(td.textContent); var good = c.low ? v < med : v > med;
+            td.classList.toggle('g', good); td.classList.toggle('b', !good);
+          }
+        });
+      });
+      // ghi chú ngày định giá
+      var box = tb.closest('section') || document.body;
+      box.querySelectorAll('.src, p').forEach(function (p) {
+        p.childNodes.forEach(function (n) {
+          if (n.nodeType !== 3) return;
+          var s = n.nodeValue.replace(/(P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày) \d\d\/\d\d\/\d{4}( \(SSI iBoard\))?/g, function (a, k) {
+            return k + ' ' + dmy(newest) + ' (theo giá đóng cửa' + (skipped.length ? '; ' + skipped.join(', ') + ' giữ số ngày ' + dmy(BASE) : '') + ')';
+          });
+          if (s !== n.nodeValue) n.nodeValue = s;
+        });
+      });
+    }));
+  });
+})();
