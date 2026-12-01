@@ -227,6 +227,10 @@ links: [
     ttck: "assets/img/chung-khoan.jpg",
     dtc: "assets/img/dau-tu-cong.jpg"
   };
+  // Ảnh minh họa trong popup (bảng, infographic): id tin -> [ảnh, chú thích]
+  var FIG = {
+    moodys: ["assets/img/moodys-13-ngan-hang.png", "Sau khi nâng hạng quốc gia, Moody's điều chỉnh xếp hạng 13 ngân hàng Việt Nam (30/11/2026): 8 ngân hàng được nâng xếp hạng tiền gửi và nhà phát hành dài hạn, 5 ngân hàng được nâng xếp hạng rủi ro đối tác. Nguồn: tổng hợp theo công bố của Moody's. Bấm vào ảnh để xem cỡ lớn."]
+  };
   var STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
   function esc(t) {
     return String(t).replace(/[&<>"]/g, function (c) {
@@ -270,6 +274,7 @@ links: [
       row("Chuyện gì", esc(p.what)) + row("Tác động", esc(p.impact)) +
       '<div class="row"><span class="lb">Ngành</span><span style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">' + nganh + '</span></div>' +
       row("Cần theo dõi", esc(p.watch)) +
+      (FIG[p.id] ? '<figure style="margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px"><a href="' + FIG[p.id][0] + '" target="_blank" rel="noopener"><img src="' + FIG[p.id][0] + '" alt="" style="width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E3E6EB"></a><figcaption class="src">' + esc(FIG[p.id][1]) + '</figcaption></figure>' : "") +
       '<div style="border-top: 1px solid #EEF0F3; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #334155">Đọc thêm</span>' +
       p.links.map(function (l) { return '<a href="' + esc(l.u) + '" target="_blank" rel="noopener" style="font-size: 14px">' + esc(l.t) + ' ↗</a>'; }).join("") +
       '</div></div></div>';
