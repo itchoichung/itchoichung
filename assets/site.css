@@ -1,6 +1,6 @@
 /* itchoichung — điều chỉnh chung cho web thật */
 html{-webkit-text-size-adjust:100%}
-body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#0B1B2E}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#111111}
 *{box-sizing:border-box}
 img{max-width:100%}
 input[type=text]{min-width:0}
