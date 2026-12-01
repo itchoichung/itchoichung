@@ -138,7 +138,7 @@ a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:under
         }
       });
     });
-  }).catch(function(){ el.innerHTML = '<p class="sub" style="padding: 20px">Chưa tải được dữ liệu giá.</p>'; });
+  }).catch(function(){ var sec = el.closest('section'); if (sec) sec.style.display = 'none'; });
 })();
 </script>
 
