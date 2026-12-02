@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VHC — Vĩnh Hoàn | itchoichung</title>
+<meta name="description" content="Phân tích cổ phiếu gọn, khách quan, tổng hợp từ báo cáo của các công ty chứng khoán. Không phải khuyến nghị đầu tư.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#F4F4F4}
+a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:underline}
+.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;padding:24px}
+.h2{margin:0 0 4px;font-size:20px;font-weight:700;color:#111111}
+.sub{margin:0;font-size:13px;color:#555555}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+.tbl th{text-align:right;padding:10px 12px;font-size:12px;font-weight:600;color:#555555;border-bottom:1px solid #E5E5E5}
+.tbl td{text-align:right;padding:10px 12px;border-bottom:1px solid #EEEEEE;color:#111111}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.g{background:#E8F5EC;color:#08602A;font-weight:600}
+.b{background:#FDECEC;color:#A50F15;font-weight:600}
+.m{background:#F4F4F4;color:#333333;font-weight:600}
+.src{font-size:12px;color:#555555}
+.nav a{color:#333333;font-weight:500;font-size:15px;padding:10px 4px}
+</style>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #111111">
+<div style="background: #FFFFFF; border-bottom: 3px solid #D71920">
+<div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><svg viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="itchoichung" style="display: block; flex: 0 0 auto"><rect width="120" height="120" rx="26" fill="#111111"/><g transform="translate(2.5 0)"><rect x="28" y="52" width="17" height="42" fill="#FFFFFF"/><polygon points="36.5,21 50,42 23,42" fill="#D71920"/><path d="M66.5 28 V76 a9.5 9.5 0 0 0 9.5 9.5 H92" fill="none" stroke="#FFFFFF" stroke-width="17"/><rect x="52" y="49" width="38" height="14" fill="#FFFFFF"/></g></svg><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px"><span style="color: #D71920">it</span><span style="color: #111111">choichung</span></span></a>
+<nav class="nav" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<a href="vi-mo.html">Vĩ mô</a><a href="nganh.html">Ngành</a><a href="index.html#ma">Mã cổ phiếu</a><a href="index.html#gioithieu">Giới thiệu</a>
+</nav>
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid #D4D4D4; border-radius: 10px; padding: 0 12px; height: 44px; background: #F7F7F7">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm mã cổ phiếu</span>
+<input type="text" placeholder="Tìm mã, ví dụ HPG" style="border: 0; background: transparent; font: inherit; font-size: 15px; outline: none; width: 180px">
+</label>
+</div>
+</div>
+
+</div>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #111111; padding: 32px 24px 48px; box-sizing: border-box">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid #E5E5E5">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 36px; font-weight: 700; letter-spacing: -0.5px">VHC</h1>
+<span style="font-size: 18px; font-weight: 500">CTCP Vĩnh Hoàn</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span class="tag" style="background: #F4F4F4; color: #111111">Thủy sản</span>
+<span class="tag" style="background: #F4F4F4; color: #333333">HOSE</span>
+<span class="tag" style="background: #F4F4F4; color: #333333">Cập nhật 01/12/2026</span>
+</div>
+</div>
+<div style="display: flex; gap: 28px; flex-wrap: wrap">
+<div><p class="sub">Giá (01/12)</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">48.200 đ</p></div>
+<div><p class="sub">Vốn hóa</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">10.096 tỷ</p></div>
+<div><p class="sub">P/E</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">8,8</p></div>
+<div><p class="sub">P/B</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">1,05</p></div>
+</div>
+</header>
+<section class="card" data-block="bieu-do-gia" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">BIỂU ĐỒ GIÁ</p>
+<div id="lw-range" style="display: flex; gap: 4px; flex-wrap: wrap">
+<button data-m="1">1T</button><button data-m="3">3T</button><button data-m="6" class="on">6T</button><button data-m="12">1N</button>
+<span style="width: 10px"></span>
+<button data-ma="20" class="on">MA20</button><button data-ma="50">MA50</button>
+</div>
+</div>
+<div id="lw-legend" style="font-size: 13px; color: #333333; min-height: 18px; font-variant-numeric: tabular-nums"></div>
+<div id="lw-chart" style="position: relative; width: 100%; height: 380px"></div>
+<p class="src" style="margin: 0; font-size: 12px; color: #888888">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span> · Nguồn: <span id="lw-src"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
+</section>
+<style>
+#lw-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 10px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
+#lw-range button.on{background:#111111;border-color:#111111;color:#FFFFFF}
+#lw-range button[data-ma].on{background:#FDECEC;border-color:#D71920;color:#A50F15}
+</style>
+<script src="assets/vendor/lightweight-charts-4.1.3.js"></script>
+<script>
+(function(){
+  var SYM = 'vhc', UP = '#0B7A35', DN = '#D71920';
+  var el = document.getElementById('lw-chart'), lg = document.getElementById('lw-legend');
+  var nf = new Intl.NumberFormat('vi-VN');
+  fetch('assets/data/' + SYM + '.json').then(function(r){ return r.json(); }).then(function(d){
+    document.getElementById('lw-asof').textContent = d.asof; document.getElementById('lw-src').textContent = d.source;
+    var bars = d.bars.map(function(b){ return {time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], vol: b[5]}; });
+    var chart = LightweightCharts.createChart(el, {
+      autoSize: true,
+      layout: {background: {color: '#FFFFFF'}, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"},
+      grid: {vertLines: {color: '#F2F2F2'}, horzLines: {color: '#F2F2F2'}},
+      rightPriceScale: {borderColor: '#E5E5E5'},
+      timeScale: {borderColor: '#E5E5E5'},
+      crosshair: {mode: 0},
+      localization: {locale: 'vi-VN', priceFormatter: function(p){ return nf.format(Math.round(p)); }},
+      handleScroll: {vertTouchDrag: false}
+    });
+    var candle = chart.addCandlestickSeries({upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineVisible: true});
+    candle.setData(bars);
+    var vol = chart.addHistogramSeries({priceScaleId: '', priceFormat: {type: 'volume'}, lastValueVisible: false, priceLineVisible: false});
+    vol.priceScale().applyOptions({scaleMargins: {top: 0.8, bottom: 0}});
+    vol.setData(bars.map(function(b){ return {time: b.time, value: b.vol, color: b.close >= b.open ? 'rgba(11,122,53,0.35)' : 'rgba(215,25,32,0.35)'}; }));
+    function ma(n){ var out = [], s = 0; bars.forEach(function(b, i){ s += b.close; if (i >= n) s -= bars[i-n].close; if (i >= n-1) out.push({time: b.time, value: s/n}); }); return out; }
+    var maS = {
+      20: chart.addLineSeries({color: '#E5585E', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false}),
+      50: chart.addLineSeries({color: '#4D4D4D', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false})
+    };
+    maS[20].setData(ma(20)); maS[50].setData(ma(50));
+    function show(b){
+      if (!b) return;
+      var prev = bars[bars.indexOf(b) - 1], ch = prev ? (b.close / prev.close - 1) * 100 : 0;
+      var c = ch >= 0 ? UP : DN;
+      lg.innerHTML = '<b>' + b.time.split('-').reverse().join('/') + '</b> &nbsp; Mở ' + nf.format(b.open) + ' · Cao ' + nf.format(b.high) + ' · Thấp ' + nf.format(b.low) + ' · Đóng <b style="color:' + c + '">' + nf.format(b.close) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%)</b> · KL ' + nf.format(b.vol);
+    }
+    var byTime = {}; bars.forEach(function(b){ byTime[b.time] = b; });
+    show(bars[bars.length - 1]);
+    chart.subscribeCrosshairMove(function(p){ show(p && p.time ? byTime[p.time] : bars[bars.length - 1]); });
+    function setRange(m){
+      var last = bars[bars.length - 1].time, dt = new Date(last); dt.setMonth(dt.getMonth() - m);
+      chart.timeScale().setVisibleRange({from: dt.toISOString().slice(0, 10), to: last});
+    }
+    setRange(6);
+    document.querySelectorAll('#lw-range button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if (btn.dataset.m) {
+          document.querySelectorAll('#lw-range button[data-m]').forEach(function(x){ x.classList.remove('on'); });
+          btn.classList.add('on'); setRange(+btn.dataset.m);
+        } else {
+          var on = btn.classList.toggle('on'); maS[btn.dataset.ma].applyOptions({visible: on});
+        }
+      });
+    });
+  }).catch(function(){ var sec = el.closest('section'); if (sec) sec.style.display = 'none'; });
+})();
+</script>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<section class="card" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div><p class="sub" style="font-weight: 600; letter-spacing: 0.5px">1 · DOANH NGHIỆP VÀ VỊ THẾ</p></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Doanh nghiệp xuất khẩu cá tra lớn nhất Việt Nam, khép kín từ giống, thức ăn, vùng nuôi đến chế biến; thêm collagen – gelatin, sản phẩm giá trị gia tăng và trái cây sấy. Mỹ là thị trường lớn nhất.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6"><b>Vị thế:</b> Doanh thu nửa đầu 2026 sang Mỹ tăng khoảng <b>20%</b>, châu Âu +5% (DSC). Mức thuế chống bán phá giá sơ bộ tại Mỹ giúp VHC lấy lại lợi thế cạnh tranh (KBSV).</p>
+</section>
+
+<section class="card" style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">2 · KẾT QUẢ KINH DOANH</p>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<span class="tag b">Lãi quý 3 giảm 51%</span><span class="tag m">Giá nguyên liệu tăng</span><span class="tag g">Thị phần Mỹ tăng</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Lũy kế 9 tháng 2026 doanh thu <b>9.665 tỷ đồng (+4%)</b>, lợi nhuận công ty mẹ <b>954 tỷ (−16%)</b> so với cùng kỳ. Lãi quý 3 <b>213 tỷ (−51%)</b>, sau quý 2 giảm 8%. Mới đạt khoảng <b>60% kế hoạch lợi nhuận</b> năm (1.600 tỷ).</p>
+<p class="src" style="margin: 0">Giá cá nguyên liệu tăng làm biên lãi gộp quý 3 giảm còn 14,5% (cùng kỳ 16,8%); nợ vay tăng mạnh (Báo Pháp luật).</p>
+<div style="display: flex; gap: 24px; flex-wrap: wrap">
+<div style="flex: 1 1 220px">
+<p class="sub" style="margin-bottom: 8px; height: 32px">Doanh thu theo quý (nghìn tỷ đồng)</p>
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 130px; border-bottom: 1px solid #D4D4D4">
+<div style="flex: 1; height: 92%; background: #E0E0E0; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 76%; background: #E0E0E0; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 92%; background: #E0E0E0; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 100%; background: #E0E0E0; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 78%; background: #BDBDBD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 85%; background: #8A8A8A; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 98%; background: #4D4D4D; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 96%; background: #111111; border-radius: 3px 3px 0 0"></div>
+</div>
+<div style="display: flex; gap: 6px; font-size: 11px; color: #555555; margin-top: 4px; text-align: center">
+<span style="flex: 1">3,2</span><span style="flex: 1">2,6</span><span style="flex: 1">3,2</span><span style="flex: 1">3,5</span><span style="flex: 1">2,7</span><span style="flex: 1">3,0</span><span style="flex: 1">3,4</span><span style="flex: 1; font-weight: 700; color: #111111">3,3</span>
+</div>
+</div>
+<div style="flex: 1 1 220px">
+<p class="sub" style="margin-bottom: 8px; height: 32px">Lợi nhuận công ty mẹ theo quý (tỷ đồng)</p>
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 130px; border-bottom: 1px solid #D4D4D4">
+<div style="flex: 1; height: 81%; background: #F6CBCD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 38%; background: #F6CBCD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 100%; background: #F6CBCD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 84%; background: #F6CBCD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 54%; background: #EE9A9E; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 52%; background: #E5585E; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 92%; background: #D71920; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 41%; background: #A50F15; border-radius: 3px 3px 0 0"></div>
+</div>
+<div style="display: flex; gap: 6px; font-size: 11px; color: #555555; margin-top: 4px; text-align: center">
+<span style="flex: 1">418</span><span style="flex: 1">193</span><span style="flex: 1">515</span><span style="flex: 1">433</span><span style="flex: 1">277</span><span style="flex: 1">266</span><span style="flex: 1">475</span><span style="flex: 1; font-weight: 700; color: #111111">213</span>
+</div>
+</div>
+</div>
+<p class="src" style="margin: 0">Q4/2024 → Q3/2026 · BCTC hợp nhất, Q3/2026 chưa kiểm toán · Nguồn số liệu: SSI iBoard (BCTC hợp nhất)</p>
+</section>
+</div>
+
+<section class="card" style="border: 2px solid #111111; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px">
+<div>
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px; color: #D71920">3 · LUẬN ĐIỂM ĐẦU TƯ</p>
+</div>
+<p class="src" style="margin: 0">Tổng hợp từ báo cáo CTCK và báo chí công khai, 15/06 – 26/08/2026</p>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0">
+<li style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #EEEEEE">
+<span style="flex: 0 0 32px; height: 32px; border-radius: 16px; background: #D71920; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 16px; font-weight: 700">Lợi thế tại thị trường Mỹ</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #222222">Mức thuế chống bán phá giá sơ bộ tại Mỹ có lợi cho VHC so với đối thủ, giúp thị phần tăng; doanh thu Mỹ nửa đầu năm tăng khoảng 20%.</p>
+<p class="src" style="margin: 0"><a href="https://extgw.dsc.com.vn/eback/uploads/BC_VHC_Q2_2026_20260826_1644_30adfa9aa2.pdf" target="_blank" rel="noopener">DSC 26/08</a> · <a href="https://24hmoney.vn/news/ca-tra-vhc-huong-loi-tu-thue-my-anv-co-du-suc-bu-dap-thi-truong-c30a2859937.html" target="_blank" rel="noopener">24HMoney</a></p></div>
+</li>
+<li style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #EEEEEE">
+<span style="flex: 0 0 32px; height: 32px; border-radius: 16px; background: #D71920; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 16px; font-weight: 700">Giá bán cá tra neo cao</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #222222">Nhu cầu sản phẩm thay thế cá thịt trắng đánh bắt tự nhiên giữ giá bán cá tra ở mức cao; doanh nghiệp có khả năng tăng giá bán để bù lạm phát chi phí.</p>
+<p class="src" style="margin: 0"><a href="https://static1.vietstock.vn/edocs/20942/KBSV_VHC_Baocaocapnhat_20260615.pdf" target="_blank" rel="noopener">KBSV 15/06</a></p></div>
+</li>
+<li style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #EEEEEE">
+<span style="flex: 0 0 32px; height: 32px; border-radius: 16px; background: #D71920; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 16px; font-weight: 700">Giá cổ phiếu đã giảm sâu</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #222222">Giá hiện tại thấp hơn giá mục tiêu của DSC (59.841 đồng, 26/08) và BVSC (62.600 đồng, 06/08) khoảng 25–30%; P/B khoảng 1,05 lần.</p>
+<p class="src" style="margin: 0"><a href="https://dsc.com.vn/en/bao-cao-phan-tich/VHC_capnhat26q2" target="_blank" rel="noopener">DSC 26/08</a> · <a href="https://stockbiz.vn/tin-tuc/co-phieu-nao-duoc-khuyen-nghi-tich-cuc-trong-quy-iii2026/41354735" target="_blank" rel="noopener">BVSC 06/08</a></p></div>
+</li>
+</ol>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 12px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px; color: #A50F15">4 · RỦI RO</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
+<div style="background: #FDF3F3; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 700">Giá nguyên liệu tăng</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Giá cá tra nguyên liệu tăng nhanh hơn giá bán làm lợi nhuận quý 3 giảm một nửa; nếu kéo dài, khó đạt kế hoạch năm.</p>
+</div>
+<div style="background: #FDF3F3; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 700">Thuế Mỹ chưa ngã ngũ</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Mức thuế chống bán phá giá cuối kỳ và thuế đối ứng của Mỹ có thể thay đổi; thị phần tăng chưa chắc kéo lợi nhuận tăng tương ứng.</p>
+</div>
+<div style="background: #FDF3F3; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 700">Nợ vay tăng</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Nợ vay tăng mạnh trong 9 tháng, làm tăng chi phí lãi vay trong bối cảnh lợi nhuận giảm.</p>
+</div>
+</div>
+</section>
+
+<section class="card" data-block="dinh-gia-ctck" style="display: flex; flex-direction: column; gap: 16px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px; color: #D71920">5 · ĐỊNH GIÁ CỦA CÁC CTCK</p>
+<div style="display: flex; flex-wrap: wrap; gap: 28px"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">Giá ngày 01/12</span><span style="font-size: 20px; font-weight: 700; color: #111111">48.200 đ</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">Giá mục tiêu trung vị</span><span style="font-size: 20px; font-weight: 700; color: #D71920">61.220 đ</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">So với giá hiện tại</span><span style="font-size: 20px; font-weight: 700; color: #0B7A35">+27%</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">Thấp nhất – cao nhất</span><span style="font-size: 20px; font-weight: 700; color: #111111">59.841 – 62.600</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">Khuyến nghị Mua/Khả quan</span><span style="font-size: 20px; font-weight: 700; color: #111111">1/2 CTCK</span></div></div>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 560px">
+<thead><tr><th>CTCK</th><th>Ngày</th><th style="text-align: left">Khuyến nghị</th><th>Giá mục tiêu (đ)</th><th>So với giá 01/12</th></tr></thead>
+<tbody><tr><td>DSC</td><td>26/08</td><td style="text-align: left">Theo dõi</td><td>59.841</td><td class="g">+24%</td></tr><tr><td>BVSC</td><td>06/08</td><td style="text-align: left">Tích cực</td><td>62.600</td><td class="g">+30%</td></tr></tbody></table></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #333333">Cả hai báo cáo phát hành trước kết quả quý 3 (lãi giảm 51%), chưa phản ánh việc giá nguyên liệu tăng.</p>
+<p class="src" style="margin: 0">Giá mục tiêu do từng CTCK công bố tại ngày phát hành, thường cho 12 tháng tới; mỗi CTCK lấy báo cáo mới nhất từ 01/08/2026. Đây là đánh giá của CTCK, không phải khuyến nghị của itchoichung. <a href="https://24hmoney.vn/stock/vhc" target="_blank" rel="noopener">Danh sách báo cáo ↗</a></p>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px">
+<div>
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">6 · SO SÁNH VỚI NGÀNH THỦY SẢN</p>
+<p class="src" style="margin: 4px 0 0">12 tháng gần nhất đến Q3/2026 · Định giá ngày 01/12/2026 · Xanh: tốt hơn trung bình ANV, FMC · đỏ: kém hơn</p>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; background: #F4F4F4; border-radius: 10px; padding: 10px 14px; max-width: 520px">
+<span class="tag" style="background: #555555; color: #FFFFFF; white-space: nowrap">Bối cảnh: Trung tính</span>
+<span style="font-size: 13px; line-height: 1.5; color: #333333">Thuế chống bán phá giá cá tra tại Mỹ ở mức có lợi cho VHC, nhưng giá cá nguyên liệu tăng ép biên lãi và rủi ro thuế đối ứng của Mỹ còn đó. <a href="vi-mo.html">Xem Vĩ mô →</a></span>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="tbl">
+<thead><tr><th>Mã</th><th>LNST tăng</th><th>ROE</th><th>P/E</th><th>P/B</th><th>Biên lãi gộp</th><th>Biên lãi ròng</th></tr></thead>
+<tbody>
+<tr style="background: #F7F7F7"><td style="font-weight: 700">VHC</td><td class="b">−21,0%</td><td class="b">12,8%</td><td class="b">8,8</td><td class="b">1,05</td><td class="g">17,0%</td><td class="g">10,6%</td></tr>
+<tr><td>ANV</td><td>+4,7%</td><td>20,8%</td><td>5,3</td><td>1,02</td><td>18,4%</td><td>9,9%</td></tr>
+<tr><td>FMC</td><td>+70,2%</td><td>22,5%</td><td>4,0</td><td>0,84</td><td>14,4%</td><td>8,5%</td></tr>
+<tr><td style="color: #555555">Trung bình ANV, FMC</td><td style="color: #555555">+37,5%</td><td style="color: #555555">21,6%</td><td style="color: #555555">4,6</td><td style="color: #555555">0,93</td><td style="color: #555555">16,4%</td><td style="color: #555555">9,2%</td></tr>
+</tbody>
+</table>
+</div>
+<div style="border: 1px solid #E5E5E5; background: #F7F7F7; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 700; color: #D71920">Chu kỳ ngành thủy sản (cá tra)</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #222222"><b>Theo mùa:</b> xuất khẩu thường cao quý 2–3 (Mỹ, châu Âu nhập hàng mùa hè và chuẩn bị mùa lễ), quý 1 thấp. <b>Theo giá:</b> lãi đi theo chênh lệch giá bán xuất khẩu và giá cá nguyên liệu, giá thức ăn; tỷ giá USD tăng có lợi.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #222222"><b>Hiện tại:</b> giá cá nguyên liệu tăng làm biên lãi quý 3 giảm; thị phần tại Mỹ tăng. <b>Cần theo dõi:</b> kết quả thuế chống bán phá giá cuối kỳ, thuế đối ứng của Mỹ (2–3/2027), giá cá nguyên liệu và giá thức ăn.</p>
+</div>
+<p class="src" style="margin: 0">LNST tăng: lợi nhuận cổ đông công ty mẹ 12 tháng đến Q3/2026 so với 12 tháng trước (mã đang xem) hoặc EPS 12 tháng (mã so sánh) · ROE, biên lãi tính trượt 12 tháng · P/E, P/B ngày 01/12/2026 · Nguồn: SSI iBoard</p>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 12px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">7 · MÃ CÙNG NGÀNH NỔI BẬT THEO CHỈ TIÊU</p>
+<p style="margin: 0; font-size: 14px; color: #333333">Mã cùng ngành nổi bật theo chỉ tiêu:</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #E5E5E5; border-radius: 10px; padding: 16px; color: #111111">
+<div><p style="margin: 0; font-size: 16px; font-weight: 700">FMC · Thực phẩm Sao Ta (tôm)</p><p style="margin: 4px 0 0; font-size: 13px; color: #555555">ROE 22,5%, P/E 4,0 · EPS 12 tháng +70%</p></div>
+<span style="color: #999999; font-size: 13px">Chưa có trang</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #E5E5E5; border-radius: 10px; padding: 16px; color: #111111">
+<div><p style="margin: 0; font-size: 16px; font-weight: 700">ANV · Nam Việt (cá tra)</p><p style="margin: 4px 0 0; font-size: 13px; color: #555555">ROE 20,8%, P/E 5,3</p></div>
+<span style="color: #999999; font-size: 13px">Chưa có trang</span>
+</div>
+</div>
+<p class="src" style="margin: 0">Xếp theo điểm chỉ tiêu ngành và số CTCK có báo cáo tích cực trong 90 ngày.</p>
+</section>
+
+<footer style="padding: 14px 0 0; border-top: 1px solid #E5E5E5; font-size: 13px; line-height: 1.55; color: #888888">Thông tin tổng hợp từ báo cáo tài chính doanh nghiệp và báo cáo phân tích của các công ty chứng khoán, không phải khuyến nghị đầu tư.</footer>
+
+</div>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/giamoi.js" data-sym="VHC"></script>
+</body>
+</html>

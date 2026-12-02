@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BVH — Bảo Việt | itchoichung</title>
+<meta name="description" content="Phân tích cổ phiếu gọn, khách quan, tổng hợp từ báo cáo của các công ty chứng khoán. Không phải khuyến nghị đầu tư.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#F4F4F4}
+a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:underline}
+.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;padding:24px}
+.h2{margin:0 0 4px;font-size:20px;font-weight:700;color:#111111}
+.sub{margin:0;font-size:13px;color:#555555}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+.tbl th{text-align:right;padding:10px 12px;font-size:12px;font-weight:600;color:#555555;border-bottom:1px solid #E5E5E5}
+.tbl td{text-align:right;padding:10px 12px;border-bottom:1px solid #EEEEEE;color:#111111}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.g{background:#E8F5EC;color:#08602A;font-weight:600}
+.b{background:#FDECEC;color:#A50F15;font-weight:600}
+.m{background:#F4F4F4;color:#333333;font-weight:600}
+.src{font-size:12px;color:#555555}
+.nav a{color:#333333;font-weight:500;font-size:15px;padding:10px 4px}
+</style>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #111111">
+<div style="background: #FFFFFF; border-bottom: 3px solid #D71920">
+<div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><svg viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="itchoichung" style="display: block; flex: 0 0 auto"><rect width="120" height="120" rx="26" fill="#111111"/><g transform="translate(2.5 0)"><rect x="28" y="52" width="17" height="42" fill="#FFFFFF"/><polygon points="36.5,21 50,42 23,42" fill="#D71920"/><path d="M66.5 28 V76 a9.5 9.5 0 0 0 9.5 9.5 H92" fill="none" stroke="#FFFFFF" stroke-width="17"/><rect x="52" y="49" width="38" height="14" fill="#FFFFFF"/></g></svg><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px"><span style="color: #D71920">it</span><span style="color: #111111">choichung</span></span></a>
+<nav class="nav" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<a href="vi-mo.html">Vĩ mô</a><a href="nganh.html">Ngành</a><a href="index.html#ma">Mã cổ phiếu</a><a href="index.html#gioithieu">Giới thiệu</a>
+</nav>
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid #D4D4D4; border-radius: 10px; padding: 0 12px; height: 44px; background: #F7F7F7">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm mã cổ phiếu</span>
+<input type="text" placeholder="Tìm mã, ví dụ HPG" style="border: 0; background: transparent; font: inherit; font-size: 15px; outline: none; width: 180px">
+</label>
+</div>
+</div>
+
+</div>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #111111; padding: 32px 24px 48px; box-sizing: border-box">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid #E5E5E5">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 36px; font-weight: 700; letter-spacing: -0.5px">BVH</h1>
+<span style="font-size: 18px; font-weight: 500">Tập đoàn Bảo Việt</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span class="tag" style="background: #F4F4F4; color: #111111">Bảo hiểm</span>
+<span class="tag" style="background: #F4F4F4; color: #333333">HOSE</span>
+<span class="tag" style="background: #F4F4F4; color: #333333">Cập nhật 01/12/2026</span>
+</div>
+</div>
+<div style="display: flex; gap: 28px; flex-wrap: wrap">
+<div><p class="sub">Giá (01/12)</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">57.700 đ</p></div>
+<div><p class="sub">Vốn hóa</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">42.832 tỷ</p></div>
+<div><p class="sub">P/E</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">12,7</p></div>
+<div><p class="sub">P/B</p><p style="margin: 2px 0 0; font-size: 24px; font-weight: 700">1,63</p></div>
+</div>
+</header>
+<section class="card" data-block="bieu-do-gia" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">BIỂU ĐỒ GIÁ</p>
+<div id="lw-range" style="display: flex; gap: 4px; flex-wrap: wrap">
+<button data-m="1">1T</button><button data-m="3">3T</button><button data-m="6" class="on">6T</button><button data-m="12">1N</button>
+<span style="width: 10px"></span>
+<button data-ma="20" class="on">MA20</button><button data-ma="50">MA50</button>
+</div>
+</div>
+<div id="lw-legend" style="font-size: 13px; color: #333333; min-height: 18px; font-variant-numeric: tabular-nums"></div>
+<div id="lw-chart" style="position: relative; width: 100%; height: 380px"></div>
+<p class="src" style="margin: 0; font-size: 12px; color: #888888">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span> · Nguồn: <span id="lw-src"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
+</section>
+<style>
+#lw-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 10px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
+#lw-range button.on{background:#111111;border-color:#111111;color:#FFFFFF}
+#lw-range button[data-ma].on{background:#FDECEC;border-color:#D71920;color:#A50F15}
+</style>
+<script src="assets/vendor/lightweight-charts-4.1.3.js"></script>
+<script>
+(function(){
+  var SYM = 'bvh', UP = '#0B7A35', DN = '#D71920';
+  var el = document.getElementById('lw-chart'), lg = document.getElementById('lw-legend');
+  var nf = new Intl.NumberFormat('vi-VN');
+  fetch('assets/data/' + SYM + '.json').then(function(r){ return r.json(); }).then(function(d){
+    document.getElementById('lw-asof').textContent = d.asof; document.getElementById('lw-src').textContent = d.source;
+    var bars = d.bars.map(function(b){ return {time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], vol: b[5]}; });
+    var chart = LightweightCharts.createChart(el, {
+      autoSize: true,
+      layout: {background: {color: '#FFFFFF'}, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"},
+      grid: {vertLines: {color: '#F2F2F2'}, horzLines: {color: '#F2F2F2'}},
+      rightPriceScale: {borderColor: '#E5E5E5'},
+      timeScale: {borderColor: '#E5E5E5'},
+      crosshair: {mode: 0},
+      localization: {locale: 'vi-VN', priceFormatter: function(p){ return nf.format(Math.round(p)); }},
+      handleScroll: {vertTouchDrag: false}
+    });
+    var candle = chart.addCandlestickSeries({upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineVisible: true});
+    candle.setData(bars);
+    var vol = chart.addHistogramSeries({priceScaleId: '', priceFormat: {type: 'volume'}, lastValueVisible: false, priceLineVisible: false});
+    vol.priceScale().applyOptions({scaleMargins: {top: 0.8, bottom: 0}});
+    vol.setData(bars.map(function(b){ return {time: b.time, value: b.vol, color: b.close >= b.open ? 'rgba(11,122,53,0.35)' : 'rgba(215,25,32,0.35)'}; }));
+    function ma(n){ var out = [], s = 0; bars.forEach(function(b, i){ s += b.close; if (i >= n) s -= bars[i-n].close; if (i >= n-1) out.push({time: b.time, value: s/n}); }); return out; }
+    var maS = {
+      20: chart.addLineSeries({color: '#E5585E', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false}),
+      50: chart.addLineSeries({color: '#4D4D4D', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false})
+    };
+    maS[20].setData(ma(20)); maS[50].setData(ma(50));
+    function show(b){
+      if (!b) return;
+      var prev = bars[bars.indexOf(b) - 1], ch = prev ? (b.close / prev.close - 1) * 100 : 0;
+      var c = ch >= 0 ? UP : DN;
+      lg.innerHTML = '<b>' + b.time.split('-').reverse().join('/') + '</b> &nbsp; Mở ' + nf.format(b.open) + ' · Cao ' + nf.format(b.high) + ' · Thấp ' + nf.format(b.low) + ' · Đóng <b style="color:' + c + '">' + nf.format(b.close) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%)</b> · KL ' + nf.format(b.vol);
+    }
+    var byTime = {}; bars.forEach(function(b){ byTime[b.time] = b; });
+    show(bars[bars.length - 1]);
+    chart.subscribeCrosshairMove(function(p){ show(p && p.time ? byTime[p.time] : bars[bars.length - 1]); });
+    function setRange(m){
+      var last = bars[bars.length - 1].time, dt = new Date(last); dt.setMonth(dt.getMonth() - m);
+      chart.timeScale().setVisibleRange({from: dt.toISOString().slice(0, 10), to: last});
+    }
+    setRange(6);
+    document.querySelectorAll('#lw-range button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if (btn.dataset.m) {
+          document.querySelectorAll('#lw-range button[data-m]').forEach(function(x){ x.classList.remove('on'); });
+          btn.classList.add('on'); setRange(+btn.dataset.m);
+        } else {
+          var on = btn.classList.toggle('on'); maS[btn.dataset.ma].applyOptions({visible: on});
+        }
+      });
+    });
+  }).catch(function(){ var sec = el.closest('section'); if (sec) sec.style.display = 'none'; });
+})();
+</script>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<section class="card" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div><p class="sub" style="font-weight: 600; letter-spacing: 0.5px">1 · DOANH NGHIỆP VÀ VỊ THẾ</p></div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Tập đoàn tài chính – bảo hiểm nhà nước lớn nhất: dẫn đầu bảo hiểm nhân thọ (Bảo Việt Nhân thọ), phi nhân thọ (Bảo hiểm Bảo Việt), cùng quản lý quỹ và chứng khoán. Bộ Tài chính sở hữu khoảng 65%.</p>
+<div>
+<div style="display: flex; height: 12px; border-radius: 6px; overflow: hidden">
+<div style="width: 72%; background: #111111"></div>
+<div style="width: 28%; background: #D71920"></div>
+</div>
+<div style="display: flex; gap: 16px; margin-top: 8px; font-size: 13px; color: #333333; flex-wrap: wrap">
+<span><b style="color: #111111">■</b> Nhân thọ 72%</span><span><b style="color: #A50F15">■</b> Phi nhân thọ 28%</span>
+<span class="src">Phí bảo hiểm gốc 9T2026 (24HMoney)</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6"><b>Vị thế:</b> Phí bảo hiểm gốc 9 tháng khoảng <b>33.500 tỷ (+2,4%)</b>: nhân thọ 23.700 tỷ (−2,1%), phi nhân thọ 9.400 tỷ (<b>+13,9%</b>). Tổng doanh thu hợp nhất 9 tháng <b>47.928 tỷ (+9,1%)</b>.</p>
+</section>
+
+<section class="card" style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">2 · KẾT QUẢ KINH DOANH</p>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<span class="tag g">Lãi 9 tháng +26%</span><span class="tag m">Lãi dựa vào đầu tư</span><span class="tag b">Phí nhân thọ giảm</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">Lũy kế 9 tháng 2026 lợi nhuận trước thuế <b>3.299 tỷ đồng (+24%)</b>, lợi nhuận công ty mẹ <b>2.656 tỷ (+26%)</b> so với cùng kỳ. Lãi quý 3 <b>824 tỷ (+9%)</b>, chậm lại so với quý 2 (+55%).</p>
+<p class="src" style="margin: 0">Biểu đồ thứ nhất là lợi nhuận trước thuế (doanh nghiệp bảo hiểm không có chỉ tiêu doanh thu thuần như công ty thường). Quý 3 hoạt động bảo hiểm thuần lỗ khoảng 2.540 tỷ, được bù bởi lãi hoạt động tài chính khoảng 3.515 tỷ (BCTC); quý 2 có hoàn nhập dự phòng lãi suất cam kết lớn (Elibook).</p>
+<div style="display: flex; gap: 24px; flex-wrap: wrap">
+<div style="flex: 1 1 220px">
+<p class="sub" style="margin-bottom: 8px; height: 32px">Lợi nhuận trước thuế theo quý (nghìn tỷ đồng)</p>
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 130px; border-bottom: 1px solid #D4D4D4">
+<div style="flex: 1; height: 55%; background: #E0E0E0; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 66%; background: #E0E0E0; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 65%; background: #E0E0E0; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 74%; background: #E0E0E0; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 70%; background: #BDBDBD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 78%; background: #8A8A8A; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 100%; background: #4D4D4D; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 79%; background: #111111; border-radius: 3px 3px 0 0"></div>
+</div>
+<div style="display: flex; gap: 6px; font-size: 11px; color: #555555; margin-top: 4px; text-align: center">
+<span style="flex: 1">0,7</span><span style="flex: 1">0,8</span><span style="flex: 1">0,8</span><span style="flex: 1">1,0</span><span style="flex: 1">0,9</span><span style="flex: 1">1,0</span><span style="flex: 1">1,3</span><span style="flex: 1; font-weight: 700; color: #111111">1,0</span>
+</div>
+</div>
+<div style="flex: 1 1 220px">
+<p class="sub" style="margin-bottom: 8px; height: 32px">Lợi nhuận công ty mẹ theo quý (tỷ đồng)</p>
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 130px; border-bottom: 1px solid #D4D4D4">
+<div style="flex: 1; height: 54%; background: #F6CBCD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 65%; background: #F6CBCD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 64%; background: #F6CBCD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 74%; background: #F6CBCD; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 71%; background: #EE9A9E; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 77%; background: #E5585E; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 100%; background: #D71920; border-radius: 3px 3px 0 0"></div>
+<div style="flex: 1; height: 80%; background: #A50F15; border-radius: 3px 3px 0 0"></div>
+</div>
+<div style="display: flex; gap: 6px; font-size: 11px; color: #555555; margin-top: 4px; text-align: center">
+<span style="flex: 1">561</span><span style="flex: 1">672</span><span style="flex: 1">664</span><span style="flex: 1">759</span><span style="flex: 1">729</span><span style="flex: 1">799</span><span style="flex: 1">1.032</span><span style="flex: 1; font-weight: 700; color: #111111">824</span>
+</div>
+</div>
+</div>
+<p class="src" style="margin: 0">Q4/2024 → Q3/2026 · BCTC hợp nhất, Q3/2026 chưa kiểm toán · Nguồn số liệu: SSI iBoard (BCTC hợp nhất)</p>
+</section>
+</div>
+
+<section class="card" style="border: 2px solid #111111; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px">
+<div>
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px; color: #D71920">3 · LUẬN ĐIỂM ĐẦU TƯ</p>
+</div>
+<p class="src" style="margin: 0">Tổng hợp từ báo cáo CTCK và báo chí công khai, 08 – 10/2026</p>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0">
+<li style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #EEEEEE">
+<span style="flex: 0 0 32px; height: 32px; border-radius: 16px; background: #D71920; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 16px; font-weight: 700">Lãi suất cao nuôi thu nhập đầu tư</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #222222">Danh mục đầu tư lớn chủ yếu là tiền gửi và trái phiếu; lãi suất huy động còn cao đến hết 2026 giúp thu nhập đầu tư tăng và có thể tiếp tục hoàn nhập dự phòng. Vietcap nâng giá mục tiêu lên 83.600 đồng, HSC nâng lên Mua với 77.200 đồng.</p>
+<p class="src" style="margin: 0"><a href="https://24hmoney.vn/news/vietcap-bat-den-xanh-bvh-gia-muc-tieu-83-600-dong-du-dia-tang-khoang-33-c1a2827028.html" target="_blank" rel="noopener">Vietcap</a> · <a href="https://elibook.vn/?p=123257" target="_blank" rel="noopener">HSC qua Elibook 20/09</a></p></div>
+</li>
+<li style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #EEEEEE">
+<span style="flex: 0 0 32px; height: 32px; border-radius: 16px; background: #D71920; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 16px; font-weight: 700">Phi nhân thọ tăng tốt</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #222222">Phí phi nhân thọ 9 tháng tăng gần 14%; Bảo hiểm Bảo Việt lãi sau thuế 9 tháng 245 tỷ, tăng 23%.</p>
+<p class="src" style="margin: 0"><a href="https://24hmoney.vn/posts/-c55a2853688.html" target="_blank" rel="noopener">24HMoney</a> · <a href="https://lsvn.vn/tap-doan-bao-viet-bvh-dat-gan-48-000-ti-dong-doanh-thu-9-thang-dau-nam-a181883.html" target="_blank" rel="noopener">LSVN</a></p></div>
+</li>
+<li style="display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid #EEEEEE">
+<span style="flex: 0 0 32px; height: 32px; border-radius: 16px; background: #D71920; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>
+<div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 16px; font-weight: 700">Kế hoạch thoái vốn nhà nước</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #222222">Câu chuyện thoái vốn nhà nước tại BVH được đánh giá là nghiêm túc hơn các lần trước, có thể tăng lượng cổ phiếu tự do và sự quan tâm của nhà đầu tư nước ngoài.</p>
+<p class="src" style="margin: 0"><a href="https://elibook.vn/?p=123257" target="_blank" rel="noopener">Elibook 20/09</a></p></div>
+</li>
+</ol>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 12px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px; color: #A50F15">4 · RỦI RO</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
+<div style="background: #FDF3F3; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 700">Lãi suất giảm năm 2027</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Nếu lãi suất giảm thực chất theo chỉ đạo, cả thu nhập đầu tư lẫn khoản hoàn nhập dự phòng đều thu hẹp; TCBS dự phóng lợi nhuận 2026 thấp hơn HSC, Vietcap khoảng 17–18%.</p>
+</div>
+<div style="background: #FDF3F3; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 700">Hoạt động bảo hiểm chưa có lãi</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Phần bảo hiểm thuần vẫn lỗ, lợi nhuận đến chủ yếu từ đầu tư; phí nhân thọ tiếp tục giảm do niềm tin kênh bán qua ngân hàng chưa hồi phục.</p>
+</div>
+<div style="background: #FDF3F3; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 700">Thoái vốn chưa chắc chắn</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Kế hoạch thoái vốn nhà nước đã nhiều lần được nhắc đến nhưng chưa có lộ trình cụ thể.</p>
+</div>
+</div>
+</section>
+
+<section class="card" data-block="dinh-gia-ctck" style="display: flex; flex-direction: column; gap: 16px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px; color: #D71920">5 · ĐỊNH GIÁ CỦA CÁC CTCK</p>
+<div style="display: flex; flex-wrap: wrap; gap: 28px"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">Giá ngày 01/12</span><span style="font-size: 20px; font-weight: 700; color: #111111">57.700 đ</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">Giá mục tiêu trung vị</span><span style="font-size: 20px; font-weight: 700; color: #D71920">80.400 đ</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">So với giá hiện tại</span><span style="font-size: 20px; font-weight: 700; color: #0B7A35">+39%</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">Thấp nhất – cao nhất</span><span style="font-size: 20px; font-weight: 700; color: #111111">77.200 – 83.600</span></div><div style="display: flex; flex-direction: column; gap: 2px; min-width: 120px"><span class="sub">Khuyến nghị Mua/Khả quan</span><span style="font-size: 20px; font-weight: 700; color: #111111">2/2 CTCK</span></div></div>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 560px">
+<thead><tr><th>CTCK</th><th>Ngày</th><th style="text-align: left">Khuyến nghị</th><th>Giá mục tiêu (đ)</th><th>So với giá 01/12</th></tr></thead>
+<tbody><tr><td>Vietcap</td><td>08–09/2026</td><td style="text-align: left">Mua</td><td>83.600</td><td class="g">+45%</td></tr><tr><td>HSC</td><td>09/2026</td><td style="text-align: left">Mua</td><td>77.200</td><td class="g">+34%</td></tr></tbody></table></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #333333">HSC dẫn lại qua Elibook (20/09/2026), Vietcap qua 24HMoney; cả hai phát hành sau kết quả quý 2, trước kết quả quý 3.</p>
+<p class="src" style="margin: 0">Giá mục tiêu do từng CTCK công bố tại ngày phát hành, thường cho 12 tháng tới; mỗi CTCK lấy báo cáo mới nhất từ 08/2026. Đây là đánh giá của CTCK, không phải khuyến nghị của itchoichung. <a href="https://24hmoney.vn/stock/bvh" target="_blank" rel="noopener">Danh sách báo cáo ↗</a></p>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px">
+<div>
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">6 · SO SÁNH VỚI NGÀNH BẢO HIỂM</p>
+<p class="src" style="margin: 4px 0 0">12 tháng gần nhất đến Q3/2026 · Định giá ngày 01/12/2026 · Xanh: tốt hơn trung bình PVI, BMI · đỏ: kém hơn</p>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; background: #F4F4F4; border-radius: 10px; padding: 10px 14px; max-width: 520px">
+<span class="tag" style="background: #555555; color: #FFFFFF; white-space: nowrap">Bối cảnh: Trung tính</span>
+<span style="font-size: 13px; line-height: 1.5; color: #333333">Lãi suất cao giúp thu nhập đầu tư và hoàn nhập dự phòng; phí bảo hiểm nhân thọ vẫn giảm, phi nhân thọ tăng tốt. <a href="vi-mo.html">Xem Vĩ mô →</a></span>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="tbl">
+<thead><tr><th>Mã</th><th>LNST tăng</th><th>ROE</th><th>P/E</th><th>P/B</th><th>Biên lãi ròng</th></tr></thead>
+<tbody>
+<tr style="background: #F7F7F7"><td style="font-weight: 700">BVH</td><td class="g">+27,4%</td><td class="g">13,3%</td><td class="b">12,7</td><td class="b">1,63</td><td class="b">8,4%</td></tr>
+<tr><td>PVI</td><td>—</td><td>15,0%</td><td>11,9</td><td>1,74</td><td>12,5%</td></tr>
+<tr><td>BMI</td><td>−20,9%</td><td>8,6%</td><td>7,7</td><td>0,65</td><td>4,5%</td></tr>
+<tr><td style="color: #555555">Trung bình PVI, BMI</td><td style="color: #555555">−20,9%</td><td style="color: #555555">11,8%</td><td style="color: #555555">9,8</td><td style="color: #555555">1,20</td><td style="color: #555555">8,5%</td></tr>
+</tbody>
+</table>
+</div>
+<div style="border: 1px solid #E5E5E5; background: #F7F7F7; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 15px; font-weight: 700; color: #D71920">Chu kỳ ngành bảo hiểm</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #222222"><b>Theo lãi suất:</b> doanh nghiệp bảo hiểm đầu tư phần lớn tài sản vào tiền gửi và trái phiếu, nên lãi suất cao làm thu nhập đầu tư tăng và có thể hoàn nhập dự phòng; lãi suất giảm thì ngược lại. <b>Theo thị trường:</b> nhân thọ phụ thuộc niềm tin khách hàng và kênh bán qua ngân hàng; phi nhân thọ đi theo kinh tế, xe cộ, công trình.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #222222"><b>Hiện tại:</b> lãi suất huy động bắt đầu giảm từ tháng 10/2026; phí nhân thọ 9 tháng giảm 2%, phi nhân thọ tăng 14%. <b>Cần theo dõi:</b> tốc độ giảm lãi suất 2027, tỷ lệ hủy hợp đồng nhân thọ và kế hoạch thoái vốn nhà nước tại BVH.</p>
+</div>
+<p class="src" style="margin: 0">LNST tăng: lợi nhuận cổ đông công ty mẹ 12 tháng đến Q3/2026 so với 12 tháng trước (BVH) hoặc EPS 12 tháng (BMI); PVI: EPS 2025 tính trước chia cổ tức cổ phiếu nên không tính · Biên lãi ròng = lợi nhuận / doanh thu thuần, trượt 12 tháng · P/E, P/B ngày 01/12/2026 · Nguồn: SSI iBoard</p>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 12px">
+<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">7 · MÃ CÙNG NGÀNH NỔI BẬT THEO CHỈ TIÊU</p>
+<p style="margin: 0; font-size: 14px; color: #333333">Mã cùng ngành nổi bật theo chỉ tiêu:</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #E5E5E5; border-radius: 10px; padding: 16px; color: #111111">
+<div><p style="margin: 0; font-size: 16px; font-weight: 700">PVI · Bảo hiểm PVI</p><p style="margin: 4px 0 0; font-size: 13px; color: #555555">ROE 15,0%, lãi 9 tháng 1.383 tỷ (+17%), dẫn đầu phi nhân thọ</p></div>
+<span style="color: #999999; font-size: 13px">Chưa có trang</span>
+</div>
+</div>
+<p class="src" style="margin: 0">Xếp theo điểm chỉ tiêu ngành và số CTCK có báo cáo tích cực trong 90 ngày.</p>
+</section>
+
+<footer style="padding: 14px 0 0; border-top: 1px solid #E5E5E5; font-size: 13px; line-height: 1.55; color: #888888">Thông tin tổng hợp từ báo cáo tài chính doanh nghiệp và báo cáo phân tích của các công ty chứng khoán, không phải khuyến nghị đầu tư.</footer>
+
+</div>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/giamoi.js" data-sym="BVH"></script>
+</body>
+</html>
