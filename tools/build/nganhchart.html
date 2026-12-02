@@ -1,0 +1,94 @@
+
+<section class="card" data-block="suc-manh-nganh" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
+<div><p class="sub" style="font-weight: 700; letter-spacing: 0.5px">SỨC MẠNH CÁC NGÀNH</p>
+<p id="sm-sum" style="margin: 4px 0 0; font-size: 15px"></p></div>
+<div id="sm-range" style="display: flex; gap: 4px"><button data-n="21">1T</button><button data-n="63" class="on">3T</button><button data-n="126">6T</button><button data-n="250">1N</button></div>
+</div>
+<div id="sm-bars" style="display: flex; flex-direction: column; gap: 7px"></div>
+<div style="border-top: 1px solid #EEEEEE; padding-top: 14px; display: flex; flex-direction: column; gap: 10px">
+<p class="sub" style="font-weight: 600">Diễn biến so với đầu kỳ (%) · bấm tên ngành để bật/tắt đường</p>
+<div id="sm-chips" style="display: flex; flex-wrap: wrap; gap: 6px"></div>
+<div id="sm-chart" style="position: relative; width: 100%; height: 340px"></div>
+</div>
+<p class="sub" style="font-size: 12px">% thay đổi chỉ số giá ngành theo chuẩn ICB (chưa gồm cổ tức). Bất động sản: chỉ số tự tính, chia đều cho VRE, NVL, KDH, DXG, PDR, NLG, DIG, không gồm VIC, VHM để không bị 2 mã lớn này chi phối; cập nhật cuối phiên <span id="sm-asof"></span> · Nguồn: fdata · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
+</section>
+<style>
+#sm-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 12px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
+#sm-range button.on{background:#111111;border-color:#111111;color:#FFFFFF}
+.sm-row{display:grid;grid-template-columns:minmax(120px,210px) 1fr 70px;align-items:center;gap:10px;font-size:14px}
+.sm-row a{color:#111111}
+.sm-chip{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;color:#999999;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sm-chip i{width:10px;height:10px;border-radius:5px;display:inline-block;background:#DDDDDD}
+.sm-chip.on{color:#111111;border-color:#BDBDBD}
+.sm-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;margin-left:6px}
+@media (max-width:560px){.sm-row{grid-template-columns:110px 1fr 58px;font-size:13px}}
+</style>
+<script src="assets/vendor/lightweight-charts-4.1.3.js"></script>
+<script>
+(function(){
+  var CFG = __CFG__;
+  var PAL = ['#111111','#D71920','#1F6FB2','#0B7A35','#E08A00','#7A3FB0','#00897B','#C2185B','#5D4037','#455A64','#9E9D24','#F06292','#4E342E','#26A69A','#8D6E63','#3949AB'];
+  var DEF = {'VNINDEX':1,'8355':1,'BDS':1,'1757':1,'8700':1};
+  var UP = '#0B7A35', DN = '#D71920';
+  function f1(x){ return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1).replace('.', ',') + '%'; }
+  fetch('assets/data/nganh.json').then(function(r){ return r.json(); }).then(function(d){
+    document.getElementById('sm-asof').textContent = d.asof;
+    var S = CFG.filter(function(c){ return d.series[c.code]; });
+    S.forEach(function(c, i){ c.color = PAL[i % PAL.length]; c.on = !!DEF[c.code]; c.data = d.series[c.code]; });
+    var chart = LightweightCharts.createChart(document.getElementById('sm-chart'), {
+      autoSize: true,
+      layout: {background: {color: '#FFFFFF'}, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"},
+      grid: {vertLines: {color: '#F2F2F2'}, horzLines: {color: '#F2F2F2'}},
+      rightPriceScale: {borderColor: '#E5E5E5'}, timeScale: {borderColor: '#E5E5E5'},
+      localization: {locale: 'vi-VN', priceFormatter: function(p){ return f1(p); }},
+      handleScroll: {vertTouchDrag: false}
+    });
+    S.forEach(function(c){
+      c.line = chart.addLineSeries({color: c.color, lineWidth: c.code === 'VNINDEX' ? 3 : 2, lineStyle: c.code === 'VNINDEX' ? 2 : 0, priceLineVisible: false, lastValueVisible: true, visible: c.on, title: ''});
+    });
+    var chips = document.getElementById('sm-chips');
+    S.forEach(function(c){
+      var b = document.createElement('button'); b.className = 'sm-chip' + (c.on ? ' on' : '');
+      b.innerHTML = '<i></i>' + c.name; var dot = b.querySelector('i'); if (c.on) dot.style.background = c.color;
+      b.onclick = function(){ c.on = !c.on; b.classList.toggle('on', c.on); dot.style.background = c.on ? c.color : '#DDDDDD'; c.line.applyOptions({visible: c.on}); };
+      chips.appendChild(b);
+    });
+    function pct(c, n){ var r = c.data; var k = Math.max(0, r.length - 1 - n); return (r[r.length - 1][1] / r[k][1] - 1) * 100; }
+    function render(n){
+      S.forEach(function(c){
+        var r = c.data, k = Math.max(0, r.length - 1 - n), b = r[k][1];
+        c.line.setData(r.slice(k).map(function(p){ return {time: p[0], value: (p[1] / b - 1) * 100}; }));
+        c.p = pct(c, n);
+      });
+      chart.timeScale().fitContent();
+      var vn = S.filter(function(c){ return c.code === 'VNINDEX'; })[0];
+      var rk = S.slice().sort(function(a, b){ return b.p - a.p; });
+      var mx = Math.max.apply(null, rk.map(function(c){ return Math.abs(c.p); })) || 1;
+      var up = rk.filter(function(c){ return c.code !== 'VNINDEX' && c.p > vn.p; }).length;
+      document.getElementById('sm-sum').innerHTML = 'VN-Index <b style="color:' + (vn.p >= 0 ? UP : DN) + '">' + f1(vn.p) + '</b> · <b>' + up + '/' + (S.length - 1) + '</b> ngành mạnh hơn thị trường';
+      document.getElementById('sm-bars').innerHTML = rk.map(function(c){
+        var w = Math.abs(c.p) / mx * 50, col = c.p >= 0 ? UP : DN, isV = c.code === 'VNINDEX';
+        var nm = c.page ? '<a href="' + c.page + '"><b>' + c.name + '</b> →</a>' : c.name;
+        return '<div class="sm-row"' + (isV ? ' style="font-weight:700"' : '') + '><span>' + nm + '</span>' +
+          '<span style="position:relative;height:14px;background:#F4F4F4;border-radius:3px"><span style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#BDBDBD"></span>' +
+          '<span style="position:absolute;left:' + (c.p >= 0 ? 50 : 50 - w) + '%;width:' + w + '%;top:2px;bottom:2px;background:' + (isV ? '#111111' : col) + ';border-radius:2px"></span></span>' +
+          '<span style="text-align:right;color:' + col + ';font-weight:700">' + f1(c.p) + '</span></div>';
+      }).join('');
+      // gắn % và nhãn Mạnh/Yếu lên các ô bối cảnh ngành
+      var sec = rk.filter(function(c){ return c.code !== 'VNINDEX'; });
+      document.querySelectorAll('.nganh-sm').forEach(function(el){
+        var i = -1; sec.forEach(function(c, j){ if (c.code === el.dataset.icb) i = j; });
+        if (i < 0) return; var c = sec[i];
+        var lbl = document.querySelector('#sm-range button.on').textContent;
+        var tag = i < 3 ? '<span class="sm-badge" style="background:#E8F5EC;color:#08602A">Mạnh · top ' + (i + 1) + '</span>' : (i >= sec.length - 3 ? '<span class="sm-badge" style="background:#FDECEC;color:#A50F15">Yếu</span>' : '');
+        el.innerHTML = 'Giá ngành ' + lbl + ': <b style="color:' + (c.p >= 0 ? UP : DN) + '">' + f1(c.p) + '</b> · ' + (c.p > vn.p ? 'mạnh hơn' : 'yếu hơn') + ' VN-Index' + tag;
+      });
+    }
+    render(63);
+    document.querySelectorAll('#sm-range button').forEach(function(b){
+      b.onclick = function(){ document.querySelectorAll('#sm-range button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); render(+b.dataset.n); };
+    });
+  }).catch(function(){});
+})();
+</script>

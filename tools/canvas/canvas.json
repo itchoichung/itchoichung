@@ -1,0 +1,310 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "ACB.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã ACB",
+      "w": 1280,
+      "x": 8265,
+      "y": 12200
+    },
+    "CTG.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã CTG",
+      "w": 1280,
+      "x": 4185,
+      "y": 12200
+    },
+    "FPT.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã FPT",
+      "w": 1280,
+      "x": 2825,
+      "y": 5600
+    },
+    "FRT.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã FRT",
+      "w": 1280,
+      "x": 4185,
+      "y": 5600
+    },
+    "GAS.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã GAS",
+      "w": 1280,
+      "x": 105,
+      "y": 8900
+    },
+    "HSG.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã HSG",
+      "w": 1280,
+      "x": 2825,
+      "y": 12200
+    },
+    "Home.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Trang chủ itchoichung",
+      "w": 1280,
+      "x": 105,
+      "y": 3320
+    },
+    "KBC.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã KBC",
+      "w": 1280,
+      "x": 1465,
+      "y": 8900
+    },
+    "KDH.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã KDH",
+      "w": 1280,
+      "x": 105,
+      "y": 5600
+    },
+    "Logo.dc.html": {
+      "h": 820,
+      "w": 1200,
+      "x": 9625,
+      "y": 0
+    },
+    "MBB.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã MBB",
+      "w": 1280,
+      "x": 6905,
+      "y": 12200
+    },
+    "MWG.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã MWG",
+      "w": 1280,
+      "x": 1465,
+      "y": 5600
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 2900,
+      "title": "Hồ sơ mã HPG",
+      "w": 1175,
+      "x": 5545,
+      "y": 5600
+    },
+    "NganhBatDongSan.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "is_interactive": true,
+      "title": "Ngành Bất động sản",
+      "w": 1280,
+      "x": 2825,
+      "y": 3320
+    },
+    "NganhNganHang.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "is_interactive": true,
+      "title": "Ngành Ngân hàng",
+      "w": 1280,
+      "x": 1465,
+      "y": 3320
+    },
+    "TCB.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã TCB",
+      "w": 1280,
+      "x": 5545,
+      "y": 12200
+    },
+    "VCB.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã VCB",
+      "w": 1280,
+      "x": 6800,
+      "y": 5600
+    },
+    "VHM.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã VHM",
+      "w": 1280,
+      "x": 105,
+      "y": 12200
+    },
+    "VIC.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã VIC",
+      "w": 1280,
+      "x": 1465,
+      "y": 12200
+    },
+    "VJC.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã VJC",
+      "w": 1280,
+      "x": 4185,
+      "y": 8900
+    },
+    "VNM.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã VNM",
+      "w": 1280,
+      "x": 2825,
+      "y": 8900
+    },
+    "ViMo-TT50.dc.html": {
+      "h": 1400,
+      "w": 1080,
+      "x": 10905,
+      "y": 0
+    },
+    "ViMo.dc.html": {
+      "expand": "fill",
+      "h": 3200,
+      "is_interactive": true,
+      "title": "Vĩ mô và chính sách nóng",
+      "w": 1280,
+      "x": 2817,
+      "y": 0
+    },
+    "Nganh.dc.html": {
+      "expand": "fill",
+      "h": 2900,
+      "is_interactive": true,
+      "title": "Các ngành",
+      "w": 1280,
+      "x": 8265,
+      "y": 3320
+    },
+    "SSI.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã SSI",
+      "w": 1280,
+      "x": 105,
+      "y": 15600
+    },
+    "TCX.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã TCX",
+      "w": 1280,
+      "x": 1465,
+      "y": 15600
+    },
+    "VPX.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã VPX",
+      "w": 1280,
+      "x": 2825,
+      "y": 15600
+    },
+    "VCI.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã VCI",
+      "w": 1280,
+      "x": 4185,
+      "y": 15600
+    },
+    "VND.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã VND",
+      "w": 1280,
+      "x": 5545,
+      "y": 15600
+    },
+    "MBS.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã MBS",
+      "w": 1280,
+      "x": 6905,
+      "y": 15600
+    },
+    "BSI.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "title": "Hồ sơ mã BSI",
+      "w": 1280,
+      "x": 8265,
+      "y": 15600
+    },
+    "NganhChungKhoan.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "is_interactive": true,
+      "title": "Ngành Chứng khoán",
+      "w": 1280,
+      "x": 9625,
+      "y": 3320
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-01T01:30:00+07:00",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "file": "Home.dc.html",
+    "view": "focused"
+  },
+  "notes": {},
+  "order": [
+    "Main.dc.html",
+    "VCB.dc.html",
+    "ViMo.dc.html",
+    "Home.dc.html",
+    "Nganh.dc.html",
+    "NganhNganHang.dc.html",
+    "NganhBatDongSan.dc.html",
+    "NganhChungKhoan.dc.html",
+    "KDH.dc.html",
+    "MWG.dc.html",
+    "FPT.dc.html",
+    "FRT.dc.html",
+    "GAS.dc.html",
+    "KBC.dc.html",
+    "VNM.dc.html",
+    "VJC.dc.html",
+    "VHM.dc.html",
+    "VIC.dc.html",
+    "HSG.dc.html",
+    "CTG.dc.html",
+    "TCB.dc.html",
+    "MBB.dc.html",
+    "ACB.dc.html",
+    "Logo.dc.html",
+    "ViMo-TT50.dc.html",
+    "SSI.dc.html",
+    "TCX.dc.html",
+    "VPX.dc.html",
+    "VCI.dc.html",
+    "VND.dc.html",
+    "MBS.dc.html",
+    "BSI.dc.html"
+  ],
+  "pages": [],
+  "title": "itchoichung"
+}
