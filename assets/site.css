@@ -12,3 +12,5 @@ input[type=text]{min-width:0}
   section[style*="padding: 36px"]{padding:24px 20px !important}
   .row .lb{flex-basis:100% !important}
 }
+
+label:focus-within{outline:3px solid #D71920;outline-offset:2px}

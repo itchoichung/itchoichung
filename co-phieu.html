@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân tích cổ phiếu | itchoichung</title>
+<meta name="description" content="Phân tích cổ phiếu gọn, khách quan, tổng hợp từ báo cáo của các công ty chứng khoán. Không phải khuyến nghị đầu tư.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0; background-color: #F4F4F4; }
+a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:underline}
+.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;padding:20px}
+.sub{margin:0;font-size:13px;color:#555555}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.pos{background:#E8F5EC;color:#08602A}.mid{background:#F4F4F4;color:#333333}.neg{background:#FDECEC;color:#A50F15}
+.nav a{color:#333333;font-weight:500;font-size:15px;padding:10px 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid #E5E5E5;background:#FFFFFF;font-size:14px;font-weight:600;color:#111111}
+.chip.soon{color:#666666;font-weight:500;border-style:dashed}
+</style>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #111111; box-sizing: border-box">
+
+<div style="background: #FFFFFF; border-bottom: 3px solid #D71920">
+<div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><svg viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="itchoichung" style="display: block; flex: 0 0 auto"><rect width="120" height="120" rx="26" fill="#111111"/><g transform="translate(2.5 0)"><rect x="28" y="52" width="17" height="42" fill="#FFFFFF"/><polygon points="36.5,21 50,42 23,42" fill="#D71920"/><path d="M66.5 28 V76 a9.5 9.5 0 0 0 9.5 9.5 H92" fill="none" stroke="#FFFFFF" stroke-width="17"/><rect x="52" y="49" width="38" height="14" fill="#FFFFFF"/></g></svg><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px"><span style="color: #D71920">it</span><span style="color: #111111">choichung</span></span></a>
+<nav class="nav" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<a href="index.html">Trang chủ</a><a href="co-phieu.html" style="color: #D71920; font-weight: 700" aria-current="page">Cổ phiếu</a><a href="nganh.html">Ngành</a><a href="vi-mo.html">Vĩ mô</a><a href="san-pham.html">Sản phẩm</a>
+</nav>
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid #D4D4D4; border-radius: 10px; padding: 0 12px; height: 44px; background: #F7F7F7">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm mã cổ phiếu</span>
+<input type="text" placeholder="Tìm mã, ví dụ HPG" style="border: 0; background: transparent; font: inherit; font-size: 15px; outline: none; width: 180px">
+</label>
+</div>
+</div>
+
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 24px">
+
+<section style="background: #111111; border-top: 6px solid #D71920; color: #FFFFFF; border-radius: 16px; padding: 36px 36px 32px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: #FF3B3F">ĐẦU TƯ CHỨNG KHOÁN · KHÁCH QUAN · MIỄN PHÍ</span>
+<h1 style="margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2">Phân tích cổ phiếu gọn, khách quan,<br>tổng hợp từ các công ty chứng khoán</h1>
+<p style="margin: 0; font-size: 16px; color: #EEEEEE; max-width: 720px; line-height: 1.6">Mỗi mã một trang: tối đa 5 luận điểm đầu tư, 3 rủi ro, so sánh với ngành bằng đúng chỉ tiêu của ngành. Cập nhật hằng tháng.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 4px"><a href="#ma" style="background: #D71920; color: #FFFFFF; font-weight: 700; padding: 12px 20px; border-radius: 10px; text-decoration: none">Xem các mã cổ phiếu</a><a href="vi-mo.html" style="color: rgb(255, 255, 255); font-weight: 600; padding: 12px 8px; text-decoration: underline">Tình hình vĩ mô</a><span style="font-size: 13px; color: rgb(169, 195, 220)"><br></span></div>
+</section>
+
+<a href="vi-mo.html" style="background: #A50F15; color: #FFFFFF; border-radius: 12px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #FECACA">RỦI RO VĨ MÔ THÁNG 12</span>
+<span style="font-size: 18px; font-weight: 700">Fed có khả năng tăng lãi suất · Mỹ đề xuất thuế tới 35% · Thanh khoản ngân hàng căng</span>
+</span>
+<span style="font-weight: 700">Xem trang Vĩ mô →</span>
+</a>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 22px">Bối cảnh các ngành</h2>
+<a href="nganh.html" style="font-size: 14px; font-weight: 700">Xem tất cả ngành và sức mạnh ngành →</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px">
+<a href="nganh-ngan-hang.html" class="card" style="display: flex; flex-direction: column; gap: 8px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 17px">Ngân hàng</b><span class="tag mid">Trung tính</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lợi nhuận tăng hai chữ số, định giá thấp; chi phí vốn cao, NIM dự báo thu hẹp.</span>
+<span class="sub">10 mã · VCB, CTG, BID, TCB, MBB, ACB, VPB, HDB, VIB, STB</span>
+</a>
+<a href="nganh.html" class="card" style="display: flex; flex-direction: column; gap: 8px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 17px">Thép, vật liệu</b><span class="tag pos">Thuận lợi</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Đầu tư công kéo nhu cầu, thuế chống bán phá giá bảo vệ HRC nội địa.</span>
+<span class="sub">2 mã · HPG, HSG</span>
+</a>
+<a href="nganh-chung-khoan.html" class="card" style="display: flex; flex-direction: column; gap: 8px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 17px">Chứng khoán</b><span class="tag mid">Trung tính</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lợi nhuận quý 3 giảm mạnh theo thanh khoản; định giá thấp, nâng hạng FTSE và giảm lãi suất là lực đỡ.</span>
+<span class="sub">7 mã · SSI, TCX, VPX, VCI, VND, MBS, BSI</span>
+</a>
+<a href="nganh-bat-dong-san.html" class="card" style="display: flex; flex-direction: column; gap: 8px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 17px">Bất động sản</b><span class="tag mid">Trung tính</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Hưởng lợi khi lãi suất giảm; chịu áp lực từ Fed và kiểm soát tín dụng.</span>
+<span class="sub">Bảng 9 mã · trang mã VHM, VIC, KDH, VRE, NVL, DXG, NLG, PDR, DIG</span>
+</a>
+</div>
+<p class="src" style="margin: 0; font-size: 13px; color: #555555">Các ngành khác: Bán lẻ (MWG, FRT) · Công nghệ (FPT) · Dầu khí (GAS) · Điện (POW) · Bảo hiểm (BVH) · Cảng biển (GMD) · Phân bón, hóa chất (DPM, DGC) · Cao su (GVR) · Chăn nuôi (DBC) · Thủy sản (VHC) · BĐS khu công nghiệp (KBC) · Thực phẩm (VNM) · Hàng không (VJC) · <a href="nganh.html">Xem tất cả ngành →</a></p>
+</section>
+
+<section id="ma" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 22px">Trang mã mới cập nhật</h2>
+<span class="sub">Bấm để xem 5 luận điểm, 3 rủi ro, so sánh ngành</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px">
+<a href="vre.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VRE</b> <span class="sub" style="display: inline">Vincom Retail · Bất động sản</span></span><b>24.000 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag mid">Lãi một lần</span><span class="tag mid">Cho thuê ổn định</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi từ cho thuê trung tâm thương mại và cổ tức; lãi ròng có phần từ thu nhập ngoài.</span>
+</a>
+<a href="nvl.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">NVL</b> <span class="sub" style="display: inline">Novaland · Bất động sản</span></span><b>10.000 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag neg">Nợ rất cao</span><span class="tag neg">Lãi một lần</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Nợ khoảng 72.400 tỷ, tiến độ gỡ pháp lý dự án quyết định; P/B 0,55.</span>
+</a>
+<a href="dxg.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">DXG</b> <span class="sub" style="display: inline">Đất Xanh · Bất động sản</span></span><b>10.300 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag mid">Lãi mỏng</span><span class="tag neg">P/E cao</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi còn mỏng nên P/E 112 chưa phản ánh đúng; môi giới phục hồi theo thị trường.</span>
+</a>
+<a href="nlg.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">NLG</b> <span class="sub" style="display: inline">Nam Long · Bất động sản</span></span><b>21.550 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag mid">Quý 3 trũng</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Bàn giao dồn vào các quý sau, lãi quý 3 thấp; P/B 0,84.</span>
+</a>
+<a href="pdr.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">PDR</b> <span class="sub" style="display: inline">Phát Đạt · Bất động sản</span></span><b>10.900 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag neg">Lãi từ thoái vốn</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi chủ yếu từ chuyển nhượng, doanh thu bán dự án còn yếu; P/B 0,86.</span>
+</a>
+<a href="dig.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">DIG</b> <span class="sub" style="display: inline">DIC Corp · Bất động sản</span></span><b>9.450 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag neg">Quý 3 giảm 60%</span><span class="tag mid">Chưa có báo cáo CTCK</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi quý 3 giảm mạnh so với cùng kỳ; chưa có giá mục tiêu mới từ CTCK.</span>
+</a>
+<a href="bid.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">BID</b> <span class="sub" style="display: inline">BIDV · Ngân hàng</span></span><b>30.200 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Lãi quý 3 +40%</span><span class="tag mid">Giảm trích lập</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Tổng tài sản lớn nhất hệ thống; bao phủ nợ xấu giảm còn 73%; P/B 1,19.</span>
+</a>
+<a href="vpb.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VPB</b> <span class="sub" style="display: inline">VPBank · Ngân hàng</span></span><b>20.700 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Lãi 9 tháng +45%</span><span class="tag neg">Nợ xấu 3,1%</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi trước thuế 9 tháng gần 30.000 tỷ, bằng cả năm 2025; P/B 1,11.</span>
+</a>
+<a href="hdb.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">HDB</b> <span class="sub" style="display: inline">HDBank · Ngân hàng</span></span><b>21.350 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Lãi 9 tháng +24%</span><span class="tag neg">Nợ xấu tăng 85%</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">ROE khoảng 22%, nhưng quý 4 phải lãi gấp đôi để đạt kế hoạch; P/B 1,55.</span>
+</a>
+<a href="vib.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VIB</b> <span class="sub" style="display: inline">VIB · Ngân hàng</span></span><b>13.300 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Thu phí gấp 3</span><span class="tag neg">Nợ xấu tăng</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi quý 3 +18% nhờ thu hồi nợ đã xử lý; P/B 1,0 thấp nhất nhóm.</span>
+</a>
+<a href="stb.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">STB</b> <span class="sub" style="display: inline">Sacombank · Ngân hàng</span></span><b>71.400 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag neg">Lãi 9 tháng −51%</span><span class="tag mid">Chờ xử lý 32,5% cổ phần</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi trước dự phòng +59% nhưng trích lập rất lớn; P/B 2,1 cao nhất nhóm.</span>
+</a>
+<a href="pow.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">POW</b> <span class="sub" style="display: inline">PV Power · Điện</span></span><b>13.250 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Lãi gấp 3 lần</span><span class="tag mid">Giá LNG cao</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Nhơn Trạch 3 và 4 nâng công suất 38%, lãi 9 tháng gấp 3,5 lần; P/E 5,6.</span>
+</a>
+<a href="gmd.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">GMD</b> <span class="sub" style="display: inline">Gemadept · Cảng biển</span></span><b>48.600 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Lãi 9 tháng +81%</span><span class="tag mid">Có lãi một lần</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Cảng phía Nam +16,6% sản lượng; quý 3 biên lãi giảm khi hợp nhất vận tải biển.</span>
+</a>
+<a href="bvh.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">BVH</b> <span class="sub" style="display: inline">Bảo Việt · Bảo hiểm</span></span><b>57.700 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Lãi 9 tháng +26%</span><span class="tag mid">Lãi dựa vào đầu tư</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Phi nhân thọ +14%, nhân thọ giảm; lãi suất cao nuôi thu nhập đầu tư; P/B 1,63.</span>
+</a>
+<a href="gvr.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">GVR</b> <span class="sub" style="display: inline">Cao su Việt Nam · Cao su</span></span><b>29.100 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Lãi 9 tháng +71%</span><span class="tag mid">Thu nhập ngoài mủ lớn</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Giá cao su neo cao, thêm tiền đền bù đất khu công nghiệp; P/E 13,8.</span>
+</a>
+<a href="dpm.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">DPM</b> <span class="sub" style="display: inline">Đạm Phú Mỹ · Phân bón</span></span><b>17.750 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Vượt kế hoạch năm</span><span class="tag neg">Quý 3 lãi giảm 83%</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Giá khí tăng nhanh hơn giá urê làm biên lãi quý 3 xuống đáy; P/B 1,07.</span>
+</a>
+<a href="dgc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">DGC</b> <span class="sub" style="display: inline">Hóa chất Đức Giang · Hóa chất</span></span><b>31.000 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag neg">Lãi giảm 47%</span><span class="tag neg">Rủi ro pháp lý</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Khai trường quặng tạm dừng do điều tra; tiền mặt lớn, P/B 0,90.</span>
+</a>
+<a href="vhc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VHC</b> <span class="sub" style="display: inline">Vĩnh Hoàn · Thủy sản</span></span><b>48.200 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag neg">Lãi quý 3 giảm 51%</span><span class="tag pos">Thị phần Mỹ tăng</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Giá cá nguyên liệu tăng ép biên lãi, mới đạt 60% kế hoạch; P/B 1,05.</span>
+</a>
+<a href="dbc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">DBC</b> <span class="sub" style="display: inline">Dabaco · Chăn nuôi</span></span><b>16.500 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag neg">Lãi giảm 36%</span><span class="tag mid">Phụ thuộc giá heo</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Giá heo hơi giảm về sát hòa vốn, ngô và đậu tương đắt lên; P/B 0,82.</span>
+</a>
+<a href="mbb.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">MBB</b> <span class="sub" style="display: inline">MB Bank · Ngân hàng</span></span><b>18.300 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag neg">Nợ xấu tăng</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Tín dụng +18,8%, NIM cao nhất nhóm, lãi quý 3 +44%; P/B 1,19.</span>
+</a>
+<a href="acb.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">ACB</b> <span class="sub" style="display: inline">Á Châu · Ngân hàng</span></span><b>19.600 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag mid">Tăng chậm</span><span class="tag mid">Dự phòng tăng</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">NIM phục hồi lên 3,08%, nhưng dự phòng 9 tháng gần gấp đôi; P/B 1,09.</span>
+</a>
+<a href="vhm.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VHM</b> <span class="sub" style="display: inline">Vinhomes · Bất động sản</span></span><b>58.200 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag pos">Vượt kế hoạch năm</span><span class="tag mid">Phụ thuộc bán buôn</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Hợp đồng chưa ghi nhận 185,6 nghìn tỷ, đủ doanh thu cho 2027; P/E 4,8.</span>
+</a>
+<a href="vic.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VIC</b> <span class="sub" style="display: inline">Vingroup · Đa ngành</span></span><b>230.000 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag neg">Định giá rất cao</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi 9 tháng gấp gần 6 lần nhờ Vinhomes, VinFast còn lỗ lớn; P/E 41.</span>
+</a>
+<a href="ctg.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">CTG</b> <span class="sub" style="display: inline">VietinBank · Ngân hàng</span></span><b>29.950 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag mid">Trích lập cao</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">NIM cao nhất khoảng 10 quý, bao phủ nợ xấu lên 160%; P/B 1,15.</span>
+</a>
+<a href="tcb.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">TCB</b> <span class="sub" style="display: inline">Techcombank · Ngân hàng</span></span><b>20.350 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng đều</span><span class="tag mid">CASA giảm</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Thu phí dịch vụ +45%, đạt 77% kế hoạch sau 9 tháng; P/B 1,20.</span>
+</a>
+<a href="hsg.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">HSG</b> <span class="sub" style="display: inline">Hoa Sen · Thép, tôn mạ</span></span><b>10.050 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Vượt kế hoạch niên độ</span><span class="tag neg">Quý cuối giảm mạnh</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Hoa Sen Home là động lực mới, nhưng nợ vay và lãi vay tăng; P/B 0,70.</span>
+</a>
+<a href="gas.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">GAS</b> <span class="sub" style="display: inline">PV GAS · Dầu khí</span></span><b>71.600 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag pos">Vượt kế hoạch</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Sản lượng khí cho điện +24%, giá bán neo giá dầu cao; P/E 11,7.</span>
+</a>
+<a href="vnm.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VNM</b> <span class="sub" style="display: inline">Vinamilk · Thực phẩm</span></span><b>54.000 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng đều</span><span class="tag mid">Quý 3 chậm lại</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Nội địa tăng trở lại nhờ hàng cao cấp, cổ tức cao; P/E 9,9.</span>
+</a>
+<a href="kbc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">KBC</b> <span class="sub" style="display: inline">Kinh Bắc · BĐS khu công nghiệp</span></span><b>26.150 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Quý 3 bật tăng</span><span class="tag neg">Mới đạt 38% kế hoạch</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Bàn giao 55 ha trong quý 3, còn 170 ha chờ giao; P/B 0,95.</span>
+</a>
+<a href="vjc.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VJC</b> <span class="sub" style="display: inline">Vietjet · Hàng không</span></span><b>135.000 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Doanh thu +41%</span><span class="tag neg">Lãi tăng chậm</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Dẫn đầu đường bay quốc tế nhưng đòn bẩy cao; P/E 47.</span>
+</a>
+<a href="mwg.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">MWG</b> <span class="sub" style="display: inline">Thế Giới Di Động · Bán lẻ</span></span><b>69.700 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag pos">Đạt 99% kế hoạch lãi</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Điện Máy Xanh hưởng chu kỳ thay máy, Bách Hóa Xanh mở 1.759 cửa hàng; P/E 9,2.</span>
+</a>
+<a href="frt.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">FRT</b> <span class="sub" style="display: inline">FPT Retail · Bán lẻ</span></span><b>148.000 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag pos">Vượt kế hoạch LNTT</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Long Châu lãi gấp đôi, FPT Shop lãi 5 quý liên tiếp; P/E 19,5.</span>
+</a>
+<a href="fpt.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">FPT</b> <span class="sub" style="display: inline">FPT · Công nghệ</span></span><b>46.300 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng đều</span><span class="tag mid">Đổi cách hợp nhất</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Lãi công ty mẹ +13%, CNTT trong nước và AI tăng nhanh; P/E 8,5.</span>
+</a>
+<a href="kdh.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">KDH</b> <span class="sub" style="display: inline">Khang Điền · Bất động sản</span></span><b>14.000 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag neg">Lãi nhờ khoản một lần</span><span class="tag neg">Doanh thu ở đáy</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Gladia Heights bán 90%, doanh thu dự báo bật lại 2027; P/B 0,93.</span>
+</a>
+<a href="hpg.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">HPG</b> <span class="sub" style="display: inline">Hòa Phát · Thép</span></span><b>20.050 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag pos">Tăng tốc</span><span class="tag pos">Vượt kế hoạch</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">Dung Quất 2 chạy hết công suất, sản lượng HRC lập kỷ lục; P/E 6,2.</span>
+</a>
+<a href="vcb.html" class="card" style="display: flex; flex-direction: column; gap: 10px; color: #111111">
+<span style="display: flex; justify-content: space-between; align-items: baseline"><span><b style="font-size: 20px">VCB</b> <span class="sub" style="display: inline">Vietcombank · Ngân hàng</span></span><b>49.700 đ</b></span>
+<span style="display: flex; gap: 6px; flex-wrap: wrap"><span class="tag pos">Tăng mạnh</span><span class="tag neg">Quý 3 đi ngang</span><span class="tag pos">Vượt tiến độ</span></span>
+<span style="font-size: 14px; color: #333333; line-height: 1.5">NIM tăng ba quý liên tiếp; dự phòng trái phiếu gần xong; P/E 10,0.</span>
+</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="sub" style="font-weight: 600">Danh mục 20 mã đợt ra mắt</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a class="chip" href="vcb.html">VCB</a><a class="chip" href="hpg.html">HPG</a>
+<a class="chip" href="ctg.html">CTG</a><a class="chip" href="tcb.html">TCB</a><a class="chip" href="mbb.html">MBB</a><a class="chip" href="acb.html">ACB</a>
+<span class="chip soon">SSI</span><span class="chip soon">VND</span><span class="chip soon">VCI</span>
+<a class="chip" href="vhm.html">VHM</a><a class="chip" href="vic.html">VIC</a><a class="chip" href="kdh.html">KDH</a>
+<a class="chip" href="hsg.html">HSG</a><a class="chip" href="mwg.html">MWG</a><a class="chip" href="frt.html">FRT</a><a class="chip" href="fpt.html">FPT</a>
+<a class="chip" href="gas.html">GAS</a><a class="chip" href="kbc.html">KBC</a><a class="chip" href="vnm.html">VNM</a><a class="chip" href="vjc.html">VJC</a>
+</div>
+<span class="sub">Viền nét đứt: đang chuẩn bị</span>
+</div>
+</section>
+
+<section id="gioithieu" class="card" style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 20px">Về itchoichung</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333333">Website tổng hợp báo cáo phân tích của các công ty chứng khoán và số liệu tài chính doanh nghiệp, trình bày ngắn gọn cho nhà đầu tư cá nhân. Không thu phí, không khuyến nghị mua bán. Chỉ theo dõi cổ phiếu có quy mô và thanh khoản đủ lớn, không làm cổ phiếu penny.</p>
+</section>
+
+<footer style="padding: 14px 0 0; border-top: 1px solid #E5E5E5; font-size: 13px; line-height: 1.55; color: #888888">Thông tin tổng hợp từ báo cáo tài chính doanh nghiệp, báo cáo phân tích của các công ty chứng khoán và báo chí; không phải khuyến nghị đầu tư. Số liệu: WiData.</footer>
+</div>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/giamoi.js" data-sym=""></script>
+</body>
+</html>
