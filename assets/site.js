@@ -10,7 +10,7 @@
       if (PAGES[code]) { location.href = PAGES[code]; return; }
       inp.value = "";
       inp.placeholder = code + " chưa có trang";
-      setTimeout(function () { location.href = "index.html#ma"; }, 900);
+      setTimeout(function () { location.href = "co-phieu.html#ma"; }, 900);
     });
   });
 })();
