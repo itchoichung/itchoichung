@@ -24,6 +24,13 @@
     history.replaceState(null, '', location.pathname + location.search);
   }
 
+  var LOI = '';
+  if (/error_description=/.test(location.hash)) {
+    var e = {}; location.hash.slice(1).split('&').forEach(function (kv) { var a = kv.split('='); e[a[0]] = decodeURIComponent((a[1] || '').replace(/\+/g, ' ')); });
+    LOI = /expired|invalid|not found/i.test(e.error_description) ? 'Link đăng nhập đã hết hạn hoặc đã được dùng. Hãy gửi link mới và bấm vào email MỚI NHẤT.' : e.error_description;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
   // 2) Lấy phiên còn hạn (tự làm mới)
   function phien() {
     var p = doc(); if (!p) return Promise.resolve(null);
@@ -89,6 +96,7 @@
     var ve = (new URLSearchParams(location.search).get('ve') || 'index.html').replace(/[^\w.\-]/g, '');
     if (tt) { box.innerHTML = '<p class="dn-ok">Bạn đã đăng nhập bằng <b>' + tt.u.email + '</b>' + (tt.role === 'cho_duyet' ? ' · tài khoản đang chờ duyệt' : '') + '.</p><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>'; return; }
     var f = box.querySelector('form'), msg = box.querySelector('.dn-msg');
+    if (LOI) { msg.style.color = '#A50F15'; msg.textContent = LOI; }
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var email = f.email.value.trim(); if (!email) return;
       f.querySelector('button').disabled = true; msg.textContent = 'Đang gửi…';
@@ -129,6 +137,7 @@
   }
 
   phien().then(thongTin).then(function (tt) {
+    if (LOI && !tt && !document.getElementById('dang-nhap')) { location.href = 'dang-nhap.html#error_description=' + encodeURIComponent(LOI); return; }
     gan_menu(tt); moKhoa(tt); trangDangNhap(tt); trangTinHieu(tt);
   });
 })();
