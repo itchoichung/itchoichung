@@ -25,3 +25,7 @@ label:focus-within{outline:3px solid #D71920;outline-offset:2px}
 .khoa-msg b{font-size:18px;color:#111111}
 .khoa-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;background:#D71920;color:#FFFFFF!important;font-weight:700}
 .khoa-btn:hover{background:#A50F15;text-decoration:none}
+.dn-tab{display:flex;gap:4px;border-bottom:1px solid #E5E5E5}
+.dn-tab button{border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:#555555;padding:10px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.dn-tab button[aria-selected="true"]{color:#111111;border-bottom-color:#D71920}
+.dn form{display:flex;flex-direction:column;gap:10px}

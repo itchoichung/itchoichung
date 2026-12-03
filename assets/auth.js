@@ -18,8 +18,10 @@
   }
 
   // 1) Nhận phiên từ đường link email (…#access_token=…&refresh_token=…)
+  var LOAI_LINK = '';
   if (/access_token=/.test(location.hash)) {
     var q = {}; location.hash.slice(1).split('&').forEach(function (kv) { var a = kv.split('='); q[a[0]] = decodeURIComponent(a[1] || ''); });
+    LOAI_LINK = q.type || '';
     luu({ access_token: q.access_token, refresh_token: q.refresh_token, het_han: Date.now() / 1000 + (+q.expires_in || 3600) });
     history.replaceState(null, '', location.pathname + location.search);
   }
@@ -90,20 +92,73 @@
     }).catch(function () { thongBao('<b>Không tải được nội dung</b><span>Thử tải lại trang.</span>'); chayGiaMoi(); });
   }
 
-  // 5) Trang đăng nhập
+  // 5) Trang đăng nhập: email + mật khẩu; chỉ email đã được duyệt mới tạo được tài khoản
   function trangDangNhap(tt) {
     var box = document.getElementById('dang-nhap'); if (!box) return;
     var ve = (new URLSearchParams(location.search).get('ve') || 'index.html').replace(/[^\w.\-]/g, '');
-    if (tt) { box.innerHTML = '<p class="dn-ok">Bạn đã đăng nhập bằng <b>' + tt.u.email + '</b>' + (tt.role === 'cho_duyet' ? ' · tài khoản đang chờ duyệt' : '') + '.</p><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>'; return; }
-    var f = box.querySelector('form'), msg = box.querySelector('.dn-msg');
-    if (LOI) { msg.style.color = '#A50F15'; msg.textContent = LOI; }
-    f.addEventListener('submit', function (e) {
-      e.preventDefault(); var email = f.email.value.trim(); if (!email) return;
-      f.querySelector('button').disabled = true; msg.textContent = 'Đang gửi…';
-      api('/auth/v1/otp?redirect_to=' + encodeURIComponent(BASE + ve), { method: 'POST', body: JSON.stringify({ email: email, create_user: true }) })
-        .then(function () { msg.innerHTML = 'Đã gửi đường link đăng nhập tới <b>' + email + '</b>. Mở email và bấm vào link (kiểm tra cả mục Spam).'; })
-        .catch(function (err) { f.querySelector('button').disabled = false; msg.textContent = 'Chưa gửi được: ' + ((err && (err.msg || err.message || err.error_description)) || 'lỗi kết nối') + '. Thử lại sau ít phút.'; });
-    });
+    var ZALO = '<a href="https://zalo.me/0775591708">Zalo 0775 591 708</a>';
+    var dau = '<p class="eyebrow">KHU THÀNH VIÊN</p>';
+    function o(id, nhan, type, ac) { return '<label for="' + id + '" style="font-size:14px;font-weight:600">' + nhan + '</label><input id="' + id + '" name="' + id + '" type="' + type + '" required autocomplete="' + ac + '"' + (type === 'password' ? ' minlength="8"' : '') + '>'; }
+    function nut(t) { return '<button type="submit" class="btn btn-red">' + t + '</button>'; }
+    function tab(cur) {
+      var t = [['dn', 'Đăng nhập'], ['tk', 'Tạo tài khoản'], ['qm', 'Quên mật khẩu']];
+      return '<div class="dn-tab" role="tablist">' + t.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (x[0] === cur) + '" data-tab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    }
+    function ve_lai(cur, thongbao, mau) {
+      var h = dau;
+      if (cur === 'mk') {
+        h += '<h1 style="margin:0;font-size:28px;font-weight:800">Đặt mật khẩu mới</h1><form>' + o('mk', 'Mật khẩu mới (ít nhất 8 ký tự)', 'password', 'new-password') + o('mk2', 'Nhập lại mật khẩu', 'password', 'new-password') + nut('Lưu mật khẩu') + '</form>';
+      } else {
+        h += tab(cur);
+        if (cur === 'dn') h += '<form>' + o('email', 'Email', 'email', 'email') + o('mk', 'Mật khẩu', 'password', 'current-password') + nut('Đăng nhập') + '</form>';
+        if (cur === 'tk') h += '<p style="margin:0;font-size:14px;line-height:1.6;color:#333">Chỉ email đã được duyệt mới tạo được tài khoản. Chưa được duyệt? Nhắn ' + ZALO + '.</p><form>' + o('email', 'Email đã được duyệt', 'email', 'email') + o('mk', 'Mật khẩu (ít nhất 8 ký tự)', 'password', 'new-password') + o('mk2', 'Nhập lại mật khẩu', 'password', 'new-password') + nut('Tạo tài khoản') + '</form>';
+        if (cur === 'qm') h += '<p style="margin:0;font-size:14px;line-height:1.6;color:#333">Nhập email, hệ thống gửi link để đặt mật khẩu mới.</p><form>' + o('email', 'Email', 'email', 'email') + nut('Gửi link đặt mật khẩu') + '</form>';
+      }
+      h += '<p class="dn-msg" role="status"' + (mau ? ' style="color:' + mau + '"' : '') + '>' + (thongbao || '') + '</p>';
+      box.innerHTML = h;
+      box.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { ve_lai(b.getAttribute('data-tab')); }); });
+      var f = box.querySelector('form'); if (!f) return;
+      var msg = box.querySelector('.dn-msg');
+      function loi(t) { msg.style.color = '#A50F15'; msg.innerHTML = t; f.querySelector('button').disabled = false; }
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); var b = f.querySelector('button'); b.disabled = true; msg.style.color = ''; msg.textContent = 'Đang xử lý…';
+        var email = f.email ? f.email.value.trim().toLowerCase() : '', mk = f.mk ? f.mk.value : '';
+        if (f.mk2 && f.mk2.value !== mk) return loi('Hai mật khẩu không khớp.');
+        if (cur === 'dn') {
+          api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email, password: mk }) })
+            .then(function (j) { luu({ access_token: j.access_token, refresh_token: j.refresh_token, het_han: Date.now() / 1000 + j.expires_in }); location.href = ve; })
+            .catch(function (er) { loi(/confirm/i.test(JSON.stringify(er)) ? 'Email chưa được xác nhận. Kiểm tra hộp thư.' : 'Sai email hoặc mật khẩu. Chưa có tài khoản? Chọn "Tạo tài khoản".'); });
+        } else if (cur === 'tk') {
+          api('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: email, password: mk }) })
+            .then(function (j) {
+              if (j && j.access_token) { luu({ access_token: j.access_token, refresh_token: j.refresh_token, het_han: Date.now() / 1000 + j.expires_in }); location.href = ve; }
+              else if (j && j.user && j.user.identities && j.user.identities.length === 0) loi('Email này đã có tài khoản. Hãy đăng nhập, hoặc chọn "Quên mật khẩu" để đặt mật khẩu.');
+              else { msg.style.color = '#08602A'; msg.textContent = 'Đã tạo tài khoản. Mở email xác nhận rồi quay lại đăng nhập.'; }
+            })
+            .catch(function (er) {
+              var t = JSON.stringify(er || {});
+              if (/already|registered|exists/i.test(t)) loi('Email này đã có tài khoản. Hãy đăng nhập, hoặc chọn "Quên mật khẩu" để đặt mật khẩu.');
+              else if (/Database error|EMAIL_CHUA_DUYET|unexpected_failure/i.test(t)) loi('Email này chưa được duyệt. Nhắn ' + ZALO + ' để được thêm vào danh sách.');
+              else if (/password/i.test(t)) loi('Mật khẩu chưa đủ mạnh (ít nhất 8 ký tự).');
+              else loi('Chưa tạo được tài khoản. Thử lại sau ít phút.');
+            });
+        } else if (cur === 'qm') {
+          api('/auth/v1/recover?redirect_to=' + encodeURIComponent(BASE + 'dang-nhap.html'), { method: 'POST', body: JSON.stringify({ email: email }) })
+            .then(function () { msg.style.color = '#08602A'; msg.innerHTML = 'Nếu email có tài khoản, link đặt mật khẩu đã được gửi tới <b>' + email + '</b> (xem cả mục Spam).'; })
+            .catch(function () { loi('Chưa gửi được. Thử lại sau ít phút.'); });
+        } else if (cur === 'mk') {
+          phien().then(function (p) {
+            if (!p) return loi('Link đã hết hạn. Chọn "Quên mật khẩu" để gửi link mới.');
+            return api('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password: mk }) }, p.access_token)
+              .then(function () { msg.style.color = '#08602A'; msg.innerHTML = 'Đã lưu mật khẩu. <a href="index.html">Về trang chủ</a>'; f.remove(); })
+              .catch(function () { loi('Chưa lưu được. Mật khẩu cần ít nhất 8 ký tự.'); });
+          });
+        }
+      });
+    }
+    if (LOAI_LINK === 'recovery' && tt) return ve_lai('mk');
+    if (tt) { box.innerHTML = dau + '<p class="dn-ok">Bạn đã đăng nhập bằng <b>' + tt.u.email + '</b>.</p><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>'; return; }
+    ve_lai('dn', LOI, LOI ? '#A50F15' : '');
   }
 
   // 6) Trang Tín hiệu (admin)
