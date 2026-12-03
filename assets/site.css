@@ -29,3 +29,16 @@ label:focus-within{outline:3px solid #D71920;outline-offset:2px}
 .dn-tab button{border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:#555555;padding:10px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
 .dn-tab button[aria-selected="true"]{color:#111111;border-bottom-color:#D71920}
 .dn form{display:flex;flex-direction:column;gap:10px}
+/* menu thả xuống Sản phẩm */
+.nav-dd{position:relative;display:inline-flex}
+.nav-dd-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:15px;font-weight:500;color:#333333;background:none;border:0;padding:10px 4px;cursor:pointer}
+.nav-dd-btn:hover,.nav-dd-btn.is-active{color:#D71920}.nav-dd-btn.is-active{font-weight:700}
+.nav-dd-btn svg{transition:transform .15s}.nav-dd.open .nav-dd-btn svg{transform:rotate(180deg)}
+.nav-dd-menu{display:none;position:absolute;top:100%;left:-12px;z-index:50;min-width:280px;flex-direction:column;padding:8px;background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.nav-dd.open .nav-dd-menu{display:flex}
+@media (hover:hover){.nav-dd:hover .nav-dd-menu{display:flex}}
+.nav .nav-dd-menu a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;color:#111111}
+.nav .nav-dd-menu a:hover{background:#FDF3F3;text-decoration:none}
+.nav .nav-dd-menu a[aria-current="page"] b{color:#D71920}
+.nav-dd-menu b{font-size:15px;font-weight:700}.nav-dd-menu small{font-size:13px;color:#666666;font-weight:400}
+.tl label:focus-within{outline:none!important;box-shadow:none!important}
