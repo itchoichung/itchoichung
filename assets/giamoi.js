@@ -1,4 +1,4 @@
-/* itchoichung — tự cập nhật số liệu theo giá đóng cửa mới nhất (file assets/data/<ma>.json do nguon-eod đẩy lên).
+/* itchoichung — tự cập nhật số liệu theo giá đóng cửa mới nhất (file assets/data/<ma>.json cập nhật hằng ngày).
    Số trong HTML là số tại "ngày gốc" (ngày giá ghi ở đầu trang hoặc dòng "P/E, P/B ngày ..").
    Mỗi số phụ thuộc giá (giá, vốn hóa, P/E, P/B, % so với giá mục tiêu) được nhân theo tỷ lệ
    giá mới / giá ngày gốc của chính mã đó. Không có dữ liệu giá thì giữ nguyên số cũ. */

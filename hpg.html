@@ -76,7 +76,7 @@ a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:under
 </div>
 <div id="lw-legend" style="font-size: 13px; color: #333333; min-height: 18px; font-variant-numeric: tabular-nums"></div>
 <div id="lw-chart" style="position: relative; width: 100%; height: 380px"></div>
-<p class="src" style="margin: 0; font-size: 12px; color: #888888">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span> · Nguồn: <span id="lw-src"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
+<p class="src" style="margin: 0; font-size: 12px; color: #888888">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
 </section>
 <style>
 #lw-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 10px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
@@ -90,7 +90,7 @@ a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:under
   var el = document.getElementById('lw-chart'), lg = document.getElementById('lw-legend');
   var nf = new Intl.NumberFormat('vi-VN');
   fetch('assets/data/' + SYM + '.json').then(function(r){ return r.json(); }).then(function(d){
-    document.getElementById('lw-asof').textContent = d.asof; document.getElementById('lw-src').textContent = d.source;
+    document.getElementById('lw-asof').textContent = d.asof; 
     var bars = d.bars.map(function(b){ return {time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], vol: b[5]}; });
     var chart = LightweightCharts.createChart(el, {
       autoSize: true,
