@@ -67,13 +67,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D719
 <p class="sub" style="font-weight: 700; letter-spacing: 0.5px">DIỄN BIẾN</p>
 <div class="vni-k" role="group" aria-label="Khung thời gian" style="display: flex; gap: 6px"><button type="button" data-n="60">3T</button><button type="button" data-n="125">6T</button><button type="button" data-n="250" aria-pressed="true">1N</button><button type="button" data-n="0">Từ 2024</button></div>
 </div>
-<div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px"><span><b style="color:#111111">━</b> VNINDEX</span><span><b style="color:#D71920">━</b> Không VIC</span><span><b style="color:#8A8A8A">━</b> Không Vingroup</span></div>
+<div class="vni-line" role="group" aria-label="Bật tắt đường" style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" data-s="0" aria-pressed="true"><b style="color:#111111">━</b> VNINDEX</button><button type="button" data-s="1" aria-pressed="true"><b style="color:#D71920">━</b> Không VIC</button><button type="button" data-s="2" aria-pressed="true"><b style="color:#8A8A8A">━</b> Không Vingroup</button></div>
 <div id="vni-chart" style="height: 380px"></div>
 <p class="sub" style="font-weight: 700; margin-top: 6px">Điểm VIC kéo (+) hay đè (−) VNINDEX mỗi phiên</p>
 <div id="vni-diem" style="height: 160px"></div>
 <p class="src">Biểu đồ: <a href="https://www.tradingview.com/lightweight-charts/">TradingView Lightweight Charts™</a></p>
 </section>
-<style>.vni-k button{font:inherit;font-size:13px;font-weight:600;border:1px solid #D4D4D4;background:#FFFFFF;border-radius:8px;padding:6px 12px;cursor:pointer}.vni-k button[aria-pressed="true"]{background:#111111;color:#FFFFFF;border-color:#111111}</style>
+<style>.vni-k button{font:inherit;font-size:13px;font-weight:600;border:1px solid #D4D4D4;background:#FFFFFF;border-radius:8px;padding:6px 12px;cursor:pointer}.vni-k button[aria-pressed="true"]{background:#111111;color:#FFFFFF;border-color:#111111}
+.vni-line button{font:inherit;font-size:13px;font-weight:600;border:1px solid #D4D4D4;background:#FFFFFF;border-radius:999px;padding:6px 12px;cursor:pointer;color:#111111}.vni-line button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}</style>
 <script src="assets/vendor/lightweight-charts-4.1.3.js"></script>
 <script>
 (function () {
@@ -120,6 +121,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D719
       bt.addEventListener('click', function () {
         document.querySelectorAll('.vni-k button').forEach(function (x) { x.setAttribute('aria-pressed', x === bt); });
         khung(+bt.getAttribute('data-n'));
+      });
+    });
+    document.querySelectorAll('.vni-line button').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        var on = bt.getAttribute('aria-pressed') !== 'true';
+        bt.setAttribute('aria-pressed', on); s[+bt.getAttribute('data-s')].applyOptions({ visible: on });
       });
     });
     khung(250);
