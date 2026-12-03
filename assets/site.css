@@ -14,3 +14,14 @@ input[type=text]{min-width:0}
 }
 
 label:focus-within{outline:3px solid #D71920;outline-offset:2px}
+
+/* Khu thành viên */
+.nav a.nut-dang-nhap{color:#FFFFFF;background:#D71920;border-radius:8px;padding:8px 14px;font-weight:700}
+.nav a.nut-dang-nhap:hover{background:#A50F15;color:#FFFFFF;text-decoration:none}
+.khoa{position:relative;overflow:hidden;min-height:260px}
+.khoa-mo{display:flex;flex-direction:column;gap:14px;filter:blur(6px);opacity:.55;user-select:none;pointer-events:none}
+.khoa-dong{display:block;height:14px;border-radius:7px;background:#BDBDBD}
+.khoa-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;font-size:15px;color:#333333;background:rgba(255,255,255,.55)}
+.khoa-msg b{font-size:18px;color:#111111}
+.khoa-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;background:#D71920;color:#FFFFFF!important;font-weight:700}
+.khoa-btn:hover{background:#A50F15;text-decoration:none}
