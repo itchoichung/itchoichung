@@ -44,18 +44,15 @@ label:focus-within{outline:3px solid #D71920;outline-offset:2px}
 .tl label:focus-within{outline:none!important;box-shadow:none!important}
 @media (max-width:700px){.nav{position:relative}.nav-dd{position:static}.nav-dd-menu{left:0;right:0;min-width:0}}
 
-/* Màn hình rộng (Full HD trở lên): nới bề ngang và tăng cỡ chữ */
+/* Màn hình rộng: phóng to toàn trang (chữ, khoảng cách, bề ngang) bằng zoom; biểu đồ được trả về tỉ lệ 1 để chuột/crosshair chính xác */
 @media (min-width:1440px){
+html{zoom:1.12}
 .wrap,[style*="max-width: 1120px"],[style*="max-width:1120px"]{max-width:1400px!important}
-body{font-size:17px}
-[style*="font-size: 13px"],[style*="font-size:13px"]{font-size:14px!important}[style*="font-size: 14px"],[style*="font-size:14px"]{font-size:15.5px!important}[style*="font-size: 15px"],[style*="font-size:15px"]{font-size:16.5px!important}[style*="font-size: 16px"],[style*="font-size:16px"]{font-size:17.5px!important}[style*="font-size: 17px"],[style*="font-size:17px"]{font-size:18.5px!important}[style*="font-size: 18px"],[style*="font-size:18px"]{font-size:20px!important}[style*="font-size: 19px"],[style*="font-size:19px"]{font-size:21px!important}[style*="font-size: 20px"],[style*="font-size:20px"]{font-size:22px!important}
-.nav a,.nav-dd-btn{font-size:16.5px!important}.nav-dd-menu b{font-size:16px}.nav-dd-menu small{font-size:14px}
-.sub{font-size:14.5px!important}.eyebrow{font-size:14px!important}.h2{font-size:36px!important}
-.rt{font-size:16.5px!important}.rt th{font-size:14px!important}
-.nd-text,.nd-note,.tl p,.ly-do p,.chon p,.faq p,.buoc p,.luu-y p,.canh-bao p,.bv-the p{font-size:16.5px!important}
-.nd-tomtat{font-size:21px!important}.nd-moc,.nd-ng{font-size:16.5px!important}.nd-h{font-size:14px!important}
-.bv-body{font-size:18.5px!important}.bv h2{font-size:34px!important}.bv-the b{font-size:18.5px!important}
-.faq summary{font-size:17.5px!important}.tl b{font-size:21px!important}
-input,select{font-size:16.5px}
+#lw-chart,#sm-chart,#vni-chart,#vni-diem{zoom:.892857}
+#lw-chart,#vni-chart{height:426px!important}#sm-chart{height:381px!important}#vni-diem{height:179px!important}
 }
-@media (min-width:1800px){.wrap,[style*="max-width: 1120px"],[style*="max-width:1120px"]{max-width:1520px!important}}
+@media (min-width:1800px){
+html{zoom:1.2}
+#lw-chart,#sm-chart,#vni-chart,#vni-diem{zoom:.833333}
+#lw-chart,#vni-chart{height:456px!important}#sm-chart{height:408px!important}#vni-diem{height:192px!important}
+}
