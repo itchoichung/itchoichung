@@ -83,7 +83,7 @@
       khoa.forEach(function (k) { var m = k.querySelector('.khoa-msg'); if (m) m.innerHTML = txt + (nut || ''); });
     }
     if (!tt) { thongBao('<b>Nội dung dành cho thành viên</b><span>Đăng nhập để xem kết quả kinh doanh, luận điểm, rủi ro, định giá và so sánh ngành.</span>', '<a class="khoa-btn" href="dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop()) + '">Đăng nhập</a>'); chayGiaMoi(); return; }
-    if (tt.role !== 'thanh_vien' && tt.role !== 'admin') { thongBao('<b>Tài khoản đang chờ duyệt</b><span>Nhắn Zalo 0775 591 708 để được kích hoạt.</span>', '<a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>'); chayGiaMoi(); return; }
+    if (tt.role !== 'thanh_vien' && tt.role !== 'admin') { thongBao('<b>Tài khoản đang chờ duyệt</b><span>Nhắn Zalo 0775 591 708 để Hưng hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem.</span>', '<a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>'); chayGiaMoi(); return; }
     api('/rest/v1/noi_dung_ma?select=noi_dung&ma=eq.' + encodeURIComponent(ma), {}, tt.p.access_token).then(function (rows) {
       var nd = rows && rows[0] && rows[0].noi_dung;
       if (!nd) { thongBao('<b>Chưa có nội dung chi tiết cho mã này</b>'); chayGiaMoi(); return; }
@@ -111,7 +111,7 @@
       } else {
         h += tab(cur);
         if (cur === 'dn') h += '<form>' + o('email', 'Email', 'email', 'email') + o('mk', 'Mật khẩu', 'password', 'current-password') + nut('Đăng nhập') + '</form>';
-        if (cur === 'tk') h += '<p style="margin:0;font-size:14px;line-height:1.6;color:#333">Chỉ email đã được duyệt mới tạo được tài khoản. Chưa được duyệt? Nhắn ' + ZALO + '.</p><form>' + o('email', 'Email đã được duyệt', 'email', 'email') + o('mk', 'Mật khẩu (ít nhất 8 ký tự)', 'password', 'new-password') + o('mk2', 'Nhập lại mật khẩu', 'password', 'new-password') + nut('Tạo tài khoản') + '</form>';
+        if (cur === 'tk') h += '<p style="margin:0;font-size:14px;line-height:1.6;color:#333">Tài khoản mới cần được duyệt trước khi xem nội dung chi tiết. Hưng sẽ liên hệ qua số điện thoại bạn để lại để hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem.</p><form>' + o('ho_ten', 'Họ và tên', 'text', 'name') + o('sdt', 'Số điện thoại (Zalo)', 'tel', 'tel') + o('email', 'Email', 'email', 'email') + o('mk', 'Mật khẩu (ít nhất 8 ký tự)', 'password', 'new-password') + o('mk2', 'Nhập lại mật khẩu', 'password', 'new-password') + nut('Tạo tài khoản') + '</form>';
         if (cur === 'qm') h += '<p style="margin:0;font-size:14px;line-height:1.6;color:#333">Nhập email, hệ thống gửi link để đặt mật khẩu mới.</p><form>' + o('email', 'Email', 'email', 'email') + nut('Gửi link đặt mật khẩu') + '</form>';
       }
       h += '<p class="dn-msg" role="status"' + (mau ? ' style="color:' + mau + '"' : '') + '>' + (thongbao || '') + '</p>';
@@ -129,9 +129,17 @@
             .then(function (j) { luu({ access_token: j.access_token, refresh_token: j.refresh_token, het_han: Date.now() / 1000 + j.expires_in }); location.href = ve; })
             .catch(function (er) { loi(/confirm/i.test(JSON.stringify(er)) ? 'Email chưa được xác nhận. Kiểm tra hộp thư.' : 'Sai email hoặc mật khẩu. Chưa có tài khoản? Chọn "Tạo tài khoản".'); });
         } else if (cur === 'tk') {
-          api('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: email, password: mk }) })
+          var sdt = (f.sdt.value || '').replace(/[\s.\-]/g, ''), ten = (f.ho_ten.value || '').trim();
+          if (!/^(\+?84|0)\d{9,10}$/.test(sdt)) return loi('Số điện thoại chưa đúng (ví dụ 0912345678).');
+          api('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: email, password: mk, data: { ho_ten: ten, sdt: sdt } }) })
             .then(function (j) {
-              if (j && j.access_token) { luu({ access_token: j.access_token, refresh_token: j.refresh_token, het_han: Date.now() / 1000 + j.expires_in }); location.href = ve; }
+              if (j && j.access_token) {
+                luu({ access_token: j.access_token, refresh_token: j.refresh_token, het_han: Date.now() / 1000 + j.expires_in });
+                return api('/rest/v1/members?select=role&user_id=eq.' + j.user.id, {}, j.access_token).then(function (r) {
+                  if (r && r[0] && (r[0].role === 'thanh_vien' || r[0].role === 'admin')) { location.href = ve; return; }
+                  box.innerHTML = dau + '<h1 style="margin:0;font-size:26px;font-weight:800">Đã tạo tài khoản</h1><p style="margin:0;font-size:15px;line-height:1.7;color:#333">Tài khoản của bạn đang <b>chờ duyệt</b>. Hưng sẽ liên hệ số <b>' + sdt + '</b> để hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem nội dung chi tiết. Muốn nhanh hơn, nhắn ' + ZALO + '.</p><a class="btn btn-red" href="index.html">Về trang chủ</a>';
+                });
+              }
               else if (j && j.user && j.user.identities && j.user.identities.length === 0) loi('Email này đã có tài khoản. Hãy đăng nhập, hoặc chọn "Quên mật khẩu" để đặt mật khẩu.');
               else { msg.style.color = '#08602A'; msg.textContent = 'Đã tạo tài khoản. Mở email xác nhận rồi quay lại đăng nhập.'; }
             })
