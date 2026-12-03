@@ -35,6 +35,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D719
 .buoc b{font-size:17px}.buoc p{margin:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.8)}
 .faq{border:1px solid #E5E5E5;border-radius:12px;padding:0 18px;background:#FFFFFF}.faq summary{cursor:pointer;padding:16px 0;font-weight:700;font-size:16px;list-style-position:outside}
 .faq p{margin:0 0 16px;font-size:15px;line-height:1.7;color:#333333}
+.goi-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:900px){.goi-luoi{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}}
+.goi{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:18px;border-radius:14px;background:#111111;color:#FFFFFF}
+.g-nhom{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}.g-ten{font-size:18px}
+.g-ls{font-size:30px;font-weight:800;color:#FF5A5F;line-height:1.1;letter-spacing:-0.5px}.g-ls small{font-size:14px;color:#FFFFFF;font-weight:600;letter-spacing:0}
+.g-kh{font-size:12px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.5px}
+.g-ct{align-self:stretch;border-top:1px solid rgba(255,255,255,.16);margin-top:6px;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.g-dong{display:flex;justify-content:space-between;gap:10px;font-size:13px;text-align:right}.g-dong span{color:rgba(255,255,255,.6);text-align:left}
+.g-bac{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.g-o{border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:6px 4px;display:flex;flex-direction:column;gap:2px}
+.g-o span{font-size:11px;color:rgba(255,255,255,.6)}.g-o b{font-size:13px;color:#FF5A5F}
+.luu-y{background:#FFF8E6;border-color:#F2D58A;display:flex;flex-direction:column;gap:6px}.luu-y p,.canh-bao p{margin:0;font-size:15px;line-height:1.65;color:#333333}
+.canh-bao{border-left:4px solid #D71920;display:flex;flex-direction:column;gap:6px}
 @media (max-width:600px){h1{font-size:32px!important}.h2{font-size:26px}}
 </style>
 <link rel="stylesheet" href="assets/site.css">
@@ -62,7 +73,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D719
 <p style="margin: 0; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.82); max-width: 700px">Một tài khoản chứng khoán VPBankS dùng được cho cả ba việc: mua bán cổ phiếu với chi phí thấp, vay margin lãi suất ưu đãi, và cho tiền chưa dùng đến hưởng lãi qua Finvest hoặc eMax. Hưng hỗ trợ từ lúc mở tài khoản đến khi bạn tự giao dịch thành thạo.</p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding-top: 8px">
 <a href="#co-phieu" class="kpi"><span>Phí giao dịch</span><b>từ 0,1%</b></a>
-<a href="#co-phieu" class="kpi"><span>Margin gói V86</span><b>8,6%/năm</b></a>
+<a href="#margin" class="kpi"><span>Margin khách mới V86</span><b>8,6%/năm</b></a>
 <a href="#finvest" class="kpi"><span>Finvest</span><b>đến 10,10%/năm</b></a>
 <a href="#emax" class="kpi"><span>eMax qua đêm</span><b>đến 7,40%/năm</b></a>
 </div>
@@ -78,7 +89,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D719
 <div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">VÌ SAO MỞ TÀI KHOẢN QUA HƯNG</p><h2 class="h2">Chi phí thấp, có người đồng hành</h2></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
 <div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 30px; font-weight: 800; color: #D71920; letter-spacing: -0.5px">0,1–0,15%</span><b style="font-size: 17px">Phí giao dịch thấp</b><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333333">Giao dịch càng nhiều, khoản tiết kiệm phí càng lớn. Mua bán 100 triệu chỉ tốn 100–150 nghìn đồng phí mỗi chiều.</p></div>
-<div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 30px; font-weight: 800; color: #D71920; letter-spacing: -0.5px">8,6%/năm</span><b style="font-size: 17px">Margin gói V86</b><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333333">Lãi vay margin ưu đãi cho khách mở tài khoản mới, giúp chi phí vốn khi dùng đòn bẩy thấp hơn.</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 30px; font-weight: 800; color: #D71920; letter-spacing: -0.5px">0% – 8,6%</span><b style="font-size: 17px">Margin ưu đãi</b><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333333">6 gói margin: miễn lãi 5 ngày đầu với T5, 8,6%/năm trong 90 ngày cho khách mới với V86.</p></div>
 <div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 30px; font-weight: 800; color: #D71920; letter-spacing: -0.5px">10,10%/năm</span><b style="font-size: 17px">Tiền không nằm im</b><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333333">Tiền chưa giải ngân có Finvest (kỳ hạn) và eMax (qua đêm) để sinh lời, rút ra khi cần.</p></div>
 <div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 30px; font-weight: 800; color: #D71920; letter-spacing: -0.5px">Mỗi ngày</span><b style="font-size: 17px">Phân tích để ra quyết định</b><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #333333">Hồ sơ cổ phiếu, nhận định VNINDEX hằng ngày, tín hiệu cuối phiên cho thành viên và nhóm Zalo cộng đồng.</p></div>
 </div>
@@ -87,8 +98,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D719
 
 <section id="co-phieu" style="padding: 64px 0; background: #F4F4F4">
 <div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
-<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">GIAO DỊCH CỔ PHIẾU</p><h2 class="h2">Phí giao dịch và margin</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #333333; max-width: 720px">Hai khoản chi phí lớn nhất của người giao dịch cổ phiếu là phí mua bán và lãi vay margin. Ở VPBankS cả hai đều ở nhóm thấp của thị trường.</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">GIAO DỊCH CỔ PHIẾU</p><h2 class="h2">Phí giao dịch</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #333333; max-width: 720px">Phí mua bán là chi phí bạn trả cho mọi lệnh. Ở VPBankS mức phí nằm trong nhóm thấp của thị trường.</p></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start">
 <div class="card"><p style="margin: 0 0 12px; font-size: 17px; font-weight: 800">Phí giao dịch: từ 0,1% đến 0,15%</p>
 <table class="rt"><thead><tr><th>Giá trị một lệnh</th><th class="r">Phí 0,1%</th><th class="r">Phí 0,15%</th></tr></thead><tbody>
@@ -96,16 +107,54 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D719
 <tr><td>100 triệu</td><td class="r">100.000 đ</td><td class="r">150.000 đ</td></tr>
 <tr><td>500 triệu</td><td class="r">500.000 đ</td><td class="r">750.000 đ</td></tr>
 </tbody></table><p class="sub" style="margin-top: 10px">Mức phí cụ thể theo gói dịch vụ của tài khoản. Khi bán, nhà nước thu thêm thuế 0,1% trên giá trị bán.</p></div>
-<div class="card"><p style="margin: 0 0 12px; font-size: 17px; font-weight: 800">Margin gói V86: 8,6%/năm</p>
-<table class="rt"><thead><tr><th>Vay 100 triệu trong</th><th class="r">Tiền lãi vay</th></tr></thead><tbody>
-<tr><td>7 ngày</td><td class="r">164.932 đ</td></tr>
-<tr><td>30 ngày</td><td class="r">706.849 đ</td></tr>
-<tr><td>90 ngày</td><td class="r">2.120.548 đ</td></tr>
-</tbody></table><p class="sub" style="margin-top: 10px">Áp dụng cho khách mở tài khoản mới. Margin là vay để mua thêm cổ phiếu: lãi lỗ đều được khuếch đại, giá giảm sâu có thể bị gọi bổ sung tài sản hoặc bán giải chấp.</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px; background: #111111; border-color: #111111; color: #FFFFFF">
+<b style="font-size: 18px">Cần thêm sức mua?</b>
+<p style="margin: 0; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.85)">VPBankS có 6 gói margin cho từng nhu cầu: từ <b style="color: #FFFFFF">0% lãi 5 ngày đầu</b> cho người lướt sóng ngắn, <b style="color: #FFFFFF">8,6%/năm</b> cho khách mới, đến gói theo bậc dư nợ cho vốn lớn.</p>
+<div><a href="#margin" class="btn btn-red">Xem các gói margin</a></div>
 </div>
-<div><a href="https://zalo.me/0775591708" class="btn btn-red">Hỏi Hưng về gói phí và margin</a></div>
+</div>
+<div><a href="https://zalo.me/0775591708" class="btn btn-red">Hỏi Hưng về gói phí</a></div>
 </div>
 </section>
+
+
+<section id="margin" style="padding: 64px 0; background: #FFFFFF">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">VAY MARGIN</p><h2 class="h2">6 gói margin cho từng cách đầu tư</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #333333; max-width: 760px">Margin là vay thêm tiền để mua cổ phiếu. Chọn đúng gói giúp bạn trả ít lãi hơn: đánh ngắn vài ngày thì dùng gói T+, khách mới dùng V86, vốn lớn dùng gói theo bậc dư nợ.</p></div>
+<div class="goi-luoi">
+<div class="goi"><span class="g-nhom" style="background:#FDECEC;color:#A50F15">Khách mới</span><b class="g-ten">V86</b><span class="g-ls">8,6%<small>/năm</small></span><span class="g-kh">Vốn khỏe, lời ngay</span><div class="g-ct"><div class="g-dong"><span>Đối tượng</span><b>Khách mới hoặc lâu chưa giao dịch</b></div><div class="g-dong"><span>Thời gian ưu đãi</span><b>90 ngày</b></div><div class="g-dong"><span>Hiệu lực đến</span><b>31/12/2026</b></div><div class="g-bac"><div class="g-o"><span>Dư nợ đến 5 tỷ</span><b>8,6%</b></div><div class="g-o"><span>Trên 5 tỷ</span><b>Lãi tham chiếu</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:#E8F5EC;color:#0B7A35">Theo danh mục</span><b class="g-ten">Danh mục 9,9%</b><span class="g-ls">9,9%<small>/năm</small></span><span class="g-kh">Danh mục chất, lãi thấp</span><div class="g-ct"><div class="g-dong"><span>Áp dụng</span><b>Mã trong danh mục ưu đãi</b></div><div class="g-dong"><span>Hiệu lực đến</span><b>31/12/2026</b></div><div class="g-bac"><div class="g-o"><span>Dư nợ đến 1 tỷ</span><b>9,9%</b></div><div class="g-o"><span>Trên 1 tỷ</span><b>Lãi tham chiếu</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:#E8F5EC;color:#0B7A35">Theo dư nợ</span><b class="g-ten">V30</b><span class="g-ls">từ 11,5%<small>/năm</small></span><span class="g-kh">Đồng hành cùng vốn lớn</span><div class="g-ct"><div class="g-dong"><span>Lãi suất</span><b>Theo bậc dư nợ</b></div><div class="g-dong"><span>Hiệu lực đến</span><b>31/12/2030</b></div><div class="g-bac"><div class="g-o"><span>Đến 3 tỷ</span><b>13,5%</b></div><div class="g-o"><span>3 – 10 tỷ</span><b>12%</b></div><div class="g-o"><span>10 – 30 tỷ</span><b>11,5%</b></div><div class="g-o"><span>Trên 30 tỷ</span><b>Liên hệ</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:#FFF4D6;color:#8A5A00">Ngắn hạn T+</span><b class="g-ten">T5</b><span class="g-ls">0%<small> 5 ngày đầu</small></span><span class="g-kh">Lướt sóng, miễn lãi</span><div class="g-ct"><div class="g-dong"><span>Hạn mức</span><b>15 tỷ/khách</b></div><div class="g-dong"><span>Đăng ký</span><b>Online trên app</b></div><div class="g-bac"><div class="g-o"><span>Ngày 1 – 5</span><b>0%/năm</b></div><div class="g-o"><span>Từ ngày 6</span><b>0,0438%/ngày</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:#FFF4D6;color:#8A5A00">Ngắn hạn T+</span><b class="g-ten">T10</b><span class="g-ls">7,5%<small>/năm 10 ngày đầu</small></span><span class="g-kh">Giữ hàng ngắn hạn</span><div class="g-ct"><div class="g-dong"><span>Hạn mức</span><b>15 tỷ/khách</b></div><div class="g-dong"><span>Đăng ký</span><b>Online trên app</b></div><div class="g-bac"><div class="g-o"><span>Ngày 1 – 10</span><b>7,5%/năm</b></div><div class="g-o"><span>Từ ngày 11</span><b>0,0438%/ngày</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:#FFF4D6;color:#8A5A00">Ngắn hạn T+</span><b class="g-ten">T15</b><span class="g-ls">9%<small>/năm 15 ngày đầu</small></span><span class="g-kh">Chờ sóng dài hơn</span><div class="g-ct"><div class="g-dong"><span>Hạn mức</span><b>15 tỷ/khách</b></div><div class="g-dong"><span>Đăng ký</span><b>Online trên app</b></div><div class="g-bac"><div class="g-o"><span>Ngày 1 – 15</span><b>9%/năm</b></div><div class="g-o"><span>Từ ngày 16</span><b>0,0438%/ngày</b></div></div></div></div>
+</div>
+<div class="card luu-y"><b>Lưu ý với gói T5, T10, T15</b>
+<p>Hết số ngày ưu đãi, lãi là 0,0438%/ngày, tương đương khoảng 16%/năm. Các gói này hợp với người mua bán ngắn hạn, chốt lời hoặc trả nợ trong thời gian ưu đãi.</p>
+<p>Đăng ký và hủy hoàn toàn online trên ứng dụng, có hiệu lực sau 1 ngày làm việc. Mỗi lúc chỉ dùng 1 gói, không cộng dồn với ưu đãi khác. Phí giao dịch khi dùng gói là 0,15%. Hạn mức chung của chương trình có thể hết sớm.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start">
+<div class="card"><p style="margin: 0 0 12px; font-size: 17px; font-weight: 800">Gói nào hợp với bạn?</p>
+<table class="rt"><thead><tr><th>Bạn là</th><th>Gói gợi ý</th></tr></thead><tbody>
+<tr><td>Khách mới, vay dưới 5 tỷ</td><td><b>V86</b> · 8,6%/năm trong 90 ngày</td></tr>
+<tr><td>Hay mua bán trong vài ngày</td><td><b>T5 / T10 / T15</b> · lãi 0% đến 9% trong thời gian ưu đãi</td></tr>
+<tr><td>Đã có tài khoản, vay dưới 1 tỷ</td><td><b>Danh mục 9,9%</b></td></tr>
+<tr><td>Vốn lớn, vay trên 5 tỷ</td><td><b>V30</b> hoặc <b>Margin VIP</b> · liên hệ Hưng</td></tr>
+</tbody></table></div>
+<div class="card"><p style="margin: 0 0 12px; font-size: 17px; font-weight: 800">Ví dụ: vay 100 triệu</p>
+<table class="rt"><thead><tr><th>Gói, thời gian vay</th><th class="r">Tiền lãi</th></tr></thead><tbody>
+<tr><td>T5, trả trong 5 ngày</td><td class="r">0 đ</td></tr>
+<tr><td>T10, trả trong 10 ngày</td><td class="r">205.479 đ</td></tr>
+<tr><td>V86, vay 30 ngày</td><td class="r">706.849 đ</td></tr>
+<tr><td>V86, vay 90 ngày</td><td class="r">2.120.548 đ</td></tr>
+</tbody></table>
+<p class="sub" style="margin-top: 10px">Tiền lãi = số tiền vay × lãi suất × số ngày ÷ 365.</p></div>
+</div>
+<div class="card canh-bao"><b>Rủi ro khi dùng margin</b><p>Margin khuếch đại cả lãi lẫn lỗ. Khi giá cổ phiếu giảm, tài khoản có thể bị yêu cầu nộp thêm tiền hoặc bị bán cổ phiếu để thu hồi nợ. Chỉ nên dùng khi thị trường trong xu hướng tăng, vay ở mức vừa phải và luôn có điểm cắt lỗ.</p></div>
+<div><a href="https://zalo.me/0775591708" class="btn btn-red">Nhắn Hưng để chọn gói margin</a></div>
+</div>
+</section>
+
 
 <section id="finvest" style="padding: 64px 0; background: #FFFFFF">
 <div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
@@ -132,6 +181,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D719
 function so(s){return +String(s).replace(/[^0-9]/g,'')||0}function vn(x){return Math.round(x).toLocaleString('vi-VN')+' đ'}
 function tinh(){var v=so(t.value),p=k.value.split('|'),n=+p[0],l=+p[1],lai=v*l/100*n/365;document.getElementById('tl-lai').textContent=v?vn(lai):'—';document.getElementById('tl-tong').textContent=v?vn(v+lai):'—'}
 t.addEventListener('input',function(){var c=t.selectionStart,d=t.value.length,v=so(t.value);t.value=v?v.toLocaleString('vi-VN'):'';try{var p=c+(t.value.length-d);t.setSelectionRange(p,p)}catch(e){}tinh()});k.addEventListener('change',tinh);tinh()})();</script>
+<div class="card" data-block="tinh-lai" style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 17px; font-weight: 800">Ví dụ: 100 triệu đồng giữ đủ kỳ hạn</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th><th class="r">Tiền lãi nhận được</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td><td class="r">780.822 đ</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td><td class="r">2.441.096 đ</td></tr><tr><td>180 ngày</td><td class="r">10,10%</td><td class="r">4.980.822 đ</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td><td class="r">10.000.000 đ</td></tr></tbody></table><p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Trên website có ô nhập số tiền để tự tính.</p></div>
+<div class="card" data-block="tinh-lai" style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 17px; font-weight: 800">Ví dụ: 100 triệu đồng giữ đủ kỳ hạn</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th><th class="r">Tiền lãi nhận được</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td><td class="r">780.822 đ</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td><td class="r">2.441.096 đ</td></tr><tr><td>180 ngày</td><td class="r">10,10%</td><td class="r">4.980.822 đ</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td><td class="r">10.000.000 đ</td></tr></tbody></table><p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Trên website có ô nhập số tiền để tự tính.</p></div>
+<div class="card" data-block="tinh-lai" style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 17px; font-weight: 800">Ví dụ: 100 triệu đồng giữ đủ kỳ hạn</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th><th class="r">Tiền lãi nhận được</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td><td class="r">780.822 đ</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td><td class="r">2.441.096 đ</td></tr><tr><td>180 ngày</td><td class="r">10,10%</td><td class="r">4.980.822 đ</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td><td class="r">10.000.000 đ</td></tr></tbody></table><p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Trên website có ô nhập số tiền để tự tính.</p></div>
 <div><a href="https://zalo.me/0775591708" class="btn btn-red">Mở tài khoản, đăng ký qua Zalo 0775591708</a></div>
 </div>
 </section>
@@ -159,7 +211,7 @@ t.addEventListener('input',function(){var c=t.selectionStart,d=t.value.length,v=
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
 <div class="card chon"><b>Có khoản tiền chưa cần dùng ít nhất 1 tháng</b><p>Chọn <b>Finvest</b>. Giữ 180 ngày có lãi cao nhất 10,10%/năm; cần tiền gấp vẫn rút trước hạn được.</p><a href="#finvest">Xem bảng lãi Finvest →</a></div>
 <div class="card chon"><b>Tiền đang chờ cơ hội mua cổ phiếu</b><p>Bật <b>eMax</b>. Tiền vẫn nằm trong tài khoản chứng khoán, có lãi qua đêm và mua cổ phiếu được ngay khi cần.</p><a href="#emax">Xem bảng lãi eMax →</a></div>
-<div class="card chon"><b>Muốn tăng sức mua khi thị trường tốt</b><p>Dùng <b>margin V86</b> 8,6%/năm, và chỉ nên dùng khi thị trường trong xu hướng tăng, có điểm cắt lỗ rõ ràng.</p><a href="#co-phieu">Xem chi phí margin →</a></div>
+<div class="card chon"><b>Muốn tăng sức mua khi thị trường tốt</b><p>Dùng <b>margin</b>: T5 miễn lãi 5 ngày nếu đánh ngắn, V86 8,6%/năm nếu là khách mới. Chỉ nên dùng khi thị trường trong xu hướng tăng.</p><a href="#margin">Xem các gói margin →</a></div>
 <div class="card chon"><b>Mới bắt đầu đầu tư</b><p>Mở tài khoản, gửi phần lớn vào Finvest, dùng phần nhỏ để tập giao dịch. Hưng hướng dẫn từng bước.</p><a href="https://zalo.me/0775591708">Nhắn Hưng để được hướng dẫn →</a></div>
 </div>
 </div>
@@ -182,7 +234,8 @@ t.addEventListener('input',function(){var c=t.selectionStart,d=t.value.length,v=
 <div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">CÂU HỎI THƯỜNG GẶP</p><h2 class="h2">Khách hàng hay hỏi</h2></div>
 <details class="faq"><summary>Finvest có giống gửi tiết kiệm ngân hàng không?</summary><p>Không. Finvest là sản phẩm đầu tư có kỳ hạn của công ty chứng khoán VPBankS, không phải tiền gửi ngân hàng. Lãi suất được công bố trước theo kỳ hạn; khi rút trước hạn, lãi tính theo số ngày bạn đã giữ (bảng phía trên).</p></details>
 <details class="faq"><summary>Rút Finvest trước hạn có mất tiền gốc không?</summary><p>Theo bảng lãi rút trước hạn, bạn vẫn nhận lãi theo số ngày đã giữ, ví dụ giữ 15–21 ngày được 4,0%/năm. Có thể rút một phần hoặc toàn bộ.</p></details>
-<details class="faq"><summary>eMax tính lãi thế nào?</summary><p>Lãi tính trên số dư bình quân trong tài khoản chứng khoán, áp dụng cho số dư từ 1 triệu đến 60 tỷ đồng. Số dư càng lớn, lãi suất càng cao, từ 4,50% đến 7,40%/năm.</p></details>
+<details class="faq"><summary>eMax tính lãi thế nào?</summary><p>Lãi tính mỗi ngày trên số dư eMax theo biểu bậc thang, áp dụng cho số dư từ 1 triệu đến 60 tỷ đồng: số dư càng lớn, lãi suất càng cao, từ 4,50% đến 7,40%/năm. Lãi tháng trước được trả trong 5 ngày làm việc đầu tháng sau, hoặc ngay khi bạn rút toàn bộ. Không mất phí tham gia; thuế thu nhập cá nhân (nếu có) được khấu trừ khi trả lãi.</p></details>
+<details class="faq"><summary>Hết 90 ngày ưu đãi V86 thì sao?</summary><p>Khoản vay chuyển sang lãi suất theo chính sách margin của VPBankS tại thời điểm đó. Trước khi hết ưu đãi, Hưng sẽ nhắc và tư vấn chuyển sang gói phù hợp như Danh mục 9,9% hoặc V30.</p></details>
 <details class="faq"><summary>Dùng margin có rủi ro gì?</summary><p>Margin là vay tiền để mua thêm cổ phiếu. Khi giá tăng, lợi nhuận lớn hơn; khi giá giảm, khoản lỗ cũng lớn hơn và tài khoản có thể bị yêu cầu bổ sung tài sản hoặc bị bán giải chấp. Chỉ nên dùng margin khi thị trường trong xu hướng tăng và luôn đặt điểm cắt lỗ.</p></details>
 <details class="faq"><summary>Đã có tài khoản ở công ty chứng khoán khác thì sao?</summary><p>Bạn vẫn mở thêm tài khoản VPBankS được. Mỗi người có thể có tài khoản ở nhiều công ty chứng khoán; cổ phiếu ở nơi khác có thể chuyển về nếu bạn muốn.</p></details>
 <details class="faq"><summary>Mở tài khoản qua Hưng khác gì tự mở?</summary><p>Bạn nhận đúng ưu đãi phí và margin dành cho khách mở mới, được hướng dẫn tận nơi khi bắt đầu, và xem được nội dung phân tích dành cho thành viên trên website này.</p></details>
