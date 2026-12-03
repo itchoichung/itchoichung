@@ -42,3 +42,4 @@ label:focus-within{outline:3px solid #D71920;outline-offset:2px}
 .nav .nav-dd-menu a[aria-current="page"] b{color:#D71920}
 .nav-dd-menu b{font-size:15px;font-weight:700}.nav-dd-menu small{font-size:13px;color:#666666;font-weight:400}
 .tl label:focus-within{outline:none!important;box-shadow:none!important}
+@media (max-width:700px){.nav{position:relative}.nav-dd{position:static}.nav-dd-menu{left:0;right:0;min-width:0}}
