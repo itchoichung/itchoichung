@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /itchoichung/dang-nhap.html
+Disallow: /itchoichung/thanh-vien.html
+Disallow: /itchoichung/tin-hieu.html
+
+Sitemap: https://itchoichung.github.io/itchoichung/sitemap.xml

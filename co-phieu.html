@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phân tích cổ phiếu | itchoichung</title>
 <meta name="description" content="Phân tích cổ phiếu gọn, khách quan, tổng hợp từ báo cáo của các công ty chứng khoán. Không phải khuyến nghị đầu tư.">
+<!-- chia-se -->
+<link rel="canonical" href="https://itchoichung.github.io/itchoichung/co-phieu.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="itchoichung">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Phân tích cổ phiếu | itchoichung">
+<meta property="og:description" content="Phân tích cổ phiếu gọn, khách quan, tổng hợp từ báo cáo của các công ty chứng khoán. Không phải khuyến nghị đầu tư.">
+<meta property="og:url" content="https://itchoichung.github.io/itchoichung/co-phieu.html">
+<meta property="og:image" content="https://itchoichung.github.io/itchoichung/assets/share/chung.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /chia-se -->
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
@@ -85,6 +97,13 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 <p class="src" style="margin: 0; font-size: var(--co-13,13px); color: var(--chu-phu,#555555)">Các ngành khác: Bán lẻ (MWG, FRT) · Công nghệ (FPT) · Dầu khí (GAS) · Điện (POW) · Bảo hiểm (BVH) · Cảng biển (GMD) · Phân bón, hóa chất (DPM, DGC) · Cao su (GVR) · Chăn nuôi (DBC) · Thủy sản (VHC) · BĐS khu công nghiệp (KBC) · Thực phẩm (VNM) · Hàng không (VJC) · <a href="nganh.html">Xem tất cả ngành →</a></p>
 </section>
 
+<section id="loc" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: var(--co-22,22px)">Bảng lọc mã</h2>
+<span class="sub">Lọc theo ngành, P/E, P/B, vốn hóa; bấm mã để xem hồ sơ</span>
+</div>
+<div id="loc-ma-bang" style="display: flex; flex-direction: column; gap: 12px"><p class="sub">Đang tải bảng…</p></div>
+</section>
 <section id="ma" style="display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
 <h2 style="margin: 0; font-size: var(--co-22,22px)">Trang mã mới cập nhật</h2>
@@ -295,6 +314,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 </div>
 </div>
 <script src="assets/site.js"></script>
+<script src="assets/loc-ma.js"></script>
 <script src="assets/giamoi.js" data-sym=""></script>
 <script src="assets/auth.js"></script>
 </body>
