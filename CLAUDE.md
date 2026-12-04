@@ -36,6 +36,7 @@ Script dựng trang (`build/`, `canvas/`), script cập nhật giá (`itchoichun
 
 - Bảng: `members` (role: cho_duyet, thanh_vien, admin, khoa), `danh_sach_duyet` (email được duyệt; trigger `dong_bo_quyen` đồng bộ role sang `members`), `noi_dung_ma` (khối 2–7 theo mã), `tin_hieu`, `vi_the`, `backtest`, `chi_so_khong_vic`.
 - Mọi bảng bật RLS. Khóa `sb_publishable_...` trong `auth.js` là khóa công khai, được phép nằm trong repo.
+- `theo_doi` (user_id, ma): danh mục theo dõi, chỉ chính chủ đọc/thêm/xóa, tối đa 100 mã. Nút sao trên trang mã và lọc "Đang theo dõi" ở bảng lọc mã (`auth.js` mục 8, `loc-ma.js`). SQL lưu ở repo công cụ `supabase/`.
 - Duyệt thành viên = ghi vào `danh_sach_duyet`; khóa = xóa khỏi đó (và đặt role `khoa`).
 
 ## Dữ liệu giá

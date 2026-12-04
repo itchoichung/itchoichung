@@ -280,8 +280,53 @@
     tai('');
   }
 
+  // 8) Danh mục theo dõi (bảng theo_doi, mỗi tài khoản chỉ thấy của mình).
+  //    window.ITCC_THEO_DOI = { dang_nhap, co(ma), bat(ma) }; phát sự kiện 'itcc-theo-doi' mỗi khi danh mục đổi
+  //    để bảng lọc mã (loc-ma.js) cập nhật.
+  function theoDoi(tt) {
+    var ds = {}, t = tt && tt.p.access_token;
+    function bao() { try { document.dispatchEvent(new CustomEvent('itcc-theo-doi')); } catch (e) {} }
+    var TD = window.ITCC_THEO_DOI = {
+      dang_nhap: !!tt, san_sang: false,
+      co: function (ma) { return !!ds[ma]; },
+      so: function () { return Object.keys(ds).length; },
+      bat: function (ma) {
+        if (!tt) { location.href = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html'); return Promise.reject('chua_dang_nhap'); }
+        var dang = !!ds[ma];
+        var p = dang
+          ? api('/rest/v1/theo_doi?ma=eq.' + encodeURIComponent(ma), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }, t)
+          : api('/rest/v1/theo_doi', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ ma: ma }) }, t);
+        return p.then(function () { if (dang) delete ds[ma]; else ds[ma] = 1; bao(); return !dang; });
+      }
+    };
+    var xong = tt ? api('/rest/v1/theo_doi?select=ma', {}, t).then(function (r) { (r || []).forEach(function (x) { ds[x.ma] = 1; }); }).catch(function () {}) : Promise.resolve();
+    xong.then(function () { TD.san_sang = true; bao(); nutSao(TD); });
+  }
+  function nutSao(TD) {
+    var ma = document.body.getAttribute('data-ma'), h1 = document.querySelector('header h1');
+    if (!ma || !h1 || document.querySelector('.td-nut')) return;
+    var st = document.createElement('style');
+    st.textContent = '.td-nut{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);font:inherit;font-size:var(--co-14,14px);font-weight:600;color:var(--chu-3,#333333);cursor:pointer;align-self:center}' +
+      '.td-nut:hover{border-color:var(--chu,#111111)}.td-nut[aria-pressed="true"]{border-color:var(--vang,#B7791F);color:var(--vang-dam,#7A4E0C);background:var(--vang-nen,#FFF8E6)}.td-nut .sao{font-size:18px;line-height:1}.td-nut:disabled{opacity:.6;cursor:wait}';
+    document.head.appendChild(st);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'td-nut';
+    function ve() {
+      var on = TD.co(ma);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = '<span class="sao" aria-hidden="true">' + (on ? '★' : '☆') + '</span>' + (on ? 'Đang theo dõi' : 'Theo dõi');
+      b.title = TD.dang_nhap ? (on ? 'Bỏ ' + ma + ' khỏi danh mục theo dõi' : 'Thêm ' + ma + ' vào danh mục theo dõi') : 'Đăng nhập để lưu mã vào danh mục theo dõi';
+    }
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      TD.bat(ma).then(ve, function (e) { if (e !== 'chua_dang_nhap') { b.title = 'Chưa lưu được, thử lại.'; } })
+        .then(function () { b.disabled = false; });
+    });
+    ve();
+    h1.parentNode.appendChild(b);
+  }
+
   phien().then(thongTin).then(function (tt) {
     if (LOI && !tt && !document.getElementById('dang-nhap')) { location.href = 'dang-nhap.html#error_description=' + encodeURIComponent(LOI); return; }
-    gan_menu(tt); moKhoa(tt); trangDangNhap(tt); trangTinHieu(tt); trangThanhVien(tt);
+    gan_menu(tt); moKhoa(tt); trangDangNhap(tt); trangTinHieu(tt); trangThanhVien(tt); theoDoi(tt);
   });
 })();

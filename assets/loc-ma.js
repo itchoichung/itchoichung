@@ -21,7 +21,7 @@
     '.lm-bang tr:last-child td{border-bottom:0}.lm-bang tbody tr:hover td{background:var(--nen-2,#F7F7F7)}' +
     '.lm-bang td:first-child a{font-weight:800;font-size:var(--co-15,15px)}.lm-bang td:first-child small{display:block;font-size:var(--co-12,12px);color:var(--chu-phu,#555555);font-weight:400;max-width:180px;overflow:hidden;text-overflow:ellipsis}' +
     '@media (max-width:600px){.lm-bang td:first-child small{max-width:104px}.lm-bang td,.lm-bang th button{padding-left:10px;padding-right:10px}}' +
-    '.lm-tang{color:var(--xanh-dam,#08602A)}.lm-giam{color:var(--do-dam,#A50F15)}' +
+    '.lm-sao{color:var(--vang,#B7791F);font-size:var(--co-14,14px)}.lm-tang{color:var(--xanh-dam,#08602A)}.lm-giam{color:var(--do-dam,#A50F15)}' +
     '.lm-chu{margin:0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.6}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -42,6 +42,19 @@
     { k: 'lon', t: 'Vốn hóa trên 50.000 tỷ', f: function (r) { return r.vh != null && r.vh > 50000; } },
     { k: 'tang', t: 'Tăng hôm nay', f: function (r) { return r.pct != null && r.pct > 0; } }
   ];
+  function TD() { return window.ITCC_THEO_DOI; }
+  var LOC_TD = { k: 'td', t: '★ Đang theo dõi', f: function (r) { return !!(TD() && TD().co(r.ma)); } };
+  function nut_td() { // chỉ hiện khi đã đăng nhập (auth.js tạo ITCC_THEO_DOI)
+    var nhom = goc.querySelector('[role="group"]'); if (!nhom || !TD() || !TD().dang_nhap) return;
+    var b = nhom.querySelector('[data-loc="td"]');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'lm-chip'; b.setAttribute('data-loc', 'td'); b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { tt.loc.td = !tt.loc.td; b.setAttribute('aria-pressed', tt.loc.td ? 'true' : 'false'); ve_bang(); });
+      nhom.insertBefore(b, nhom.firstChild);
+    }
+    b.textContent = LOC_TD.t + ' (' + TD().so() + ')';
+  }
+  document.addEventListener('itcc-theo-doi', function () { nut_td(); ve_bang(); });
   var COT = [
     { k: 'ma', t: 'Mã' }, { k: 'gia', t: 'Giá (đ)' }, { k: 'pct', t: 'Hôm nay' },
     { k: 'vh', t: 'Vốn hóa (tỷ)' }, { k: 'pe', t: 'P/E' }, { k: 'pb', t: 'P/B' }
@@ -101,6 +114,7 @@
         ve_bang();
       });
     });
+    nut_td();
     ve_bang();
   }
 
@@ -109,6 +123,7 @@
     var ds = DS.filter(function (r) {
       if (tt.nganh && r.nganh !== tt.nganh) return false;
       if (tt.q && bo_dau(r.ma + ' ' + r.ten + ' ' + r.nganh).indexOf(tt.q) < 0) return false;
+      if (tt.loc.td && !LOC_TD.f(r)) return false;
       return LOC.every(function (l) { return !tt.loc[l.k] || l.f(r); });
     });
     var k = tt.sx, d = tt.tang ? 1 : -1;
@@ -126,7 +141,8 @@
     });
     tb.innerHTML = ds.length ? ds.map(function (r) {
       var lop = r.pct == null ? '' : (r.pct > 0 ? 'lm-tang' : r.pct < 0 ? 'lm-giam' : '');
-      return '<tr><td><a href="' + esc(r.trang) + '">' + esc(r.ma) + '</a><small title="' + esc(r.ten) + '">' + esc(r.nganh) + '</small></td>' +
+      var sao = TD() && TD().co(r.ma) ? ' <span class="lm-sao" title="Đang theo dõi" aria-label="đang theo dõi">★</span>' : '';
+      return '<tr><td><a href="' + esc(r.trang) + '">' + esc(r.ma) + '</a>' + sao + '<small title="' + esc(r.ten) + '">' + esc(r.nganh) + '</small></td>' +
         '<td>' + fmt(r.gia, 0) + '</td>' +
         '<td class="' + lop + '">' + (r.pct == null ? '—' : (r.pct > 0 ? '+' : '') + fmt(r.pct, 1) + '%') + '</td>' +
         '<td>' + fmt(r.vh, 0) + '</td><td>' + (r.pe != null && r.pe <= 0 ? 'Lỗ' : fmt(r.pe, 1)) + '</td><td>' + fmt(r.pb, 2) + '</td></tr>';
