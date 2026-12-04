@@ -37,7 +37,16 @@ Hiện tại hãy sửa thẳng file `.html` ở thư mục gốc. Nếu cần c
 | `tools/canvas/` | Bản gốc các trang (`.dc.html`) |
 | `tools/build/` | Script dựng trang và số liệu gốc (`data/`) |
 | `tools/fdata-sync/` | Script đẩy giá hằng ngày lên GitHub |
-| `docs/` | Hướng dẫn gốc và ghi chú nghiên cứu (`notes/`) |
+| `docs/` | Hướng dẫn gốc, ghi chú nghiên cứu (`notes/`), kế hoạch (`KE-HOACH.md`) |
+| `assets/auth.js` | Đăng nhập Supabase, mở khóa khối 2–7, trang Tín hiệu và Thành viên (admin) |
+| `assets/share/` | Ảnh chia sẻ 1200x630; tạo bằng `python3 tools/chia-se/tao_chia_se.py` |
+| `tools/kiem-tra/kiem_tra.js` | Kiểm tra toàn web; GitHub Action `.github/workflows/kiem-tra.yml` chạy khi có PR và commit lên main |
+
+## Supabase (project `itchoichung website`)
+
+- Bảng: `members` (role: cho_duyet, thanh_vien, admin, khoa), `danh_sach_duyet` (email được duyệt; trigger `dong_bo_quyen` đồng bộ role sang `members`), `noi_dung_ma` (khối 2–7 theo mã), `tin_hieu`, `vi_the`, `backtest`, `chi_so_khong_vic`.
+- Mọi bảng bật RLS. Khóa `sb_publishable_...` trong `auth.js` là khóa công khai, được phép nằm trong repo.
+- Duyệt thành viên = ghi vào `danh_sach_duyet`; khóa = xóa khỏi đó (và đặt role `khoa`).
 
 ## Dữ liệu giá
 
@@ -52,6 +61,7 @@ Hiện tại hãy sửa thẳng file `.html` ở thư mục gốc. Nếu cần c
 2. Thêm mã vào `PAGES` trong `assets/site.js`.
 3. Thêm mã vào `assets/data/symbols.txt` để fdata cập nhật giá.
 4. Thêm liên kết ở `co-phieu.html` và trang ngành liên quan.
+5. Chạy `python3 tools/chia-se/tao_chia_se.py` (ảnh chia sẻ, thẻ meta, sitemap) rồi `node tools/kiem-tra/kiem_tra.js`.
 
 ## Dùng công cụ trong `tools/`
 
