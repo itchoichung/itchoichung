@@ -14,3 +14,8 @@
     });
   });
 })();
+/* menu thả xuống Sản phẩm: bấm để mở/đóng (điện thoại), bấm ra ngoài hoặc Esc để đóng */
+(function(){document.querySelectorAll('.nav-dd').forEach(function(d){var b=d.querySelector('.nav-dd-btn');if(!b)return;
+b.addEventListener('click',function(e){e.stopPropagation();var o=d.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')})});
+function dong(){document.querySelectorAll('.nav-dd.open').forEach(function(d){d.classList.remove('open');var b=d.querySelector('.nav-dd-btn');if(b)b.setAttribute('aria-expanded','false')})}
+document.addEventListener('click',function(e){if(!e.target.closest('.nav-dd'))dong()});document.addEventListener('keydown',function(e){if(e.key==='Escape')dong()})})();

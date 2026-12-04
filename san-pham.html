@@ -3,107 +3,263 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sản phẩm sinh lời VPBankS: Finvest, eMax | itchoichung</title>
+<title>Sản phẩm VPBankS: phí giao dịch, margin, Finvest, eMax | itchoichung</title>
 <meta name="description" content="Phân tích cổ phiếu gọn, khách quan, tổng hợp từ báo cáo của các công ty chứng khoán. Không phải khuyến nghị đầu tư.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap">
 <style>
-body{margin:0;background:#FFFFFF}
-a{color:#D71920;text-decoration:none}a:hover{color:#A50F15;text-decoration:underline}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #D71920;outline-offset:2px;border-radius:6px}
-.nav a{color:#333333;font-weight:500;font-size:15px;padding:10px 4px}
-.sub{margin:0;font-size:13px;color:#555555}
-.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:1.2px;color:#D71920}
-.h2{margin:0;font-size:32px;line-height:1.2;font-weight:800;letter-spacing:-0.5px;color:#111111}
-.card{background:#FFFFFF;border:1px solid #E5E5E5;border-radius:14px;padding:24px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;font-size:15px}
-.btn-red{background:#D71920;color:#FFFFFF}.btn-red:hover{background:#A50F15;color:#FFFFFF;text-decoration:none}
-.btn-line{border:1.5px solid rgba(255,255,255,.55);color:#FFFFFF}.btn-line:hover{border-color:#FFFFFF;color:#FFFFFF;text-decoration:none}
-.btn-dark{background:#111111;color:#FFFFFF}.btn-dark:hover{background:#333333;color:#FFFFFF;text-decoration:none}
+body{margin:0;background:var(--trang,#FFFFFF)}
+a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F15);text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--do,#D71920);outline-offset:2px;border-radius:6px}
+.nav a{color:var(--chu-3,#333333);font-weight:500;font-size:var(--co-15,15px);padding:10px 4px}
+.sub{margin:0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555)}
+.eyebrow{margin:0;font-size:var(--co-13,13px);font-weight:700;letter-spacing:1.2px;color:var(--do,#D71920)}
+.h2{margin:0;font-size:var(--co-32,32px);line-height:1.2;font-weight:800;letter-spacing:-0.5px;color:var(--chu,#111111)}
+.card{background:var(--trang,#FFFFFF);border:1px solid var(--vien,#E5E5E5);border-radius:14px;padding:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;font-size:var(--co-15,15px)}
+.btn-red{background:var(--do,#D71920);color:var(--trang,#FFFFFF)}.btn-red:hover{background:var(--do-dam,#A50F15);color:var(--trang,#FFFFFF);text-decoration:none}
+.btn-line{border:1.5px solid rgba(255,255,255,.55);color:var(--trang,#FFFFFF)}.btn-line:hover{border-color:var(--trang,#FFFFFF);color:var(--trang,#FFFFFF);text-decoration:none}
+.btn-dark{background:var(--chu,#111111);color:var(--trang,#FFFFFF)}.btn-dark:hover{background:var(--chu-3,#333333);color:var(--trang,#FFFFFF);text-decoration:none}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px;box-sizing:border-box}
-.rt{width:100%;border-collapse:collapse;font-size:15px}
-.rt th{text-align:left;padding:10px 12px;font-size:13px;font-weight:600;color:#555555;border-bottom:1px solid #E5E5E5}
-.rt td{padding:12px;border-bottom:1px solid #EEEEEE}.rt .r{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.rt tr.best td{background:#FDF3F3}.rt tr.best td.r{color:#A50F15}
-.tagb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#D71920;color:#FFFFFF;font-size:11px;font-weight:700;vertical-align:middle}
-@media (max-width:600px){h1{font-size:34px!important}.h2{font-size:26px}}
+.rt{width:100%;border-collapse:collapse;font-size:var(--co-15,15px)}
+.rt th{text-align:left;padding:10px 12px;font-size:var(--co-13,13px);font-weight:600;color:var(--chu-phu,#555555);border-bottom:1px solid var(--vien,#E5E5E5)}.rt th.r{text-align:right}
+.rt td{padding:12px;border-bottom:1px solid var(--vien-nhat,#EEEEEE)}.rt .r{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.rt tr.best td{background:var(--do-nen,#FDF3F3)}.rt tr.best td.r{color:var(--do-dam,#A50F15)}
+.tagb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--do,#D71920);color:var(--trang,#FFFFFF);font-size:var(--co-11,11px);font-weight:700;vertical-align:middle}
+.kpi{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.06);color:var(--trang,#FFFFFF)}
+.kpi:hover{background:rgba(255,255,255,.12);color:var(--trang,#FFFFFF);text-decoration:none}.kpi span{font-size:var(--co-13,13px);color:rgba(255,255,255,.7)}.kpi b{font-size:var(--co-24,24px);letter-spacing:-0.5px}
+.chon{display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--do,#D71920)}.chon b{font-size:var(--co-16,16px)}.chon p{margin:0;font-size:var(--co-15,15px);line-height:1.6;color:var(--chu-3,#333333)}.chon a{font-weight:700;margin-top:auto}
+.buoc{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.04)}
+.buoc span{width:36px;height:36px;border-radius:50%;background:var(--do,#D71920);color:var(--trang,#FFFFFF);display:flex;align-items:center;justify-content:center;font-weight:800}
+.buoc b{font-size:var(--co-17,17px)}.buoc p{margin:0;font-size:var(--co-15,15px);line-height:1.6;color:rgba(255,255,255,.8)}
+.faq{border:1px solid var(--vien,#E5E5E5);border-radius:12px;padding:0 18px;background:var(--trang,#FFFFFF)}.faq summary{cursor:pointer;padding:16px 0;font-weight:700;font-size:var(--co-16,16px);list-style-position:outside}
+.faq p{margin:0 0 16px;font-size:var(--co-15,15px);line-height:1.7;color:var(--chu-3,#333333)}
+.goi-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:900px){.goi-luoi{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}}
+.goi{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:18px;border-radius:14px;background:var(--trang,#FFFFFF);color:var(--chu,#111111);border:1px solid var(--xanh-vien,#D6E9DD);border-top:5px solid var(--xanh-tuoi,#00A651);box-shadow:0 6px 18px rgba(0,122,61,.08)}
+.g-nhom{font-size:var(--co-11,11px);font-weight:700;padding:3px 10px;border-radius:999px}.g-ten{font-size:var(--co-18,18px);color:var(--xanh-reu,#0A3B2C)}
+.g-ls{font-size:var(--co-30,30px);font-weight:800;color:var(--xanh-2,#00873F);line-height:1.1;letter-spacing:-0.5px}.g-ls small{font-size:var(--co-14,14px);color:var(--chu-3,#333333);font-weight:600;letter-spacing:0}
+.g-kh{font-size:var(--co-12,12px);color:var(--do,#D71920);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.g-ct{align-self:stretch;border-top:1px solid var(--xanh-vien-2,#E3EFE7);margin-top:6px;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.g-dong{display:flex;justify-content:space-between;gap:10px;font-size:var(--co-13,13px);text-align:right}.g-dong span{color:var(--xanh-xam,#5B6A63);text-align:left}
+.g-bac{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.g-o{background:var(--xanh-nen-2,#EEF6F1);border-radius:8px;padding:6px 4px;display:flex;flex-direction:column;gap:2px}
+.g-o span{font-size:var(--co-11,11px);color:var(--xanh-xam,#5B6A63)}.g-o b{font-size:var(--co-13,13px);color:var(--xanh-3,#007A3D)}
+.luu-y{background:var(--vang-nen,#FFF8E6);border-color:var(--vang-vien,#F2D58A);display:flex;flex-direction:column;gap:6px}.luu-y p,.canh-bao p{margin:0;font-size:var(--co-15,15px);line-height:1.65;color:var(--chu-3,#333333)}
+.canh-bao{border-left:4px solid var(--do,#D71920);display:flex;flex-direction:column;gap:6px}
+@media (max-width:600px){h1{font-size:var(--co-32,32px)!important}.h2{font-size:var(--co-26,26px)}}
 </style>
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #111111">
-<div style="background: #FFFFFF; border-bottom: 3px solid #D71920">
+<div style="font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: var(--chu,#111111)">
+<div style="background: var(--trang,#FFFFFF); border-bottom: 3px solid var(--do,#D71920)">
 <div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
-<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><svg viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="itchoichung" style="display: block; flex: 0 0 auto"><rect width="120" height="120" rx="26" fill="#111111"/><g transform="translate(2.5 0)"><rect x="28" y="52" width="17" height="42" fill="#FFFFFF"/><polygon points="36.5,21 50,42 23,42" fill="#D71920"/><path d="M66.5 28 V76 a9.5 9.5 0 0 0 9.5 9.5 H92" fill="none" stroke="#FFFFFF" stroke-width="17"/><rect x="52" y="49" width="38" height="14" fill="#FFFFFF"/></g></svg><span style="font-size: 22px; font-weight: 800; letter-spacing: -0.5px"><span style="color: #D71920">it</span><span style="color: #111111">choichung</span></span></a>
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><svg viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="itchoichung" style="display: block; flex: 0 0 auto"><rect width="120" height="120" rx="26" fill="#111111"/><g transform="translate(2.5 0)"><rect x="28" y="52" width="17" height="42" fill="#FFFFFF"/><polygon points="36.5,21 50,42 23,42" fill="#D71920"/><path d="M66.5 28 V76 a9.5 9.5 0 0 0 9.5 9.5 H92" fill="none" stroke="#FFFFFF" stroke-width="17"/><rect x="52" y="49" width="38" height="14" fill="#FFFFFF"/></g></svg><span style="font-size: var(--co-22,22px); font-weight: 800; letter-spacing: -0.5px"><span style="color: var(--do,#D71920)">it</span><span style="color: var(--chu,#111111)">choichung</span></span></a>
 <nav class="nav" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
-<a href="index.html">Trang chủ</a><a href="co-phieu.html">Cổ phiếu</a><a href="nganh.html">Ngành</a><a href="vi-mo.html">Vĩ mô</a><a href="san-pham.html" style="color: #D71920; font-weight: 700" aria-current="page">Sản phẩm</a>
+<a href="index.html">Trang chủ</a><a href="gioi-thieu.html">Giới thiệu</a><div class="nav-dd"><button type="button" class="nav-dd-btn" aria-haspopup="true" aria-expanded="false">Phân tích <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="nav-dd-menu" role="menu"><a href="co-phieu.html" role="menuitem"><b>Cổ phiếu</b><small>Hồ sơ từng mã: luận điểm, rủi ro, định giá</small></a><a href="nganh.html" role="menuitem"><b>Ngành</b><small>So sánh mã cùng ngành, chu kỳ ngành</small></a><a href="vnindex.html" role="menuitem"><b>VNINDEX</b><small>Nhận định hằng ngày, chỉ số không Vingroup</small></a></div></div><a href="vi-mo.html">Vĩ mô</a><a href="blog.html">Blog</a><div class="nav-dd"><button type="button" class="nav-dd-btn is-active" aria-haspopup="true" aria-expanded="false">Sản phẩm <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="nav-dd-menu" role="menu"><a href="san-pham.html" role="menuitem" aria-current="page"><b>Sản phẩm VPBankS</b><small>Phí giao dịch, margin, Finvest, eMax</small></a><a href="chinh-sach-ctv.html" role="menuitem"><b>Chính sách CTV</b><small>Hoa hồng 68%, lộ trình phát triển</small></a></div></div>
 </nav>
-<label style="display: flex; align-items: center; gap: 8px; border: 1px solid #D4D4D4; border-radius: 10px; padding: 0 12px; height: 44px; background: #F7F7F7">
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid var(--xam,#D4D4D4); border-radius: 10px; padding: 0 12px; height: 44px; background: var(--nen-2,#F7F7F7)">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
 <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm mã cổ phiếu</span>
-<input type="text" placeholder="Tìm mã, ví dụ HPG" style="border: 0; background: transparent; font: inherit; font-size: 15px; outline: none; width: 180px">
+<input type="text" placeholder="Tìm mã, ví dụ HPG" style="border: 0; background: transparent; font: inherit; font-size: var(--co-15,15px); outline: none; width: 180px">
 </label>
 </div>
 </div>
 
-<section style="background: #111111; color: #FFFFFF; padding: 56px 0">
-<div class="wrap" style="display: flex; flex-direction: column; gap: 16px">
-<p class="eyebrow" style="color: #FF3B3F">SẢN PHẨM SINH LỜI TẠI VPBANKS</p>
-<h1 style="margin: 0; font-size: 44px; line-height: 1.15; font-weight: 800; letter-spacing: -1px">Cho tiền nhàn rỗi làm việc</h1>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: rgba(255,255,255,.82); max-width: 640px">Finvest cho khoản tiền có kế hoạch giữ vài tháng. eMax cho tiền đang chờ cơ hội mua cổ phiếu. Cả hai đều rút được khi cần.</p>
+<section style="background: var(--chu,#111111); color: var(--trang,#FFFFFF); padding: 56px 0 64px">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 18px">
+<p class="eyebrow" style="color: var(--do-tuoi,#FF3B3F)">MỞ TÀI KHOẢN VPBANKS CÙNG HƯNG</p>
+<h1 style="margin: 0; font-size: var(--co-46,46px); line-height: 1.12; font-weight: 800; letter-spacing: -1px; max-width: 820px">Giao dịch phí thấp. Tiền nhàn rỗi vẫn sinh lời mỗi ngày.</h1>
+<p style="margin: 0; font-size: var(--co-18,18px); line-height: 1.6; color: rgba(255,255,255,.82); max-width: 700px">Một tài khoản chứng khoán VPBankS dùng được cho cả ba việc: mua bán cổ phiếu với chi phí thấp, vay margin lãi suất ưu đãi, và cho tiền chưa dùng đến hưởng lãi qua Finvest hoặc eMax. Hưng hỗ trợ từ lúc mở tài khoản đến khi bạn tự giao dịch thành thạo.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding-top: 8px">
+<a href="#co-phieu" class="kpi"><span>Phí giao dịch</span><b>từ 0,1%</b></a>
+<a href="#margin" class="kpi"><span>Margin khách mới V86</span><b>8,6%/năm</b></a>
+<a href="#finvest" class="kpi"><span>Finvest</span><b>đến 10,10%/năm</b></a>
+<a href="#emax" class="kpi"><span>eMax qua đêm</span><b>đến 7,40%/năm</b></a>
+</div>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px">
-<a href="#finvest" class="btn btn-red">Finvest · đến 10,10%/năm</a>
-<a href="#emax" class="btn btn-line">eMax · đến 7,40%/năm</a>
+<a href="https://zalo.me/0775591708" class="btn btn-red">Mở tài khoản qua Zalo 0775 591 708</a>
+<a href="#chon" class="btn btn-line">Xem nên chọn sản phẩm nào</a>
 </div>
 </div>
 </section>
 
-<section id="finvest" style="padding: 64px 0; background: #FFFFFF">
+<section style="padding: 64px 0; background: var(--trang,#FFFFFF)">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">VÌ SAO MỞ TÀI KHOẢN QUA HƯNG</p><h2 class="h2">Chi phí thấp, có người đồng hành</h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: var(--co-30,30px); font-weight: 800; color: var(--do,#D71920); letter-spacing: -0.5px">0,1–0,15%</span><b style="font-size: var(--co-17,17px)">Phí giao dịch thấp</b><p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.6; color: var(--chu-3,#333333)">Giao dịch càng nhiều, khoản tiết kiệm phí càng lớn. Mua bán 100 triệu chỉ tốn 100–150 nghìn đồng phí mỗi chiều.</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: var(--co-30,30px); font-weight: 800; color: var(--do,#D71920); letter-spacing: -0.5px">0% – 8,6%</span><b style="font-size: var(--co-17,17px)">Margin ưu đãi</b><p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.6; color: var(--chu-3,#333333)">6 gói margin: miễn lãi 5 ngày đầu với T5, 8,6%/năm trong 90 ngày cho khách mới với V86.</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: var(--co-30,30px); font-weight: 800; color: var(--do,#D71920); letter-spacing: -0.5px">10,10%/năm</span><b style="font-size: var(--co-17,17px)">Tiền không nằm im</b><p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.6; color: var(--chu-3,#333333)">Tiền chưa giải ngân có Finvest (kỳ hạn) và eMax (qua đêm) để sinh lời, rút ra khi cần.</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: var(--co-30,30px); font-weight: 800; color: var(--do,#D71920); letter-spacing: -0.5px">Mỗi ngày</span><b style="font-size: var(--co-17,17px)">Phân tích để ra quyết định</b><p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.6; color: var(--chu-3,#333333)">Hồ sơ cổ phiếu, nhận định VNINDEX hằng ngày, tín hiệu cuối phiên cho thành viên và nhóm Zalo cộng đồng.</p></div>
+</div>
+</div>
+</section>
+
+<section id="co-phieu" style="padding: 64px 0; background: var(--nen,#F4F4F4)">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">GIAO DỊCH CỔ PHIẾU</p><h2 class="h2">Phí giao dịch</h2>
+<p style="margin: 0; font-size: var(--co-16,16px); line-height: 1.6; color: var(--chu-3,#333333); max-width: 720px">Phí mua bán là chi phí bạn trả cho mọi lệnh. Ở VPBankS mức phí nằm trong nhóm thấp của thị trường.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start">
+<div class="card"><p style="margin: 0 0 12px; font-size: var(--co-17,17px); font-weight: 800">Phí giao dịch: từ 0,1% đến 0,15%</p>
+<table class="rt"><thead><tr><th>Giá trị một lệnh</th><th class="r">Phí 0,1%</th><th class="r">Phí 0,15%</th></tr></thead><tbody>
+<tr><td>50 triệu</td><td class="r">50.000 đ</td><td class="r">75.000 đ</td></tr>
+<tr><td>100 triệu</td><td class="r">100.000 đ</td><td class="r">150.000 đ</td></tr>
+<tr><td>500 triệu</td><td class="r">500.000 đ</td><td class="r">750.000 đ</td></tr>
+</tbody></table><p class="sub" style="margin-top: 10px">Mức phí cụ thể theo gói dịch vụ của tài khoản. Khi bán, nhà nước thu thêm thuế 0,1% trên giá trị bán.</p></div>
+<div class="card" style="display: flex; flex-direction: column; gap: 12px; background: var(--chu,#111111); border-color: var(--chu,#111111); color: var(--trang,#FFFFFF)">
+<b style="font-size: var(--co-18,18px)">Cần thêm sức mua?</b>
+<p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.65; color: rgba(255,255,255,.85)">VPBankS có 6 gói margin cho từng nhu cầu: từ <b style="color: var(--trang,#FFFFFF)">0% lãi 5 ngày đầu</b> cho người lướt sóng ngắn, <b style="color: var(--trang,#FFFFFF)">8,6%/năm</b> cho khách mới, đến gói theo bậc dư nợ cho vốn lớn.</p>
+<div><a href="#margin" class="btn btn-red">Xem các gói margin</a></div>
+</div>
+</div>
+<div><a href="https://zalo.me/0775591708" class="btn btn-red">Hỏi Hưng về gói phí</a></div>
+</div>
+</section>
+
+
+<section id="margin" style="padding: 64px 0; background: var(--trang,#FFFFFF)">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">VAY MARGIN</p><h2 class="h2">6 gói margin cho từng cách đầu tư</h2>
+<p style="margin: 0; font-size: var(--co-16,16px); line-height: 1.6; color: var(--chu-3,#333333); max-width: 760px">Margin là vay thêm tiền để mua cổ phiếu. Chọn đúng gói giúp bạn trả ít lãi hơn: đánh ngắn vài ngày thì dùng gói T+, khách mới dùng V86, vốn lớn dùng gói theo bậc dư nợ.</p></div>
+<div class="goi-luoi">
+<div class="goi"><span class="g-nhom" style="background:var(--do,#D71920);color:var(--trang,#FFFFFF)">Khách mới</span><b class="g-ten">V86</b><span class="g-ls">8,6%<small>/năm</small></span><span class="g-kh">Vốn khỏe, lời ngay</span><div class="g-ct"><div class="g-dong"><span>Đối tượng</span><b>Khách mới hoặc lâu chưa giao dịch</b></div><div class="g-dong"><span>Thời gian ưu đãi</span><b>90 ngày</b></div><div class="g-dong"><span>Hiệu lực đến</span><b>31/12/2026</b></div><div class="g-bac"><div class="g-o"><span>Dư nợ đến 5 tỷ</span><b>8,6%</b></div><div class="g-o"><span>Trên 5 tỷ</span><b>13,5%</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:var(--xanh-tuoi,#00A651);color:var(--trang,#FFFFFF)">Theo danh mục</span><b class="g-ten">Danh mục 9,9%</b><span class="g-ls">9,9%<small>/năm</small></span><span class="g-kh">Danh mục chất, lãi thấp</span><div class="g-ct"><div class="g-dong"><span>Áp dụng</span><b>Mã trong danh mục ưu đãi</b></div><div class="g-dong"><span>Hiệu lực đến</span><b>31/12/2026</b></div><div class="g-bac"><div class="g-o"><span>Dư nợ đến 1 tỷ</span><b>9,9%</b></div><div class="g-o"><span>Trên 1 tỷ</span><b>13,5%</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:var(--xanh-tuoi,#00A651);color:var(--trang,#FFFFFF)">Theo dư nợ</span><b class="g-ten">V30</b><span class="g-ls">từ 11,5%<small>/năm</small></span><span class="g-kh">Đồng hành cùng vốn lớn</span><div class="g-ct"><div class="g-dong"><span>Lãi suất</span><b>Theo bậc dư nợ</b></div><div class="g-dong"><span>Hiệu lực đến</span><b>31/12/2030</b></div><div class="g-bac"><div class="g-o"><span>Đến 3 tỷ</span><b>13,5%</b></div><div class="g-o"><span>3 – 10 tỷ</span><b>12%</b></div><div class="g-o"><span>10 – 30 tỷ</span><b>11,5%</b></div><div class="g-o"><span>Trên 30 tỷ</span><b>13,5%</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:var(--vang,#FFB81C);color:var(--vang-chu,#3A2A06)">Ngắn hạn T+</span><b class="g-ten">T5</b><span class="g-ls">0%<small> 5 ngày đầu</small></span><span class="g-kh">Lướt sóng, miễn lãi</span><div class="g-ct"><div class="g-dong"><span>Hạn mức</span><b>15 tỷ/khách</b></div><div class="g-dong"><span>Đăng ký</span><b>Online trên app</b></div><div class="g-bac"><div class="g-o"><span>Ngày 1 – 5</span><b>0%/năm</b></div><div class="g-o"><span>Từ ngày 6</span><b>0,0438%/ngày</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:var(--vang,#FFB81C);color:var(--vang-chu,#3A2A06)">Ngắn hạn T+</span><b class="g-ten">T10</b><span class="g-ls">7,5%<small>/năm 10 ngày đầu</small></span><span class="g-kh">Giữ hàng ngắn hạn</span><div class="g-ct"><div class="g-dong"><span>Hạn mức</span><b>15 tỷ/khách</b></div><div class="g-dong"><span>Đăng ký</span><b>Online trên app</b></div><div class="g-bac"><div class="g-o"><span>Ngày 1 – 10</span><b>7,5%/năm</b></div><div class="g-o"><span>Từ ngày 11</span><b>0,0438%/ngày</b></div></div></div></div>
+<div class="goi"><span class="g-nhom" style="background:var(--vang,#FFB81C);color:var(--vang-chu,#3A2A06)">Ngắn hạn T+</span><b class="g-ten">T15</b><span class="g-ls">9%<small>/năm 15 ngày đầu</small></span><span class="g-kh">Chờ sóng dài hơn</span><div class="g-ct"><div class="g-dong"><span>Hạn mức</span><b>15 tỷ/khách</b></div><div class="g-dong"><span>Đăng ký</span><b>Online trên app</b></div><div class="g-bac"><div class="g-o"><span>Ngày 1 – 15</span><b>9%/năm</b></div><div class="g-o"><span>Từ ngày 16</span><b>0,0438%/ngày</b></div></div></div></div>
+</div>
+<div class="card luu-y"><b>Lưu ý</b>
+<p>Lãi tham chiếu margin hiện là 13,5%/năm: phần dư nợ vượt hạn mức của V86 (trên 5 tỷ) và Danh mục 9,9% (trên 1 tỷ) tính theo mức này.</p>
+<p>Với T5, T10, T15: hết số ngày ưu đãi, lãi là 0,0438%/ngày, tương đương khoảng 16%/năm. Các gói này hợp với người mua bán ngắn hạn, chốt lời hoặc trả nợ trong thời gian ưu đãi.</p>
+<p>Đăng ký và hủy hoàn toàn online trên ứng dụng, có hiệu lực sau 1 ngày làm việc. Mỗi lúc chỉ dùng 1 gói, không cộng dồn với ưu đãi khác. Phí giao dịch khi dùng gói là 0,15%. Hạn mức chung của chương trình có thể hết sớm.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start">
+<div class="card"><p style="margin: 0 0 12px; font-size: var(--co-17,17px); font-weight: 800">Gói nào hợp với bạn?</p>
+<table class="rt"><thead><tr><th>Bạn là</th><th>Gói gợi ý</th></tr></thead><tbody>
+<tr><td>Khách mới, vay dưới 5 tỷ</td><td><b>V86</b> · 8,6%/năm trong 90 ngày</td></tr>
+<tr><td>Hay mua bán trong vài ngày</td><td><b>T5 / T10 / T15</b> · lãi 0% đến 9% trong thời gian ưu đãi</td></tr>
+<tr><td>Đã có tài khoản, vay dưới 1 tỷ</td><td><b>Danh mục 9,9%</b></td></tr>
+<tr><td>Vốn lớn, vay trên 5 tỷ</td><td><b>V30</b> hoặc <b>Margin VIP</b> · liên hệ Hưng</td></tr>
+</tbody></table></div>
+<div class="card"><p style="margin: 0 0 12px; font-size: var(--co-17,17px); font-weight: 800">Ví dụ: vay 100 triệu</p>
+<table class="rt"><thead><tr><th>Gói, thời gian vay</th><th class="r">Tiền lãi</th></tr></thead><tbody>
+<tr><td>T5, trả trong 5 ngày</td><td class="r">0 đ</td></tr>
+<tr><td>T10, trả trong 10 ngày</td><td class="r">205.479 đ</td></tr>
+<tr><td>V86, vay 30 ngày</td><td class="r">706.849 đ</td></tr>
+<tr><td>V86, vay 90 ngày</td><td class="r">2.120.548 đ</td></tr>
+</tbody></table>
+<p class="sub" style="margin-top: 10px">Tiền lãi = số tiền vay × lãi suất × số ngày ÷ 365.</p></div>
+</div>
+<div class="card canh-bao"><b>Rủi ro khi dùng margin</b><p>Margin khuếch đại cả lãi lẫn lỗ. Khi giá cổ phiếu giảm, tài khoản có thể bị yêu cầu nộp thêm tiền hoặc bị bán cổ phiếu để thu hồi nợ. Chỉ nên dùng khi thị trường trong xu hướng tăng, vay ở mức vừa phải và luôn có điểm cắt lỗ.</p></div>
+<div><a href="https://zalo.me/0775591708" class="btn btn-red">Nhắn Hưng để chọn gói margin</a></div>
+</div>
+</section>
+
+
+<section id="finvest" style="padding: 64px 0; background: var(--trang,#FFFFFF)">
 <div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">ĐẦU TƯ KỲ HẠN</p><h2 class="h2">Finvest</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #333333; max-width: 720px">Lãi hấp dẫn khi giữ đủ kỳ hạn; rút trước hạn từng phần hoặc toàn bộ, lãi tính theo số ngày đã giữ. Áp dụng cho mọi khách hàng. Ngày đến hạn rơi vào ngày nghỉ sẽ chuyển sang ngày làm việc kế tiếp.</p></div>
+<p style="margin: 0; font-size: var(--co-16,16px); line-height: 1.6; color: var(--chu-3,#333333); max-width: 720px">Lãi hấp dẫn khi giữ đủ kỳ hạn; rút trước hạn từng phần hoặc toàn bộ, lãi tính theo số ngày đã giữ. Áp dụng cho mọi khách hàng. Ngày đến hạn rơi vào ngày nghỉ sẽ chuyển sang ngày làm việc kế tiếp.</p></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start">
-<div class="card"><p style="margin: 0 0 12px; font-size: 17px; font-weight: 800">Giữ đủ kỳ hạn (%/năm)</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td></tr><tr class="best"><td>180 ngày <span class="tagb">Cao nhất</span></td><td class="r">10,10%</td></tr><tr><td>270 ngày</td><td class="r">10,05%</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td></tr></tbody></table></div>
-<div class="card"><p style="margin: 0 0 12px; font-size: 17px; font-weight: 800">Rút trước hạn: lãi theo số ngày đã giữ (%/năm)</p><table class="rt"><thead><tr><th>Số ngày đã giữ</th><th class="r">Lãi suất</th></tr></thead><tbody><tr><td>Đến 7 ngày</td><td class="r">2,5%</td></tr><tr><td>8 – 14 ngày</td><td class="r">3,0%</td></tr><tr><td>15 – 21 ngày</td><td class="r">4,0%</td></tr><tr><td>22 – 29 ngày</td><td class="r">4,5%</td></tr><tr><td>30 – 89 ngày</td><td class="r">9,50%</td></tr><tr><td>90 – 179 ngày</td><td class="r">9,90%</td></tr><tr><td>180 – 269 ngày</td><td class="r">10,10%</td></tr><tr><td>270 – 364 ngày</td><td class="r">10,05%</td></tr></tbody></table></div>
+<div class="card"><p style="margin: 0 0 12px; font-size: var(--co-17,17px); font-weight: 800">Giữ đủ kỳ hạn (%/năm)</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td></tr><tr class="best"><td>180 ngày <span class="tagb">Cao nhất</span></td><td class="r">10,10%</td></tr><tr><td>270 ngày</td><td class="r">10,05%</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td></tr></tbody></table></div>
+<div class="card"><p style="margin: 0 0 12px; font-size: var(--co-17,17px); font-weight: 800">Rút trước hạn: lãi theo số ngày đã giữ (%/năm)</p><table class="rt"><thead><tr><th>Số ngày đã giữ</th><th class="r">Lãi suất</th></tr></thead><tbody><tr><td>Đến 7 ngày</td><td class="r">2,5%</td></tr><tr><td>8 – 14 ngày</td><td class="r">3,0%</td></tr><tr><td>15 – 21 ngày</td><td class="r">4,0%</td></tr><tr><td>22 – 29 ngày</td><td class="r">4,5%</td></tr><tr><td>30 – 89 ngày</td><td class="r">9,50%</td></tr><tr><td>90 – 179 ngày</td><td class="r">9,90%</td></tr><tr><td>180 – 269 ngày</td><td class="r">10,10%</td></tr><tr><td>270 – 364 ngày</td><td class="r">10,05%</td></tr></tbody></table></div>
 </div>
+<div class="card tl" data-block="tinh-lai">
+<p style="margin: 0; font-size: 17px; font-weight: 800">Tính lãi Finvest của bạn</p>
+<div class="tl-row"><label>Số tiền đầu tư<input id="tl-tien" inputmode="numeric" value="100.000.000" autocomplete="off"></label>
+<label>Kỳ hạn<select id="tl-ky"><option value="30|9.5">30 ngày · 9,50%/năm</option><option value="90|9.9">90 ngày · 9,90%/năm</option><option value="180|10.1" selected>180 ngày · 10,10%/năm</option><option value="270|10.05">270 ngày · 10,050%/năm</option><option value="365|10.0">365 ngày · 10,00%/năm</option></select></label></div>
+<div class="tl-kq"><div><span>Tiền lãi khi giữ đủ kỳ hạn</span><b id="tl-lai">—</b></div><div><span>Tổng nhận khi đáo hạn</span><b id="tl-tong">—</b></div></div>
+<p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Số liệu minh họa theo bảng lãi hiện hành; mức lãi thực tế xác nhận khi đăng ký.</p>
+</div>
+<style>.tl{display:flex;flex-direction:column;gap:14px;border-top:4px solid #D71920}.tl-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.tl label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#333333}
+.tl input,.tl select{font:inherit;font-size:17px;font-weight:700;padding:12px 14px;border:1.5px solid #D4D4D4;border-radius:10px;background:#FFFFFF;color:#111111;min-height:48px;box-sizing:border-box;width:100%}
+.tl input:focus,.tl select:focus{outline:3px solid #D71920;outline-offset:1px;border-color:#D71920}
+.tl-kq{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tl-kq div{background:#FDF3F3;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.tl-kq span{font-size:13px;color:#555555}.tl-kq b{font-size:26px;color:#A50F15;letter-spacing:-0.5px;font-variant-numeric:tabular-nums}</style>
+<script>(function(){var t=document.getElementById('tl-tien'),k=document.getElementById('tl-ky');if(!t||!k)return;
+function so(s){return +String(s).replace(/[^0-9]/g,'')||0}function vn(x){return Math.round(x).toLocaleString('vi-VN')+' đ'}
+function tinh(){var v=so(t.value),p=k.value.split('|'),n=+p[0],l=+p[1],lai=v*l/100*n/365;document.getElementById('tl-lai').textContent=v?vn(lai):'—';document.getElementById('tl-tong').textContent=v?vn(v+lai):'—'}
+t.addEventListener('input',function(){var c=t.selectionStart,d=t.value.length,v=so(t.value);t.value=v?v.toLocaleString('vi-VN'):'';try{var p=c+(t.value.length-d);t.setSelectionRange(p,p)}catch(e){}tinh()});k.addEventListener('change',tinh);tinh()})();</script>
+<div class="card" data-block="tinh-lai" style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: var(--co-17,17px); font-weight: 800">Ví dụ: 100 triệu đồng giữ đủ kỳ hạn</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th><th class="r">Tiền lãi nhận được</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td><td class="r">780.822 đ</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td><td class="r">2.441.096 đ</td></tr><tr><td>180 ngày</td><td class="r">10,10%</td><td class="r">4.980.822 đ</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td><td class="r">10.000.000 đ</td></tr></tbody></table><p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Trên website có ô nhập số tiền để tự tính.</p></div>
+<div class="card" data-block="tinh-lai" style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: var(--co-17,17px); font-weight: 800">Ví dụ: 100 triệu đồng giữ đủ kỳ hạn</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th><th class="r">Tiền lãi nhận được</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td><td class="r">780.822 đ</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td><td class="r">2.441.096 đ</td></tr><tr><td>180 ngày</td><td class="r">10,10%</td><td class="r">4.980.822 đ</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td><td class="r">10.000.000 đ</td></tr></tbody></table><p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Trên website có ô nhập số tiền để tự tính.</p></div>
+<div class="card" data-block="tinh-lai" style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: var(--co-17,17px); font-weight: 800">Ví dụ: 100 triệu đồng giữ đủ kỳ hạn</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th><th class="r">Tiền lãi nhận được</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td><td class="r">780.822 đ</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td><td class="r">2.441.096 đ</td></tr><tr><td>180 ngày</td><td class="r">10,10%</td><td class="r">4.980.822 đ</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td><td class="r">10.000.000 đ</td></tr></tbody></table><p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Trên website có ô nhập số tiền để tự tính.</p></div>
+<div class="card" data-block="tinh-lai" style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: var(--co-17,17px); font-weight: 800">Ví dụ: 100 triệu đồng giữ đủ kỳ hạn</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th><th class="r">Tiền lãi nhận được</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td><td class="r">780.822 đ</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td><td class="r">2.441.096 đ</td></tr><tr><td>180 ngày</td><td class="r">10,10%</td><td class="r">4.980.822 đ</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td><td class="r">10.000.000 đ</td></tr></tbody></table><p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Trên website có ô nhập số tiền để tự tính.</p></div>
+<div class="card" data-block="tinh-lai" style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: var(--co-17,17px); font-weight: 800">Ví dụ: 100 triệu đồng giữ đủ kỳ hạn</p><table class="rt"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất</th><th class="r">Tiền lãi nhận được</th></tr></thead><tbody><tr><td>30 ngày</td><td class="r">9,50%</td><td class="r">780.822 đ</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td><td class="r">2.441.096 đ</td></tr><tr><td>180 ngày</td><td class="r">10,10%</td><td class="r">4.980.822 đ</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td><td class="r">10.000.000 đ</td></tr></tbody></table><p class="sub">Tiền lãi = số tiền × lãi suất × số ngày ÷ 365. Trên website có ô nhập số tiền để tự tính.</p></div>
 <div><a href="https://zalo.me/0775591708" class="btn btn-red">Mở tài khoản, đăng ký qua Zalo 0775591708</a></div>
 </div>
 </section>
 
-<section id="emax" style="padding: 64px 0; background: #F4F4F4">
+<section id="emax" style="padding: 64px 0; background: var(--nen,#F4F4F4)">
 <div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">GỬI QUA ĐÊM</p><h2 class="h2">eMax</h2>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #333333; max-width: 720px">Tiền nhàn rỗi trong tài khoản chứng khoán vẫn sinh lời mỗi ngày và luôn sẵn sàng khi có cơ hội đầu tư. Áp dụng cho số dư từ 1 triệu đến 60 tỷ đồng; lãi tính theo số dư bình quân.</p></div>
+<p style="margin: 0; font-size: var(--co-16,16px); line-height: 1.6; color: var(--chu-3,#333333); max-width: 720px">Tiền nhàn rỗi trong tài khoản chứng khoán vẫn sinh lời mỗi ngày và luôn sẵn sàng khi có cơ hội đầu tư. Áp dụng cho số dư từ 1 triệu đến 60 tỷ đồng; lãi tính theo số dư bình quân.</p></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start">
 <div class="card"><table class="rt"><thead><tr><th>Số dư bình quân</th><th class="r">Lãi suất (%/năm)</th></tr></thead><tbody><tr><td>Dưới 1 triệu</td><td class="r">0%</td></tr><tr><td>1 triệu – dưới 200 triệu</td><td class="r">4,50%</td></tr><tr><td>200 triệu – dưới 500 triệu</td><td class="r">5,00%</td></tr><tr><td>500 triệu – dưới 1 tỷ</td><td class="r">5,50%</td></tr><tr><td>1 tỷ – dưới 2 tỷ</td><td class="r">6,00%</td></tr><tr><td>2 tỷ – dưới 5 tỷ</td><td class="r">6,40%</td></tr><tr class="best"><td>Từ 5 tỷ <span class="tagb">Cao nhất</span></td><td class="r">lên tới 7,40%</td></tr></tbody></table></div>
-<div class="card" style="display: flex; flex-direction: column; gap: 14px; background: #111111; border-color: #111111; color: #FFFFFF">
-<b style="font-size: 18px">Chọn sản phẩm nào?</b>
-<p style="margin: 0; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.85)"><b style="color: #FFFFFF">Finvest</b> hợp với khoản tiền bạn chưa cần dùng ít nhất 30 ngày: giữ càng đủ kỳ hạn, lãi càng cao.</p>
-<p style="margin: 0; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.85)"><b style="color: #FFFFFF">eMax</b> hợp với tiền chờ giải ngân cổ phiếu: không khóa kỳ hạn, có lãi qua đêm.</p>
-<p style="margin: 0; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.85)">Nhắn Zalo để tôi tính giúp mức lãi theo số tiền và thời gian của bạn.</p>
+<div class="card" style="display: flex; flex-direction: column; gap: 14px; background: var(--chu,#111111); border-color: var(--chu,#111111); color: var(--trang,#FFFFFF)">
+<b style="font-size: var(--co-18,18px)">Chọn sản phẩm nào?</b>
+<p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.65; color: rgba(255,255,255,.85)"><b style="color: var(--trang,#FFFFFF)">Finvest</b> hợp với khoản tiền bạn chưa cần dùng ít nhất 30 ngày: giữ càng đủ kỳ hạn, lãi càng cao.</p>
+<p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.65; color: rgba(255,255,255,.85)"><b style="color: var(--trang,#FFFFFF)">eMax</b> hợp với tiền chờ giải ngân cổ phiếu: không khóa kỳ hạn, có lãi qua đêm.</p>
+<p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.65; color: rgba(255,255,255,.85)">Nhắn Zalo để tôi tính giúp mức lãi theo số tiền và thời gian của bạn.</p>
 <div><a href="https://zalo.me/0775591708" class="btn btn-red">Nhắn Zalo 0775591708</a></div>
 </div>
 </div>
 </div>
 </section>
 
-<section style="padding: 32px 0 48px; background: #FFFFFF">
-<div class="wrap"><p class="sub" style="line-height: 1.7">Nguồn: tài liệu sản phẩm của VPBankS, cập nhật 30/11/2026. Lãi suất có thể thay đổi theo chính sách VPBankS từng thời kỳ; vui lòng xác nhận lại mức lãi tại thời điểm đăng ký. Tư vấn và hỗ trợ: Phan Minh Nhật Hưng, Zalo 0775591708.</p></div>
+<section id="chon" style="padding: 64px 0; background: var(--trang,#FFFFFF)">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">CHỌN THEO NHU CẦU</p><h2 class="h2">Tiền của bạn đang ở tình huống nào?</h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="card chon"><b>Có khoản tiền chưa cần dùng ít nhất 1 tháng</b><p>Chọn <b>Finvest</b>. Giữ 180 ngày có lãi cao nhất 10,10%/năm; cần tiền gấp vẫn rút trước hạn được.</p><a href="#finvest">Xem bảng lãi Finvest →</a></div>
+<div class="card chon"><b>Tiền đang chờ cơ hội mua cổ phiếu</b><p>Bật <b>eMax</b>. Tiền vẫn nằm trong tài khoản chứng khoán, có lãi qua đêm và mua cổ phiếu được ngay khi cần.</p><a href="#emax">Xem bảng lãi eMax →</a></div>
+<div class="card chon"><b>Muốn tăng sức mua khi thị trường tốt</b><p>Dùng <b>margin</b>: T5 miễn lãi 5 ngày nếu đánh ngắn, V86 8,6%/năm nếu là khách mới. Chỉ nên dùng khi thị trường trong xu hướng tăng.</p><a href="#margin">Xem các gói margin →</a></div>
+<div class="card chon"><b>Mới bắt đầu đầu tư</b><p>Mở tài khoản, gửi phần lớn vào Finvest, dùng phần nhỏ để tập giao dịch. Hưng hướng dẫn từng bước.</p><a href="https://zalo.me/0775591708">Nhắn Hưng để được hướng dẫn →</a></div>
+</div>
+</div>
 </section>
 
-<footer style="background: #111111; color: rgba(255,255,255,.78); padding: 40px 0">
-<div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; font-size: 14px; line-height: 1.7">
-<div style="max-width: 600px; display: flex; flex-direction: column; gap: 6px">
-<p style="margin: 0; font-size: 18px; font-weight: 800"><span style="color: #FF3B3F">it</span><span style="color: #FFFFFF">choichung</span></p>
+<section style="padding: 64px 0; background: var(--chu,#111111); color: var(--trang,#FFFFFF)">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow" style="color: var(--do-tuoi,#FF3B3F)">BẮT ĐẦU TRONG 3 BƯỚC</p><h2 class="h2" style="color: var(--trang,#FFFFFF)">Mở tài khoản VPBankS</h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="buoc"><span>1</span><b>Nhắn Zalo cho Hưng</b><p>Cho Hưng biết bạn muốn giao dịch cổ phiếu, gửi Finvest hay eMax. Hưng gửi link mở tài khoản kèm mã giới thiệu để bạn nhận đúng ưu đãi.</p></div>
+<div class="buoc"><span>2</span><b>Mở tài khoản online</b><p>Chụp căn cước công dân và xác thực khuôn mặt trên ứng dụng VPBankS. Không cần ra quầy.</p></div>
+<div class="buoc"><span>3</span><b>Nạp tiền và bắt đầu</b><p>Hưng hướng dẫn cài ứng dụng, nạp tiền, đăng ký Finvest, eMax hoặc margin, và đặt lệnh đầu tiên.</p></div>
+</div>
+<div><a href="https://zalo.me/0775591708" class="btn btn-red">Nhắn Zalo 0775 591 708 để mở tài khoản</a></div>
+</div>
+</section>
+
+<section style="padding: 64px 0; background: var(--trang,#FFFFFF)">
+<div class="wrap" style="display: flex; flex-direction: column; gap: 20px; max-width: 860px">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">CÂU HỎI THƯỜNG GẶP</p><h2 class="h2">Khách hàng hay hỏi</h2></div>
+<details class="faq"><summary>Finvest có giống gửi tiết kiệm ngân hàng không?</summary><p>Không. Finvest là sản phẩm đầu tư có kỳ hạn của công ty chứng khoán VPBankS, không phải tiền gửi ngân hàng. Lãi suất được công bố trước theo kỳ hạn; khi rút trước hạn, lãi tính theo số ngày bạn đã giữ (bảng phía trên).</p></details>
+<details class="faq"><summary>Rút Finvest trước hạn có mất tiền gốc không?</summary><p>Theo bảng lãi rút trước hạn, bạn vẫn nhận lãi theo số ngày đã giữ, ví dụ giữ 15–21 ngày được 4,0%/năm. Có thể rút một phần hoặc toàn bộ.</p></details>
+<details class="faq"><summary>eMax tính lãi thế nào?</summary><p>Lãi tính mỗi ngày trên số dư eMax theo biểu bậc thang, áp dụng cho số dư từ 1 triệu đến 60 tỷ đồng: số dư càng lớn, lãi suất càng cao, từ 4,50% đến 7,40%/năm. Lãi tháng trước được trả trong 5 ngày làm việc đầu tháng sau, hoặc ngay khi bạn rút toàn bộ. Không mất phí tham gia; thuế thu nhập cá nhân (nếu có) được khấu trừ khi trả lãi.</p></details>
+<details class="faq"><summary>Hết 90 ngày ưu đãi V86 thì sao?</summary><p>Khoản vay chuyển sang lãi suất theo chính sách margin của VPBankS tại thời điểm đó. Trước khi hết ưu đãi, Hưng sẽ nhắc và tư vấn chuyển sang gói phù hợp như Danh mục 9,9% hoặc V30.</p></details>
+<details class="faq"><summary>Dùng margin có rủi ro gì?</summary><p>Margin là vay tiền để mua thêm cổ phiếu. Khi giá tăng, lợi nhuận lớn hơn; khi giá giảm, khoản lỗ cũng lớn hơn và tài khoản có thể bị yêu cầu bổ sung tài sản hoặc bị bán giải chấp. Chỉ nên dùng margin khi thị trường trong xu hướng tăng và luôn đặt điểm cắt lỗ.</p></details>
+<details class="faq"><summary>Đã có tài khoản ở công ty chứng khoán khác thì sao?</summary><p>Bạn vẫn mở thêm tài khoản VPBankS được. Mỗi người có thể có tài khoản ở nhiều công ty chứng khoán; cổ phiếu ở nơi khác có thể chuyển về nếu bạn muốn.</p></details>
+<details class="faq"><summary>Mở tài khoản qua Hưng khác gì tự mở?</summary><p>Bạn nhận đúng ưu đãi phí và margin dành cho khách mở mới, được hướng dẫn tận nơi khi bắt đầu, và xem được nội dung phân tích dành cho thành viên trên website này.</p></details>
+</div>
+</section>
+
+<section style="padding: 32px 0 48px; background: var(--nen,#F4F4F4)">
+<div class="wrap"><p class="sub" style="line-height: 1.7">Nguồn: tài liệu sản phẩm của VPBankS, cập nhật 30/11/2026. Lãi suất, phí và điều kiện ưu đãi có thể thay đổi theo chính sách VPBankS từng thời kỳ; vui lòng xác nhận lại tại thời điểm đăng ký. Thông tin chỉ nhằm giới thiệu sản phẩm, không phải khuyến nghị đầu tư. Tư vấn và hỗ trợ: Phan Minh Nhật Hưng, Zalo 0775591708.</p></div>
+</section>
+
+<footer style="background: var(--chu,#111111); color: rgba(255,255,255,.78); padding: 40px 0">
+<div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; font-size: var(--co-14,14px); line-height: 1.7">
+<div style="max-width: 440px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: var(--co-18,18px); font-weight: 800"><span style="color: var(--do-tuoi,#FF3B3F)">it</span><span style="color: var(--trang,#FFFFFF)">choichung</span></p>
 <p style="margin: 0">Website cá nhân của Phan Minh Nhật Hưng, chuyên viên tư vấn chứng khoán tại VPBankS. Không phải kênh thông tin chính thức của VPBankS. Nội dung tổng hợp từ báo cáo của các công ty chứng khoán, không phải khuyến nghị đầu tư.</p>
 </div>
-<div style="display: flex; flex-direction: column; gap: 4px">
-<a href="https://zalo.me/0775591708" style="color: #FFFFFF">Zalo: 0775 591 708</a><a href="https://zalo.me/g/gumsfo782" style="color: #FFFFFF">Nhóm Zalo cộng đồng: Tham gia nhóm</a><a href="https://www.youtube.com/@ITchoichung" style="color: #FFFFFF">YouTube: @ITchoichung</a><a href="https://www.tiktok.com/@itchoichung" style="color: #FFFFFF">TikTok: @itchoichung</a><a href="https://www.facebook.com/nhathung.phanminh" style="color: #FFFFFF">Facebook: nhathung.phanminh</a><a href="https://www.threads.com/@hung.pahn" style="color: #FFFFFF">Threads: @hung.pahn</a>
-</div>
+<div class="lh-luoi" aria-label="Liên hệ"><a class="lh-nut" href="https://zalo.me/0775591708" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0068FF"/><text x="12" y="15.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8.2" font-weight="700" fill="#FFFFFF">Zalo</text></svg><span><b>Zalo</b><small>0775 591 708</small></span></a><a class="lh-nut" href="https://zalo.me/g/gumsfo782" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0068FF"/><text x="12" y="15.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8.2" font-weight="700" fill="#FFFFFF">Zalo</text></svg><span><b>Nhóm Zalo</b><small>Cộng đồng</small></span></a><a class="lh-nut" href="https://www.youtube.com/@ITchoichung" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#FF0000"/><path d="M9.5 7.8v8.4l7-4.2z" fill="#FFFFFF"/></svg><span><b>YouTube</b><small>@ITchoichung</small></span></a><a class="lh-nut" href="https://www.tiktok.com/@itchoichung" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#000000" stroke="#FFFFFF" stroke-opacity=".25"/><path d="M14.2 4.5h2.4c.2 1.7 1.3 2.9 3 3.1v2.4c-1.1 0-2.1-.3-3-.9v5.4a4.5 4.5 0 1 1-4.5-4.5h.4v2.5h-.4a2 2 0 1 0 2.1 2z" fill="#25F4EE" transform="translate(-.6 -.4)"/><path d="M14.2 4.5h2.4c.2 1.7 1.3 2.9 3 3.1v2.4c-1.1 0-2.1-.3-3-.9v5.4a4.5 4.5 0 1 1-4.5-4.5h.4v2.5h-.4a2 2 0 1 0 2.1 2z" fill="#FE2C55" transform="translate(.6 .4)"/><path d="M14.2 4.5h2.4c.2 1.7 1.3 2.9 3 3.1v2.4c-1.1 0-2.1-.3-3-.9v5.4a4.5 4.5 0 1 1-4.5-4.5h.4v2.5h-.4a2 2 0 1 0 2.1 2z" fill="#FFFFFF"/></svg><span><b>TikTok</b><small>@itchoichung</small></span></a><a class="lh-nut" href="https://www.facebook.com/nhathung.phanminh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1877F2"/><path d="M13.4 24v-8.6h2.7l.4-3.2h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.6V5.8c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.4H7.5v3.2h2.7V24z" fill="#FFFFFF"/></svg><span><b>Facebook</b><small>nhathung.phanminh</small></span></a><a class="lh-nut" href="https://www.threads.com/@hung.pahn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#000000" stroke="#FFFFFF" stroke-opacity=".25"/><text x="12" y="17" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">@</text></svg><span><b>Threads</b><small>@hung.pahn</small></span></a></div><style>.lh-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,560px)}.lh-nut{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.06);color:#FFFFFF;text-decoration:none;transition:background .15s,border-color .15s}.lh-nut:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}.lh-nut:focus-visible{outline:2px solid #FF3B3F;outline-offset:2px}.lh-nut svg{flex:none}.lh-nut span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.lh-nut b{font-size:14px}.lh-nut small{font-size:12px;color:rgba(255,255,255,.65);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:720px){.lh-luoi{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 </div>
 </footer>
 </div>
 <script src="assets/site.js"></script>
+<script src="assets/auth.js"></script>
 </body>
 </html>
