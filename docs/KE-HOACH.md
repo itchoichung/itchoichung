@@ -50,7 +50,7 @@ Script fdata chạy trên máy Windows lúc 18:00–21:00. Máy tắt thì giá 
 | 1 | Gộp nhánh này sau khi Hưng xem | Dùng ngay trang Thành viên, link chia sẻ đẹp | Hưng duyệt |
 | 2 | Quyết 3.1 | Giữ giá trị nội dung thành viên | 15 phút đến nửa ngày |
 | 3 | Đủ 10 mã cho nhóm Hot: thép–vật liệu (đang có HPG, HSG), thêm NKG và các mã thép, vật liệu xây dựng vốn hóa lớn chưa làm, theo skill tạo trang mã | Phủ ngành | 2–3 đợt |
-| 4 | Bộ lọc mã trên `co-phieu.html` (lọc ngành, P/E, P/B, % so giá mục tiêu) từ số đã có trên trang | Khách tự tìm mã | 1 buổi |
+| 4 | ✅ Đã làm 05/12: bảng lọc mã trên `co-phieu.html` (ngành, P/E, P/B, vốn hóa, tìm không dấu). Chưa có % so giá mục tiêu vì giá mục tiêu nằm trong khối dành cho thành viên | Khách tự tìm mã | xong |
 | 5 | Danh mục theo dõi cho thành viên (bấm sao để lưu mã, thêm bảng trên Supabase) | Khách quay lại web | 1 buổi |
 | 6 | Dự phòng cập nhật giá (3.2) | Không phụ thuộc máy PC | 1 buổi |
 | 7 | Gom phần đầu trang và chân trang về một file chung | Sửa menu 1 lần thay vì 59 lần | 1 buổi |

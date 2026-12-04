@@ -26,6 +26,12 @@ for (const m of ma) {
   } catch (e) { loi.push(`${m}: file giá không đọc được (${e.message})`); }
 }
 
+// Bảng lọc mã phải có đủ mọi trang mã (chạy lại tools/loc-ma/tao_loc_ma.py nếu thiếu).
+try {
+  const lm = JSON.parse(fs.readFileSync(path.join(GOC, 'assets/data/loc-ma.json'), 'utf8')).ma.map(r => r[0]);
+  for (const m of ma) if (!lm.includes(m)) loi.push(`${m}: thiếu trong bảng lọc (assets/data/loc-ma.json); chạy python3 tools/loc-ma/tao_loc_ma.py`);
+} catch (e) { loi.push('assets/data/loc-ma.json: không đọc được (' + e.message + ')'); }
+
 // 2) Kiểm tra bằng trình duyệt: lỗi JS, link nội bộ hỏng, tràn ngang trên điện thoại.
 const sv = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]).replace(/^\/itchoichung/, '');

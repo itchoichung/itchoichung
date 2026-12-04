@@ -29,6 +29,7 @@ Script dựng trang (`build/`, `canvas/`), script cập nhật giá (`itchoichun
 | `docs/KE-HOACH.md` | Kế hoạch phát triển |
 | `assets/auth.js` | Đăng nhập Supabase, mở khóa khối 2–7, trang Tín hiệu và Thành viên (admin) |
 | `assets/share/` | Ảnh chia sẻ 1200x630; tạo bằng `python3 tools/chia-se/tao_chia_se.py` |
+| `assets/loc-ma.js`, `assets/data/loc-ma.json` | Bảng lọc mã ở `co-phieu.html`; dữ liệu tạo bằng `tools/loc-ma/tao_loc_ma.py` từ phần đầu công khai của từng trang mã |
 | `tools/kiem-tra/kiem_tra.js` | Kiểm tra toàn web; GitHub Action `.github/workflows/kiem-tra.yml` chạy khi có PR và commit lên main |
 
 ## Supabase (project `itchoichung website`)
@@ -50,7 +51,7 @@ Script dựng trang (`build/`, `canvas/`), script cập nhật giá (`itchoichun
 2. Thêm mã vào `PAGES` trong `assets/site.js`.
 3. Thêm mã vào `assets/data/symbols.txt` để fdata cập nhật giá.
 4. Thêm liên kết ở `co-phieu.html` và trang ngành liên quan.
-5. Chạy `python3 tools/chia-se/tao_chia_se.py` (ảnh chia sẻ, thẻ meta, sitemap) rồi `node tools/kiem-tra/kiem_tra.js`.
+5. Chạy `python3 tools/chia-se/tao_chia_se.py` (ảnh chia sẻ, thẻ meta, sitemap), `python3 tools/loc-ma/tao_loc_ma.py` (bảng lọc mã) rồi `node tools/kiem-tra/kiem_tra.js`. Nếu dựng bằng `build.py` của repo công cụ thì hai script đầu tự chạy.
 
 ## Quy ước
 
