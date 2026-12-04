@@ -36,6 +36,8 @@ Các lựa chọn:
 ### 3.2 Giá cập nhật phụ thuộc máy PC
 Script fdata chạy trên máy Windows lúc 18:00–21:00. Máy tắt thì giá không cập nhật. Phương án dự phòng: GitHub Action tự lấy giá đóng cửa từ nguồn công khai mỗi tối, chỉ chạy khi fdata chưa cập nhật. Cần Hưng chọn nguồn giá được phép dùng.
 
+**Gia hạn token:** script fdata dùng token GitHub `itchoichung-fdata` (chỉ mở cho repo này, quyền đọc và ghi code). Token **hết hạn ngày 05/12/2027**. Trước ngày đó, vào GitHub → Settings → Developer settings → Fine-grained tokens, bấm **Regenerate token**, rồi chạy `capnhat-bieudo.ps1 -Setup` trên máy để dán token mới. Token được lưu mã hóa trong `token.txt` trên máy, không nằm trong repo.
+
 ### 3.3 Nhỏ, có thể làm luôn nếu đồng ý
 - Tin Telegram báo đăng ký mới kèm link mở thẳng trang Thành viên. Việc này sửa 1 hàm trên Supabase.
 - Gắn công cụ đếm lượt xem không dùng cookie (ví dụ GoatCounter, miễn phí) để biết trang nào được đọc nhiều.
