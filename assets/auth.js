@@ -62,6 +62,9 @@
       var a = document.createElement('a'); a.href = 'tin-hieu.html'; a.textContent = 'Tín hiệu'; a.setAttribute('data-tin-hieu', '');
       if (/tin-hieu\.html$/.test(location.pathname)) { a.style.color = '#D71920'; a.style.fontWeight = '700'; }
       nav.appendChild(a);
+      var a2 = document.createElement('a'); a2.href = 'thanh-vien.html'; a2.textContent = 'Thành viên'; a2.setAttribute('data-tin-hieu', '');
+      if (/thanh-vien\.html$/.test(location.pathname)) { a2.style.color = '#D71920'; a2.style.fontWeight = '700'; }
+      nav.appendChild(a2);
     }
     var b = document.createElement('a');
     if (tt) { b.href = '#'; b.textContent = 'Đăng xuất'; b.title = tt.u.email; b.addEventListener('click', function (e) { e.preventDefault(); dangXuat(); }); }
@@ -199,8 +202,86 @@
     }).catch(function () { box.innerHTML = '<p>Không tải được dữ liệu. Thử tải lại trang.</p>'; });
   }
 
+  // 7) Trang Thành viên (admin): duyệt, khóa, mở lại, duyệt trước email.
+  //    Duyệt = ghi vào danh_sach_duyet (trigger dong_bo_quyen tự đổi role trong members).
+  //    Khóa  = xóa khỏi danh_sach_duyet (trigger đặt role 'khoa') và đặt role 'khoa' cho người chưa từng được duyệt.
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ngayVN(s) { if (!s) return ''; var d = new Date(s); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function trangThanhVien(tt) {
+    var box = document.getElementById('thanh-vien'); if (!box) return;
+    if (!tt || tt.role !== 'admin') { box.innerHTML = '<p>Trang này chỉ dành cho quản trị viên. <a href="dang-nhap.html?ve=thanh-vien.html">Đăng nhập</a></p>'; return; }
+    var t = tt.p.access_token;
+    var NHAN = { cho_duyet: '<span class="tag mid">Chờ duyệt</span>', thanh_vien: '<span class="tag pos">Thành viên</span>', admin: '<span class="tag pos">Quản trị</span>', khoa: '<span class="tag neg">Đã khóa</span>' };
+    function upsertDuyet(email, ten) {
+      return api('/rest/v1/danh_sach_duyet?on_conflict=email', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ email: email, ho_ten: ten || null, vai_tro: 'thanh_vien' }) }, t);
+    }
+    function khoa(email) {
+      var e = encodeURIComponent(email);
+      return api('/rest/v1/danh_sach_duyet?email=eq.' + e, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }, t)
+        .then(function () { return api('/rest/v1/members?email=eq.' + e + '&role=neq.admin', { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ role: 'khoa' }) }, t); });
+    }
+    function lienHe(m) {
+      if (!m.sdt) return '';
+      var so = String(m.sdt).replace(/\D/g, '').replace(/^84/, '0');
+      return '<a href="tel:' + esc(so) + '">' + esc(m.sdt) + '</a> · <a href="https://zalo.me/' + esc(so) + '" target="_blank" rel="noopener">Zalo</a>';
+    }
+    function bang(ds, nut) {
+      if (!ds.length) return '<p class="sub">Không có ai.</p>';
+      return '<div class="tv-ds">' + ds.map(function (m) {
+        return '<div class="tv-the"><div class="tv-dau"><b>' + (esc(m.ho_ten) || '(chưa ghi tên)') + '</b>' + (NHAN[m.role] || esc(m.role)) + '</div>' +
+          '<div class="tv-phu">' + esc(m.email) + (m.sdt ? ' · ' + lienHe(m) : '') + (m.created_at ? ' · đăng ký ' + ngayVN(m.created_at) : '') + '</div>' +
+          '<div class="tv-nuts">' + nut(m) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    function nutTV(kieu, m, chu) { return '<button type="button" class="tv-nut tv-' + kieu + '" data-viec="' + kieu + '" data-email="' + esc(m.email) + '" data-ten="' + esc(m.ho_ten || '') + '">' + chu + '</button>'; }
+    function tai(thongbao) {
+      Promise.all([
+        api('/rest/v1/members?select=email,ho_ten,sdt,role,created_at,duyet_luc&order=created_at.desc', {}, t),
+        api('/rest/v1/danh_sach_duyet?select=email,ho_ten,vai_tro,them_luc&order=them_luc.desc', {}, t)
+      ]).then(function (r) {
+        var mem = r[0] || [], dsd = r[1] || [];
+        var coTK = {}; mem.forEach(function (m) { coTK[m.email] = 1; });
+        var cho = mem.filter(function (m) { return m.role === 'cho_duyet'; });
+        var tv = mem.filter(function (m) { return m.role === 'thanh_vien' || m.role === 'admin'; });
+        var bk = mem.filter(function (m) { return m.role === 'khoa'; });
+        var truoc = dsd.filter(function (d) { return !coTK[d.email]; });
+        var h = '<p class="tv-msg" role="status">' + (thongbao || '') + '</p>';
+        h += '<div class="tv-so"><span><b>' + cho.length + '</b> chờ duyệt</span><span><b>' + tv.length + '</b> thành viên</span><span><b>' + bk.length + '</b> đã khóa</span><span><b>' + truoc.length + '</b> email duyệt trước</span></div>';
+        h += '<h2 class="h2" style="font-size:24px;margin-top:12px">Chờ duyệt</h2>' + bang(cho, function (m) { return nutTV('duyet', m, 'Duyệt') + ' ' + nutTV('khoa', m, 'Từ chối'); });
+        h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Thành viên</h2>' + bang(tv, function (m) { return m.role === 'admin' ? '' : nutTV('khoa', m, 'Khóa'); });
+        if (bk.length) h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Đã khóa</h2>' + bang(bk, function (m) { return nutTV('duyet', m, 'Mở lại'); });
+        h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Duyệt trước email</h2><p class="sub">Khách đăng ký bằng email này sẽ được xem ngay, không phải chờ duyệt.</p>' +
+          '<form class="tv-form"><input name="email" type="email" required placeholder="email@khach.com" aria-label="Email"><input name="ten" type="text" placeholder="Họ tên (không bắt buộc)" aria-label="Họ tên"><button type="submit" class="btn btn-red">Thêm</button></form>';
+        if (truoc.length) h += '<div class="tv-ds">' + truoc.map(function (d) {
+          return '<div class="tv-the"><div class="tv-dau"><b>' + esc(d.email) + '</b></div><div class="tv-phu">' + (d.ho_ten ? esc(d.ho_ten) + ' · ' : '') + 'thêm ' + ngayVN(d.them_luc) + ' · chưa tạo tài khoản</div><div class="tv-nuts">' + (d.vai_tro === 'admin' ? '' : nutTV('xoa', d, 'Bỏ')) + '</div></div>';
+        }).join('') + '</div>';
+        box.innerHTML = h;
+        var msg = box.querySelector('.tv-msg');
+        box.querySelectorAll('[data-viec]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var viec = b.getAttribute('data-viec'), email = b.getAttribute('data-email'), ten = b.getAttribute('data-ten');
+            if ((viec === 'khoa' || viec === 'xoa') && !confirm((viec === 'xoa' ? 'Bỏ ' : 'Khóa ') + email + '?')) return;
+            b.disabled = true; msg.style.color = ''; msg.textContent = 'Đang lưu…';
+            var p = viec === 'duyet' ? upsertDuyet(email, ten) : khoa(email);
+            p.then(function () { tai('Đã ' + (viec === 'duyet' ? 'duyệt ' : viec === 'xoa' ? 'bỏ ' : 'khóa ') + email + '.'); })
+              .catch(function () { b.disabled = false; msg.style.color = '#A50F15'; msg.textContent = 'Chưa lưu được. Thử lại.'; });
+          });
+        });
+        var f = box.querySelector('.tv-form');
+        f.addEventListener('submit', function (e) {
+          e.preventDefault(); var email = f.email.value.trim().toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.style.color = '#A50F15'; msg.textContent = 'Email chưa đúng.'; return; }
+          f.querySelector('button').disabled = true;
+          upsertDuyet(email, f.ten.value.trim()).then(function () { tai('Đã thêm ' + email + ' vào danh sách duyệt.'); })
+            .catch(function () { f.querySelector('button').disabled = false; msg.style.color = '#A50F15'; msg.textContent = 'Chưa thêm được. Thử lại.'; });
+        });
+      }).catch(function () { box.innerHTML = '<p>Không tải được dữ liệu. Thử tải lại trang.</p>'; });
+    }
+    tai('');
+  }
+
   phien().then(thongTin).then(function (tt) {
     if (LOI && !tt && !document.getElementById('dang-nhap')) { location.href = 'dang-nhap.html#error_description=' + encodeURIComponent(LOI); return; }
-    gan_menu(tt); moKhoa(tt); trangDangNhap(tt); trangTinHieu(tt);
+    gan_menu(tt); moKhoa(tt); trangDangNhap(tt); trangTinHieu(tt); trangThanhVien(tt);
   });
 })();
