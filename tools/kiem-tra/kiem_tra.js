@@ -10,7 +10,7 @@ const loi = [], canh = [];
 
 // 1) Kiểm tra tĩnh: mỗi trang mã phải có trong ô tìm mã, danh sách giá và có file giá.
 const trang = fs.readdirSync(GOC).filter(f => f.endsWith('.html')).sort();
-const ma = trang.filter(f => /^[a-z]{3}\.html$/.test(f)).map(f => f.slice(0, 3).toUpperCase());
+const ma = trang.filter(f => /^[a-z][a-z0-9]{2}\.html$/.test(f)).map(f => f.slice(0, 3).toUpperCase());
 const siteJs = fs.readFileSync(path.join(GOC, 'assets/site.js'), 'utf8');
 const sym = fs.readFileSync(path.join(GOC, 'assets/data/symbols.txt'), 'utf8').split(/\s+/).filter(Boolean);
 for (const m of ma) {

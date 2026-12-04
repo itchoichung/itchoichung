@@ -50,7 +50,7 @@ def mot_ma(ten_file):
 
 
 def main():
-    ds = [mot_ma(f) for f in sorted(os.listdir(GOC)) if re.fullmatch(r'[a-z]{3}\.html', f)]
+    ds = [mot_ma(f) for f in sorted(os.listdir(GOC)) if re.fullmatch(r'[a-z][a-z0-9]{2}\.html', f)]
     ra = {'ghi_chu': 'Số tại ngày gốc lấy từ đầu mỗi trang mã; trang web tự quy đổi theo giá mới nhất. Không phải khuyến nghị đầu tư.',
           'cot': ['ma', 'ten', 'nganh', 'san', 'hst', 'trang', 'ngay_goc', 'gia', 'vh', 'pe', 'pb'],
           'ma': [[d[k] for k in ['ma', 'ten', 'nganh', 'san', 'hst', 'trang', 'ngay_goc', 'gia', 'vh', 'pe', 'pb']] for d in ds]}

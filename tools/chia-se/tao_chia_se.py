@@ -26,7 +26,7 @@ def thong_tin(ten, s):
     """Trả về (loại, tiêu đề, mô tả, dòng lớn, dòng phụ, dòng nhỏ)."""
     title = chu(re.search(r'<title>(.*?)</title>', s, re.S).group(1))
     title_ngan = re.sub(r'\s*\|\s*itchoichung$', '', title)
-    if re.fullmatch(r'[a-z]{3}\.html', ten):
+    if re.fullmatch(r'[a-z][a-z0-9]{2}\.html', ten):
         i = s.find('<h1')
         manh = [chu(x) for x in re.split(r'<[^>]+>', s[i:i + 6000])]
         manh = [x for x in manh if x]
