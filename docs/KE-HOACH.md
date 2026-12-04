@@ -39,7 +39,7 @@ Script fdata chạy trên máy Windows lúc 18:00–21:00. Máy tắt thì giá 
 **Gia hạn token:** script fdata dùng token GitHub `itchoichung-fdata` (chỉ mở cho repo này, quyền đọc và ghi code). Token **hết hạn ngày 05/12/2027**. Trước ngày đó, vào GitHub → Settings → Developer settings → Fine-grained tokens, bấm **Regenerate token**, rồi chạy `capnhat-bieudo.ps1 -Setup` trên máy để dán token mới. Token được lưu mã hóa trong `token.txt` trên máy, không nằm trong repo.
 
 ### 3.3 Nhỏ, có thể làm luôn nếu đồng ý
-- Tin Telegram báo đăng ký mới kèm link mở thẳng trang Thành viên. Việc này sửa 1 hàm trên Supabase.
+- ✅ Đã làm 05/12: tin Telegram báo đăng ký mới kèm link mở thẳng trang Thành viên (hàm `tao_member_moi` trên Supabase; SQL lưu ở repo công cụ `supabase/`).
 - Gắn công cụ đếm lượt xem không dùng cookie (ví dụ GoatCounter, miễn phí) để biết trang nào được đọc nhiều.
 - Khai báo `sitemap.xml` với Google Search Console. Hưng đăng nhập Google, việc này mất 5 phút.
 
@@ -53,4 +53,4 @@ Script fdata chạy trên máy Windows lúc 18:00–21:00. Máy tắt thì giá 
 | 4 | ✅ Đã làm 05/12: bảng lọc mã trên `co-phieu.html` (ngành, P/E, P/B, vốn hóa, tìm không dấu). Chưa có % so giá mục tiêu vì giá mục tiêu nằm trong khối dành cho thành viên | Khách tự tìm mã | xong |
 | 5 | ✅ Đã làm 05/12: danh mục theo dõi (nút sao trên trang mã, lọc "Đang theo dõi" ở bảng lọc mã; bảng `theo_doi` trên Supabase) | Khách quay lại web | xong |
 | 6 | Dự phòng cập nhật giá (3.2) | Không phụ thuộc máy PC | 1 buổi |
-| 7 | Gom phần đầu trang và chân trang về một file chung | Sửa menu 1 lần thay vì 59 lần | 1 buổi |
+| 7 | ~~Gom phần đầu trang và chân trang về một file chung~~ **Không cần**: `build.py` đã sinh menu từ `build/web_extra.py` (`nav_moi`) và chân trang từ `build/footer_lienhe.py` cho cả 59 trang. Sửa ở đó rồi chạy `build.py`. Nạp menu bằng JavaScript sẽ làm trang nháy và Google đọc kém hơn | — | bỏ |
