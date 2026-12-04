@@ -73,7 +73,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       </div>
       <div id="ttc-hm"></div>
       <div class="ttc-thang" id="ttc-thang"></div>
-      <div class="ttc-mo ttc-hd">Bấm vào tên ngành để phóng to, thấy đủ từng mã. Bấm vào một mã để mở hồ sơ mã (nếu có).</div>
+      <div class="ttc-mo ttc-hd">Bấm vào tên ngành để phóng to, thấy đủ từng mã; bấm "← Toàn sàn" (hoặc Esc, nút Back) để quay về. Bấm vào một mã để mở hồ sơ mã (nếu có).</div>
       <div id="ttc-tip"></div>
     </section>
 
@@ -140,6 +140,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-ng>span{position:absolute;left:0;top:0;right:0;background:rgba(17,17,17,.88);color:#fff;font-size:11.5px;font-weight:700;padding:2px 6px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:zoom-in}
 .ttc-ng>span:hover{background:var(--do,#D71920)}
+.ttc-lui{position:absolute;left:8px;top:8px;z-index:5;background:#fff;color:#111;border:0;border-radius:8px;padding:8px 12px;
+  font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.ttc-lui:hover{background:var(--do,#D71920);color:#fff}
 .ttc-thang{display:flex;align-items:center;gap:4px;font-size:12px;color:#666;margin-top:10px;flex-wrap:wrap}
 .ttc-thang i{display:inline-block;width:34px;height:12px;border-radius:2px}
 #ttc-tip{position:fixed;pointer-events:none;background:#111;color:#fff;border-radius:8px;padding:9px 11px;font-size:12.5px;display:none;z-index:60;min-width:170px}
@@ -246,6 +249,9 @@ function ve_trang(D, ND, VK, SYMS){
   }
 
   var kichThuoc = 'vh', nganhChon = null, hm = $('hm'), tip = $('tip');
+  function vaoNganh(k){ nganhChon = k; tip.style.display = 'none'; history.pushState({ttcNganh:k}, ''); ve(); }
+  function veToanSan(){ if (!nganhChon) return; if (history.state && history.state.ttcNganh) history.back(); else { nganhChon = null; ve(); } }
+  addEventListener('popstate', function(e){ var k = e.state && e.state.ttcNganh || null; if (k !== nganhChon){ nganhChon = k; ve(); } });
   var giaTri = function(r){ return kichThuoc === 'vh' ? (r.vh || 0) : (r.gt || 0); };
   function ve(){
     hm.innerHTML = '';
@@ -273,13 +279,18 @@ function ve_trang(D, ND, VK, SYMS){
         Object.assign(g.style, {left:n.x+'px', top:n.y+'px', width:n.w+'px', height:n.h+'px'});
         var tb = nhom[n.k].reduce(function(s,r){ return s + r.pct*giaTri(r); }, 0) / n.v;
         g.innerHTML = '<span title="Phóng to ngành">' + D.nganh[n.k] + ' <span style="color:' + (tb >= 0 ? '#7CE0A3' : '#FF8A8D') + '">' + pctS(tb) + '</span></span>';
-        g.firstChild.onclick = function(){ nganhChon = n.k; ve(); };
+        g.firstChild.onclick = function(){ vaoNganh(n.k); };
         hm.appendChild(g);
       }
     });
     $('duong').innerHTML = nganhChon
       ? '<a id="ttc-ve">Toàn sàn</a> › <b>' + D.nganh[nganhChon] + '</b> (' + ((nhom[nganhChon] || []).length) + ' mã)' : 'Toàn sàn · ' + ds.length + ' mã';
-    if (nganhChon) $('ve').onclick = function(){ nganhChon = null; ve(); };
+    if (nganhChon){
+      $('ve').onclick = veToanSan;
+      var lui = document.createElement('button'); lui.type = 'button'; lui.className = 'ttc-lui';
+      lui.textContent = '← Toàn sàn'; lui.title = 'Quay về bản đồ toàn sàn (Esc)'; lui.onclick = veToanSan;
+      hm.appendChild(lui);
+    }
   }
   function hien(e, r){
     tip.innerHTML = '<b>' + r.ma + '</b> · ' + D.nganh[r.ng] + '<div class="r"><span>Giá</span><span>' + fmt(r.gia) + '</span></div>'
@@ -313,7 +324,11 @@ function ve_trang(D, ND, VK, SYMS){
     }
   };
   document.addEventListener('fullscreenchange', function(){ if (!document.fullscreenElement && theHm.classList.contains('toan')) datToan(false); });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && theHm.classList.contains('toan') && !document.fullscreenElement) datToan(false); });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (nganhChon) veToanSan();                                   // Esc: ra khỏi ngành trước
+    else if (theHm.classList.contains('toan') && !document.fullscreenElement) datToan(false);
+  });
 
   // ---- Chỉ số thị trường ----
   function spark(ds, m){
