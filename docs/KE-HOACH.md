@@ -25,12 +25,12 @@ Không nên làm ở quy mô này: máy chủ riêng, app điện thoại, giá 
 ### 3.1 Nội dung thành viên đang lộ trên GitHub (quan trọng)
 Repo để **công khai**, nên khối 2–7 (luận điểm, rủi ro, định giá) vẫn đọc được bằng 3 đường:
 - lịch sử git của `main` trước ngày 03/12/2026 (lúc chưa khóa);
-- `tools/canvas/*.dc.html` và `tools/build/data/` trên nhánh này (đã đẩy lên GitHub tối 02–03/12);
+- `tools/canvas/` và `tools/build/data/` trong lịch sử nhánh này (đã bỏ khỏi nhánh ngày 05/12; khi gộp hãy chọn **Squash and merge** để chúng không vào lịch sử `main`, rồi xóa nhánh);
 - người biết dùng GitHub có thể tìm ra.
 
 Các lựa chọn:
 - **A. Chấp nhận** vì khách khó tìm ra. Cách này 0 đồng.
-- **B. (Đề xuất)** Chuyển bộ công cụ `tools/` sang một repo **riêng tư** `itchoichung-tools`, xóa khỏi nhánh này trước khi gộp. Web vẫn chạy y nguyên. Mình làm được trong khoảng 15 phút khi Hưng đồng ý tạo repo riêng tư.
+- **B. (Đã làm 05/12)** Bộ công cụ nằm ở repo riêng tư `itchoichung-congcu`; đã bỏ `tools/build`, `tools/canvas`, `tools/fdata-sync`, `docs/notes` khỏi nhánh này. Khi gộp PR, chọn **Squash and merge** rồi xóa nhánh.
 - **C. Kín hoàn toàn**: đổi repo web sang riêng tư và chuyển web sang Cloudflare Pages (miễn phí, có thể giữ link cũ bằng chuyển hướng). Cách này làm sạch được lịch sử, nhưng tốn khoảng nửa ngày và Hưng phải đăng nhập Cloudflare.
 
 ### 3.2 Giá cập nhật phụ thuộc máy PC
