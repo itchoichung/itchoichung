@@ -72,8 +72,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         </div>
       </div>
       <div id="ttc-hm"></div>
-      <div class="ttc-thang" id="ttc-thang"></div>
-      <div class="ttc-mo ttc-hd">Bấm vào tên ngành để phóng to, thấy đủ từng mã; bấm "← Toàn sàn" (hoặc Esc, nút Back) để quay về. Bấm vào một mã để mở hồ sơ mã (nếu có).</div>
       <div id="ttc-tip"></div>
     </section>
 
@@ -143,15 +141,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-lui{position:absolute;left:8px;top:8px;z-index:5;background:#fff;color:#111;border:0;border-radius:8px;padding:8px 12px;
   font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .ttc-lui:hover{background:var(--do,#D71920);color:#fff}
-.ttc-thang{display:flex;align-items:center;gap:4px;font-size:12px;color:#666;margin-top:10px;flex-wrap:wrap}
-.ttc-thang i{display:inline-block;width:34px;height:12px;border-radius:2px}
 #ttc-tip{position:fixed;pointer-events:none;background:#111;color:#fff;border-radius:8px;padding:9px 11px;font-size:12.5px;display:none;z-index:60;min-width:170px}
 #ttc-tip b{font-size:14px}
 #ttc-tip .r{display:flex;justify-content:space-between;gap:16px;color:#ccc}
 #ttc-tip .r span:last-child{color:#fff}
 .ttc-the.toan{position:fixed;inset:0;z-index:50;border-radius:0;display:flex;flex-direction:column;padding:14px 18px;overflow:hidden}
 .ttc-the.toan #ttc-hm{flex:1;height:auto;min-height:0}
-.ttc-the.toan .ttc-hd{display:none}
 .ttc-dongho{display:block;margin:4px auto 0;max-width:100%;height:auto}
 .ttc-diem{text-align:center;margin-top:-6px}
 .ttc-diem b{font-size:40px;font-weight:800;display:block;line-height:1}
@@ -304,8 +299,6 @@ function ve_trang(D, ND, VK, SYMS){
     kichThuoc = b.dataset.kt; document.querySelectorAll('.ttc [data-kt]').forEach(function(x){ x.classList.toggle('on', x === b); }); ve();
   }; });
   var hen; addEventListener('resize', function(){ clearTimeout(hen); hen = setTimeout(ve, 120); });
-  $('thang').innerHTML = 'Màu:' + [[-7,'Sàn'],[-4,'−4%'],[-2,'−2%'],[-0.5,''],[0,'0%'],[0.5,''],[2,'+2%'],[4,'+4%'],[7,'Trần']]
-    .map(function(a){ return '<i style="background:' + mau(a[0]) + '"></i>' + (a[1] ? '<span style="margin-right:4px">' + a[1] + '</span>' : ''); }).join('');
 
   // ---- Phóng to toàn màn hình ----
   var theHm = $('theHm'), nutPT = $('phongTo');
