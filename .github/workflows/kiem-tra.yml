@@ -1,0 +1,29 @@
+# Kiểm tra web (link hỏng, lỗi JS, tràn ngang trên điện thoại, mã thiếu trong ô tìm/danh sách giá).
+# Chạy khi mở PR và khi có commit lên main (kể cả commit giá hằng ngày từ nguon-eod).
+# Nếu lỗi, GitHub gửi email cho chủ repo.
+name: Kiểm tra web
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kiem-tra-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Cài Playwright
+        run: |
+          npm i --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Kiểm tra
+        run: node tools/kiem-tra/kiem_tra.js
