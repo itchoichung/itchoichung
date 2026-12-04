@@ -1,0 +1,3 @@
+Be Vietnam Pro — Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro)
+Phát hành theo SIL Open Font License, Version 1.1: https://openfontlicense.org
+Tải từ Google Fonts. Chỉ dùng để vẽ ảnh chia sẻ trong assets/share/.
