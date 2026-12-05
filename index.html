@@ -262,10 +262,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-khay{font-size:var(--co-13,13px);color:#666;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ttc-chip{border:1px dashed #BDBDBD;background:#fff;border-radius:999px;font:inherit;font-size:var(--co-12,12px);padding:3px 10px;cursor:pointer}
 .ttc-chip:hover{border-color:#111}
+/* Cột phải chỉ đứng cạnh khối đầu tiên (hàng 1); các khối sau trải hết bề ngang, không để trống bên phải.
+   Khối đầu kéo cao bằng cột phải; cột phải luôn cao bằng tab cao nhất nên đổi tab không làm khối bên trái nhảy. */
 .ttc-bo{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,24vw,420px);gap:18px;margin-top:14px;align-items:start}
 .ttc-bo.thu{grid-template-columns:minmax(0,1fr) 46px}
-.ttc-trai{display:flex;flex-direction:column;gap:18px;min-width:0}
-.ttc-ray{position:sticky;top:12px;min-width:0}
+.ttc-trai{display:contents}
+.ttc-trai>[data-khoi]{grid-column:1/-1}
+.ttc-trai>[data-khoi].dau{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column}
+.ttc-trai>[data-khoi].dau>.ttc-than{flex:1;display:flex;flex-direction:column}
+.ttc-trai>[data-khoi].dau #ttc-hm{flex:1;height:auto;min-height:clamp(460px,34vw,640px)}
+.ttc-ray{grid-column:2;grid-row:1;align-self:stretch;min-width:0}
+.ttc-ray>.ttc-the{height:100%}
+.ttc-raynoi{display:grid}
+.ttc-rpane{grid-area:1/1;visibility:hidden}.ttc-rpane.on{visibility:visible}
+#ttc-td .ttc-cuon{max-height:560px;overflow-y:auto}
 .ttc-the{background:#fff;border:1px solid #E5E5E5;border-radius:14px;padding:16px 18px;position:relative;min-width:0}
 .ttc-the h2{margin:0;font-size:var(--co-18,18px);font-weight:800}
 .ttc-the[hidden]{display:none}
@@ -371,7 +381,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-raytab button.on{color:#111;border-bottom-color:var(--do,#D71920);background:#fff}
 .ttc-raytab .thu{flex:0 0 40px;color:#999;font-size:16px}
 .ttc-raynoi{padding:16px 18px}
-.ttc-rpane{display:none}.ttc-rpane.on{display:block}
 .ttc-bo.thu .ttc-raytab{flex-direction:column}
 .ttc-bo.thu .ttc-raytab button{writing-mode:vertical-rl;padding:12px 0;border-bottom:0;border-left:3px solid transparent}
 .ttc-bo.thu .ttc-raytab button.on{border-left-color:transparent;background:none;color:#555}
@@ -410,7 +419,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 @media (max-width:1100px){.ttc-g2{grid-template-columns:1fr}}
 @media (max-width:900px){
   .ttc-bo,.ttc-bo.thu{grid-template-columns:1fr}
-  .ttc-ray{position:static;order:-1}
+  .ttc-ray,.ttc-trai>[data-khoi].dau{grid-column:1/-1;grid-row:auto}
+  .ttc-ray{order:-1}
+  .ttc-rpane{display:none}.ttc-rpane.on{display:block}
+  .ttc-trai>[data-khoi].dau #ttc-hm{min-height:460px}
   .ttc-raytab .thu{display:none}
   .ttc-bo.thu .ttc-raynoi{display:block}
   .ttc-bo.thu .ttc-raytab{flex-direction:row}
@@ -418,7 +430,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   #ttc-hm{height:460px}
 }
 @media (max-width:600px){
-  #ttc-hm{height:420px}.ttc-so{margin-left:0}.ttc-dai h1{font-size:19px}.ttc-gt .nut{margin-left:0}
+  #ttc-hm,.ttc-trai>[data-khoi].dau #ttc-hm{height:420px;min-height:420px}.ttc-so{margin-left:0}.ttc-dai h1{font-size:19px}.ttc-gt .nut{margin-left:0}
   .ttc-xh{grid-template-columns:1fr}.ttc-the{padding:14px}.ttc-dau h2{font-size:17px}
   .ttc-dau>.ttc-cc{margin-left:auto}.ttc-cc:has(.ttc-chon){width:100%}.ttc-chon{flex:1 1 auto}
 }
@@ -473,6 +485,9 @@ function ve_trang(D, ND, VK, SYMS){
     var tt = b.thu_tu.filter(coKhoi); KHOI.forEach(function(k){ if (tt.indexOf(k) < 0 && coKhoi(k)) tt.push(k); });
     tt.forEach(function(k){ trai.appendChild(the(k)); });
     KHOI.filter(coKhoi).forEach(function(k){ the(k).hidden = b.an.indexOf(k) >= 0; the(k).classList.toggle('gon', (b.gon || []).indexOf(k) >= 0); });
+    // Khối hiện đầu tiên đứng cạnh cột phải (CSS .dau)
+    var dau = tt.filter(function(k){ return !the(k).hidden; })[0];
+    KHOI.filter(coKhoi).forEach(function(k){ the(k).classList.toggle('dau', k === dau); });
     Q('#ttc-bocuc button').forEach(function(x){ x.classList.toggle('on', x.dataset.bc === CH.bc); });
     var an = b.an.filter(coKhoi);
     $('khay').innerHTML = an.length ? 'Khối đã ẩn: ' + an.map(function(k){ return '<button type="button" class="ttc-chip" data-hien="' + k + '">+ ' + TEN_KHOI[k] + '</button>'; }).join('') : '';
@@ -1005,6 +1020,8 @@ function ve_trang(D, ND, VK, SYMS){
   }
   chonRay(CH.ray || 'tl');
   apBoCuc();
+  // Bản đồ nhiệt đổi kích thước (kéo theo chiều cao cột phải) thì vẽ lại
+  if (window.ResizeObserver){ var kt0 = ''; new ResizeObserver(function(){ var k = hm.clientWidth + 'x' + hm.clientHeight; if (k !== kt0){ kt0 = k; veHm(); } }).observe(hm); }
   var hen, rong = innerWidth; addEventListener('resize', function(){ if (innerWidth === rong) return; rong = innerWidth; clearTimeout(hen); hen = setTimeout(veLai, 120); });
 }
 })();
