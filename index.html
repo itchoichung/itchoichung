@@ -178,6 +178,32 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       </div>
     </section>
 
+    <section class="ttc-the" data-khoi="kn" data-can-kn>
+      <div class="ttc-sx"><span>⠿ Kéo để đổi chỗ</span><span><button type="button" data-sx="len" title="Lên">⌃</button><button type="button" data-sx="xuong" title="Xuống">⌄</button><button type="button" data-sx="an">👁 Ẩn</button></span></div>
+      <div class="ttc-dau"><h2>Khối ngoại</h2><div class="ttc-cc"><button type="button" class="ttc-ic" data-menu title="Tùy chọn khối">⋯</button></div></div>
+      <div class="ttc-than">
+      <div class="ttc-tabs" data-nhom="kn" role="tablist">
+        <button type="button" data-p="ls">Mua bán ròng</button><button type="button" data-p="ma">Theo mã</button><button type="button" data-p="ng">Theo ngành</button>
+      </div>
+      <div class="ttc-pane" data-p="ls">
+        <div class="ttc-hang ttc-wrap">
+          <div class="ttc-chiso" id="ttc-knSo"></div>
+          <label class="ttc-chon"><small>Khung</small><select id="ttc-knKhung"><option value="20">20 phiên</option><option value="60">60 phiên</option></select></label>
+        </div>
+        <div class="ttc-bd" id="ttc-knBd" data-cao="220"></div>
+        <div class="ttc-chu" id="ttc-knChu"></div>
+      </div>
+      <div class="ttc-pane" data-p="ma">
+        <p class="ttc-phu2" id="ttc-knMaTieu"></p>
+        <div class="ttc-g2 ttc-ah" id="ttc-knMa"></div>
+      </div>
+      <div class="ttc-pane" data-p="ng">
+        <p class="ttc-phu2" id="ttc-knNgTieu"></p>
+        <div class="ttc-cuon"><table class="ttc-bang" id="ttc-knNg"></table></div>
+      </div>
+      </div>
+    </section>
+
     <section class="ttc-the" data-khoi="cp">
       <div class="ttc-sx"><span>⠿ Kéo để đổi chỗ</span><span><button type="button" data-sx="len" title="Lên">⌃</button><button type="button" data-sx="xuong" title="Xuống">⌄</button><button type="button" data-sx="an">👁 Ẩn</button></span></div>
       <div class="ttc-dau"><h2>Cổ phiếu</h2>
@@ -464,14 +490,16 @@ function ve_trang(D, ND, VK, SYMS){
 
   // ---- Lưu bố cục trên trình duyệt ----
   var LS = 'itcc_trangchu';
-  var KHOI = ['hm', 'tt', 'ng', 'cp'], TEN_KHOI = {hm:'Bản đồ nhiệt', tt:'Diễn biến thị trường', ng:'Ngành', cp:'Cổ phiếu'};
-  var BC_GON = {thu_tu:['hm', 'cp', 'tt', 'ng'], an:['tt', 'ng']};
+  var KHOI = ['hm', 'tt', 'ng', 'kn', 'cp'], TEN_KHOI = {hm:'Bản đồ nhiệt', tt:'Diễn biến thị trường', ng:'Ngành', kn:'Khối ngoại', cp:'Cổ phiếu'};
+  var BC_GON = {thu_tu:['hm', 'cp', 'tt', 'ng', 'kn'], an:['tt', 'ng', 'kn']};
   var CH = (function(){ try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } })();
   CH.bc = CH.bc || 'du'; CH.tab = CH.tab || {}; CH.toi = CH.toi || {thu_tu:KHOI.slice(), an:[], gon:[]};
   var luu = function(){ try { localStorage.setItem(LS, JSON.stringify(CH)); } catch (e) {} };
 
   // Khối cần mo_rong: không có thì gỡ hẳn
   if (!MR) Q('[data-can-mr]').forEach(function(s){ s.remove(); });
+  var KN = D.khoi_ngoai && D.khoi_ngoai.lich_su && D.khoi_ngoai.lich_su.length ? D.khoi_ngoai : null;
+  if (!KN) Q('[data-can-kn]').forEach(function(s){ s.remove(); });
   var coKhoi = function(k){ return !!goc.querySelector('[data-khoi="' + k + '"]'); };
   var the = function(k){ return goc.querySelector('[data-khoi="' + k + '"]'); };
 
@@ -583,8 +611,9 @@ function ve_trang(D, ND, VK, SYMS){
       h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="' + (o.giua === v ? '#CCC' : '#EFEFEF') + '"' + (o.giua === v ? ' stroke-dasharray="4 3"' : '') + '/>'
         + '<text x="' + (L - 6) + '" y="' + (+y + 3.5) + '" font-size="10.5" fill="#888" text-anchor="end">' + (o.yfmt ? o.yfmt(v) : fmt(v)) + '</text>'; });
     if (o.cot){
-      o.cot.v.forEach(function(v, i){ if (v == null) return; var y = Y(v), y0 = Y(Math.max(mn, 0));
-        h += '<rect x="' + (L + i * bw + bw * 0.14).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw * 0.72).toFixed(1) + '" height="' + Math.max(0.5, y0 - y).toFixed(1)
+      // Cột mọc từ mốc 0 (hoặc đáy trục nếu cả trục dương): cột âm vẽ xuống dưới
+      o.cot.v.forEach(function(v, i){ if (v == null) return; var y = Y(v), y0 = Y(Math.min(Math.max(mn, 0), mx));
+        h += '<rect x="' + (L + i * bw + bw * 0.14).toFixed(1) + '" y="' + Math.min(y, y0).toFixed(1) + '" width="' + Math.max(1, bw * 0.72).toFixed(1) + '" height="' + Math.max(0.5, Math.abs(y0 - y)).toFixed(1)
           + '" rx="1.5" fill="' + o.cot.mau(i) + '" opacity="' + (i === n - 1 ? 1 : 0.55) + '"><title>' + o.nhan[i] + ': ' + fmt(v) + '</title></rect>'; });
     }
     o.duong.forEach(function(d){
@@ -912,6 +941,54 @@ function ve_trang(D, ND, VK, SYMS){
     gan_tab('ng', 'hs');
   }
 
+  // ================= KHỐI NGOẠI =================
+  var veKn = {};
+  if (KN){
+    var knNgay = function(d){ var p = d.split('-'); return p[2] + '/' + p[1]; };
+    var knChua = D.trong_phien && KN.ngay === KN.lich_su[KN.lich_su.length - 1][0];
+    var knPhien = knNgay(KN.ngay) + '/' + KN.ngay.slice(0, 4) + (knChua ? ' (trong phiên, chưa chốt)' : '');
+    var knTy = function(x){ return soS(x, 1) + ' tỷ'; }, knLop = function(x){ return x > 0 ? 'u' : x < 0 ? 'd' : ''; };
+    $('knSo').innerHTML = '<div><small>Ròng phiên ' + knNgay(KN.ngay) + '</small><b class="' + knLop(KN.rong) + '">' + knTy(KN.rong) + '</b></div>'
+      + '<div><small>Mua / bán</small><b style="font-size:inherit">' + fmt(KN.mua, 1) + ' / ' + fmt(KN.ban, 1) + ' tỷ</b></div>'
+      + [[5, KN.rong_5], [20, KN.rong_20]].filter(function(a){ return a[1] != null; })
+        .map(function(a){ return '<div><small>Ròng ' + a[0] + ' phiên</small><b class="' + knLop(a[1]) + '">' + knTy(a[1]) + '</b></div>'; }).join('');
+    $('knChu').innerHTML = 'Giá trị mua ròng (mua − bán) của nhà đầu tư nước ngoài trên HOSE theo phiên, tỷ đồng · cột xanh: mua ròng, đỏ: bán ròng'
+      + (knChua ? ' · cột cuối là số trong phiên, chưa chốt' : '') + '.';
+    var knN = +(CH.knN || 20);
+    $('knKhung').value = String(knN);
+    $('knKhung').onchange = function(){ knN = +this.value; CH.knN = knN; luu(); veKn.ls(); };
+    veKn.ls = function(){
+      var ls = KN.lich_su.slice(-knN), rong = ls.map(function(r){ return r[3]; }), ng = ls.map(function(r){ return knNgay(r[0]); });
+      var mx = Math.max.apply(null, rong.map(Math.abs).concat([1]));
+      veDuong($('knBd'), {nhan:ng, min:-mx * 1.08, max:mx * 1.08, trai:56, giua:0, duong:[], cot:{v:rong, mau:function(i){ return rong[i] >= 0 ? '#0B9A43' : '#E0262C'; }},
+        tip:function(i){ var r = ls[i]; return '<b>' + knNgay(r[0]) + '/' + r[0].slice(0, 4) + (knChua && i === ls.length - 1 ? ' (trong phiên)' : '') + '</b>'
+          + dongTip([['Mua', fmt(r[1], 1) + ' tỷ'], ['Bán', fmt(r[2], 1) + ' tỷ'], ['Ròng', knTy(r[3])]]); }});
+    };
+    if (KN.co_chi_tiet){
+      $('knMaTieu').textContent = 'Mã được khối ngoại mua ròng và bán ròng nhiều nhất phiên ' + knPhien + ', tỷ đồng. Rê chuột lên mã để xem giá trị mua và bán.';
+      var mxMa = Math.max.apply(null, KN.top_mua.concat(KN.top_ban).map(function(a){ return Math.abs(a[1]); }).concat([0.1]));
+      var cotKn = function(tieu, ds, m){ return '<div><h3>' + tieu + '</h3>' + (ds.length ? ds.map(function(a){
+        return '<div class="ttc-ahh" title="' + a[0] + ': mua ' + fmt(a[2], 1) + ' tỷ, bán ' + fmt(a[3], 1) + ' tỷ">' + maO(a[0]) + '<div class="nen"><i style="width:' + (Math.abs(a[1]) / mxMa * 100).toFixed(1) + '%;background:' + m + '"></i></div><b style="text-align:right;color:' + m + '">' + soS(a[1], 1) + '</b></div>';
+      }).join('') : '<p class="ttc-mo">Không có mã nào.</p>') + '</div>'; };
+      $('knMa').innerHTML = cotKn('Mua ròng nhiều nhất', KN.top_mua, '#0B9A43') + cotKn('Bán ròng nhiều nhất', KN.top_ban, '#E0262C');
+      $('knNgTieu').textContent = 'Giá trị mua ròng của khối ngoại theo ngành, phiên ' + knPhien + ', tỷ đồng. Bấm tên ngành để xem trên bản đồ nhiệt.';
+      var mxNg = Math.max.apply(null, KN.nganh.map(function(a){ return Math.abs(a[2]); }).concat([0.1]));
+      $('knNg').innerHTML = '<tr><th>Ngành</th><th class="trai">Mua ròng (tỷ đồng)</th></tr>' + KN.nganh.map(function(a){
+        var m = a[2] >= 0 ? '#0B9A43' : '#E0262C';
+        return '<tr><td><span class="ten-ng" data-knng="' + a[0] + '" title="Xem ngành trên bản đồ nhiệt">' + a[1] + '</span></td><td class="trai"><span class="ttc-thanh2"><i style="width:' + (Math.abs(a[2]) / mxNg * 100).toFixed(1) + '%;background:' + m + '"></i></span><b style="color:' + m + '">' + soS(a[2], 1) + '</b></td></tr>';
+      }).join('');
+      Q('[data-knng]', $('knNg')).forEach(function(s){ s.onclick = function(){
+        var k = s.dataset.knng; if (!D.nganh[k] || !the('hm') || the('hm').hidden) return;
+        HM.pv = 'all'; $('hmPv').value = 'all'; vaoNganh(k); the('hm').scrollIntoView({behavior:'smooth', block:'start'});
+      }; });
+    } else {
+      // Chỉ có số tổng (không có chi tiết từng mã): bỏ hai tab theo mã, theo ngành
+      Q('[data-nhom="kn"] [data-p="ma"], [data-nhom="kn"] [data-p="ng"], [data-khoi="kn"] .ttc-pane[data-p="ma"], [data-khoi="kn"] .ttc-pane[data-p="ng"]').forEach(function(x){ x.remove(); });
+    }
+    VE_TAB.kn = function(p){ if (veKn[p]) veKn[p](); };
+    gan_tab('kn', 'ls');
+  }
+
   // ================= CỔ PHIẾU =================
   var NB = D.noi_bat || {}, XHG = (MR && MR.xep_hang) || {}, ng = D.nguong || {};
   var CP = [
@@ -1016,6 +1093,7 @@ function ve_trang(D, ND, VK, SYMS){
     veHm();
     if (CH.tab.tt && veTt[CH.tab.tt]) veTt[CH.tab.tt]();
     if (CH.tab.ng && veNg[CH.tab.ng]) veNg[CH.tab.ng]();
+    if (CH.tab.kn && veKn[CH.tab.kn]) veKn[CH.tab.kn]();
     if (CH.ray === 'tl' && veTlLs) veTlLs();
   }
   chonRay(CH.ray || 'tl');
