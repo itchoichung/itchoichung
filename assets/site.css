@@ -48,15 +48,8 @@ label:focus-within{outline:3px solid var(--do,#D71920);outline-offset:2px}
 .tl label:focus-within{outline:none!important;box-shadow:none!important}
 @media (max-width:700px){.nav{position:relative}.nav-dd{position:static}.nav-dd-menu{left:0;right:0;min-width:0}}
 
-/* Màn hình rộng: phóng to toàn trang (chữ, khoảng cách, bề ngang) bằng zoom; biểu đồ được trả về tỉ lệ 1 để chuột/crosshair chính xác */
-@media (min-width:1440px){
-html{zoom:1.12}
-.wrap,[style*="max-width: 1120px"],[style*="max-width:1120px"]{max-width:1400px!important}
-#lw-chart,#sm-chart,#vni-chart,#vni-diem{zoom:.892857}
-#lw-chart,#vni-chart{height:426px!important}#sm-chart{height:381px!important}#vni-diem{height:179px!important}
-}
-@media (min-width:1800px){
-html{zoom:1.2}
-#lw-chart,#sm-chart,#vni-chart,#vni-diem{zoom:.833333}
-#lw-chart,#vni-chart{height:456px!important}#sm-chart{height:408px!important}#vni-diem{height:192px!important}
-}
+/* Toàn web full bề ngang (05/12/2026): bỏ giới hạn 1120px và đoạn zoom tạm; lề hai bên giữ 24px như cũ */
+.wrap,[style*="max-width: 1120px"],[style*="max-width:1120px"]{max-width:none!important}
+/* Màn hình rộng: chữ to dần theo bậc (thay cho zoom, biểu đồ không bị lệch tọa độ chuột) */
+@media (min-width:1440px){:root{--co-11:12px;--co-12:13px;--co-13:14px;--co-14:15px;--co-15:16px;--co-16:17px;--co-17:18px;--co-18:19px;--co-19:20px;--co-20:21px;--co-21:22px;--co-22:24px;--co-24:26px;--co-26:28px;--co-28:30px;--co-30:32px;--co-32:34px;--co-34:36px;--co-36:39px;--co-40:43px;--co-42:45px;--co-44:47px;--co-46:49px;--co-50:54px;--co-64:68px}}
+@media (min-width:1800px){:root{--co-11:13px;--co-12:14px;--co-13:15px;--co-14:16px;--co-15:17px;--co-16:18px;--co-17:19px;--co-18:21px;--co-19:22px;--co-20:23px;--co-21:24px;--co-22:25px;--co-24:27px;--co-26:30px;--co-28:32px;--co-30:34px;--co-32:36px;--co-34:39px;--co-36:41px;--co-40:46px;--co-42:48px;--co-44:50px;--co-46:52px;--co-50:57px;--co-64:73px}}
