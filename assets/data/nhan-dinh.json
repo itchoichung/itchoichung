@@ -2,7 +2,7 @@
  "muc": {
   "tom_tat": "Phiên tăng điểm, thanh khoản xấp xỉ trung bình 20 phiên. Nhóm trụ VN30 đóng góp 7,3 điểm, nhiều nhất là MCH và VCB. Xu hướng chính chưa thay đổi: ĐÀ GIẢM MẠNH.",
   "dien_bien": [
-   "Từ 30/10 đến 09/11, thị trường đi ngang yếu, rủi ro giảm điểm. Sau đó, từ 10/11 đến 11/11, thị trường hồi phục. Tiếp theo, từ 12/11 đến 26/11, thị trường đi ngang yếu, rủi ro giảm điểm. Gần nhất, từ 27/11 đến 04/12, thị trường giảm mạnh.",
+   "Từ 06/11 đến 09/11, thị trường đi ngang yếu, rủi ro giảm điểm. Sau đó, từ 10/11 đến 16/11, thị trường hồi phục. Tiếp theo, từ 17/11 đến 25/11, thị trường đi ngang yếu, rủi ro giảm điểm. Gần nhất, từ 26/11 đến 04/12, thị trường giảm mạnh.",
    "VNINDEX đóng cửa dưới đường EMA20 (1.690 điểm) và dưới EMA9 (1.669 điểm); xu hướng hiện tại: Đà giảm mạnh."
   ],
   "tin_hieu": [
@@ -12,9 +12,9 @@
    "Sắc xanh lan tỏa rộng. Thanh khoản ở mức trung bình, nhịp tăng cần thêm phiên xác nhận."
   ],
   "kich_ban": [
-   "So với kịch bản trước: chỉ số vẫn dao động trong vùng 1.622 – 1.694 điểm, chưa phát sinh tín hiệu mới.",
+   "So với kịch bản trước: chỉ số vẫn dao động trong vùng 1.622 – 1.693 điểm, chưa phát sinh tín hiệu mới.",
    "🔻 Hỗ trợ: 1.651 điểm (đáy 28/07), cách -0,50%; kế tiếp 1.622 điểm (đáy 26/11). Đóng cửa dưới mốc này, rủi ro giảm điểm tăng lên.",
-   "🔺 Kháng cự: 1.690 điểm (EMA20), cách +1,86%; kế tiếp 1.753 điểm (đỉnh 16/11). Đóng cửa vượt mốc này là tín hiệu tích cực."
+   "🔺 Kháng cự: 1.690 điểm (EMA20), cách +1,85%; kế tiếp 1.753 điểm (đỉnh 16/11). Đóng cửa vượt mốc này là tín hiệu tích cực."
   ],
   "nganh": [
    "🟢 Ngành dẫn dắt đà tăng:",
@@ -27,7 +27,7 @@
    "📌 Nhóm trụ VN30 đóng góp 7,3 điểm. Mã kéo giảm mạnh nhất: VNM -0,3, HPG -0,2, VRE -0,1; đỡ chỉ số: MCH +1,3, VCB +1,0."
   ],
   "goc_nhin": [
-   "Thị trường đang trong xu hướng giảm. Hạn chế giao dịch; ưu tiên giữ tiền mặt, gửi các sản phẩm tiết kiệm Finvest chờ thị trường xác nhận đáy.",
+   "Thị trường đang trong xu hướng giảm. Không nên giao dịch; ưu tiên giữ tiền, gửi các sản phẩm tiết kiệm Finvest chờ thị trường xác nhận đáy.",
    "Chỉ xem xét giải ngân lại khi chỉ số vượt 1.690 điểm và đứng vững trên EMA20."
   ],
   "mien_tru": "Nhận định được lập theo bộ quy tắc định lượng cố định, khách quan, không cảm tính. Thông tin tham khảo, không phải khuyến nghị đầu tư."
@@ -90,9 +90,9 @@
  "gtgd_nghin_ty": null,
  "trang_thai": "GIAM_MANH",
  "ten_trang_thai": "Đà giảm mạnh",
- "e9": 1669.09,
- "e20": 1690.39,
- "adx": 25.7,
+ "e9": 1669.08,
+ "e20": 1690.23,
+ "adx": 27.4,
  "ho_tro": [
   [
    1651.2,
@@ -105,7 +105,7 @@
  ],
  "khang_cu": [
   [
-   1690.39,
+   1690.23,
    "EMA20"
   ],
   [
@@ -119,25 +119,25 @@
  ],
  "giai_doan": [
   {
-   "tu": "2026-10-30",
+   "tu": "2026-11-06",
    "den": "2026-11-09",
    "trang_thai": "SIDEWAY_YEU",
    "ten": "Rủi ro giảm điểm"
   },
   {
    "tu": "2026-11-10",
-   "den": "2026-11-11",
+   "den": "2026-11-16",
    "trang_thai": "HOI_PHUC",
    "ten": "Kỳ vọng hồi phục"
   },
   {
-   "tu": "2026-11-12",
-   "den": "2026-11-26",
+   "tu": "2026-11-17",
+   "den": "2026-11-25",
    "trang_thai": "SIDEWAY_YEU",
    "ten": "Rủi ro giảm điểm"
   },
   {
-   "tu": "2026-11-27",
+   "tu": "2026-11-26",
    "den": "2026-12-04",
    "trang_thai": "GIAM_MANH",
    "ten": "Đà giảm mạnh"
@@ -421,8 +421,8 @@
      2.23
     ],
     [
-     "BCM",
-     0.31
+     "HDC",
+     0.95
     ]
    ],
    "yeu": [
@@ -531,5 +531,5 @@
   "giam": 27,
   "dung": 5
  },
- "van_ban": "📊 NHẬN ĐỊNH THỊ TRƯỜNG NGÀY 04/12/2026\n\n👉 Tóm tắt: Phiên tăng điểm, thanh khoản xấp xỉ trung bình 20 phiên. Nhóm trụ VN30 đóng góp 7,3 điểm, nhiều nhất là MCH và VCB. Xu hướng chính chưa thay đổi: ĐÀ GIẢM MẠNH.\n\n1️⃣ Diễn biến các phiên gần đây\n   Từ 30/10 đến 09/11, thị trường đi ngang yếu, rủi ro giảm điểm. Sau đó, từ 10/11 đến 11/11, thị trường hồi phục. Tiếp theo, từ 12/11 đến 26/11, thị trường đi ngang yếu, rủi ro giảm điểm. Gần nhất, từ 27/11 đến 04/12, thị trường giảm mạnh.\n   VNINDEX đóng cửa dưới đường EMA20 (1.690 điểm) và dưới EMA9 (1.669 điểm); xu hướng hiện tại: Đà giảm mạnh.\n\n2️⃣ Tín hiệu trong phiên\n   VNINDEX tăng 9,81 điểm (+0,59%), đóng cửa tại 1.659,55 điểm.\n   Khối lượng khớp lệnh 422 triệu cổ phiếu, xấp xỉ trung bình 20 phiên.\n   Độ rộng: 62 mã tăng, 27 mã giảm, 5 mã đứng giá (trong 94 mã theo dõi).\n   Sắc xanh lan tỏa rộng. Thanh khoản ở mức trung bình, nhịp tăng cần thêm phiên xác nhận.\n\n3️⃣ Kịch bản và các mốc cần theo dõi\n   So với kịch bản trước: chỉ số vẫn dao động trong vùng 1.622 – 1.694 điểm, chưa phát sinh tín hiệu mới.\n   🔻 Hỗ trợ: 1.651 điểm (đáy 28/07), cách -0,50%; kế tiếp 1.622 điểm (đáy 26/11). Đóng cửa dưới mốc này, rủi ro giảm điểm tăng lên.\n   🔺 Kháng cự: 1.690 điểm (EMA20), cách +1,86%; kế tiếp 1.753 điểm (đỉnh 16/11). Đóng cửa vượt mốc này là tín hiệu tích cực.\n\n4️⃣ Nhóm ngành\n   🟢 Ngành dẫn dắt đà tăng:\n   • Ngân hàng +0,84% (+4,1 điểm) – mã khỏe: SSB (+3,00%), HDB (+0,48%, KL đột biến)\n   • Thực phẩm, đồ uống +1,16% (+1,3 điểm) – mã khỏe: MCH (+3,91%, KL đột biến)\n   • Dầu khí +1,00% (+0,9 điểm) – mã khỏe: PVS (+2,23%), PVD (+1,78%, KL đột biến)\n   🔴 Ngành đi ngược, giảm điểm:\n   • Thép, vật liệu -0,54% (-0,2 điểm) – do NKG (-0,88%), BMP (-0,69%), HPG (-0,50%)\n   • Dệt may, thủy sản -0,62% – mã yếu: MSH (-2,57%)\n   📌 Nhóm trụ VN30 đóng góp 7,3 điểm. Mã kéo giảm mạnh nhất: VNM -0,3, HPG -0,2, VRE -0,1; đỡ chỉ số: MCH +1,3, VCB +1,0.\n\n5️⃣ Góc nhìn của Hưng\n   Thị trường đang trong xu hướng giảm. Hạn chế giao dịch; ưu tiên giữ tiền mặt, gửi các sản phẩm tiết kiệm Finvest chờ thị trường xác nhận đáy.\n   Chỉ xem xét giải ngân lại khi chỉ số vượt 1.690 điểm và đứng vững trên EMA20.\n\nNhận định được lập theo bộ quy tắc định lượng cố định, khách quan, không cảm tính. Thông tin tham khảo, không phải khuyến nghị đầu tư."
+ "van_ban": "📊 NHẬN ĐỊNH THỊ TRƯỜNG NGÀY 04/12/2026\n\n👉 Tóm tắt: Phiên tăng điểm, thanh khoản xấp xỉ trung bình 20 phiên. Nhóm trụ VN30 đóng góp 7,3 điểm, nhiều nhất là MCH và VCB. Xu hướng chính chưa thay đổi: ĐÀ GIẢM MẠNH.\n\n1️⃣ Diễn biến các phiên gần đây\n   Từ 06/11 đến 09/11, thị trường đi ngang yếu, rủi ro giảm điểm. Sau đó, từ 10/11 đến 16/11, thị trường hồi phục. Tiếp theo, từ 17/11 đến 25/11, thị trường đi ngang yếu, rủi ro giảm điểm. Gần nhất, từ 26/11 đến 04/12, thị trường giảm mạnh.\n   VNINDEX đóng cửa dưới đường EMA20 (1.690 điểm) và dưới EMA9 (1.669 điểm); xu hướng hiện tại: Đà giảm mạnh.\n\n2️⃣ Tín hiệu trong phiên\n   VNINDEX tăng 9,81 điểm (+0,59%), đóng cửa tại 1.659,55 điểm.\n   Khối lượng khớp lệnh 422 triệu cổ phiếu, xấp xỉ trung bình 20 phiên.\n   Độ rộng: 62 mã tăng, 27 mã giảm, 5 mã đứng giá (trong 94 mã theo dõi).\n   Sắc xanh lan tỏa rộng. Thanh khoản ở mức trung bình, nhịp tăng cần thêm phiên xác nhận.\n\n3️⃣ Kịch bản và các mốc cần theo dõi\n   So với kịch bản trước: chỉ số vẫn dao động trong vùng 1.622 – 1.693 điểm, chưa phát sinh tín hiệu mới.\n   🔻 Hỗ trợ: 1.651 điểm (đáy 28/07), cách -0,50%; kế tiếp 1.622 điểm (đáy 26/11). Đóng cửa dưới mốc này, rủi ro giảm điểm tăng lên.\n   🔺 Kháng cự: 1.690 điểm (EMA20), cách +1,85%; kế tiếp 1.753 điểm (đỉnh 16/11). Đóng cửa vượt mốc này là tín hiệu tích cực.\n\n4️⃣ Nhóm ngành\n   🟢 Ngành dẫn dắt đà tăng:\n   • Ngân hàng +0,84% (+4,1 điểm) – mã khỏe: SSB (+3,00%), HDB (+0,48%, KL đột biến)\n   • Thực phẩm, đồ uống +1,16% (+1,3 điểm) – mã khỏe: MCH (+3,91%, KL đột biến)\n   • Dầu khí +1,00% (+0,9 điểm) – mã khỏe: PVS (+2,23%), PVD (+1,78%, KL đột biến)\n   🔴 Ngành đi ngược, giảm điểm:\n   • Thép, vật liệu -0,54% (-0,2 điểm) – do NKG (-0,88%), BMP (-0,69%), HPG (-0,50%)\n   • Dệt may, thủy sản -0,62% – mã yếu: MSH (-2,57%)\n   📌 Nhóm trụ VN30 đóng góp 7,3 điểm. Mã kéo giảm mạnh nhất: VNM -0,3, HPG -0,2, VRE -0,1; đỡ chỉ số: MCH +1,3, VCB +1,0.\n\n5️⃣ Góc nhìn của Hưng\n   Thị trường đang trong xu hướng giảm. Không nên giao dịch; ưu tiên giữ tiền, gửi các sản phẩm tiết kiệm Finvest chờ thị trường xác nhận đáy.\n   Chỉ xem xét giải ngân lại khi chỉ số vượt 1.690 điểm và đứng vững trên EMA20.\n\nNhận định được lập theo bộ quy tắc định lượng cố định, khách quan, không cảm tính. Thông tin tham khảo, không phải khuyến nghị đầu tư."
 }
