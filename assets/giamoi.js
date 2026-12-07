@@ -61,32 +61,61 @@
   var jobs = [];
 
   // ---- 1. Thẻ đầu trang + khối Định giá của các CTCK (trang mã) ----
-  if (SYM) jobs.push(info(SYM, BASE).then(function (x) {
-    if (!x) return;
+  // Theo giá đóng cửa mới nhất trong file ngày; trong phiên thì theo giá Supabase (trong-phien.js).
+  // Mọi số tính lại từ số gốc trong HTML, không nhân dồn.
+  if (SYM) jobs.push(load(SYM).then(function (d) {
+    if (!d || !d.bars || !d.bars.length) return;
+    var c0 = closeOn(d, BASE); if (!c0) return;
+    var bars = d.bars, last = bars[bars.length - 1], prev = bars.length > 1 ? bars[bars.length - 2][4] : null;
+    var hd = [], gia = null;
     document.querySelectorAll('header .sub').forEach(function (lab) {
       var t = lab.textContent.trim(), val = lab.nextElementSibling; if (!val) return;
-      var v = num(val.textContent);
-      if (/^Giá \(\d\d\/\d\d\)$/.test(t)) { lab.textContent = 'Giá (' + dm(x.date) + ')'; val.textContent = fmt(x.price, 0) + ' đ'; }
-      else if (t === 'Vốn hóa' && v) val.textContent = fmt(v * x.r, 0) + ' tỷ';
-      else if ((t === 'P/E' || t === 'P/B') && v) val.textContent = fmt(v * x.r, decs(val.textContent));
+      if (/^Giá \(\d\d\/\d\d\)$/.test(t)) gia = { lab: lab, val: val };
+      else if (t === 'Vốn hóa' || t === 'P/E' || t === 'P/B') { var v = num(val.textContent); if (v) hd.push({ t: t, val: val, v: v, d: decs(val.textContent) }); }
     });
-    var vb = document.querySelector('[data-block="dinh-gia-ctck"]'); if (!vb) return;
-    var med = null;
-    vb.querySelectorAll('.sub').forEach(function (lab) {
-      var t = lab.textContent.trim(), val = lab.nextElementSibling; if (!val) return;
-      if (/^Giá ngày \d\d\/\d\d$/.test(t)) { lab.textContent = 'Giá ngày ' + dm(x.date); val.textContent = fmt(x.price, 0) + ' đ'; }
-      else if (t === 'Giá mục tiêu trung vị') med = num(val.textContent);
-      else if (t === 'So với giá hiện tại' && med) { var u = med / x.price - 1; val.textContent = pct(u); val.style.color = u > 0 ? '#0B7A35' : '#A50F15'; }
-    });
-    vb.querySelectorAll('table').forEach(function (tb) {
-      var ths = tb.querySelectorAll('thead th'), it = -1, ip = -1;
-      ths.forEach(function (th, i) { var t = th.textContent; if (/^Giá mục tiêu/.test(t)) it = i; if (/^So với giá/.test(t)) { ip = i; th.textContent = 'So với giá ' + dm(x.date); } });
-      if (it < 0 || ip < 0) return;
-      tb.querySelectorAll('tbody tr').forEach(function (tr) {
-        var td = tr.children, tg = num((td[it].textContent.match(/^[\d.]+/) || [''])[0]);
-        if (!tg) return;
-        td[ip].textContent = pct(tg / x.price - 1); td[ip].className = tg > x.price ? 'g' : 'b';
+    var vb = document.querySelector('[data-block="dinh-gia-ctck"]'), vgia = null, med = null, vup = null, vtb = [];
+    if (vb) {
+      vb.querySelectorAll('.sub').forEach(function (lab) {
+        var t = lab.textContent.trim(), val = lab.nextElementSibling; if (!val) return;
+        if (/^Giá ngày \d\d\/\d\d$/.test(t)) vgia = { lab: lab, val: val };
+        else if (t === 'Giá mục tiêu trung vị') med = num(val.textContent);
+        else if (t === 'So với giá hiện tại') vup = val;
       });
+      vb.querySelectorAll('table').forEach(function (tb) {
+        var ths = tb.querySelectorAll('thead th'), it = -1, ip = -1;
+        ths.forEach(function (th, i) { var t = th.textContent; if (/^Giá mục tiêu/.test(t)) it = i; if (/^So với giá/.test(t)) ip = i; });
+        if (it < 0 || ip < 0) return;
+        var rows = [];
+        tb.querySelectorAll('tbody tr').forEach(function (tr) { var tg = num((tr.children[it].textContent.match(/^[\d.]+/) || [''])[0]); if (tg) rows.push({ td: tr.children[ip], tg: tg }); });
+        vtb.push({ th: ths[ip], rows: rows });
+      });
+    }
+    function apply(price, nhan, chg) {
+      var r = price / c0;
+      if (gia) {
+        gia.lab.textContent = 'Giá (' + nhan + ')';
+        gia.val.textContent = fmt(price, 0) + ' đ';
+        if (chg !== null && isFinite(chg)) {
+          var sp = document.createElement('span');
+          sp.textContent = ' ' + (chg > 0 ? '+' : chg < 0 ? '−' : '') + fmt(Math.abs(chg), 2) + '%';
+          sp.style.cssText = 'font-size: var(--co-15,15px); font-weight: 600; color: ' + (chg > 0 ? '#0B7A35' : chg < 0 ? '#A50F15' : '#B8860B');
+          gia.val.appendChild(sp);
+        }
+      }
+      hd.forEach(function (h) { h.val.textContent = h.t === 'Vốn hóa' ? fmt(h.v * r, 0) + ' tỷ' : fmt(h.v * r, h.d); });
+      if (vgia) { vgia.lab.textContent = 'Giá ngày ' + nhan; vgia.val.textContent = fmt(price, 0) + ' đ'; }
+      if (vup && med) { var u = med / price - 1; vup.textContent = pct(u); vup.style.color = u > 0 ? '#0B7A35' : '#A50F15'; }
+      vtb.forEach(function (t) {
+        t.th.textContent = 'So với giá ' + nhan;
+        t.rows.forEach(function (x) { x.td.textContent = pct(x.tg / price - 1); x.td.className = x.tg > price ? 'g' : 'b'; });
+      });
+    }
+    if (last[0] > BASE) apply(last[4], dm(last[0]), prev ? (last[4] / prev - 1) * 100 : null);
+    if (window.ITCC_TP) ITCC_TP.theoDoi(SYM, function (t) {
+      var g = +t.gia; if (!g || !t.phien || t.phien < last[0] || t.phien < BASE) return;
+      var luc = new Date(Date.parse(t.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16);
+      var ref = +t.tham_chieu, chg = t.pct !== null && t.pct !== undefined && t.pct !== '' ? +t.pct : (ref ? (g / ref - 1) * 100 : null);
+      apply(g, luc + ' ' + dm(t.phien), chg);
     });
   }));
 

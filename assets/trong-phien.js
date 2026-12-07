@@ -65,5 +65,14 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden && (can || trongGio())) { can = false; lay(); } });
     lay();
   }
-  window.ITCC_TP = { theoDoi: theoDoi, trongGio: trongGio };
+  // Nhiều chỗ trên một trang cùng theo dõi một mã (biểu đồ, giá đầu trang): dùng chung một lần hỏi.
+  var DS = {};
+  function theoDoiChung(ma, cb) {
+    ma = String(ma).toUpperCase();
+    var o = DS[ma];
+    if (!o) { o = DS[ma] = { cbs: [], cuoi: null }; theoDoi(ma, function (d, tv) { o.cuoi = [d, tv]; o.cbs.forEach(function (f) { try { f(d, tv); } catch (e) {} }); }); }
+    o.cbs.push(cb);
+    if (o.cuoi) try { cb(o.cuoi[0], o.cuoi[1]); } catch (e) {}
+  }
+  window.ITCC_TP = { theoDoi: theoDoiChung, trongGio: trongGio };
 })();
