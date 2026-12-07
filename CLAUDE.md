@@ -30,6 +30,7 @@ Script dựng trang (`build/`, `canvas/`), script cập nhật giá (`itchoichun
 | `assets/auth.js` | Đăng nhập Supabase, mở khóa khối 2–7, trang Tín hiệu và Thành viên (admin) |
 | `assets/share/` | Ảnh chia sẻ 1200x630; tạo bằng `python3 tools/chia-se/tao_chia_se.py` |
 | `assets/loc-ma.js`, `assets/data/loc-ma.json` | Bảng lọc mã ở `co-phieu.html`; dữ liệu tạo bằng `tools/loc-ma/tao_loc_ma.py` từ phần đầu công khai của từng trang mã |
+| `assets/kich-ban.js`, `assets/chi-bao.js` | Biểu đồ trang Tín hiệu: vẽ kịch bản từ bảng `kich_ban` và các chỉ báo kỹ thuật (MA, EMA, Bollinger, Fibonacci, hỗ trợ/kháng cự, RSI, MACD, Stochastic, ADX, OBV, MFI). `chi-bao.js` chỉ chứa công thức chuẩn; khung phụ là biểu đồ riêng đồng bộ theo chỉ số logic nên mọi khung phải có cùng mốc thời gian |
 | `tools/kiem-tra/kiem_tra.js` | Kiểm tra toàn web; GitHub Action `.github/workflows/kiem-tra.yml` chạy khi có PR và commit lên main |
 
 ## Supabase (project `itchoichung website`)
