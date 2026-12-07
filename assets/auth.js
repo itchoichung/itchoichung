@@ -188,12 +188,14 @@
       var th = r[0], vt = r[1], bt = r[2];
       var tag = { MUA: '<span class="tag pos">Mua</span>', BAN: '<span class="tag neg">Bán</span>', THEO_DOI: '<span class="tag mid">Theo dõi</span>' };
       var lop = { UP: 'Uptrend', SIDE2: 'Sideway (tham khảo)' };
-      var h = '<h2 class="h2" style="font-size:24px">Vị thế đang giữ theo hệ thống</h2>';
+      var h = '<h2 class="h2" style="font-size:24px">Biểu đồ tín hiệu &amp; kịch bản giao dịch</h2><div id="kb-box"></div>' +
+        '<p class="sub" style="margin-top:6px">Mỗi kịch bản có Mua 1, Mua 2, Chốt lời, Cắt lỗ (−5% từ từng điểm mua). Các mức tính lại mỗi tối sau phiên; kịch bản đang giữ cố định theo ngày tín hiệu. Không phải khuyến nghị đầu tư.</p>';
+      h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Vị thế đang giữ theo hệ thống</h2>';
       h += vt.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Lớp</th><th>Ngày mua</th><th class="r">Giá mua</th><th class="r">Giá hiện tại</th><th class="r">Lãi/lỗ</th></tr></thead><tbody>' +
-        vt.map(function (v) { return '<tr data-vt="' + v.ma + '" data-mua="' + (v.gia_mua || '') + '" data-ngay="' + (v.cap_nhat || '') + '"><td><b>' + v.ma + '</b></td><td>' + (lop[v.lop] || v.lop) + '</td><td>' + (v.mua_ngay || '') + '</td><td class="r">' + fmt(v.gia_mua) + '</td><td class="r vt-gia">' + fmt(v.gia_hien_tai) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="sub" id="vt-tam" style="margin-top:6px"></p>' : '<p class="sub">Chưa có dữ liệu.</p>';
+        vt.map(function (v) { return '<tr style="cursor:pointer" data-vt="' + v.ma + '" data-mua="' + (v.gia_mua || '') + '" data-ngay="' + (v.cap_nhat || '') + '"><td><b>' + v.ma + '</b></td><td>' + (lop[v.lop] || v.lop) + '</td><td>' + (v.mua_ngay || '') + '</td><td class="r">' + fmt(v.gia_mua) + '</td><td class="r vt-gia">' + fmt(v.gia_hien_tai) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="sub" id="vt-tam" style="margin-top:6px"></p>' : '<p class="sub">Chưa có dữ liệu.</p>';
       h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Tín hiệu gần đây</h2>';
       h += th.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Ngày</th><th>Mã</th><th>Tín hiệu</th><th>Lớp</th><th>Xu hướng</th><th class="r">Giá</th><th>Ghi chú</th></tr></thead><tbody>' +
-        th.map(function (s) { return '<tr><td>' + s.ngay + '</td><td><b>' + s.ma + '</b></td><td>' + (tag[s.hanh_dong] || s.hanh_dong) + '</td><td>' + (lop[s.lop] || s.lop) + '</td><td>' + (s.xu_huong || '') + '</td><td class="r">' + fmt(s.gia) + '</td><td>' + (s.ghi_chu || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có tín hiệu. Script chạy hằng tối sẽ ghi vào đây.</p>';
+        th.map(function (s) { return '<tr style="cursor:pointer"><td>' + s.ngay + '</td><td><b>' + s.ma + '</b></td><td>' + (tag[s.hanh_dong] || s.hanh_dong) + '</td><td>' + (lop[s.lop] || s.lop) + '</td><td>' + (s.xu_huong || '') + '</td><td class="r">' + fmt(s.gia) + '</td><td>' + (s.ghi_chu || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có tín hiệu. Script chạy hằng tối sẽ ghi vào đây.</p>';
       bt.forEach(function (b) {
         var k = b.ket_qua || {};
         h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Backtest: ' + b.ten + '</h2><div style="overflow-x:auto"><table class="rt"><thead><tr><th>Nhóm lệnh</th><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB/lệnh</th></tr></thead><tbody>' +
@@ -201,7 +203,22 @@
       });
       box.innerHTML = h;
       giaViThe(t);
+      napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/kich-ban.js']).then(function () {
+        ITCC_KB(document.getElementById('kb-box'), api, t);
+        box.addEventListener('click', function (e) {   // bấm mã trong bảng để xem biểu đồ
+          var td = e.target.closest('td'); if (!td || td.cellIndex > 1 || !window.ITCC_KB.chonMa) return;
+          var b = td.parentNode.querySelector('b'); if (b && td.contains(b)) ITCC_KB.chonMa(b.textContent.trim());
+        });
+      }).catch(function () { document.getElementById('kb-box').innerHTML = '<p class="sub">Không tải được thư viện biểu đồ.</p>'; });
     }).catch(function () { box.innerHTML = '<p>Không tải được dữ liệu. Thử tải lại trang.</p>'; });
+  }
+  function napJS(ds) {
+    return ds.reduce(function (p, src) {
+      return p.then(function () {
+        if (document.querySelector('script[src="' + src + '"]')) return;
+        return new Promise(function (ok, loi) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = loi; document.head.appendChild(sc); });
+      });
+    }, Promise.resolve());
   }
   // Giá trong phiên cho bảng vị thế (gia_hien_tai, 5 phút/lần): thay cột Giá hiện tại và Lãi/lỗ bằng số tạm tính
   var henViThe = null;
