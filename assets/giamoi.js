@@ -103,7 +103,7 @@
         }
       }
       hd.forEach(function (h) { h.val.textContent = h.t === 'Vốn hóa' ? fmt(h.v * r, 0) + ' tỷ' : fmt(h.v * r, h.d); });
-      if (vgia) { vgia.lab.textContent = 'Giá ngày ' + nhan; vgia.val.textContent = fmt(price, 0) + ' đ'; }
+      if (vgia) { vgia.lab.textContent = (/ /.test(nhan) ? 'Giá lúc ' : 'Giá ngày ') + nhan; vgia.val.textContent = fmt(price, 0) + ' đ'; }
       if (vup && med) { var u = med / price - 1; vup.textContent = pct(u); vup.style.color = u > 0 ? '#0B7A35' : '#A50F15'; }
       vtb.forEach(function (t) {
         t.th.textContent = 'So với giá ' + nhan;
