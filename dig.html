@@ -89,7 +89,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 </div>
 <div id="lw-legend" style="font-size: 13px; color: #333333; min-height: 18px; font-variant-numeric: tabular-nums"></div>
 <div id="lw-chart" style="position: relative; width: 100%; height: 380px"></div>
-<p class="src" style="margin: 0; font-size: 12px; color: #888888">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
+<p class="src" style="margin: 0; font-size: 12px; color: #888888">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span><span id="lw-tam"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
 </section>
 <style>
 #lw-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 10px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
@@ -97,6 +97,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 #lw-range button[data-ma].on{background:#FDECEC;border-color:#D71920;color:#A50F15}
 </style>
 <script src="assets/vendor/lightweight-charts-4.1.3.js"></script>
+<script src="assets/trong-phien.js"></script>
 <script>
 (function(){
   var SYM = 'dig', UP = '#0B7A35', DN = '#D71920';
@@ -116,21 +117,27 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
       handleScroll: {vertTouchDrag: false}
     });
     var candle = chart.addCandlestickSeries({upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineVisible: true});
-    candle.setData(bars);
     var vol = chart.addHistogramSeries({priceScaleId: '', priceFormat: {type: 'volume'}, lastValueVisible: false, priceLineVisible: false});
     vol.priceScale().applyOptions({scaleMargins: {top: 0.8, bottom: 0}});
-    vol.setData(bars.map(function(b){ return {time: b.time, value: b.vol, color: b.close >= b.open ? 'rgba(11,122,53,0.35)' : 'rgba(215,25,32,0.35)'}; }));
     function ma(n){ var out = [], s = 0; bars.forEach(function(b, i){ s += b.close; if (i >= n) s -= bars[i-n].close; if (i >= n-1) out.push({time: b.time, value: s/n}); }); return out; }
     var maS = {
       20: chart.addLineSeries({color: '#E5585E', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false}),
       50: chart.addLineSeries({color: '#4D4D4D', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false})
     };
-    maS[20].setData(ma(20)); maS[50].setData(ma(50));
+    // Nến hôm nay trong phiên (tam = true) vẽ nhạt hơn cho tới khi có số chốt phiên buổi tối
+    var UP_T = '#7CC49A', DN_T = '#EE8A8E';
+    function veLai(){
+      candle.setData(bars.map(function(b){ if (!b.tam) return b; var c = b.close >= b.open ? UP_T : DN_T;
+        return {time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: c, borderColor: c, wickColor: c}; }));
+      vol.setData(bars.map(function(b){ return {time: b.time, value: b.vol, color: b.close >= b.open ? 'rgba(11,122,53,' + (b.tam ? .18 : .35) + ')' : 'rgba(215,25,32,' + (b.tam ? .18 : .35) + ')'}; }));
+      maS[20].setData(ma(20)); maS[50].setData(ma(50));
+    }
+    veLai();
     function show(b){
       if (!b) return;
       var prev = bars[bars.indexOf(b) - 1], ch = prev ? (b.close / prev.close - 1) * 100 : 0;
       var c = ch >= 0 ? UP : DN;
-      lg.innerHTML = '<b>' + b.time.split('-').reverse().join('/') + '</b> &nbsp; Mở ' + nf.format(b.open) + ' · Cao ' + nf.format(b.high) + ' · Thấp ' + nf.format(b.low) + ' · Đóng <b style="color:' + c + '">' + nf.format(b.close) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%)</b> · KL ' + nf.format(b.vol);
+      lg.innerHTML = '<b>' + b.time.split('-').reverse().join('/') + '</b> &nbsp; Mở ' + nf.format(b.open) + ' · Cao ' + nf.format(b.high) + ' · Thấp ' + nf.format(b.low) + ' · Đóng <b style="color:' + c + '">' + nf.format(b.close) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%)</b> · KL ' + nf.format(b.vol) + (b.tam ? ' · <span style="color:#888888">tạm tính lúc ' + b.tam + '</span>' : '');
     }
     var byTime = {}; bars.forEach(function(b){ byTime[b.time] = b; });
     show(bars[bars.length - 1]);
@@ -149,6 +156,16 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
           var on = btn.classList.toggle('on'); maS[btn.dataset.ma].applyOptions({visible: on});
         }
       });
+    });
+    // Giá trong phiên (Supabase): thêm/thay nến hôm nay, MA tính lại theo giá tạm
+    if (window.ITCC_TP) ITCC_TP.theoDoi(SYM, function(d, tv){
+      var t = d.phien, last = bars[bars.length - 1];
+      if (!t || !d.gia || t < last.time || (t === last.time && !last.tam)) return;   // file ngày đã có số chốt phiên
+      var luc = new Date(Date.parse(d.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16);
+      var b = {time: t, open: +d.mo || +d.gia, high: +d.cao || +d.gia, low: +d.thap || +d.gia, close: +d.gia, vol: +d.kl || 0, tam: luc};
+      if (t === last.time) bars[bars.length - 1] = b; else bars.push(b);
+      byTime[t] = b; veLai(); show(b);
+      document.getElementById('lw-tam').textContent = ' · Nến ' + t.slice(8) + '/' + t.slice(5, 7) + ' tạm tính lúc ' + luc + (tv ? ' (5 phút/lần)' : ' (mỗi giờ; đăng nhập để xem 5 phút/lần)');
     });
   }).catch(function(){ var sec = el.closest('section'); if (sec) sec.style.display = 'none'; });
 })();

@@ -190,7 +190,7 @@
       var lop = { UP: 'Uptrend', SIDE2: 'Sideway (tham khảo)' };
       var h = '<h2 class="h2" style="font-size:24px">Vị thế đang giữ theo hệ thống</h2>';
       h += vt.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Lớp</th><th>Ngày mua</th><th class="r">Giá mua</th><th class="r">Giá hiện tại</th><th class="r">Lãi/lỗ</th></tr></thead><tbody>' +
-        vt.map(function (v) { return '<tr><td><b>' + v.ma + '</b></td><td>' + (lop[v.lop] || v.lop) + '</td><td>' + (v.mua_ngay || '') + '</td><td class="r">' + fmt(v.gia_mua) + '</td><td class="r">' + fmt(v.gia_hien_tai) + '</td><td class="r">' + pct(v.lai) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có dữ liệu.</p>';
+        vt.map(function (v) { return '<tr data-vt="' + v.ma + '" data-mua="' + (v.gia_mua || '') + '" data-ngay="' + (v.cap_nhat || '') + '"><td><b>' + v.ma + '</b></td><td>' + (lop[v.lop] || v.lop) + '</td><td>' + (v.mua_ngay || '') + '</td><td class="r">' + fmt(v.gia_mua) + '</td><td class="r vt-gia">' + fmt(v.gia_hien_tai) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="sub" id="vt-tam" style="margin-top:6px"></p>' : '<p class="sub">Chưa có dữ liệu.</p>';
       h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Tín hiệu gần đây</h2>';
       h += th.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Ngày</th><th>Mã</th><th>Tín hiệu</th><th>Lớp</th><th>Xu hướng</th><th class="r">Giá</th><th>Ghi chú</th></tr></thead><tbody>' +
         th.map(function (s) { return '<tr><td>' + s.ngay + '</td><td><b>' + s.ma + '</b></td><td>' + (tag[s.hanh_dong] || s.hanh_dong) + '</td><td>' + (lop[s.lop] || s.lop) + '</td><td>' + (s.xu_huong || '') + '</td><td class="r">' + fmt(s.gia) + '</td><td>' + (s.ghi_chu || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có tín hiệu. Script chạy hằng tối sẽ ghi vào đây.</p>';
@@ -200,7 +200,29 @@
           (k.dong || []).map(function (d) { return '<tr><td>' + d.ten + '</td><td class="r">' + fmt(d.so_lenh) + '</td><td class="r">' + Math.round(d.thang * 100) + '%</td><td class="r">' + pct(d.lai_tb) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (k.ghi_chu ? '<p class="sub" style="margin-top:8px">' + k.ghi_chu + '</p>' : '');
       });
       box.innerHTML = h;
+      giaViThe(t);
     }).catch(function () { box.innerHTML = '<p>Không tải được dữ liệu. Thử tải lại trang.</p>'; });
+  }
+  // Giá trong phiên cho bảng vị thế (gia_hien_tai, 5 phút/lần): thay cột Giá hiện tại và Lãi/lỗ bằng số tạm tính
+  var henViThe = null;
+  function giaViThe(t) {
+    var dong = Array.prototype.slice.call(document.querySelectorAll('tr[data-vt]'));
+    if (!dong.length) return;
+    var mas = dong.map(function (d) { return d.getAttribute('data-vt'); }).join(',');
+    api('/rest/v1/gia_hien_tai?select=ma,phien,gia,cap_nhat&ma=in.(' + mas + ')', {}, t).then(function (a) {
+      var theoMa = {}, luc = '';
+      a.forEach(function (x) { theoMa[x.ma] = x; });
+      dong.forEach(function (d) {
+        var x = theoMa[d.getAttribute('data-vt')], mua = +d.getAttribute('data-mua');
+        if (!x || !x.gia || (d.getAttribute('data-ngay') && x.phien <= d.getAttribute('data-ngay'))) return;   // bảng đã có số chốt phiên
+        luc = new Date(Date.parse(x.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16);
+        d.querySelector('.vt-gia').innerHTML = fmt(x.gia) + '<sup style="color:#888888">*</sup>';
+        if (mua) d.querySelector('.vt-lai').textContent = pct(x.gia / mua - 1);
+      });
+      var n = document.getElementById('vt-tam');
+      if (n) n.textContent = luc ? '* Giá trong phiên, tạm tính lúc ' + luc + '. Số chốt phiên cập nhật buổi tối.' : '';
+    }).catch(function () {});
+    if (!henViThe) henViThe = setInterval(function () { if (!document.hidden) phien().then(function (p) { if (p) giaViThe(p.access_token); }); }, 5 * 6e4);
   }
 
   // 7) Trang Thành viên (admin): duyệt, khóa, mở lại, duyệt trước email.
