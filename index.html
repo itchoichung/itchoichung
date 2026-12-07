@@ -61,10 +61,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <!-- Khối thị trường trang chủ v2 (bản vẽ duyệt 05/12/2026: cong-cu-moi/trang-chu/ban-ve/trang-chu-v2.html).
      build.py chèn khối này ngay sau thanh menu của index.html; <div class="wrap ttc-gtw"><section class="ttc-gt"><div><h2>Phân tích cổ phiếu <span style="color: rgb(255, 59, 63)">khách quan</span>, dễ hiểu.</h2><p>Tôi tổng hợp báo cáo của nhiều công ty chứng khoán thành hồ sơ ngắn gọn cho từng mã: vì sao có thể tăng, rủi ro là gì, các CTCK định giá bao nhiêu. Bạn đọc trong 5 phút thay vì 50 trang.</p></div><div class="nut"><a href="co-phieu.html" class="btn btn-red">Xem phân tích cổ phiếu</a>
 <a href="https://zalo.me/0775591708" class="btn btn-line">Nhắn Zalo 0775591708</a></div></section></div> = phần giới thiệu cũ đã thu gọn.
-     Số liệu: assets/data/trang-chu.json (máy nhà sinh mỗi tối + mỗi giờ trong phiên; khóa mo_rong do trang_chu_mo_rong.py tính),
+     Số liệu: assets/data/trang-chu.json (máy nhà sinh mỗi tối; khóa mo_rong do trang_chu_mo_rong.py tính) làm nền,
+     rồi ghép gói trong phiên từ Supabase bảng trang_chu_goi (bản vẽ thoi-gian-thuc.html, duyệt 07/12/2026):
+     thành viên đọc gói 'song' (5 phút/lần, nghe kênh Realtime riêng tư 'trang-chu-song'), khách đọc gói 'khach' (tối đa 1 lần/giờ).
      nhan-dinh.json, vnindex-khong-vic.json. Chưa có trang-chu.json thì khối tự ẩn; thiếu mo_rong thì ẩn khối Diễn biến và Ngành.
      Bố cục (thứ tự, khối ẩn, tab đang xem) lưu trên trình duyệt: localStorage 'itcc_trangchu'. -->
 <div class="ttc" id="ttc" hidden>
+<div class="ttc-bao" id="ttc-bao" role="status" hidden></div>
 <section class="ttc-dai"><div class="wrap">
   <div class="ttc-cs" id="ttc-cs"></div>
   <div><h1>Thị trường hôm nay · HOSE</h1><div class="ttc-phu" id="ttc-capnhat"></div></div>
@@ -260,6 +263,19 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-dai .wrap{display:flex;align-items:center;gap:22px 28px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
 .ttc-dai h1{margin:0;font-size:var(--co-22,22px);font-weight:800;line-height:1.2}
 .ttc-phu{color:#bbb;font-size:var(--co-13,13px);margin-top:3px}
+.ttc-tt{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:1px 10px;border:1px solid #333;border-radius:999px;background:#1d1d1d;color:#ddd;font-size:var(--co-12,12px);vertical-align:1px}
+.ttc-tt i{width:7px;height:7px;border-radius:50%;background:#9CA3AF;display:inline-block}.ttc-tt b{color:#fff;font-weight:600}.ttc-tt a{color:#fff}
+.ttc-tt.song i{background:#22C55E;animation:ttcTho 2s ease-in-out infinite}.ttc-tt.vang i{background:#D9A21B}.ttc-tt.do i{background:#E0262C}
+@keyframes ttcTho{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}50%{box-shadow:0 0 0 5px rgba(34,197,94,0)}}
+.ttc-bao{padding:8px clamp(16px,2.2vw,40px);font-size:var(--co-13,13px);border-bottom:1px solid #F2D58A;background:#FFF8E6;color:#5a4100}
+.ttc-bao.mat{background:#FDF3F3;border-color:#F3C2C4;color:#8a1c20}
+.ttc.cham .ttc-cs,.ttc.cham .ttc-so,.ttc.cham #ttc-hm{opacity:.65;filter:saturate(.6)}
+.ttc-o.ttc-nhay-len,.ttc-o.ttc-nhay-xuong{animation:ttcVien 1.4s ease-out}
+@keyframes ttcVien{0%{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}}
+.ttc-cs>div.ttc-nhay-len,tr.ttc-nhay-len{animation:ttcLen 1.4s ease-out}.ttc-cs>div.ttc-nhay-xuong,tr.ttc-nhay-xuong{animation:ttcXuong 1.4s ease-out}
+@keyframes ttcLen{0%{background-color:rgba(11,160,70,.3)}100%{background-color:transparent}}
+@keyframes ttcXuong{0%{background-color:rgba(225,30,38,.28)}100%{background-color:transparent}}
+@media (prefers-reduced-motion:reduce){.ttc-tt.song i,.ttc-nhay-len,.ttc-nhay-xuong{animation:none!important}}
 .ttc-so{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap}
 .ttc-so div b{display:block;font-size:var(--co-20,20px)}
 .ttc-so div span{font-size:var(--co-12,12px);color:#aaa}
@@ -465,11 +481,147 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 (function(){
 var J = function(u){ return fetch(u, {cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).catch(function(){ return null; }); };
 var T = function(u){ return fetch(u, {cache:'no-cache'}).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }); };
-Promise.all([J('assets/data/trang-chu.json'), J('assets/data/nhan-dinh.json'), J('assets/data/vnindex-khong-vic.json'), T('assets/data/symbols.txt')])
-  .then(function(x){ if (x[0] && x[0].ma) ve_trang(x[0], x[1], x[2], x[3]); });
+// ---- Nạp số: bản EOD trên GitHub làm nền, ghép gói trong phiên từ Supabase ----
+var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
+var gocTC = document.getElementById('ttc'), MAU = gocTC ? gocTC.innerHTML : '';
+var NEN = null, ND = null, VK = null, SYMS = '', HIEN = null, CHO = null;
+var PB = 0, LUC = null, TV = false, TOKEN = null, MAT = false, LAN_HOI = 0, CAN = false;
+var WS = null, RT = false, LOI_RT = 0;
+var sanSang = new Promise(function(r){ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', r); else r(); });
+var iso = function(s){ s = String(s || ''); return s.slice(6, 10) + '-' + s.slice(3, 5) + '-' + s.slice(0, 2); };
+var gioVN = function(){ var v = new Date(Date.now() + 7 * 36e5); return {thu:v.getUTCDay(), ph:v.getUTCHours() * 60 + v.getUTCMinutes(), ngay:v.toISOString().slice(0, 10)}; };
+var trongGio = function(){ var g = gioVN(); return g.thu > 0 && g.thu < 6 && g.ph >= 540 && g.ph <= 910 && !(g.ph >= 695 && g.ph < 780); };
+
+function layGoi(chiPB){
+  return sanSang.then(function(){ return window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function(){ return null; }) : null; })
+    .then(function(p){
+      TOKEN = p ? p.access_token : null;
+      var h = {apikey:SBK}; if (TOKEN) h.Authorization = 'Bearer ' + TOKEN;
+      var loc = PB ? '&khoa=eq.' + (TV ? 'song' : 'khach') : '';
+      return fetch(SB + '/rest/v1/trang_chu_goi?select=khoa,phien,phien_ban,cap_nhat' + (chiPB ? '' : ',du_lieu') + loc, {headers:h, cache:'no-store'})
+        .then(function(r){ if (!r.ok) throw 0; return r.json(); });
+    })
+    .then(function(a){
+      var song = a.filter(function(x){ return x.khoa === 'song'; })[0];
+      if (!PB) TV = !!song;
+      return song || a.filter(function(x){ return x.khoa === 'khach'; })[0] || null;
+    });
+}
+function ghep(g){
+  // Gói trong phiên chỉ dùng khi mới hơn bản EOD; mo_rong (xu hướng, ngành...) luôn lấy từ bản EOD
+  // (cùng ngày thì chỉ thay khi bản GitHub cũng là bản trong phiên; bản EOD tối là số chính thức)
+  if (!g || !g.du_lieu || !g.du_lieu.ma) return NEN;
+  var n0 = iso(NEN.asof), n1 = iso(g.du_lieu.asof);
+  if (n1 < n0 || (n1 === n0 && !NEN.trong_phien)) return NEN;
+  var o = Object.assign({}, NEN, g.du_lieu); o.mo_rong = NEN.mo_rong;
+  if (!g.du_lieu.khoi_ngoai) o.khoi_ngoai = NEN.khoi_ngoai;
+  return o;
+}
+function ban(){ var g = document.getElementById('ttc'); return document.fullscreenElement || (g && (g.classList.contains('sx') || g.querySelector('.toan'))); }
+function ve(D, cu){
+  if (cu){
+    if (ban()){ CHO = D; return; }                       // đang toàn màn hình / sắp xếp khối: vẽ sau
+    document.getElementById('ttc').innerHTML = MAU;
+  }
+  ve_trang(D, ND, VK, SYMS); HIEN = D;
+  if (cu) nhay(cu, D);
+  veTrangThai();
+}
+function nhay(cu, moi){
+  var C0 = {}, C1 = {}, a = {}, b = {};
+  cu.cot.forEach(function(k, i){ C0[k] = i; }); moi.cot.forEach(function(k, i){ C1[k] = i; });
+  cu.ma.forEach(function(r){ a[r[C0.ma]] = r[C0.gia]; }); moi.ma.forEach(function(r){ b[r[C1.ma]] = r[C1.gia]; });
+  Array.prototype.forEach.call(document.querySelectorAll('#ttc [data-ma]'), function(el){
+    var m = el.dataset.ma; if (a[m] != null && b[m] != null && a[m] !== b[m]) el.classList.add(b[m] > a[m] ? 'ttc-nhay-len' : 'ttc-nhay-xuong');
+  });
+  var o = document.querySelectorAll('#ttc-cs > div'), c0 = cu.chi_so || [], c1 = moi.chi_so || [];
+  c1.forEach(function(c, i){ var x = c0.filter(function(y){ return y.ma === c.ma; })[0];
+    if (x && o[i] && x.diem !== c.diem) o[i].classList.add(c.diem > x.diem ? 'ttc-nhay-len' : 'ttc-nhay-xuong'); });
+}
+function veTrangThai(){
+  var D = HIEN; if (!D) return;
+  var el = document.getElementById('ttc-capnhat'), bao = document.getElementById('ttc-bao'), goc = document.getElementById('ttc');
+  if (!el) return;
+  var g = gioVN(), homNay = iso(D.asof) === g.ngay, luc = D.cap_nhat ? D.cap_nhat.slice(0, 5) : '';
+  var tuoi = LUC ? (Date.now() - LUC) / 6e4 : 0, han = TV ? 15 : 75;
+  var lop = '', chu, baoChu = '', baoLop = '', cham = false;
+  if (g.thu === 0 || g.thu === 6 || g.ph > 905) chu = '<b>Đã đóng cửa</b> · Số chốt phiên ' + D.asof;
+  else if (g.ph < 540) chu = '<b>Chưa mở cửa</b> · Số phiên ' + D.asof + ' · Mở cửa 9:00';
+  else if (!homNay || !LUC) chu = '<b>Chưa có số phiên hôm nay</b> · Số phiên ' + D.asof;
+  else if (g.ph >= 690 && g.ph < 780){ lop = 'vang'; chu = '<b>Nghỉ trưa</b> · Số lúc ' + luc + ' · Tiếp tục 13:00'; }
+  else if (MAT){ lop = 'do'; chu = '<b>Mất kết nối</b> · Đang thử lại… · Số lúc ' + luc;
+    baoLop = 'mat'; baoChu = 'Mất kết nối với máy chủ, đang thử lại. Số đang hiện là số lúc ' + luc + '.'; }
+  else if (tuoi > han){ lop = 'vang'; cham = true; chu = '<b>Số liệu đang chậm</b> · Cập nhật lúc ' + luc;
+    baoChu = 'Số liệu đang chậm: lần cập nhật cuối lúc ' + luc + ' (' + Math.round(tuoi) + ' phút trước). Nguồn giá có thể đang gián đoạn, trang sẽ tự cập nhật khi có số mới.'; }
+  else if (TV){ lop = 'song'; chu = '<b>Trực tiếp</b> · Cập nhật lúc ' + luc + ' · 5 phút/lần'; }
+  else { lop = 'song'; chu = '<b>Trong phiên</b> · Cập nhật lúc ' + luc + ' · mỗi giờ · <a href="dang-nhap.html?ve=index.html">Đăng nhập</a> để xem 5 phút/lần'; }
+  el.innerHTML = 'Phiên ' + D.asof + ' <span class="ttc-tt ' + lop + '"><i></i><span>' + chu + '</span></span>';
+  bao.hidden = !baoChu; bao.className = 'ttc-bao' + (baoLop ? ' ' + baoLop : ''); bao.textContent = baoChu;
+  goc.classList.toggle('cham', cham);
+}
+function capNhat(){
+  if (document.hidden){ CAN = true; return; }
+  LAN_HOI = Date.now();
+  return layGoi(true).then(function(g){
+    MAT = false;
+    if (!g || +g.phien_ban === PB) return null;
+    return layGoi(false).then(function(g2){
+      if (!g2) return;
+      PB = +g2.phien_ban; LUC = Date.parse(g2.cap_nhat);
+      var D = ghep(g2); if (D !== HIEN) ve(D, HIEN);
+    });
+  }).catch(function(){ MAT = true; }).then(veTrangThai);
+}
+function noiRealtime(){
+  if (!TV || WS || !window.WebSocket) return;
+  sanSang.then(function(){ return window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function(){ return null; }) : null; }).then(function(p){
+    if (!p || WS) return;
+    var ws = WS = new WebSocket(SB.replace('https', 'wss') + '/realtime/v1/websocket?apikey=' + SBK + '&vsn=1.0.0'), ref = 0, t1, t2;
+    var TOP = 'realtime:trang-chu-song';
+    var gui = function(topic, ev, pl){ if (ws.readyState === 1) ws.send(JSON.stringify({topic:topic, event:ev, payload:pl, ref:String(++ref)})); };
+    ws.onopen = function(){
+      gui(TOP, 'phx_join', {config:{broadcast:{self:false, ack:false}, presence:{key:''}, postgres_changes:[], private:true}, access_token:p.access_token});
+      t1 = setInterval(function(){ gui('phoenix', 'heartbeat', {}); }, 25000);
+      t2 = setInterval(function(){ window.ITCC_PHIEN().then(function(q){ if (q) gui(TOP, 'access_token', {access_token:q.access_token}); }); }, 10 * 6e4);
+    };
+    ws.onmessage = function(e){
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.topic !== TOP) return;
+      var pl = m.payload || {};
+      if (m.event === 'phx_reply'){ if (pl.status === 'ok'){ RT = true; LOI_RT = 0; } else ws.close(); }
+      else if (m.event === 'broadcast'){ var d = pl.payload || {}; if (!d.phien_ban || +d.phien_ban > PB) capNhat(); }
+      else if (m.event === 'phx_error' || m.event === 'phx_close' || (m.event === 'system' && pl.status === 'error')) ws.close();
+    };
+    ws.onclose = function(){ clearInterval(t1); clearInterval(t2); WS = null; RT = false; LOI_RT++;
+      setTimeout(noiRealtime, Math.min(6e4, 5000 * LOI_RT)); };
+  });
+}
+// Hỏi lại định kỳ (dự phòng): thành viên có Realtime 15 phút, mất Realtime 5 phút; khách 15 phút. Tab ẩn thì không hỏi.
+setInterval(function(){
+  if (CHO && !ban()){ var d = CHO; CHO = null; ve(d, HIEN); }
+  veTrangThai();
+  if (document.hidden || !trongGio() || !NEN) return;
+  var han = TV && !RT ? 5 : 15;
+  if (Date.now() - LAN_HOI >= han * 6e4) capNhat();
+}, 6e4);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && NEN && (CAN || trongGio())){ CAN = false; capNhat(); } });
+addEventListener('online', function(){ if (NEN) capNhat(); });
+addEventListener('offline', function(){ MAT = true; veTrangThai(); });
+
+Promise.all([J('assets/data/trang-chu.json'), J('assets/data/nhan-dinh.json'), J('assets/data/vnindex-khong-vic.json'), T('assets/data/symbols.txt'),
+             layGoi(false).catch(function(){ return null; })])
+  .then(function(x){
+    if (!x[0] || !x[0].ma) return;
+    NEN = x[0]; ND = x[1]; VK = x[2]; SYMS = x[3];
+    var g = x[4]; if (g){ PB = +g.phien_ban; LUC = Date.parse(g.cap_nhat); }
+    LAN_HOI = Date.now();
+    ve(ghep(g), null);
+    noiRealtime();
+  });
 
 function ve_trang(D, ND, VK, SYMS){
   var goc = document.getElementById('ttc'); goc.hidden = false;
+  var GEN = window.__ttcGen = (window.__ttcGen || 0) + 1, CON = function(){ return GEN === window.__ttcGen; }; // vẽ lại: listener của lần vẽ cũ tự tắt
   var $ = function(id){ return document.getElementById('ttc-' + id); };
   var Q = function(s, el){ return Array.prototype.slice.call((el || goc).querySelectorAll(s)); };
   var MR = D.mo_rong || null;
@@ -570,7 +722,7 @@ function ve_trang(D, ND, VK, SYMS){
       });
     }; });
   }; });
-  document.addEventListener('click', function(e){ if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true; });
+  document.addEventListener('click', function(e){ if (!CON()) return; if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true; });
 
   // ---- Tab trong khối ----
   var VE_TAB = {};
@@ -705,7 +857,7 @@ function ve_trang(D, ND, VK, SYMS){
     var TIEU = nganhChon ? 0 : 18;
     squarify(ngs, 0, 0, W, H).forEach(function(n){
       squarify(nhom[n.k].map(function(r){ return Object.assign({}, r, {v: giaTri(r)}); }), n.x, n.y + TIEU, n.w, Math.max(0, n.h - TIEU)).forEach(function(r){
-        var d = document.createElement('div'); d.className = 'ttc-o';
+        var d = document.createElement('div'); d.className = 'ttc-o'; d.dataset.ma = r.ma;
         Object.assign(d.style, {left:r.x+'px', top:r.y+'px', width:r.w+'px', height:r.h+'px', background:mau(r.pk, th)});
         var nho = Math.min(r.w, r.h);
         if (nho > 26 && r.w > 34){
@@ -741,7 +893,7 @@ function ve_trang(D, ND, VK, SYMS){
     tip.innerHTML = '<b>' + r.ma + '</b> · ' + D.nganh[r.ng] + dongTip(cap);
     tip.style.display = 'block'; datTip(e);
   }
-  document.addEventListener('itcc-theo-doi', function(){ if (HM.pv === 'td') veHm(); veTd(); });
+  document.addEventListener('itcc-theo-doi', function(){ if (!CON()) return; if (HM.pv === 'td') veHm(); veTd(); });
 
   // Phóng to toàn màn hình
   var theHm = $('theHm'), nutPT = $('phongTo');
@@ -755,9 +907,9 @@ function ve_trang(D, ND, VK, SYMS){
     if (theHm.classList.contains('toan')){ if (document.fullscreenElement) document.exitFullscreen(); else datToan(false); }
     else { datToan(true); if (theHm.requestFullscreen) theHm.requestFullscreen().catch(function(){}); }
   };
-  document.addEventListener('fullscreenchange', function(){ if (!document.fullscreenElement && theHm.classList.contains('toan')) datToan(false); });
+  document.addEventListener('fullscreenchange', function(){ if (!CON()) return; if (!document.fullscreenElement && theHm.classList.contains('toan')) datToan(false); });
   document.addEventListener('keydown', function(e){
-    if (e.key !== 'Escape') return;
+    if (!CON() || e.key !== 'Escape') return;
     menu.hidden = true;
     if (nganhChon) veToanSan();
     else if (theHm.classList.contains('toan') && !document.fullscreenElement) datToan(false);
@@ -1012,7 +1164,7 @@ function ve_trang(D, ND, VK, SYMS){
     else if (cpCot === 'hs') ['1t','1th','3th'].forEach(function(kk){ cot.push([TEN_KHUNG[kk], function(x){ return oMau(pctKhung(x.ma, kk), kk); }]); });
     else { cot.push(['GTGD', function(x){ return fmt(x.gt, 1) + ' tỷ'; }], ['Vốn hóa (tỷ)', function(x){ var r = theoMa[x.ma]; return fmt(x.vh != null ? x.vh : r && r.vh); }]); }
     $('cp').innerHTML = '<tr>' + cot.map(function(a){ return '<th' + (a[2] ? ' class="' + a[2] + '"' : '') + '>' + a[0] + '</th>'; }).join('') + '</tr>'
-      + (c.ds.length ? c.ds.map(function(x){ return '<tr class="' + (k === 'tang_manh' && x.pct >= 6.7 ? 'tran' : '') + '">' + cot.map(function(a){ return '<td' + (a[2] ? ' class="' + a[2] + '"' : '') + '>' + a[1](x) + '</td>'; }).join('') + '</tr>'; }).join('')
+      + (c.ds.length ? c.ds.map(function(x){ return '<tr data-ma="' + x.ma + '" class="' + (k === 'tang_manh' && x.pct >= 6.7 ? 'tran' : '') + '">' + cot.map(function(a){ return '<td' + (a[2] ? ' class="' + a[2] + '"' : '') + '>' + a[1](x) + '</td>'; }).join('') + '</tr>'; }).join('')
         : '<tr><td colspan="' + cot.length + '" class="ttc-mo">Phiên này không có mã nào.</td></tr>');
   }
   VE_TAB.cp = veCp;
@@ -1100,7 +1252,7 @@ function ve_trang(D, ND, VK, SYMS){
   apBoCuc();
   // Bản đồ nhiệt đổi kích thước (kéo theo chiều cao cột phải) thì vẽ lại
   if (window.ResizeObserver){ var kt0 = ''; new ResizeObserver(function(){ var k = hm.clientWidth + 'x' + hm.clientHeight; if (k !== kt0){ kt0 = k; veHm(); } }).observe(hm); }
-  var hen, rong = innerWidth; addEventListener('resize', function(){ if (innerWidth === rong) return; rong = innerWidth; clearTimeout(hen); hen = setTimeout(veLai, 120); });
+  var hen, rong = innerWidth; addEventListener('resize', function(){ if (!CON() || innerWidth === rong) return; rong = innerWidth; clearTimeout(hen); hen = setTimeout(veLai, 120); });
 }
 })();
 </script>

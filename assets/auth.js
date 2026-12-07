@@ -41,6 +41,7 @@
       .then(function (j) { var n = { access_token: j.access_token, refresh_token: j.refresh_token, het_han: Date.now() / 1000 + j.expires_in }; luu(n); return n; })
       .catch(function () { xoa(); return null; });
   }
+  window.ITCC_PHIEN = phien; // trang chủ dùng để đọc gói trong phiên của thành viên và nghe Realtime
   function thongTin(p) {
     if (!p) return Promise.resolve(null);
     return api('/auth/v1/user', {}, p.access_token).then(function (u) {
