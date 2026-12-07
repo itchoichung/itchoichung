@@ -202,7 +202,7 @@
       });
       box.innerHTML = h;
       giaViThe(t);
-      napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/kich-ban.js']).then(function () {
+      napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js']).then(function () {
         ITCC_KB(document.getElementById('kb-box'), api, t);
         box.addEventListener('click', function (e) {   // bấm mã trong bảng để xem biểu đồ
           var td = e.target.closest('td'); if (!td || td.cellIndex > 1 || !window.ITCC_KB.chonMa) return;
