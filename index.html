@@ -118,12 +118,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="ttc-dau"><h2>Diễn biến thị trường</h2><div class="ttc-cc"><button type="button" class="ttc-ic" data-menu title="Tùy chọn khối">⋯</button></div></div>
       <div class="ttc-than">
       <div class="ttc-tabs" data-nhom="tt" role="tablist">
-        <button type="button" data-p="dr">Độ rộng</button><button type="button" data-p="dd">Đỉnh/đáy mới</button><button type="button" data-p="pp">Ngày phân phối</button><button type="button" data-p="tk">Thanh khoản</button><button type="button" data-p="ah">Mã ảnh hưởng</button>
+        <button type="button" data-p="ah">Mã ảnh hưởng</button><button type="button" data-p="dr">Độ rộng</button><button type="button" data-p="dd">Đỉnh/đáy mới</button><button type="button" data-p="pp">Ngày phân phối</button>
       </div>
       <div class="ttc-pane" data-p="dr">
         <p class="ttc-phu2">Tỷ lệ mã HOSE có giá đóng cửa nằm trên đường trung bình (MA).</p>
         <div class="ttc-g2">
-          <div><div id="ttc-maBar"></div><div class="ttc-chu">Dưới 20%: đa số mã đang yếu, thị trường thường ở gần vùng đáy · Trên 80%: đa số mã đã tăng, thị trường dễ quá nóng.</div></div>
+          <div><div id="ttc-maBar"></div></div>
           <div><div class="ttc-hang ttc-wrap"><b class="ttc-tieu" id="ttc-drTieu" style="white-space:nowrap"></b>
             <div class="ttc-seg nho" id="ttc-drChon"><button type="button" data-v="ma20">MA20</button><button type="button" data-v="ma50">MA50</button><button type="button" data-v="ma200">MA200</button><button type="button" data-v="ca3">Cả 3</button></div></div>
             <div class="ttc-bd" id="ttc-drBd" data-cao="200"></div>
@@ -145,25 +145,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
               <div style="text-align:right"><b id="ttc-ppMuc"></b><br><span class="ttc-mo" id="ttc-ppTt"></span></div></div>
             <div class="ttc-cham" id="ttc-ppCham"></div>
             <div class="ttc-hang ttc-mo" style="font-size:var(--co-11,11px)"><span id="ttc-ppDau"></span><span id="ttc-ppCuoi"></span></div>
-            <div class="ttc-chu"><i class="ttc-vuong" style="background:#E0262C"></i>ngày phân phối <i class="ttc-vuong" style="background:#F6CBCD"></i>giảm từ 0,2% nhưng thanh khoản thấp hơn phiên trước · ô trái là phiên cũ nhất</div>
+            <div class="ttc-chu"><i class="ttc-vuong" style="background:#E0262C"></i>ngày phân phối <i class="ttc-vuong" style="background:#0B7A35"></i>ngày mua mạnh <i class="ttc-vuong" style="background:#F6CBCD"></i>giảm nhẹ hoặc giảm với thanh khoản thấp · ô trái là phiên cũ nhất</div>
           </div>
           <table class="ttc-bang"><tr><th>Số ngày</th><th class="trai">Cách đọc</th></tr>
             <tr><td>0–2</td><td class="trai">Áp lực bán thấp</td></tr><tr><td>3–4</td><td class="trai">Áp lực bán tăng dần</td></tr><tr><td>5 trở lên</td><td class="trai">Áp lực bán cao</td></tr></table>
         </div>
       </div>
-      <div class="ttc-pane" data-p="tk">
-        <div class="ttc-hang ttc-wrap">
-          <div class="ttc-chiso" id="ttc-tkSo"></div>
-          <label class="ttc-chon"><small>Khung</small><select id="ttc-tkKhung"><option value="30">30 phiên</option><option value="60">60 phiên</option><option value="120">120 phiên</option></select></label>
-        </div>
-        <div class="ttc-bd" id="ttc-tkBd" data-cao="220"></div>
-        <div class="ttc-chu">Giá trị giao dịch toàn sàn HOSE (tỷ đồng) · cột xanh phiên VN-Index tăng, đỏ phiên giảm · <i class="ttc-gach" style="background:#D9A21B"></i>TB 5 phiên <i class="ttc-gach net" style="border-color:#111"></i>TB 20 phiên</div>
-      </div>
       <div class="ttc-pane" data-p="ah">
         <div class="ttc-hang ttc-wrap"><p class="ttc-phu2" style="margin:0" id="ttc-ahTieu"></p>
           <label class="ttc-chon"><small>Khung</small><select id="ttc-ahKhung"><option value="1p">1 phiên</option><option value="1t">1 tuần</option><option value="1th">1 tháng</option></select></label></div>
         <div class="ttc-g2 ttc-ah" id="ttc-ah"></div>
-        <div class="ttc-chu" id="ttc-ahCt"></div>
       </div>
       </div>
     </section>
@@ -242,7 +233,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
           <h2>Tâm lý thị trường</h2>
           <svg class="ttc-dongho" id="ttc-dongho" width="300" height="172" viewBox="-22 -8 344 198" role="img" aria-label="Đồng hồ tâm lý thị trường"></svg>
           <div class="ttc-diem" id="ttc-diem"></div>
-          <div class="ttc-tpt">Điểm thành phần (0–100)</div><div class="ttc-tp" id="ttc-tp"></div>
+          
         </div>
         <div class="ttc-rpane" data-r="nd">
           <h2>Nhận định thị trường</h2>
@@ -381,7 +372,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-mabar small{grid-column:2/4;color:#6B6B6B;font-size:var(--co-11,11px);margin-top:-8px}
 .ttc-cham{display:flex;gap:3px;margin:12px 0 4px}
 .ttc-cham i{flex:1;height:20px;border-radius:4px;background:#F0F0F0}
-.ttc-cham i.p{background:#E0262C}.ttc-cham i.x{background:#F6CBCD}
+.ttc-cham i.p{background:#E0262C}.ttc-cham i.x{background:#F6CBCD}.ttc-cham i.m{background:#0B7A35}
 .ttc-chiso{display:flex;gap:24px;flex-wrap:wrap;margin:2px 0 8px}
 .ttc-chiso small{color:#666;font-size:var(--co-12,12px)}
 .ttc-chiso b{display:block;font-size:var(--co-18,18px)}
@@ -1029,7 +1020,7 @@ function ve_trang(D, ND, VK, SYMS){
       var v = DR.hom_nay[k], q = DR.hom_qua && DR.hom_qua[k]; if (v == null) return '';
       return '<div class="ttc-mabar"><b>' + k.toUpperCase() + '</b><div class="nen"><i style="width:' + v + '%;background:' + (v < 30 ? '#E0262C' : v < 60 ? '#D9A21B' : '#0B9A43') + '"></i>'
         + (q != null ? '<u style="left:calc(' + q + '% - 1px)" title="Phiên trước"></u>' : '') + '</div><b style="text-align:right">' + fmt(v, 1) + '%</b>'
-        + (q != null ? '<small>phiên trước ' + fmt(q, 1) + '% (' + soS(v - q, 1) + ' điểm %)</small>' : '') + '</div>';
+        + (q != null ? '<small>' + (Math.abs(v - q) < 0.05 ? 'không đổi' : (v > q ? 'tăng ' : 'giảm ') + fmt(Math.abs(v - q), 1) + '%') + '</small>' : '') + '</div>';
     }).join('');
     // VN-Index chồng lên cùng khung 0–100 (thang riêng: đáy–đỉnh của 120 phiên), số thật xem khi rê chuột
     var vniDr = (XH && XH.vni && XH.vni.length === DR.ngay.length) ? XH.vni : null;
@@ -1075,25 +1066,12 @@ function ve_trang(D, ND, VK, SYMS){
     $('ppQt').textContent = PP.quy_tac + phienMr;
     $('ppSo').textContent = PP.so_ngay; $('ppN').textContent = PP.chuoi.length;
     $('ppMuc').textContent = PP.muc; $('ppMuc').className = PP.so_ngay >= 5 ? 'd' : PP.so_ngay >= 3 ? 'v' : 'u';
-    $('ppTt').textContent = PP.tuan_truoc != null ? '5 phiên trước: ' + PP.tuan_truoc + ' ngày' : '';
-    $('ppCham').innerHTML = PP.chuoi.map(function(x, i){ return '<i class="' + (x === 2 ? 'p' : x === 1 ? 'x' : '') + '" title="' + (PP.ngay[i] || '') + (x === 2 ? ': ngày phân phối' : x === 1 ? ': giảm, thanh khoản thấp hơn' : '') + '"></i>'; }).join('');
+    $('ppTt').textContent = (PP.so_mua != null ? PP.so_mua + ' ngày mua mạnh' : '') + (PP.tuan_truoc != null ? (PP.so_mua != null ? ' · ' : '') + '5 phiên trước: ' + PP.tuan_truoc + ' ngày phân phối' : '');
+    $('ppCham').innerHTML = PP.chuoi.map(function(x, i){ return '<i class="' + (x === 2 ? 'p' : x === 3 ? 'm' : x === 1 ? 'x' : '') + '" title="' + (PP.ngay[i] || '') + (x === 2 ? ': ngày phân phối' : x === 3 ? ': ngày mua mạnh' : x === 1 ? ': giảm, thanh khoản thấp hơn' : '') + '"></i>'; }).join('');
     $('ppDau').textContent = PP.ngay[0] || ''; $('ppCuoi').textContent = PP.ngay[PP.ngay.length - 1] || '';
-    // Thanh khoản
-    var TK = MR.thanh_khoan, tkN = +(CH.tkN || 60);
-    $('tkSo').innerHTML = '<div><small>Phiên ' + (MR.phien || D.asof).slice(0, 5) + '</small><b>' + fmt(TK.hom_nay) + ' tỷ</b></div>'
-      + '<div><small>So TB 5 phiên</small><b class="' + (TK.so_tb5_pct >= 0 ? 'u' : 'd') + '">' + pctS(TK.so_tb5_pct, 1) + '</b></div>'
-      + '<div><small>So TB 20 phiên</small><b class="' + (TK.so_tb20_pct >= 0 ? 'u' : 'd') + '">' + pctS(TK.so_tb20_pct, 1) + '</b></div>';
-    $('tkKhung').value = String(tkN);
-    $('tkKhung').onchange = function(){ tkN = +this.value; CH.tkN = tkN; luu(); veTt.tk(); };
-    veTt.tk = function(){
-      var a = Math.max(0, TK.gt.length - tkN), cat = function(x){ return x.slice(a); }, gt = cat(TK.gt), tg = cat(TK.tang), ng = cat(TK.ngay), t5 = cat(TK.tb5), t20 = cat(TK.tb20);
-      veDuong($('tkBd'), {nhan:ng, min:0, trai:52, cot:{v:gt, mau:function(i){ return tg[i] ? '#0B9A43' : '#E0262C'; }}, duong:[{v:t5, mau:'#D9A21B', w:1.8}, {v:t20, mau:'#111', w:1.3, net:1}],
-        tip:function(i){ return '<b>' + ng[i] + '</b>' + dongTip([['Giá trị GD', fmt(gt[i]) + ' tỷ'], ['TB 5 phiên', fmt(t5[i]) + ' tỷ'], ['TB 20 phiên', fmt(t20[i]) + ' tỷ']]); }});
-    };
     // Mã ảnh hưởng
     var AH = MR.anh_huong, ahK = CH.ahK || '1p';
     $('ahKhung').value = ahK; $('ahKhung').onchange = function(){ ahK = this.value; CH.ahK = ahK; luu(); veTt.ah(); };
-    $('ahCt').textContent = AH.cach_tinh + ' Ước tính, có thể lệch so với số của Sở Giao dịch.';
     veTt.ah = function(){
       var x = AH[ahK]; if (!x) return;
       $('ahTieu').innerHTML = 'Điểm VN-Index mỗi mã đóng góp · ' + TEN_KHUNG[ahK] + ': VN-Index <b class="' + (x.thay_doi >= 0 ? 'u' : 'd') + '">' + soS(x.thay_doi) + ' điểm</b>' + phienMr;
@@ -1104,7 +1082,7 @@ function ve_trang(D, ND, VK, SYMS){
       $('ah').innerHTML = cot('Kéo tăng nhiều nhất', x.keo_tang, '#0B7A35') + cot('Kéo giảm nhiều nhất', x.keo_giam, '#E0262C');
     };
     VE_TAB.tt = function(p){ if (veTt[p]) veTt[p](); };
-    gan_tab('tt', 'dr');
+    gan_tab('tt', 'ah');
   }
 
   // ================= NGÀNH =================
@@ -1331,11 +1309,6 @@ function ve_trang(D, ND, VK, SYMS){
   $('dongho').innerHTML = svg;
   var md = mucCua(TL.diem);
   $('diem').innerHTML = '<b style="color:' + md[2] + '">' + TL.diem + '</b><span style="color:' + md[2] + '">' + TL.nhan + '</span>';
-  var TP = TL.thanh_phan;
-  $('tp').innerHTML = [
-    ['Mã trên MA20', fmt(TP.tren_ma20.gia_tri,1) + '% số mã', TP.tren_ma20]]
-    .map(function(a){ return '<div><div class="h"><b>' + a[0] + '</b><b>' + a[2].diem + '<small>/100</small></b></div><div class="ct">' + a[1] + '</div>'
-      + '<div class="ttc-thanh"><i style="width:' + a[2].diem + '%;background:' + mucCua(a[2].diem)[2] + '"></i></div></div>'; }).join('');
   var veTlLs = null;
 
   // Nhận định
