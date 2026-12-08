@@ -39,15 +39,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .rt td{padding:12px;border-bottom:1px solid var(--vien-nhat,#EEEEEE)}.rt .r{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .rt tr.best td{background:var(--do-nen,#FDF3F3)}.rt tr.best td.r{color:var(--do-dam,#A50F15)}
 .sp2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}@media (max-width:860px){.sp2{grid-template-columns:1fr}}
-.card.spg{padding:0;overflow:hidden;scroll-margin-top:80px}.spg-than{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px}.spg-than>p{margin:0;font-size:var(--co-15,15px);line-height:1.6;color:var(--chu-3,#333333)}
-.spg-dau{padding:20px 22px;color:var(--trang,#FFFFFF);display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 12px}
-.spg-dau span{grid-column:1/-1;font-size:var(--co-12,12px);font-weight:700;letter-spacing:1.2px;opacity:.85}
-.spg-dau h3{margin:0;font-size:var(--co-32,32px);line-height:1.1;font-weight:800;letter-spacing:-0.5px}
-.spg-dau b{font-size:var(--co-24,24px);font-weight:800;letter-spacing:-0.5px;white-space:nowrap}.spg-dau b small{font-size:var(--co-14,14px);font-weight:600;opacity:.85}
-.spg-do{background:var(--do,#D71920)}.spg-den{background:var(--chu,#111111)}
-.rt td.ky{color:var(--chu-3,#333333)}.ky-m{display:none}.rt .mo{color:var(--chu-phu,#555555);font-size:var(--co-13,13px)}
-@media (max-width:600px){.spg-dau{grid-template-columns:1fr;padding:16px 18px}.card.spg{padding:0!important}.spg-dau h3{font-size:var(--co-28,28px)}.spg-dau b{font-size:var(--co-20,20px)}.spg-than{padding:14px 14px 16px}.spg .rt{font-size:var(--co-14,14px)}.spg .rt td,.spg .rt th{padding:10px 6px;white-space:nowrap}.card.spg{padding:0}.spg .rt td.ky,.spg .rt th.ky{display:none}.spg .ky-m{display:block;margin-top:2px;font-size:var(--co-13,13px);color:var(--chu-phu,#555555)}.spg .ky-m .tagb{margin-left:6px}}
+.card.spg{padding:0;overflow:hidden;scroll-margin-top:80px}
+.spg-dau{background:var(--chu,#111111);color:var(--trang,#FFFFFF);text-align:center;padding:16px 18px 18px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.spg-dau h3{margin:0;font-size:var(--co-26,26px);line-height:1.15;font-weight:800}
+.spg-so{margin:0;font-size:var(--co-18,18px);line-height:1}.spg-so b{font-size:54px;font-weight:800;color:#FFC531;letter-spacing:-1px;margin:0 4px}.spg-so small{font-size:var(--co-18,18px)}
+.spg-phu{margin:6px 0 0;font-size:var(--co-13,13px);font-weight:700;letter-spacing:1.2px;color:rgba(255,255,255,.8)}
+.spg-than{padding:10px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.spg-tt div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--vien-nhat,#EEEEEE);font-size:var(--co-15,15px)}.spg-tt span{color:var(--chu-phu,#555555)}.spg-tt b{text-align:right}
+.spg-bang{width:100%;border-collapse:collapse;font-size:var(--co-15,15px)}
+.spg-bang th{background:#FFF4CC;color:#7A5200;font-size:var(--co-13,13px);font-weight:700;letter-spacing:.8px;text-transform:uppercase;text-align:left;padding:10px 14px}.spg-bang th.r{text-align:right}
+.spg-bang td{padding:11px 14px;border-bottom:1px solid var(--vien-nhat,#EEEEEE)}.spg-bang .r{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.spg-bang tr.cao td{background:#FFE9A6;font-weight:800}.spg-bang tr.cao td.r{color:#7A5200}
+.spg-ghi{margin:0;font-size:var(--co-13,13px);line-height:1.5;color:var(--chu-phu,#555555)}
 @media (max-width:720px){.card.spg{padding:0!important}}
+@media (max-width:600px){.spg-so b{font-size:var(--co-44,44px)}.spg-than{padding:8px 14px 16px}.spg-bang td,.spg-bang th{padding:10px 8px}.spg-tt div{font-size:var(--co-14,14px)}}
 .tagb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--do,#D71920);color:var(--trang,#FFFFFF);font-size:var(--co-11,11px);font-weight:700;vertical-align:middle}
 .kpi{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.06);color:var(--trang,#FFFFFF)}
 .kpi:hover{background:rgba(255,255,255,.12);color:var(--trang,#FFFFFF);text-decoration:none}.kpi span{font-size:var(--co-13,13px);color:rgba(255,255,255,.7)}.kpi b{font-size:var(--co-24,24px);letter-spacing:-0.5px}
@@ -181,21 +186,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <section id="finvest" style="padding: 64px 0; background: var(--nen,#F4F4F4)">
 <div class="wrap" style="display: flex; flex-direction: column; gap: 24px">
-<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">SINH LỜI CHO TIỀN NHÀN RỖI</p><h2 class="h2">Finvest và eMax</h2>
-<p style="margin: 0; font-size: var(--co-16,16px); line-height: 1.6; color: var(--chu-3,#333333); max-width: 720px">Hai cách để tiền chưa dùng đến vẫn có lãi: Finvest cho khoản tiền để yên từ 30 ngày, eMax cho tiền đang chờ mua cổ phiếu.</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">SINH LỜI CHO TIỀN NHÀN RỖI</p><h2 class="h2">Finvest và eMax</h2></div>
 <div class="sp2">
-<div class="card spg">
-<div class="spg-dau spg-do"><span>ĐẦU TƯ KỲ HẠN</span><h3>Finvest</h3><b>đến 10,10%<small>/năm</small></b></div>
-<div class="spg-than">
-<p>Giữ đủ kỳ hạn hay rút trước hạn (một phần hoặc toàn bộ) đều nhận lãi theo số ngày đã giữ. Áp dụng cho mọi khách hàng; ngày đến hạn rơi vào ngày nghỉ chuyển sang ngày làm việc kế tiếp.</p>
-<table class="rt"><thead><tr><th>Số ngày giữ</th><th class="ky">Áp dụng</th><th class="r">Lãi %/năm</th></tr></thead><tbody><tr><td>Đến 7 ngày<small class="ky-m">Rút trước hạn</small></td><td class="ky"><span class="mo">Rút trước hạn</span></td><td class="r">2,5%</td></tr><tr><td>8 – 14 ngày<small class="ky-m">Rút trước hạn</small></td><td class="ky"><span class="mo">Rút trước hạn</span></td><td class="r">3,0%</td></tr><tr><td>15 – 21 ngày<small class="ky-m">Rút trước hạn</small></td><td class="ky"><span class="mo">Rút trước hạn</span></td><td class="r">4,0%</td></tr><tr><td>22 – 29 ngày<small class="ky-m">Rút trước hạn</small></td><td class="ky"><span class="mo">Rút trước hạn</span></td><td class="r">4,5%</td></tr><tr><td>30 – 89 ngày<small class="ky-m">Kỳ 30 ngày</small></td><td class="ky">Kỳ 30 ngày</td><td class="r">9,50%</td></tr><tr><td>90 – 179 ngày<small class="ky-m">Kỳ 90 ngày</small></td><td class="ky">Kỳ 90 ngày</td><td class="r">9,90%</td></tr><tr class="best"><td>180 – 269 ngày<small class="ky-m">Kỳ 180 ngày <span class="tagb">Cao nhất</span></small></td><td class="ky">Kỳ 180 ngày <span class="tagb">Cao nhất</span></td><td class="r">10,10%</td></tr><tr><td>270 – 364 ngày<small class="ky-m">Kỳ 270 ngày</small></td><td class="ky">Kỳ 270 ngày</td><td class="r">10,05%</td></tr><tr><td>365 ngày<small class="ky-m">Kỳ 365 ngày</small></td><td class="ky">Kỳ 365 ngày</td><td class="r">10,00%</td></tr></tbody></table>
-</div></div>
-<div class="card spg" id="emax">
-<div class="spg-dau spg-den"><span>GỬI QUA ĐÊM</span><h3>eMax</h3><b>đến 7,40%<small>/năm</small></b></div>
-<div class="spg-than">
-<p>Tiền nhàn rỗi trong tài khoản chứng khoán sinh lời mỗi ngày, không khóa kỳ hạn, mua cổ phiếu được ngay. Áp dụng cho số dư từ 1 triệu đến 60 tỷ đồng; lãi tính theo số dư bình quân.</p>
-<table class="rt"><thead><tr><th>Số dư bình quân</th><th class="r">Lãi %/năm</th></tr></thead><tbody><tr><td>Dưới 1 triệu</td><td class="r">0%</td></tr><tr><td>1 triệu – dưới 200 triệu</td><td class="r">4,50%</td></tr><tr><td>200 triệu – dưới 500 triệu</td><td class="r">5,00%</td></tr><tr><td>500 triệu – dưới 1 tỷ</td><td class="r">5,50%</td></tr><tr><td>1 tỷ – dưới 2 tỷ</td><td class="r">6,00%</td></tr><tr><td>2 tỷ – dưới 5 tỷ</td><td class="r">6,40%</td></tr><tr class="best"><td>Từ 5 tỷ <span class="tagb">Cao nhất</span></td><td class="r">lên tới 7,40%</td></tr></tbody></table>
-</div></div>
+<div class="card spg" id="finvest-goi"><div class="spg-dau"><h3>Finvest</h3><p class="spg-so">lên tới <b>10,1%</b><small>/năm</small></p><p class="spg-phu">LÃI SUẤT CỐ ĐỊNH THEO KỲ HẠN</p></div><div class="spg-than"><div class="spg-tt"><div><span>Kỳ hạn</span><b>1 – 365 ngày</b></div><div><span>Tối thiểu</span><b>20.000.000 đ</b></div><div><span>Trả lãi</span><b>5 ngày làm việc cuối mỗi tháng</b></div><div><span>Áp dụng từ</span><b>01/12/2026</b></div></div><table class="spg-bang"><thead><tr><th>Kỳ hạn</th><th class="r">Lãi suất (%/năm)</th></tr></thead><tbody><tr><td>1 – 7 ngày</td><td class="r">2,5%</td></tr><tr><td>8 – 14 ngày</td><td class="r">3,0%</td></tr><tr><td>15 – 21 ngày</td><td class="r">4,0%</td></tr><tr><td>22 – 29 ngày</td><td class="r">4,5%</td></tr><tr><td>30 ngày</td><td class="r">9,50%</td></tr><tr><td>90 ngày</td><td class="r">9,90%</td></tr><tr class="cao"><td>180 ngày</td><td class="r">10,10%</td></tr><tr><td>270 ngày</td><td class="r">10,05%</td></tr><tr><td>365 ngày</td><td class="r">10,00%</td></tr></tbody></table><p class="spg-ghi">Rút trước hạn (một phần hoặc toàn bộ): lãi tính theo số ngày đã giữ.</p></div></div>
+<div class="card spg" id="emax"><div class="spg-dau"><h3>eMax</h3><p class="spg-so">lên tới <b>7,4%</b><small>/năm</small></p><p class="spg-phu">TIỀN NHÀN RỖI SINH LỜI MỖI NGÀY</p></div><div class="spg-than"><div class="spg-tt"><div><span>Số dư áp dụng</span><b>1 triệu – 60 tỷ đồng</b></div><div><span>Cách tính</span><b>Theo số dư eMax bình quân</b></div><div><span>Nộp/rút</span><b>Tiểu khoản thường ⇄ eMax</b></div></div><table class="spg-bang"><thead><tr><th>Số dư eMax bình quân</th><th class="r">Lãi suất (%/năm)</th></tr></thead><tbody><tr><td>Dưới 1 triệu</td><td class="r">0%</td></tr><tr><td>1 triệu – dưới 200 triệu</td><td class="r">4,50%</td></tr><tr><td>200 triệu – dưới 500 triệu</td><td class="r">5,00%</td></tr><tr><td>500 triệu – dưới 1 tỷ</td><td class="r">5,50%</td></tr><tr><td>1 tỷ – dưới 2 tỷ</td><td class="r">6,00%</td></tr><tr><td>2 tỷ – dưới 5 tỷ</td><td class="r">6,40%</td></tr><tr class="cao"><td>Từ 5 tỷ</td><td class="r">Lên tới 7,40%</td></tr></tbody></table></div></div>
 </div>
 <div class="card tl" data-block="tinh-lai">
 <p style="margin: 0; font-size: 17px; font-weight: 800">Tính lãi Finvest của bạn</p>
