@@ -8,7 +8,7 @@
   var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
   var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
-  var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']] };
+  var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']] };
   var MO_PP = {};   // giải thích luật: lấy từ them.luat do máy nhà ghi (chỉ admin đọc), không viết luật vào file công khai này
   var TT = {
     MUA: ['pos', 'Tín hiệu mua'], DANG_GIU: ['pos', 'Đang giữ'], CHO: ['mid', 'Chờ về vùng mua'],
@@ -147,7 +147,7 @@
       function dongPP(pp, nhom) {   // các dòng có tín hiệu của một phương pháp, mới nhất trước
         var k = nhomPP(pp).map(function (x) { return x[0]; });
         return mas.map(function (m) { return theo[m][pp]; }).filter(function (r) { return r && (nhom ? r.trang_thai === nhom : k.indexOf(r.trang_thai) >= 0); })
-          .sort(function (a, b) { return k.indexOf(a.trang_thai) - k.indexOf(b.trang_thai) || String(b.ngay_tin_hieu || '').localeCompare(String(a.ngay_tin_hieu || '')) || (a.ma < b.ma ? -1 : 1); });
+          .sort(function (a, b) { return k.indexOf(a.trang_thai) - k.indexOf(b.trang_thai) || (((b.them || {}).manh || 0) - ((a.them || {}).manh || 0)) || String(b.ngay_tin_hieu || '').localeCompare(String(a.ngay_tin_hieu || '')) || (a.ma < b.ma ? -1 : 1); });
       }
       var chamMau = { MUA: MAU.UP, DANG_GIU: MAU.mua2, CHO: MAU.mua1, CHO_VUOT: '#8A4A00', BAN: MAU.DN };
       var CBAO = { chot: ['Chạm chốt lời', MAU.chot], cat: ['Thủng cắt lỗ', MAU.cat], vung: ['Vào vùng mua', MAU.mua1], vuot: ['Vượt đỉnh nền', MAU.UP] };
@@ -305,6 +305,11 @@
         nutBam();
       }
 
+      function dmanh(r) {   // độ mạnh 0–100 do máy nhà tính
+        var t = r.them || {}; if (t.manh == null) return '—';
+        var m = t.manh >= 70 ? MAU.UP : t.manh >= 45 ? '#8A4A00' : '#888888';
+        return '<b style="color:' + m + ';font-size:13px">' + t.manh + '</b> <small style="color:' + m + '">' + esc(t.manh_nhan || '') + '</small>';
+      }
       // Bảng lọc: các mã có tín hiệu theo phương pháp đang chọn, chia tab theo nhóm tín hiệu
       function veLoc() {
         var nh = nhomPP(tt.pp), tat = dongPP(tt.pp);
@@ -317,13 +322,14 @@
         var mo = MO_PP[tt.pp] || (ds.filter(function (r) { return r.phuong_phap === tt.pp && r.them && r.them.luat; })[0] || { them: {} }).them.luat; $('.kb-loc .mo p').textContent = mo || ''; $('.kb-loc .mo').style.display = mo ? '' : 'none';
         var dong = nhomChon ? tat.filter(function (r) { return r.trang_thai === nhomChon; }) : tat;
         if (!dong.length) { $('.kb-bang').innerHTML = '<p class="kb-rong">Phiên ' + ngay(phien) + ' chưa có mã nào có tín hiệu theo ' + esc(tenPP(tt.pp)) + '.</p>'; return; }
-        var coKC = dong.some(function (r) { return r.them && r.them.kc_ma != null; });
-        var h = '<table><thead><tr><th>Mã</th><th class="tr">Tín hiệu</th><th>Ngày tín hiệu</th><th>Điểm mua / bán</th><th>Giá hiện tại</th><th>So với điểm</th>' + (coKC ? '<th>MA20 so MA50</th>' : '') + '<th class="tr gc">Ghi chú</th></tr></thead><tbody>';
+        var coKC = dong.some(function (r) { return r.them && r.them.kc_ma != null; }), coDM = dong.some(function (r) { return r.them && r.them.manh != null; });
+        var h = '<table><thead><tr><th>Mã</th><th class="tr">Tín hiệu</th><th>Ngày tín hiệu</th><th>Điểm mua / bán</th><th>Giá hiện tại</th><th>So với điểm</th>' + (coDM ? '<th title="MA20 dốc lên, MA50 càng ngang hoặc đi lên, hai đường càng gần thì càng mạnh">Độ mạnh</th>' : '') + (coKC ? '<th>MA20 so MA50</th>' : '') + '<th class="tr gc">Ghi chú</th></tr></thead><tbody>';
         dong.forEach(function (r) {
           var t = TT[r.trang_thai] || ['xam', r.trang_thai], g = giaHienTai(r).gia, d = (r.them && r.them.diem) || r.mua1, x = d ? g / d - 1 : null;
           h += '<tr data-ma="' + r.ma + '" aria-selected="' + (r.ma === tt.ma) + '"><td><b>' + r.ma + '</b></td><td class="tr"><span class="tag ' + t[0] + '">' + esc(t[1]) + '</span></td>' +
             '<td>' + (r.ngay_tin_hieu ? ngay(r.ngay_tin_hieu).slice(0, 5) : '—') + '</td><td>' + so(d) + '</td><td>' + so(g) + (TP[r.ma] ? ' <small style="color:#0B7A35">●</small>' : '') + '</td>' +
             '<td style="color:' + (x == null ? '#999999' : x >= 0 ? MAU.UP : MAU.DN) + '">' + (x == null ? '—' : pt(x)) + '</td>' +
+            (coDM ? '<td>' + dmanh(r) + '</td>' : '') +
             (coKC ? '<td>' + (r.them && r.them.kc_ma != null ? pt(r.them.kc_ma / 100) : '—') + '</td>' : '') +
             '<td class="gc">' + esc(r.ghi_chu || '') + '</td></tr>';
         });
@@ -338,10 +344,12 @@
         var o2 = '<div class="kb-the">' +
           '<div><span>Giá hiện tại</span><b>' + so(g.gia) + '</b><small>' + g.nhan + '</small></div>' +
           '<div><span>Xu hướng</span><b>' + esc(r.xu_huong || '—') + '</b><small>' + (PP_MO[r.phuong_phap] || '') + '</small></div>';
-        if (r.mua1) {
+        if (r.mua1 && !r.chot_loi && r.cat_loi1) o2 += '<div><span>Tới cắt lỗ</span><b style="color:' + MAU.cat + '">' + pt(r.cat_loi1 / g.gia - 1) + '</b><small>từ giá hiện tại; bán theo tín hiệu, không đặt chốt lời</small></div>';
+        else if (r.mua1) {
           o2 += '<div><span>Lãi tới chốt lời</span><b style="color:' + MAU.chot + '">' + (r.chot_loi ? pt(r.chot_loi / r.mua1 - 1) : '—') + '</b><small>tính từ Mua 1</small></div>' +
             '<div><span>Lời/lỗ kỳ vọng</span><b>' + (rr != null ? rr.toFixed(1).replace('.', ',') + ' : 1' : '—') + '</b><small>lãi tới chốt lời / lỗ tới cắt lỗ 1</small></div>';
         }
+        if (r.them && r.them.manh != null) o2 += '<div><span>Độ mạnh</span><b>' + dmanh(r) + '</b><small>Dốc MA20 ' + pt((r.them.doc20 || 0) / 100) + '/5 phiên · MA50 ' + pt((r.them.doc50 || 0) / 100) + '/10 phiên</small></div>';
         if (r.them && r.them.kc_ma != null) o2 += '<div><span>MA20 so với MA50</span><b>' + pt(r.them.kc_ma / 100) + '</b><small>MA20 ' + so(r.them.ma20) + ' · MA50 ' + so(r.them.ma50) + '</small></div>';
         if (r.ngay_tin_hieu) o2 += '<div><span>' + (/^BAN/.test(r.trang_thai) ? 'Ngày tín hiệu bán' : 'Ngày tín hiệu') + '</span><b>' + ngay(r.ngay_tin_hieu) + '</b><small>' + (r.trang_thai === 'MUA' ? 'khớp giá mở cửa phiên sau' : '&nbsp;') + '</small></div>';
         o2 += '</div>';
@@ -356,7 +364,7 @@
         var g = giaHienTai(r).gia, can = { chot_loi: r.nguon_chot || '', cat_loi1: '−5% từ Mua 1', cat_loi2: '−5% từ Mua 2', mua1: r.phuong_phap === 'MA' ? 'MA20' : (r.trang_thai === 'DANG_GIU' ? 'Giá đã mua' : 'Giá tín hiệu'), mua2: r.phuong_phap === 'MA' ? 'MA50' : 'Vùng hỗ trợ' };
         var CAN_MOI = { NEN: ['Đỉnh nền', 'Giữa nền'], FIBO: ['Mức hồi 38,2%', 'Mức hồi 61,8%'], RSI: ['Giá phiên tín hiệu', 'Đáy nhịp chỉnh'] }[r.phuong_phap];
         if (CAN_MOI) { can.mua1 = CAN_MOI[0]; can.mua2 = CAN_MOI[1]; }
-        if (r.phuong_phap === 'GCMA') can.mua1 = r.trang_thai === 'MUA_SOM' ? 'Giá phiên cắt lên MA20' : 'Gia tăng ở giá khi MA20 cắt lên MA50';
+        if (r.phuong_phap === 'GCMA') { can.mua1 = r.trang_thai === 'MUA_SOM' ? 'Giá phiên cắt lên MA20' : r.trang_thai === 'DANG_GIU' ? 'Giá mua lần đầu' : 'Giá mua thêm (phiên tín hiệu)'; can.cat_loi1 = 'Cấu trúc giá: đáy 20 phiên tính đến lần mua gần nhất'; }
         var dong = MUC.filter(function (m) { return r[m[0]] != null; }).map(function (m) { return { gia: +r[m[0]], html: '<div><span class="ten"><span class="kb-vach" style="background:' + m[2] + '"></span><span>' + m[1] + '<small>' + esc(can[m[0]]) + '</small></span></span><span class="gia">' + so(r[m[0]]) + '</span><span class="kc" style="color:' + (r[m[0]] >= g ? MAU.UP : MAU.DN) + '">' + pt(r[m[0]] / g - 1) + '</span></div>' }; });
         dong.push({ gia: g, html: '<div class="gia-ht"><span class="ten"><span class="kb-vach" style="background:#888888"></span><span><b>Giá hiện tại</b></span></span><span class="gia">' + so(g) + '</span><span class="kc">0,0%</span></div>' });
         el.innerHTML = dong.sort(function (a, b) { return b.gia - a.gia; }).map(function (d) { return d.html; }).join('');
