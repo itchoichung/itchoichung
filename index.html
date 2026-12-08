@@ -248,7 +248,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
           <h2>Tâm lý thị trường</h2>
           <svg class="ttc-dongho" id="ttc-dongho" width="300" height="172" viewBox="-22 -8 344 198" role="img" aria-label="Đồng hồ tâm lý thị trường"></svg>
           <div class="ttc-diem" id="ttc-diem"></div>
-          <div class="ttc-muc" id="ttc-muc"></div>
           <div class="ttc-tp" id="ttc-tp"></div>
           <div id="ttc-tlLs" hidden><div class="ttc-hang ttc-wrap" style="margin-top:16px;gap:2px 10px"><b class="ttc-tieu" style="white-space:nowrap">60 phiên gần nhất</b><small class="ttc-mo" id="ttc-tlSo"></small></div>
             <div class="ttc-bd" id="ttc-tlBd" data-cao="90"></div></div>
@@ -458,9 +457,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-diem{text-align:center;margin-top:-6px}
 .ttc-diem b{font-size:var(--co-40,40px);font-weight:800;display:block;line-height:1}
 .ttc-diem span{font-weight:700;font-size:var(--co-15,15px)}
-.ttc-muc{display:flex;gap:4px;margin-top:12px}
-.ttc-muc span{flex:1;font-size:var(--co-11,11px);text-align:center;padding:5px 2px;border-radius:6px;background:#F4F4F4;color:#555;line-height:1.25}
-.ttc-muc span.on{color:#fff;font-weight:700}
 .ttc-tp{margin-top:14px;display:grid;gap:10px}
 .ttc-tp .h{display:flex;justify-content:space-between;font-size:var(--co-13,13px);gap:8px}
 .ttc-tp .h span{color:#666}
@@ -1339,7 +1335,6 @@ function ve_trang(D, ND, VK, SYMS){
   $('dongho').innerHTML = svg;
   var md = mucCua(TL.diem);
   $('diem').innerHTML = '<b style="color:' + md[2] + '">' + TL.diem + '</b><span style="color:' + md[2] + '">' + TL.nhan + '</span>';
-  $('muc').innerHTML = MUC.map(function(m){ var on = m === md; return '<span class="' + (on ? 'on' : '') + '"' + (on ? ' style="background:' + m[2] + '"' : '') + '>' + m[3] + '</span>'; }).join('');
   var TP = TL.thanh_phan;
   $('tp').innerHTML = [
     ['Độ rộng', R.tang + ' tăng / ' + R.giam + ' giảm', TP.do_rong],
