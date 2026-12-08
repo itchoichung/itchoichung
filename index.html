@@ -251,7 +251,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
           <div class="ttc-tp" id="ttc-tp"></div>
           <div id="ttc-tlLs" hidden><div class="ttc-hang ttc-wrap" style="margin-top:16px;gap:2px 10px"><b class="ttc-tieu" style="white-space:nowrap">60 phiên gần nhất</b><small class="ttc-mo" id="ttc-tlSo"></small></div>
             <div class="ttc-bd" id="ttc-tlBd" data-cao="90"></div></div>
-          <details class="ttc-ct"><summary>Cách tính</summary><p id="ttc-tlCt"></p></details>
         </div>
         <div class="ttc-rpane" data-r="nd">
           <h2>Nhận định thị trường</h2>
@@ -464,12 +463,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-diem span{font-weight:700;font-size:var(--co-15,15px)}
 .ttc-tp{margin-top:14px;display:grid;gap:10px}
 .ttc-tp .h{display:flex;justify-content:space-between;font-size:var(--co-13,13px);gap:8px}
-.ttc-tp .h span{color:#666}
+.ttc-tp .h span{color:#666;text-align:right}.ttc-tp .h>b{white-space:nowrap}
 .ttc-thanh{height:7px;background:#F4F4F4;border-radius:4px;overflow:hidden;margin-top:4px}
 .ttc-thanh i{display:block;height:100%;border-radius:4px}
-.ttc-ct{margin-top:14px;font-size:var(--co-12,12px);color:#666}
-.ttc-ct summary{cursor:pointer;font-weight:600;color:#333}
-.ttc-ct p{line-height:1.55}
 .ttc-nhan{display:inline-block;background:#FDECEC;color:#A50F15;font-weight:700;font-size:var(--co-12,12px);border-radius:6px;padding:3px 8px}
 #ttc-nd p{margin:10px 0;line-height:1.6;font-size:var(--co-14,14px)}
 .ttc-mocs{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:var(--co-13,13px)}
@@ -1350,12 +1346,10 @@ function ve_trang(D, ND, VK, SYMS){
   $('diem').innerHTML = '<b style="color:' + md[2] + '">' + TL.diem + '</b><span style="color:' + md[2] + '">' + TL.nhan + '</span>';
   var TP = TL.thanh_phan;
   $('tp').innerHTML = [
-    ['Độ rộng', R.tang + ' tăng / ' + R.giam + ' giảm', TP.do_rong],
     ['Mã trên MA20', fmt(TP.tren_ma20.gia_tri,1) + '% số mã', TP.tren_ma20],
-    ['Thanh khoản', fmt(TP.thanh_khoan.gia_tri,2) + ' lần TB 20 phiên', TP.thanh_khoan]]
+    ['Thanh khoản', (function(L){ var p = Math.round((L - 1) * 100); return Math.abs(p) < 3 ? 'ngang TB 20 phiên' : (p > 0 ? '+' : '−') + Math.abs(p) + '% so TB 20 phiên'; })(TP.thanh_khoan.gia_tri), TP.thanh_khoan]]
     .map(function(a){ return '<div><div class="h"><b>' + a[0] + '</b><span>' + a[1] + ' · <b style="color:#111">' + a[2].diem + '</b></span></div>'
       + '<div class="ttc-thanh"><i style="width:' + a[2].diem + '%;background:' + mucCua(a[2].diem)[2] + '"></i></div></div>'; }).join('');
-  $('tlCt').textContent = TL.cong_thuc || '';
   var veTlLs = null;
   if (MR && MR.tam_ly_ls && MR.tam_ly_ls.diem && MR.tam_ly_ls.diem.length > 5){
     var TLS = MR.tam_ly_ls, nd = TLS.diem.length;
