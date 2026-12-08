@@ -394,6 +394,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-ahh{display:grid;grid-template-columns:48px 1fr 54px;gap:8px;align-items:center;font-size:var(--co-13,13px);margin:5px 0}
 .ttc-ahh .nen{height:12px;border-radius:3px;background:#F4F4F4;position:relative}
 .ttc-ahh .nen i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.ttc-canh{display:inline-block;padding:0 6px;border-radius:4px;font-size:var(--co-11,11px);font-weight:600;line-height:18px;white-space:nowrap;vertical-align:1px}
+.ttc-canh.u{background:#E8F5EC;color:#0B6B2E}.ttc-canh.d{background:#FDECEC;color:#B71C1C}
+.ttc-canhbox{border:1px solid #F2D7A6;background:#FFF8E6;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:var(--co-13,13px)}
+.ttc-canhbox>div{margin-top:4px}.ttc-canhbox small{display:block;color:#6B6B6B;margin-top:4px}
+.ttc-dem{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#E0262C;color:#fff;font-size:var(--co-11,11px);line-height:18px;text-align:center}
 .ttc-dd h3{margin:14px 0 6px;font-size:var(--co-14,14px)}.ttc-dd .ds{display:flex;flex-wrap:wrap;gap:6px}
 .ttc-dd .ds span{display:inline-flex;gap:6px;align-items:baseline;padding:4px 9px;border-radius:999px;background:#F6F6F6;font-size:var(--co-13,13px)}
 .ttc-dd .ds a{color:inherit;text-decoration:none}
@@ -1367,10 +1372,20 @@ function ve_trang(D, ND, VK, SYMS){
     if (!TD || !TD.san_sang){ el.innerHTML = '<p class="ttc-mo">Đang tải…</p>'; return; }
     if (!TD.dang_nhap){ el.innerHTML = '<p class="ttc-mo">Lưu các mã bạn quan tâm để xem nhanh giá và biến động ngay trên trang chủ.</p><a class="ttc-xem" href="dang-nhap.html?ve=index.html">Đăng nhập để dùng →</a>'; return; }
     var ds = rows.filter(function(r){ return TD.co(r.ma); }).sort(function(a, b){ return a.ma < b.ma ? -1 : 1; });
+    // Cảnh báo (chỉ hiện trên web): vượt đỉnh 52 tuần, giảm từ 5% trong phiên
+    var DINH = D.dinh52 || {}, canh = function(r){ var a = [];
+      if (DINH[r.ma] && r.gia > DINH[r.ma]) a.push(['u', 'Vượt đỉnh 52 tuần', 'Giá ' + fmt(r.gia) + ' cao hơn đỉnh 52 tuần ' + fmt(DINH[r.ma])]);
+      if (r.pct != null && r.pct <= -5) a.push(['d', 'Giảm ' + fmt(-r.pct, 1) + '%', 'Giảm từ 5% trở lên so với tham chiếu']);
+      return a; };
+    var coCanh = ds.filter(function(r){ return canh(r).length; });
+    var nutTd = goc.querySelector('.ttc-raytab [data-r="td"]'); if (nutTd) nutTd.innerHTML = 'Theo dõi' + (coCanh.length ? ' <span class="ttc-dem">' + coCanh.length + '</span>' : '');
     if (!ds.length){ el.innerHTML = '<p class="ttc-mo">Danh mục đang trống (hoặc chỉ có mã ngoài HOSE). Vào trang hồ sơ mã và bấm ☆ Theo dõi để thêm.</p><a class="ttc-xem" href="co-phieu.html">Danh sách cổ phiếu →</a>'; return; }
-    el.innerHTML = '<div class="ttc-cuon"><table class="ttc-bang"><tr><th>Mã</th><th>Giá</th><th>Phiên</th>' + (PK ? '<th>1 tháng</th>' : '') + '<th></th></tr>'
+    el.innerHTML = (coCanh.length ? '<div class="ttc-canhbox"><b>Cần chú ý (' + coCanh.length + ')</b>' + coCanh.map(function(r){
+        return '<div>' + maO(r.ma) + ' ' + canh(r).map(function(c){ return '<span class="ttc-canh ' + c[0] + '">' + c[1] + '</span>'; }).join(' ') + '</div>'; }).join('')
+        + '<small>' + (D.trong_phien ? 'Theo giá trong phiên, ' : 'Theo giá đóng cửa phiên ' + D.asof + ', ') + 'chỉ để tham khảo.</small></div>' : '')
+      + '<div class="ttc-cuon"><table class="ttc-bang"><tr><th>Mã</th><th>Giá</th><th>Phiên</th>' + (PK ? '<th>1 tháng</th>' : '') + '<th></th></tr>'
       + ds.map(function(r){ var m = PK ? pctKhung(r.ma, '1th') : null;
-        return '<tr><td>' + maO(r.ma) + '<br><small class="nhat">' + (D.nganh[r.ng] || '') + '</small></td><td>' + fmt(r.gia) + '</td><td class="' + lop(r.pct) + '">' + pctS(r.pct) + '</td>'
+        return '<tr><td>' + maO(r.ma) + canh(r).map(function(c){ return ' <span class="ttc-canh ' + c[0] + '" title="' + c[2] + '">' + c[1] + '</span>'; }).join('') + '<br><small class="nhat">' + (D.nganh[r.ng] || '') + '</small></td><td>' + fmt(r.gia) + '</td><td class="' + lop(r.pct) + '">' + pctS(r.pct) + '</td>'
           + (PK ? '<td class="' + lop(m) + '">' + pctS(m, 1) + '</td>' : '') + '<td><button type="button" class="ttc-tdx" data-bo="' + r.ma + '" title="Bỏ ' + r.ma + ' khỏi danh mục">✕</button></td></tr>'; }).join('')
       + '</table></div><p class="ttc-chu">' + ds.length + ' mã HOSE. Thêm mã: vào trang hồ sơ mã, bấm ☆ Theo dõi.</p>';
     Q('[data-bo]', el).forEach(function(b){ b.onclick = function(){ b.disabled = true; TD.bat(b.dataset.bo).catch(function(){ b.disabled = false; }); }; });
