@@ -6,6 +6,7 @@
 
 
 
+
 html{-webkit-text-size-adjust:100%}
 body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--chu,#111111)}
 *{box-sizing:border-box}
@@ -61,9 +62,9 @@ label:focus-within{outline:3px solid var(--do,#D71920);outline-offset:2px}
 @media (min-width:1440px){:root{--co-11:12px;--co-12:13px;--co-13:14px;--co-14:15px;--co-15:16px;--co-16:17px;--co-17:18px;--co-18:19px;--co-19:20px;--co-20:21px;--co-21:22px;--co-22:24px;--co-24:26px;--co-26:28px;--co-28:30px;--co-30:32px;--co-32:34px;--co-34:36px;--co-36:39px;--co-40:43px;--co-42:45px;--co-44:47px;--co-46:49px;--co-50:54px;--co-64:68px}}
 @media (min-width:1800px){:root{--co-11:13px;--co-12:14px;--co-13:15px;--co-14:16px;--co-15:17px;--co-16:18px;--co-17:19px;--co-18:21px;--co-19:22px;--co-20:23px;--co-21:24px;--co-22:25px;--co-24:27px;--co-26:30px;--co-28:32px;--co-30:34px;--co-32:36px;--co-34:39px;--co-36:41px;--co-40:46px;--co-42:48px;--co-44:50px;--co-46:52px;--co-50:57px;--co-64:73px}}
 
-/* Đầu trang trên điện thoại (10/12/2026): menu gập sau nút Menu, còn 2 dòng: logo · Đăng nhập · Menu, rồi ô tìm mã */
+/* Đầu trang trên điện thoại và máy tính bảng (≤900px): menu gập sau nút Menu, còn 2 dòng: logo · Đăng nhập · Menu, rồi ô tìm mã */
 .nav-mo{display:none}
-@media (max-width:720px){
+@media (max-width:900px){
   div:has(> nav.nav){padding:10px 16px!important;gap:10px!important;flex-wrap:wrap!important}
   div:has(> nav.nav) > a:first-child svg{width:34px;height:34px}
   div:has(> nav.nav) > a:first-child > span{font-size:var(--co-20,20px)!important}
@@ -83,3 +84,15 @@ label:focus-within{outline:3px solid var(--do,#D71920);outline-offset:2px}
 }
 @media (max-width:350px){nav.nav:not(.mo) > .nut-dang-nhap{display:none!important}}
 @media (max-width:360px){div:has(> nav.nav) > a:first-child > span{font-size:var(--co-17,17px)!important}div:has(> nav.nav) > a:first-child{gap:6px!important}nav.nav a.nut-dang-nhap{padding:8px 10px}}
+
+/* Blog: ảnh bìa phủ hết bề ngang thẻ (img{max-width:100%} ở trên làm ảnh hụt 40px) */
+.bv-thumb{max-width:none}
+/* Trang Sản phẩm trên điện thoại: 4 ô số nổi bật 2 cột, 6 gói margin vuốt ngang thay vì xếp dọc */
+.goi-goi-y{display:none;margin:0;font-size:var(--co-13,13px);color:var(--chu-mo,#666666)}
+@media (max-width:600px){
+  div:has(> a.kpi){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  a.kpi b{font-size:var(--co-20,20px)!important}
+  .goi-luoi{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;margin:0 -24px;padding:4px 24px 12px;scroll-padding:0 24px}
+  .goi-luoi > .goi{flex:0 0 84%;scroll-snap-align:start}
+  .goi-goi-y{display:block}
+}
