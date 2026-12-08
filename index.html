@@ -299,12 +299,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-dorong-ct{display:flex;gap:18px;font-size:var(--co-12,12px);color:#ccc;width:100%;margin-top:-12px;flex-wrap:wrap}
 .ttc-cham-m{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
 .ttc-cs{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;width:100%;overflow-x:auto;padding-bottom:2px}
-.ttc-cs>div{background:#1C1C1C;border:1px solid #2C2C2C;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}
-.ttc-cs .ten{font-size:var(--co-12,12px);color:#bbb;font-weight:600;grid-column:1/3;display:flex;justify-content:space-between;gap:6px}
+.ttc-cs>div{background:#1C1C1C;border:1px solid #2C2C2C;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;overflow:hidden;min-width:0}
+.ttc-cs .ten{font-size:var(--co-12,12px);color:#bbb;font-weight:600;grid-column:1/-1;display:flex;justify-content:space-between;gap:6px}
 .ttc-cs .ten small{color:#999;font-size:var(--co-11,11px);font-weight:500;white-space:nowrap}
 .ttc-cs .gt{font-size:var(--co-19,19px);font-weight:800}
 .ttc-cs .bd{font-size:var(--co-12,12px);font-weight:600}
-.ttc-cs svg{grid-row:2/4;grid-column:2}
+.ttc-cs svg{grid-row:2/4;grid-column:2;width:84px;height:34px;display:block}
+.ttc-cs .ten a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* Điện thoại: 2 thẻ mỗi hàng, đường giá xuống hàng riêng, rộng hết thẻ (không tràn sang thẻ bên, không che ngày) */
+@media (max-width:1023px){.ttc-cs{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}}
+@media (max-width:640px){.ttc-cs>div{grid-template-columns:minmax(0,1fr)}
+  .ttc-cs svg{grid-row:auto;grid-column:1;order:2;width:100%;height:26px;margin-top:4px}}
 .ttc-main{padding-top:18px;padding-bottom:40px}
 .ttc-mo{color:#666;font-size:var(--co-13,13px)}
 .ttc-hang{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -483,8 +488,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 /* Giữ chỗ khi chờ số liệu (tránh đẩy bố cục, CLS): khối cao hơn màn hình nên phần dưới không bị đẩy trong tầm nhìn */
 .ttc.ttc-cho{min-height:calc(100vh + 120px);background:#F4F4F4}
 .ttc.ttc-cho>*:not(.ttc-dai),.ttc.ttc-cho .ttc-dai .wrap>*:not(.ttc-tieude){visibility:hidden}
-.ttc.ttc-cho .ttc-dai{min-height:490px}.ttc.ttc-cho #ttc-cs{min-height:97px}
-@media (min-width:768px){.ttc.ttc-cho .ttc-dai{min-height:320px}}
+.ttc.ttc-cho .ttc-dai{min-height:615px}.ttc.ttc-cho #ttc-cs{min-height:236px}
+@media (min-width:641px){.ttc.ttc-cho #ttc-cs{min-height:172px}.ttc.ttc-cho .ttc-dai{min-height:396px}}
 @media (min-width:1024px){.ttc.ttc-cho .ttc-dai{min-height:239px}.ttc.ttc-cho #ttc-cs{min-height:82px}}
 @media (min-width:1440px){.ttc.ttc-cho #ttc-cs{min-height:85px}}
 @media (min-width:1800px){.ttc.ttc-cho #ttc-cs{min-height:92px}}
@@ -992,7 +997,7 @@ function ve_trang(D, ND, VK, SYMS){
   function spark(ds, m){
     var w = 84, h = 34, mn = Math.min.apply(null, ds), mx = Math.max.apply(null, ds);
     var pts = ds.map(function(v, i){ return (i/(ds.length-1)*w).toFixed(1) + ',' + (h-2-(v-mn)/(mx-mn||1)*(h-4)).toFixed(1); }).join(' ');
-    return '<svg width="' + w + '" height="' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + m + '" stroke-width="1.6"/></svg>';
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + m + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
   }
   var cs = (D.chi_so || []).map(function(c){ return {ten:c.ten, diem:c.diem, tc:c.tham_chieu, spark:c.spark, ghi:c.ngay}; });
   if (VK && VK.du_lieu && VK.du_lieu.length > 2){
