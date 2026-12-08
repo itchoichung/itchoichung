@@ -29,7 +29,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 .neg{background:var(--do-nen-2,#FDECEC);color:var(--do-dam,#A50F15)}
 .pos{background:var(--xanh-nen,#E8F5EC);color:var(--xanh-dam,#08602A)}
 .src{font-size:var(--co-12,12px);color:var(--chu-phu,#555555)}
-.tile{aspect-ratio:1/1;background:var(--trang,#FFFFFF);border:1px solid var(--vien,#E5E5E5);border-radius:14px;padding:0;display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--chu,#111111);cursor:pointer;box-sizing:border-box;overflow:hidden}
+.tile{aspect-ratio:1/1;background:var(--trang,#FFFFFF);border:1px solid var(--vien,#E5E5E5);border-radius:14px;padding:0;display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--chu,#111111);cursor:pointer;box-sizing:border-box;overflow:hidden;align-items:stretch}
 .tile:hover{border-color:var(--chu,#111111);box-shadow:0 0 0 1px var(--chu,#111111)}
 .band{flex:0 0 128px;display:flex;align-items:flex-start;justify-content:space-between;padding:16px 16px 0 20px;position:relative;overflow:hidden;box-sizing:border-box}
 .band .ico{align-self:center;margin-top:-16px}
@@ -43,9 +43,28 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 .mx th{padding:10px 8px;font-size:var(--co-12,12px);font-weight:600;color:var(--chu-phu,#555555);border-bottom:1px solid var(--vien,#E5E5E5);text-align:center}
 .mx td{padding:9px 8px;border-bottom:1px solid var(--vien-nhat,#EEEEEE);text-align:center;font-weight:700}
 .mx th:first-child,.mx td:first-child{text-align:left;font-weight:500;color:var(--chu,#111111)}
-.up{color:var(--xanh-dam,#08602A);background:var(--xanh-nen,#E8F5EC)}.dn{color:var(--do-dam,#A50F15);background:var(--do-nen-2,#FDECEC)}.na{color:var(--chu-mo-4,#999999)}
+.up{color:var(--xanh-dam,#08602A);background:var(--xanh-nen,#E8F5EC)}.dn{color:var(--do-dam,#A50F15);background:var(--do-nen-2,#FDECEC)}.na{color:var(--chu-mo-2,#888888)}
 .row{display:flex;gap:12px;font-size:var(--co-15,15px);line-height:1.6;flex-wrap:wrap}
 .lb{flex:0 0 120px;font-weight:600;color:var(--chu-3,#333333)}
+.mx th a{color:inherit;text-decoration:underline;text-decoration-color:var(--vien,#E5E5E5);text-underline-offset:3px}
+.mx th:first-child,.mx td:first-child{position:sticky;left:0;background:var(--trang,#FFFFFF);z-index:1;box-shadow:1px 0 0 var(--vien,#E5E5E5)}
+.vm-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.vm-o{border:1px solid var(--vien,#E5E5E5);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.vm-ten{font-size:var(--co-13,13px);font-weight:600;color:var(--chu-3,#333333)}
+.vm-gt{font-size:var(--co-22,22px);font-weight:700;letter-spacing:-0.3px}
+.vm-gt small{font-size:var(--co-12,12px);font-weight:500;color:var(--chu-phu,#555555);margin-left:4px}
+.vm-td{font-size:var(--co-12,12px);color:var(--chu-phu,#555555)}
+.vm-xh{display:block;width:100%;height:34px}
+.vm-ng{font-size:var(--co-12,12px);color:var(--chu-phu,#555555);display:flex;flex-wrap:wrap;gap:2px 6px}
+.vm-gc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vm-tag{font-size:var(--co-12,12px);font-weight:700;letter-spacing:0.5px;color:var(--chu-phu,#555555)}
+.vm-nhom{margin:6px 0 0;font-size:var(--co-12,12px);font-weight:700;letter-spacing:0.5px;color:var(--chu-3,#333333)}
+.vm-li{display:flex;gap:16px;padding:10px 0;border-top:1px solid var(--vien-nhat,#EEEEEE);font-size:var(--co-14,14px);line-height:1.5}
+.vm-li>b{flex:0 0 150px;font-weight:700}
+.vm-kq{display:block;color:var(--chu-phu,#555555);font-size:var(--co-13,13px)}
+.vm-vuot{display:none}
+h2.sub{font-size:var(--co-13,13px) !important;line-height:1.4}
+@media (max-width:700px){.vm-luoi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vm-o{padding:10px}.vm-gt{font-size:var(--co-18,18px)}.vm-li{flex-direction:column;gap:2px}.vm-gc{display:none}.vm-li>b{flex:none}.mx{min-width:620px}.mx th:first-child,.mx td:first-child{min-width:120px;max-width:140px}.vm-vuot{display:block}}
 .nav a{color:var(--chu-3,#333333);font-weight:500;font-size:var(--co-15,15px);padding:10px 4px}
 </style>
 <link rel="stylesheet" href="assets/site.css">
@@ -74,29 +93,44 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--vien,#E5E5E5)">
 <div>
 <h1 style="margin: 0; font-size: var(--co-34,34px); font-weight: 700; letter-spacing: -0.5px">Vĩ mô và chính sách nóng</h1>
-<p style="margin: 6px 0 0; font-size: var(--co-15,15px); color: var(--chu-3,#333333)">Chính sách nào đang tác động mạnh tới thị trường, ảnh hưởng ra sao tới từng nhóm ngành. Bấm vào từng ô để xem chi tiết.</p>
+<p style="margin: 6px 0 0; font-size: var(--co-15,15px); color: var(--chu-3,#333333)">Số liệu vĩ mô chính, chính sách đang tác động mạnh tới thị trường và ảnh hưởng tới từng nhóm ngành. Bấm vào từng ô để xem chi tiết, nguồn và mã chịu tác động.</p>
 </div>
 <span class="tag" style="background: var(--nen,#F4F4F4); color: var(--chu-3,#333333)">Cập nhật 09/12/2026</span>
 </header>
 
-<section style="background: var(--do-dam,#A50F15); color: var(--trang,#FFFFFF); border-radius: 12px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
-<div style="flex: 1 1 560px; display: flex; flex-direction: column; gap: 6px">
-<p style="margin: 0; font-size: var(--co-12,12px); font-weight: 700; letter-spacing: 1px; color: var(--do-vien-2,#FECACA)">RỦI RO CẦN CHÚ Ý NHẤT THÁNG 12</p>
-<p style="margin: 0; font-size: var(--co-22,22px); font-weight: 700">Fed họp 8–9/12, thị trường nghiêng về tăng lãi suất</p>
-<p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.55; color: var(--do-nen-3,#FEE2E2)">Lãi suất USD tăng thì tiền có xu hướng chảy về Mỹ: áp lực lên tỷ giá, khối ngoại dễ bán ròng, và Ngân hàng Nhà nước khó hạ lãi suất trong nước thêm. Kết quả công bố rạng sáng 10/12 giờ Việt Nam. Trong nước, thanh khoản đã dịu sau hai đợt hoán đổi ngoại tệ và lạm phát tháng 11 giảm còn 3,14%, nhưng đề xuất thuế 35% của Mỹ vẫn treo: tháng 12 vẫn cần thận trọng.</p>
+<section class="card" id="vm-chi-so" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">CHỈ SỐ VĨ MÔ CHÍNH</h2>
+<p class="src" id="vm-cs-ghi" style="margin: 0">Đường nhỏ: xu hướng 12 kỳ gần nhất. ● tự cập nhật mỗi tối, số còn lại cập nhật theo kỳ công bố.</p>
+</div>
+<div id="vm-cs-than"><p class="src" style="margin: 0">Đang tải số liệu…</p></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+<section style="background: var(--do-dam,#A50F15); color: var(--trang,#FFFFFF); border-radius: 12px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; flex: 2 1 520px; box-sizing: border-box">
+<div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: var(--co-12,12px); font-weight: 700; letter-spacing: 1px; color: var(--do-vien-2,#FECACA)">RỦI RO CẦN CHÚ Ý NHẤT THÁNG 12 · CẬP NHẬT 09/12/2026</p>
+<p style="margin: 0; font-size: var(--co-22,22px); font-weight: 700">Chờ Fed: kết quả họp 8–9/12 công bố khoảng 02:00 ngày 10/12</p>
+<p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.55; color: var(--do-nen-3,#FEE2E2)">Lãi suất Fed đang ở 3,75–4,00% sau lần tăng tháng 9; lợi suất trái phiếu Mỹ 10 năm quanh 5,0%. Nếu Fed tăng tiếp, tiền có xu hướng chảy về USD: áp lực lên tỷ giá, khối ngoại dễ bán ròng và Ngân hàng Nhà nước khó hạ lãi suất thêm. Trong nước đang dịu hơn: lãi suất qua đêm còn 4,0% (08/12), tỷ giá trung tâm giảm 3 phiên, CPI tháng 11 còn 3,14%. Đề xuất thuế 35% của Mỹ vẫn treo đến tháng 2–3/2027.</p>
+<p data-het-han="2026-12-10T02:00:00+07:00" hidden style="margin: 0; font-size: var(--co-14,14px); font-weight: 600; background: rgba(255,255,255,0.14); border-radius: 8px; padding: 8px 10px">Fed đã công bố kết quả; nội dung ô này đang được cập nhật. Xem thông cáo gốc tại <a href="https://www.federalreserve.gov/newsevents/pressreleases.htm" target="_blank" rel="noopener" style="color: var(--trang,#FFFFFF); text-decoration: underline">federalreserve.gov</a>.</p>
 </div>
 <button type="button" data-open="fed" style="background: var(--trang,#FFFFFF); color: var(--do-dam,#A50F15); font: inherit; font-weight: 700; padding: 12px 18px; border-radius: 10px; border: 0; cursor: pointer; min-height: 44px">Xem chi tiết</button>
 </section>
+<section class="card" id="vm-moi" style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box">
+<h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">ĐÃ THAY ĐỔI GÌ TỪ LẦN TRƯỚC</h2>
+<div id="vm-moi-than"><p class="src" style="margin: 0">Đang tải…</p></div>
+</section>
+</div>
 
 <section style="display: flex; flex-direction: column; gap: 12px">
-<p class="sub" style="font-weight: 700; letter-spacing: 0.5px">TÁC ĐỘNG NGẮN HẠN · 1–3 THÁNG</p>
+<h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">TÁC ĐỘNG NGẮN HẠN · 1–3 THÁNG</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
 <div id="g-short" style="display: contents"></div>
 </div>
 </section>
 
 <section style="display: flex; flex-direction: column; gap: 12px">
-<p class="sub" style="font-weight: 700; letter-spacing: 0.5px">TÁC ĐỘNG DÀI HẠN · 1–5 NĂM</p>
+<h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">TÁC ĐỘNG DÀI HẠN · 1–5 NĂM</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
 <div id="g-long" style="display: contents"></div>
 </div>
@@ -104,14 +138,15 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 
 <section class="card" style="display: flex; flex-direction: column; gap: 14px">
 <div>
-<p class="sub" style="font-weight: 700; letter-spacing: 0.5px">MA TRẬN TÁC ĐỘNG THEO NGÀNH</p>
-<p class="src" style="margin: 4px 0 0">▲ có lợi · ▼ bất lợi · · ít ảnh hưởng — chiều tác động phổ biến, từng doanh nghiệp có thể khác</p>
+<h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">MA TRẬN TÁC ĐỘNG THEO NGÀNH</h2>
+<p class="src" style="margin: 4px 0 0">▲ có lợi · ▼ bất lợi · · ít ảnh hưởng — chiều tác động phổ biến, từng doanh nghiệp có thể khác. Bấm tên ngành để mở trang ngành.</p>
+<p class="src vm-vuot" style="margin: 0">Vuốt ngang để xem đủ 8 nhóm ngành →</p>
 </div>
 <div style="overflow-x: auto">
 <table class="mx">
-<thead><tr><th>Chính sách / sự kiện</th><th>Ngân hàng</th><th>Chứng khoán</th><th>BĐS dân dụng</th><th>BĐS khu CN</th><th>Thép, VLXD, xây dựng</th><th>Xuất khẩu</th><th>Bán lẻ, tiêu dùng</th><th>Vận tải, hàng không</th></tr></thead>
+<thead><tr><th scope="col">Chính sách / sự kiện</th><th scope="col"><a href="nganh-ngan-hang.html">Ngân hàng</a></th><th scope="col"><a href="nganh-chung-khoan.html">Chứng khoán</a></th><th scope="col"><a href="nganh-bat-dong-san.html">BĐS dân dụng</a></th><th scope="col"><a href="nganh-khu-cong-nghiep.html">BĐS khu CN</a></th><th scope="col"><a href="nganh-thep.html">Thép, VLXD</a>, <a href="nganh-xay-dung.html">xây dựng</a></th><th scope="col"><a href="nganh-thuy-san.html">Xuất khẩu</a></th><th scope="col"><a href="nganh-ban-le.html">Bán lẻ, tiêu dùng</a></th><th scope="col"><a href="nganh-hang-khong.html">Vận tải, hàng không</a></th></tr></thead>
 <tbody>
-<tr><td>Fed tăng lãi suất</td><td class="dn">▼</td><td class="dn">▼</td><td class="dn">▼</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="dn">▼</td></tr>
+<tr><td>Fed tăng lãi suất (nếu tăng)</td><td class="dn">▼</td><td class="dn">▼</td><td class="dn">▼</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="dn">▼</td></tr>
 <tr><td>Mỹ đề xuất thuế 35%</td><td class="na">·</td><td class="dn">▼</td><td class="na">·</td><td class="dn">▼</td><td class="dn">▼</td><td class="dn">▼</td><td class="na">·</td><td class="dn">▼</td></tr>
 <tr><td>Thanh khoản cuối năm, tỷ giá</td><td class="dn">▼</td><td class="dn">▼</td><td class="dn">▼</td><td class="na">·</td><td class="na">·</td><td class="up">▲</td><td class="na">·</td><td class="dn">▼</td></tr>
 <tr><td>Giá xăng giảm</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="na">·</td><td class="up">▲</td><td class="up">▲</td></tr>
@@ -123,33 +158,18 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 </tbody>
 </table>
 </div>
-<p class="src" style="margin: 0">Xem mã trong ngành: <a href="vcb.html">VCB (Ngân hàng)</a> · <a href="hpg.html">HPG (Thép)</a></p>
+<p class="src" style="margin: 0">Trang ngành liên quan khác: <a href="nganh-cang-bien.html">Cảng biển</a> · <a href="nganh-dau-khi.html">Dầu khí</a> · <a href="nganh-thuc-pham.html">Thực phẩm</a> · <a href="nganh.html">Tất cả ngành</a>. Cột Xuất khẩu dẫn tới trang Dệt may, thủy sản.</p>
 </section>
 
-<section class="card" style="display: flex; flex-direction: column; gap: 12px">
+<section class="card" id="vm-lich" style="display: flex; flex-direction: column; gap: 12px">
 <div>
-<p class="sub" style="font-weight: 700; letter-spacing: 0.5px">LỊCH SỰ KIỆN THÁNG TỚI</p>
-<p class="src" style="margin: 4px 0 0">Giờ Việt Nam. Mốc ghi “Dự kiến” là ước theo thông lệ năm trước, ngày chính thức có thể khác.</p>
+<h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">LỊCH SỰ KIỆN</h2>
+<p class="src" style="margin: 4px 0 0">Giờ Việt Nam. Mốc ghi “dự kiến” là ước theo thông lệ năm trước, ngày chính thức có thể khác. Sự kiện đã qua tự chuyển xuống mục Đã diễn ra.</p>
 </div>
-<div style="display: flex; flex-direction: column">
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700; color: var(--do-dam,#A50F15)">10/12/2026, 2:00</span><span>Fed công bố kết quả họp 8–9/12 về lãi suất</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">10/12/2026, 20:30</span><span>Mỹ công bố CPI tháng 11</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">31/12/2026</span><span>Hết hiệu lực ngoại lệ tính tín dụng bất động sản; chốt giải ngân đầu tư công năm</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700; color: var(--do-dam,#A50F15)">Đầu tháng 1/2027</span><span>Dự kiến: Cục Thống kê công bố CPI tháng 12, GDP quý IV và cả năm 2026 (năm trước họp báo ngày 05/01/2026)</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">Tháng 1/2027</span><span>NHNN giao chỉ tiêu tín dụng 2027 (NHNN không công bố trước lịch họp chính sách định kỳ)</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">13/01/2027, 20:30</span><span>Mỹ công bố CPI tháng 12</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">20/01/2027</span><span>Hạn nộp báo cáo tài chính quý IV/2026 của công ty niêm yết (báo cáo riêng)</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">25/01/2027</span><span>USTR mở phiên điều trần về thuế Mục 301</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700; color: var(--do-dam,#A50F15)">28/01/2027, 2:00</span><span>Fed công bố kết quả họp 26–27/01/2027</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">30/01/2027</span><span>Hạn nộp báo cáo tài chính hợp nhất quý IV/2026 của công ty mẹ</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">01/02/2027</span><span>Dự kiến: danh mục VN30 sau kỳ xem xét tháng 1 có hiệu lực (năm trước hiệu lực ngày 02/02/2026)</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700; color: var(--do-dam,#A50F15)">2/2027 – 11/3/2027</span><span>Mỹ ra quyết định cuối cùng về mức thuế với hàng Việt Nam</span></div>
-<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid var(--vien-nhat,#EEEEEE); font-size: var(--co-14,14px)"><span style="flex: 0 0 150px; font-weight: 700">Đến 9/2027</span><span>Hoàn tất 4 giai đoạn phân bổ vốn theo rổ FTSE</span></div>
-</div>
-<p class="src" style="margin: 0">Nguồn: lịch họp FOMC của Fed (bản sửa ngày 12/11/2026); lịch công bố CPI của Cục Thống kê Lao động Mỹ (BLS); Cục Thống kê, Bộ Tài chính; Thông tư 96/2020/TT-BTC về công bố thông tin (báo cáo tài chính quý: 20 ngày, công ty mẹ: 30 ngày sau kỳ); quy tắc chỉ số của HOSE (xem xét VN30 tháng 1 và tháng 7).</p>
+<div id="vm-lich-than"><p class="src" style="margin: 0">Đang tải lịch…</p></div>
 </section>
 
-<footer style="padding: 14px 0 0; border-top: 1px solid var(--vien,#E5E5E5); font-size: var(--co-13,13px); line-height: 1.55; color: var(--chu-mo-2,#888888)">Tổng hợp từ báo chí và dữ liệu chính thức, nhằm giải thích tác động; không phải khuyến nghị đầu tư. Mở từng ô để xem link bài báo gốc.</footer>
+<footer style="padding: 14px 0 0; border-top: 1px solid var(--vien,#E5E5E5); font-size: var(--co-13,13px); line-height: 1.55; color: var(--chu-mo-2,#888888)">Tổng hợp từ báo chí và dữ liệu chính thức, nhằm giải thích tác động; không phải khuyến nghị đầu tư. Mở từng ô để xem link bài báo gốc; nguồn và ngày của từng chỉ số ghi ngay dưới số.</footer>
 
 </div>
 
@@ -159,18 +179,18 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 <script>
 (function () {
   var P = [
-{ id: "fed", term: "short", risk: true, label: "Rủi ro", when: "Mỹ · họp 8–9/12/2026", title: "Fed có khả năng tăng lãi suất tại cuộc họp 8–9/12", sum: "Tỷ giá và dòng vốn ngoại chịu áp lực; khó hạ lãi suất trong nước thêm.",
-what: "Lạm phát PCE cơ bản của Mỹ tháng 10 lên 3,3%. Biên bản họp tháng 10 cho thấy hầu hết thành viên Fed ủng hộ tiếp tục tăng lãi suất, hai người cho rằng có thể tăng hơn 0,25 điểm % trong tháng 12. Thị trường dự báo tăng 0,25 điểm % trong tháng 12 và thêm một lần vào tháng 1. CPI lõi của Mỹ tăng 0,3% mỗi tháng trong 3 tháng 8–10/2026. Cuộc họp diễn ra 8–9/12, kết quả công bố rạng sáng 10/12 giờ Việt Nam.",
-impact: "Chênh lệch lãi suất USD – VND nới rộng, gây áp lực tỷ giá và khiến nhà đầu tư nước ngoài có lý do rút vốn. Ngân hàng Nhà nước khó giảm lãi suất tiếp vì phải giữ tỷ giá.",
+{ id: "fed", term: "short", risk: true, label: "Rủi ro", when: "Mỹ · kết quả 02:00 ngày 10/12", ma: ["VCB", "TCB", "SSI", "VHM", "HVN"], title: "Fed họp 8–9/12: thị trường chờ khả năng tăng lãi suất", sum: "Lãi suất Fed 3,75–4,00%. Tăng tiếp thì tỷ giá, vốn ngoại chịu áp lực; khó hạ lãi suất trong nước.",
+what: "Biên lãi suất Fed hiện là 3,75–4,00% sau lần tăng ngày 16/09/2026, lần tăng đầu tiên sau 3 năm. Tại cuộc họp tháng 10, Fed giữ nguyên, hai thành viên muốn tăng 0,25 điểm %. Lạm phát PCE cơ bản tháng 10 lên 3,3%; CPI lõi tăng 0,3% mỗi tháng trong 3 tháng 8–10/2026. Thị trường dự báo tăng 0,25 điểm % trong tháng 12. Lợi suất trái phiếu Mỹ 10 năm quanh 5,0% (08/12). Kết quả công bố khoảng 02:00 ngày 10/12 giờ Việt Nam; trang sẽ cập nhật sau khi có thông cáo.",
+impact: "Nếu Fed tăng, chênh lệch lãi suất USD – VND nới rộng, gây áp lực tỷ giá và khiến nhà đầu tư nước ngoài có lý do rút vốn. Ngân hàng Nhà nước khó giảm lãi suất tiếp vì phải giữ tỷ giá. Nếu Fed giữ nguyên, áp lực này giảm bớt.",
 loi: "", hai: "ngân hàng, chứng khoán, bất động sản (nhạy lãi suất); hàng không và doanh nghiệp vay nợ bằng USD.",
-watch: "Mức tăng thực tế (0,25 hay 0,5 điểm %), tín hiệu cho các cuộc họp tháng 1 và tháng 3, tỷ giá ngân hàng và giao dịch của khối ngoại.",
+watch: "Quyết định ngày 10/12 (giữ hay tăng 0,25 điểm %), biểu đồ dự báo lãi suất của Fed cho năm 2027, cuộc họp 26–27/01/2027, tỷ giá ngân hàng và giao dịch của khối ngoại.",
 links: [
+{ t: "Lịch họp và thông cáo của Fed (FOMC) — Federal Reserve", u: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" },
+{ t: "What to Expect from the October 2026 Fed Meeting — Morningstar", u: "https://www.morningstar.com/markets/what-expect-october-2026-fed-meeting" },
 { t: "Lạm phát tăng tốc, hối thúc Fed tăng lãi suất quyết liệt hơn — Thời báo Ngân hàng, 26/11", u: "https://thoibaonganhang.vn/lam-phat-tang-toc-hoi-thuc-fed-tang-lai-suat-quyet-liet-hon-191215.html" },
-{ t: "Fed sẽ tăng lãi suất trở lại — Doanh Nhân Việt Nam, 19/11", u: "https://doanhnghiepkinhdoanh.doanhnhanvn.vn/fed-se-tang-lai-suat-tro-lai-mot-so-quan-chuc-muon-manh-tay-gap-doi-trong-thang-12-422026111910244805.htm" },
-{ t: "Lạm phát hạ nhiệt, điều hành tiền tệ vẫn còn nhiều biến số — CafeF, 7/12", u: "https://cafef.vn/lam-phat-ha-nhiet-dieu-hanh-chinh-tien-te-van-con-nhieu-bien-so-188261207190136128.chn" },
-{ t: "USD vẫn lao dốc dù kỳ vọng Fed tăng lãi suất dâng cao — Thời báo Ngân hàng, 26/11", u: "https://thoibaonganhang.vn/usd-van-lao-doc-du-ky-vong-fed-tang-lai-suat-dang-cao-vi-sao-191239.html" }
+{ t: "Fed sẽ tăng lãi suất trở lại — Doanh Nhân Việt Nam, 19/11", u: "https://doanhnghiepkinhdoanh.doanhnhanvn.vn/fed-se-tang-lai-suat-tro-lai-mot-so-quan-chuc-muon-manh-tay-gap-doi-trong-thang-12-422026111910244805.htm" }
 ] },
-{ id: "thue", term: "short", risk: true, label: "Rủi ro", when: "Mỹ · 25/11/2026", title: "Mỹ đề xuất thuế bổ sung tới 35% với hàng Việt Nam", sum: "Mới là mức đề xuất, có thể còn 20%. Chốt từ 2/2027 đến 11/3/2027.",
+{ id: "thue", term: "short", risk: true, label: "Rủi ro", when: "Mỹ · 25/11/2026", ma: ["MSH", "TNG", "VHC", "KBC", "HPG", "HAH"], title: "Mỹ đề xuất thuế bổ sung tới 35% với hàng Việt Nam", sum: "Mới là mức đề xuất, có thể còn 20%. Chốt từ 2/2027 đến 11/3/2027.",
 what: "Kết luận sơ bộ điều tra Mục 301 về dư thừa công suất: thuế bổ sung tối đa 35%, có thể giảm còn 20% nếu hai nước đạt hiệp định thương mại đối ứng; 2.121 mặt hàng được miễn. Điều trần công khai từ 25/1/2027, quyết định cuối cùng sớm nhất tháng 2/2027, muộn nhất 11/3/2027. Thủ tướng cho biết đàm phán đã cơ bản hoàn tất và mức thuế sẽ thấp hơn nhiều.",
 impact: "Thị trường phản ứng mạnh: VN-Index giảm gần 60 điểm (khoảng 3,4%) phiên 26/11. Rủi ro thật sự phụ thuộc mức thuế cuối cùng và danh mục miễn trừ.",
 loi: "", hai: "xuất khẩu sang Mỹ (dệt may, đồ gỗ, thủy sản, điện tử), thép xuất khẩu, khu công nghiệp (thu hút FDI chậm lại), cảng và vận tải biển.",
@@ -180,17 +200,18 @@ links: [
 { t: "Thủ tướng: Thuế Hoa Kỳ sẽ thấp hơn nhiều dự kiến — MarketTimes, 27/11", u: "https://markettimes.vn/thu-tuong-le-minh-hung-thue-hoa-ky-ap-voi-hang-viet-nam-se-thap-hon-nhieu-du-kien-134905.html" },
 { t: "VN-Index lao dốc trước đề xuất thuế mới của Mỹ — Hà Nội Mới, 27/11", u: "https://hanoimoi.vn/vn-index-lao-doc-truoc-de-xuat-thue-moi-cua-my-nha-dau-tu-can-uu-tien-quan-tri-rui-ro-1767824.html" }
 ] },
-{ id: "thanhkhoan", term: "short", risk: true, label: "Rủi ro", when: "Việt Nam · 11–12/2026", title: "Thanh khoản cuối năm: đã dịu sau hoán đổi ngoại tệ", sum: "Lãi suất qua đêm từ khoảng 6% (26/11) về 4,5% (7/12); tỷ giá bán Vietcombank 26.200 (8/12).",
-what: "Từ 25/11 đến 30/11, Ngân hàng Nhà nước bơm ròng khoảng 140.000 tỷ đồng qua thị trường mở, riêng phiên 27/11 hơn 76.000 tỷ. Dù vậy lãi suất liên ngân hàng qua đêm vẫn lên khoảng 6% (6,05% ngày 26/11). Tỷ giá bán tại ngân hàng quanh 26.030 đồng/USD, thị trường tự do khoảng 26.560. Đầu tháng 12, Ngân hàng Nhà nước hoán đổi ngoại tệ hai đợt tổng 4 tỷ USD (gần 98.000 tỷ đồng, kỳ hạn 6 tháng): lãi suất qua đêm về 4,5% và ngày 7/12 đã hút ròng 22.229 tỷ đồng. Tỷ giá trung tâm giảm 3 phiên liên tiếp còn 25.689 (8/12); Vietcombank bán 26.200, thị trường tự do khoảng 26.650.",
+{ id: "thanhkhoan", term: "short", risk: true, label: "Rủi ro", when: "Việt Nam · 11–12/2026", ma: ["TCB", "MBB", "SSI", "VND", "VHC"], title: "Thanh khoản cuối năm: đã dịu sau hoán đổi ngoại tệ", sum: "Lãi suất qua đêm từ khoảng 6% (26/11) về 4,0% (08/12); USD bán ra Vietcombank 26.230 (08/12).",
+what: "Từ 25/11 đến 30/11, Ngân hàng Nhà nước bơm ròng khoảng 140.000 tỷ đồng qua thị trường mở, riêng phiên 27/11 hơn 76.000 tỷ. Dù vậy lãi suất liên ngân hàng qua đêm vẫn lên khoảng 6% (6,05% ngày 26/11). Tỷ giá bán tại ngân hàng quanh 26.030 đồng/USD, thị trường tự do khoảng 26.560. Đầu tháng 12, Ngân hàng Nhà nước hoán đổi ngoại tệ hai đợt tổng 4 tỷ USD (gần 98.000 tỷ đồng, kỳ hạn 6 tháng): lãi suất qua đêm về 4,5% và ngày 7/12 đã hút ròng 22.229 tỷ đồng; ngày 8/12 hút ròng thêm 8.269 tỷ đồng, lãi suất qua đêm còn 4,0%, kỳ hạn 1 tuần 4,5%. Tỷ giá trung tâm giảm 3 phiên liên tiếp còn 25.689 (8/12); Vietcombank bán 26.230, thị trường tự do quanh 26.600.",
 impact: "Ngân hàng phải trả giá cao hơn để có vốn ngắn hạn, khó giảm lãi suất cho vay như chỉ đạo. Tỷ giá cao kết hợp Fed tăng lãi suất làm tăng áp lực lên dòng vốn ngoại.",
 loi: "doanh nghiệp xuất khẩu thu USD.", hai: "ngân hàng nhỏ thiếu vốn, chứng khoán (margin đắt), bất động sản, doanh nghiệp nợ USD.",
-watch: "Lãi suất qua đêm có giữ dưới 5% không khi nhu cầu tiền mặt lên cao trước Tết; tỷ giá sau quyết định của Fed.",
+watch: "Lãi suất qua đêm có giữ dưới 5% không khi nhu cầu tiền mặt lên cao trước Tết Đinh Mùi (06/02/2027); tỷ giá sau quyết định của Fed.",
 links: [
 { t: "Phiên 7/12: NHNN hút ròng 22.229 tỷ đồng, lãi suất qua đêm neo 4,5% — Người Quan Sát", u: "https://nguoiquansat.vn/phien-7-12-nhnn-hut-rong-22-229-ty-dong-lai-suat-qua-dem-neo-4-5-332258.html" },
+{ t: "Phiên 8/12: NHNN hút ròng 8.269 tỷ đồng, lãi suất qua đêm neo mức 4% — Người Quan Sát", u: "https://nguoiquansat.vn/phien-8-12-nhnn-hut-rong-8-269-ty-dong-lai-suat-qua-dem-neo-muc-4-332425.html" },
 { t: "Tỷ giá trung tâm giảm 3 phiên liên tiếp — Người Quan Sát, 8/12", u: "https://nguoiquansat.vn/ty-gia-trung-tam-giam-3-phien-lien-tiep-usd-ngan-hang-dong-loat-giam-332310.html" },
 { t: "Lãi suất giảm nhanh: Thời kỳ vốn rẻ sẽ duy trì được bao lâu? — VietnamFinance, 7/11", u: "https://vietnamfinance.vn/lai-suat-giam-nhanh-thoi-ky-von-re-se-duy-tri-duoc-bao-lau-d153300.html" }
 ] },
-{ id: "xang", term: "short", risk: false, label: "Hỗ trợ", when: "Việt Nam · tháng 11/2026", title: "Giá xăng giảm 6 kỳ liên tiếp", sum: "Giúp kéo lạm phát xuống, hỗ trợ sức mua và chi phí vận tải.",
+{ id: "xang", term: "short", risk: false, label: "Hỗ trợ", when: "Việt Nam · tháng 11/2026", ma: ["HVN", "VJC", "MWG", "PLX"], title: "Giá xăng giảm 6 kỳ liên tiếp", sum: "Giúp kéo lạm phát xuống, hỗ trợ sức mua và chi phí vận tải.",
 what: "Từ đầu tháng 11, giá xăng trong nước giảm 5 kỳ liên tiếp đến 19/11, E10 RON95 về sát 19.000 đồng/lít, và tiếp tục giảm ngày 27/11. Thuế tiêu thụ đặc biệt với xăng đang ở mức 0% từ 1/11 theo Nghị quyết 45/2026. Lạm phát tháng 10 đã vượt 5%.",
 impact: "Xăng là thành phần lớn trong rổ giá tiêu dùng, giảm giá xăng kéo lạm phát xuống, tạo dư địa giữ lãi suất thấp và hỗ trợ sức mua.",
 loi: "vận tải, logistics, hàng không (chi phí nhiên liệu), bán lẻ và tiêu dùng.", hai: "doanh nghiệp phân phối xăng dầu có hàng tồn kho giá cao.",
@@ -199,7 +220,7 @@ links: [
 { t: "Giá xăng giảm gần 1.000 đồng, về sát mốc 19.000 đồng/lít — CafeF, 19/11", u: "https://cafef.vn/gia-xang-giam-gan-1000-dong-ve-sat-moc-19000-dong-lit-188261119145328822.chn" },
 { t: "Ngày 27/11: Giá xăng dầu giảm mạnh — Thị trường Tài chính Tiền tệ", u: "https://thitruongtaichinhtiente.vn/print/74096.html" }
 ] },
-{ id: "laisuat", term: "short", risk: false, label: "Hỗ trợ", when: "Việt Nam · từ 18/10/2026", title: "Ngân hàng Nhà nước chỉ đạo giảm lãi suất", sum: "Vay rẻ hơn cho doanh nghiệp và người mua nhà; biên lãi ngân hàng giảm.",
+{ id: "laisuat", term: "short", risk: false, label: "Hỗ trợ", when: "Việt Nam · từ 18/10/2026", ma: ["VHM", "NLG", "SSI", "MWG", "HPG", "VCB"], title: "Ngân hàng Nhà nước chỉ đạo giảm lãi suất", sum: "Vay rẻ hơn cho doanh nghiệp và người mua nhà; biên lãi ngân hàng giảm.",
 what: "Các ngân hàng được yêu cầu giảm 0,5%/năm lãi suất tiền gửi kỳ hạn từ 6 tháng trở lên và giảm 1,5–2%/năm lãi suất cho vay sản xuất kinh doanh, lĩnh vực ưu tiên. Hơn 20 ngân hàng đã giảm lãi suất huy động. Tuy vậy, lãi suất cho vay bình quân tháng 10 vẫn trên 11%/năm ở một số ngân hàng. Trong tháng 11, lãi suất huy động 6 và 12 tháng giảm thêm 0,31–0,35 điểm %; CPI tháng 11 tăng 3,14% so với cùng kỳ (tháng 10 là 5,09%). Từ 1/12/2026, Thông tư 50/2026 nâng trần tỷ lệ cho vay trên tiền gửi (LDR) lên 95%.",
 impact: "Chi phí vay của doanh nghiệp và người mua nhà giảm dần; lợi nhuận ngân hàng chịu áp lực vì biên lãi thu hẹp.",
 loi: "bất động sản, chứng khoán, bán lẻ, thép – xây dựng.", hai: "ngân hàng (NIM giảm).",
@@ -209,7 +230,7 @@ links: [
 { t: "Lãi suất cho vay bình quân vượt 11%/năm — VietnamFinance, 20/11", u: "https://vietnamfinance.vn/lai-suat-cho-vay-binh-quan-vuot-11-nam-d153987.html" },
 { t: "Ngân hàng sẵn sàng giảm lợi nhuận để ưu tiên vốn rẻ cho doanh nghiệp — VnEconomy, 19/10", u: "https://vneconomy.vn/ngan-hang-san-sang-giam-loi-nhuan-de-uu-tien-von-luu-dong-gia-re-cho-doanh-nghiep.htm" }
 ] },
-{ id: "moodys", term: "long", risk: false, label: "Tích cực", when: "Quốc tế · 27/11/2026", title: "Moody's nâng tín nhiệm Việt Nam lên Ba1", sum: "Chỉ còn cách ngưỡng đầu tư một bậc; vốn ngoại rẻ hơn.",
+{ id: "moodys", term: "long", risk: false, label: "Tích cực", when: "Quốc tế · 27/11/2026", ma: ["VCB", "BID", "CTG", "SSI", "KBC"], title: "Moody's nâng tín nhiệm Việt Nam lên Ba1", sum: "Chỉ còn cách ngưỡng đầu tư một bậc; vốn ngoại rẻ hơn.",
 what: "Moody's nâng xếp hạng từ Ba2 lên Ba1, triển vọng ổn định. Trần xếp hạng ngoại tệ được nâng lên Baa3, chạm ngưỡng đầu tư. Lý do: cải cách thể chế, phát triển thị trường vốn, hạ tầng và dòng FDI công nghệ cao.",
 impact: "Chi phí vay nước ngoài của Chính phủ và doanh nghiệp giảm; nhiều quỹ quốc tế chỉ được đầu tư vào nước đạt ngưỡng đầu tư, nên lên thêm một bậc nữa sẽ mở cửa cho dòng vốn lớn.",
 loi: "ngân hàng (huy động vốn quốc tế rẻ hơn), chứng khoán, doanh nghiệp lớn cần vốn ngoại, khu công nghiệp.", hai: "",
@@ -218,7 +239,7 @@ links: [
 { t: "Moody's nâng hạng tín nhiệm Việt Nam — VietnamFinance, 27/11", u: "https://vietnamfinance.vn/moodys-nang-hang-tin-nhiem-viet-nam-d154332.html" },
 { t: "Moody's nâng hạng: cơ hội hưởng vốn rẻ dành cho ai? — VietnamFinance, 29/11", u: "https://vietnamfinance.vn/moodys-nang-hang-tin-nhiem-viet-nam-co-hoi-huong-von-re-danh-cho-ai-d154362.html" }
 ] },
-{ id: "ftse", term: "long", risk: false, label: "Tích cực", when: "Chứng khoán · từ 21/9/2026", title: "Nâng hạng thị trường mới nổi theo FTSE Russell", sum: "Vốn ngoại từ quỹ chỉ số vào dần theo 4 giai đoạn đến 9/2027.",
+{ id: "ftse", term: "long", risk: false, label: "Tích cực", when: "Chứng khoán · từ 21/9/2026", ma: ["SSI", "HCM", "VND", "FPT", "VCB"], title: "Nâng hạng thị trường mới nổi theo FTSE Russell", sum: "Vốn ngoại từ quỹ chỉ số vào dần theo 4 giai đoạn đến 9/2027.",
 what: "Từ 21/9/2026, Việt Nam chính thức là thị trường mới nổi thứ cấp. Tỷ trọng Việt Nam trong rổ FTSE Emerging All Cap tăng từ 0,329% lên 0,49%, phân bổ theo 4 giai đoạn đến tháng 9/2027; FTSE Russell cho rằng có thể đem về dòng vốn hàng tỷ USD.",
 impact: "Các quỹ chỉ số mua dần theo lịch, cổ phiếu vốn hóa lớn, thanh khoản cao được lợi trước. Thanh khoản thị trường tăng.",
 loi: "chứng khoán (phí môi giới), ngân hàng và cổ phiếu vốn hóa lớn trong rổ.", hai: "",
@@ -227,7 +248,7 @@ links: [
 { t: "Việt Nam có thể đón dòng vốn hàng tỷ USD sau nâng hạng — Dòng vốn kinh doanh, 17/9", u: "https://dongvon.doanhnhanvn.vn/tong-giam-doc-ftse-russell-viet-nam-co-the-don-dong-von-hang-ty-usd-sau-nang-hang-42202691719577529.htm" },
 { t: "Chứng khoán Việt Nam chính thức vào sân chơi FTSE từ 21/9 — Người Đưa Tin, 18/9", u: "https://www.nguoiduatin.vn/chung-khoan-viet-nam-chinh-thuc-buoc-vao-san-choi-ftse-russell-tu-21-9-204260918231309974.htm" }
 ] },
-{ id: "ttck", term: "long", risk: false, label: "Tích cực", when: "Việt Nam · 27/11/2026", title: "Mục tiêu huy động 5,4 triệu tỷ đồng qua chứng khoán", sum: "Giai đoạn 2026–2030; chứng khoán thành kênh vốn dài hạn chủ yếu.",
+{ id: "ttck", term: "long", risk: false, label: "Tích cực", when: "Việt Nam · 27/11/2026", ma: ["SSI", "HCM", "VND", "VIX", "SHS"], title: "Mục tiêu huy động 5,4 triệu tỷ đồng qua chứng khoán", sum: "Giai đoạn 2026–2030; chứng khoán thành kênh vốn dài hạn chủ yếu.",
 what: "Thủ tướng định hướng thị trường chứng khoán thành kênh vốn trung dài hạn chủ yếu, giảm phụ thuộc vào tín dụng ngân hàng. Mục tiêu đến 2030: vốn hóa cổ phiếu 120% GDP, dư nợ trái phiếu tối thiểu 58% GDP.",
 impact: "Nhiều đợt IPO, phát hành thêm và trái phiếu hơn trong 5 năm tới; quy mô và thanh khoản thị trường tăng, nhưng nguồn cung cổ phiếu mới cũng tăng.",
 loi: "công ty chứng khoán (môi giới, bảo lãnh phát hành, ngân hàng đầu tư).", hai: "",
@@ -235,7 +256,7 @@ watch: "Các văn bản hướng dẫn cụ thể; lịch IPO lớn năm 2027.",
 links: [
 { t: "Thủ tướng: Phấn đấu huy động 5,4 triệu tỷ đồng qua thị trường chứng khoán — Dòng vốn kinh doanh, 27/11", u: "https://dongvon.doanhnhanvn.vn/thu-tuong-phan-dau-huy-dong-54-trieu-ty-dong-qua-thi-truong-chung-khoan-trong-5-nam-4220261127141825184.htm" }
 ] },
-{ id: "dtc", term: "long", risk: false, label: "Tích cực", when: "Việt Nam · năm 2026", title: "Đầu tư công giải ngân cao kỷ lục", sum: "Kéo nhu cầu thép, xi măng, xây dựng và tín dụng dự án.",
+{ id: "dtc", term: "long", risk: false, label: "Tích cực", when: "Việt Nam · năm 2026", ma: ["HPG", "VCG", "HHV", "CTD", "HT1"], title: "Đầu tư công giải ngân cao kỷ lục", sum: "Kéo nhu cầu thép, xi măng, xây dựng và tín dụng dự án.",
 what: "Đến 1/10/2026 giải ngân 644.013 tỷ đồng, đạt 63% kế hoạch — tỷ lệ cao nhất từ trước tới nay. Sau 10 tháng đạt gần 708.600 tỷ đồng (74,1%). Vẫn còn hơn 400.000 tỷ cần giải ngân trong những tháng cuối năm.",
 impact: "Tiền đổ vào đường, cầu, sân bay kéo nhu cầu vật liệu và tín dụng dự án, hỗ trợ tăng trưởng GDP.",
 loi: "thép, xi măng, đá, nhựa đường, xây dựng hạ tầng; ngân hàng tài trợ dự án; khu công nghiệp nhờ hạ tầng kết nối.", hai: "",
@@ -274,6 +295,7 @@ links: [
       '<div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto">' +
       '<p style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35">' + esc(p.title) + '</p>' +
       '<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #333333">' + esc(p.sum) + '</p>' +
+      (p.ma && p.ma.length ? '<p style="margin: 0; font-size: 13px; color: #555555"><b style="color: #333333; font-weight: 600">Mã:</b> ' + esc(p.ma.join(" · ")) + '</p>' : "") +
       '<span style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px"><span style="color: #555555">' + esc(p.when) + '</span><span style="color: #D71920; font-weight: 600">Chi tiết →</span></span>' +
       '</div></button>';
   }
@@ -302,6 +324,7 @@ links: [
       row("Chuyện gì", esc(p.what)) + row("Tác động", esc(p.impact)) +
       '<div class="row"><span class="lb">Ngành</span><span style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">' + nganh + '</span></div>' +
       row("Cần theo dõi", esc(p.watch)) +
+      (p.ma && p.ma.length ? row("Mã chịu tác động", p.ma.map(function (m) { return '<a href="' + m.toLowerCase() + '.html" style="font-weight: 600">' + esc(m) + '</a>'; }).join(" · ") + '<span class="src" style="display: block">Mở hồ sơ từng mã; chiều tác động xem dòng Ngành ở trên.</span>') : "") +
       (FIG[p.id] ? '<figure style="margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px"><a href="' + FIG[p.id][0] + '" target="_blank" rel="noopener"><img src="' + FIG[p.id][0] + '" alt="" loading="lazy" style="width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E5E5E5"></a><figcaption class="src">' + esc(FIG[p.id][1]) + '</figcaption></figure>' : "") +
       '<div style="border-top: 1px solid #EEEEEE; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #333333">Đọc thêm</span>' +
       p.links.map(function (l) { return '<a href="' + esc(l.u) + '" target="_blank" rel="noopener" style="font-size: 14px">' + esc(l.t) + ' ↗</a>'; }).join("") +
@@ -321,6 +344,94 @@ links: [
     if (e.target.matches("[data-close]") || (e.target.closest("button[data-close]"))) close();
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
+  // Ghi chú hết hạn: phần tử [data-het-han] hiện ra khi đã qua mốc giờ (nội dung cũ chưa kịp sửa tay)
+  [].forEach.call(document.querySelectorAll("[data-het-han]"), function (el) {
+    if (Date.now() >= Date.parse(el.getAttribute("data-het-han"))) el.hidden = false;
+  });
+
+  // ---- Khối chỉ số, Đã thay đổi gì, Lịch sự kiện: đọc assets/data/vi-mo.json ----
+  function so(v, d) {
+    return Number(v).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function ngayD(s) { var a = s.split("/"); return new Date(+a[2], a[1] - 1, +a[0]); }
+  function nhanKy(c, d) {
+    var a = d.split("/");
+    if (c.ky === "tháng") return "T" + (+a[1]) + "/" + a[2];
+    if (c.ky === "quý") return "Q" + Math.ceil(a[1] / 3) + "/" + a[2];
+    return d;
+  }
+  function xh(c) {
+    var v = c.xh.map(function (x) { return x[1]; });
+    if (v.length < 3) return '<span class="vm-td" style="min-height: 34px; display: flex; align-items: center; font-style: italic">' + (c.ky === "lần đổi" ? "" : "Lịch sử đang tích lũy") + '</span>';
+    var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), W = 120, H = 30, r = mx - mn || 1;
+    var pts = v.map(function (y, i) { return [(i * W / (v.length - 1)).toFixed(1), (H - 2 - (y - mn) / r * (H - 6)).toFixed(1)]; });
+    var cuoi = pts[pts.length - 1];
+    var dau = c.xh[0], sau = c.xh[c.xh.length - 1];
+    var mo = "Xu hướng " + v.length + " kỳ: từ " + so(dau[1], c.so_le) + " (" + nhanKy(c, dau[0]) + ") đến " + so(sau[1], c.so_le) + " (" + nhanKy(c, sau[0]) + ")";
+    return '<svg class="vm-xh" viewBox="-3 0 126 32" preserveAspectRatio="none" role="img" aria-label="' + esc(mo) + '"><title>' + esc(mo) + '</title>' +
+      '<polyline fill="none" stroke="#333333" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="' + pts.map(function (p) { return p.join(","); }).join(" ") + '"/>' +
+      '<circle cx="' + cuoi[0] + '" cy="' + cuoi[1] + '" r="2.6" fill="#D71920"/></svg>';
+  }
+  function thayDoi(c) {
+    if (c.ky === "lần đổi") return "Không đổi từ " + c.ngay;
+    if (!c.truoc) return "Mới có 1 kỳ số liệu";
+    var d = c.gt - c.truoc[1];
+    var dv = c.dv === "%" ? " điểm %" : (c.dv === "đ" ? " đ" : "");
+    var mui = Math.abs(d) < 1e-9 ? "■ Đi ngang" : (d > 0 ? "▲ +" : "▼ −") + so(Math.abs(d), c.so_le) + dv;
+    if (c.dv !== "%" && c.truoc[1]) mui += Math.abs(d) < 1e-9 ? "" : " (" + (d > 0 ? "+" : "−") + so(Math.abs(d / c.truoc[1] * 100), 1) + "%)";
+    return mui + " so với " + nhanKy(c, c.truoc[0]);
+  }
+  function oChiSo(c) {
+    var cu = !c.tay && c.ky === "ngày" && (Date.now() - ngayD(c.ngay)) / 864e5 > 6;
+    return '<div class="vm-o"><span class="vm-tag">' + esc(c.nhom.toUpperCase()) + '</span><span class="vm-ten">' + (c.tay ? "" : '<span title="Tự cập nhật mỗi tối" aria-label="Tự cập nhật" style="color: #D71920">● </span>') + esc(c.ten) + '</span>' +
+      '<span class="vm-gt">' + so(c.gt, c.so_le) + (c.dv === "%" ? "%" : '<small>' + esc(c.dv) + '</small>') + '</span>' +
+      '<span class="vm-td">' + thayDoi(c) + '</span>' + xh(c) +
+      '<span class="vm-ng"><span>' + (c.ky === "lần đổi" ? "Áp dụng " + c.ngay : "Số " + nhanKy(c, c.ngay)) + (cu ? ' · <b style="color: #A50F15">số cũ</b>' : "") + '</span>' +
+      '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">' + esc(c.nguon) + '</a></span>' +
+      (c.ghi_chu ? '<span class="vm-td vm-gc" style="line-height: 1.45" title="' + esc(c.ghi_chu) + '">' + esc(c.ghi_chu) + '</span>' : "") + '</div>';
+  }
+  function veChiSo(d) {
+    document.getElementById("vm-cs-than").innerHTML = '<div class="vm-luoi">' + d.chi_so.map(oChiSo).join("") + '</div>';
+    if (d.cap_nhat_tu_dong) document.getElementById("vm-cs-ghi").textContent += " Lần tự cập nhật gần nhất: " + d.cap_nhat_tu_dong + ".";
+  }
+  function veMoi(d) {
+    var h = '<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">' +
+      d.thay_doi.slice(0, 5).map(function (x) {
+        return '<li style="font-size: 14px; line-height: 1.5"><b style="color: #A50F15">' + esc(x.ngay.slice(0, 5)) + '</b> ' + esc(x.t) + '</li>';
+      }).join("") + '</ul>';
+    if (d.rui_ro_cu && d.rui_ro_cu.length) {
+      h += '<details style="font-size: 13px; border-top: 1px solid #EEEEEE; padding-top: 8px"><summary style="cursor: pointer; font-weight: 600; min-height: 32px">Ô rủi ro chính các lần trước (' + d.rui_ro_cu.length + ')</summary>' +
+        d.rui_ro_cu.map(function (x) {
+          return '<p style="margin: 6px 0 0; line-height: 1.5"><b>' + esc(x.ngay) + '</b> · ' + esc(x.t) + (x.kq ? '<span class="vm-kq">' + esc(x.kq) + '</span>' : "") + '</p>';
+        }).join("") + '</details>';
+    }
+    document.getElementById("vm-moi-than").innerHTML = h;
+  }
+  function veLich(d) {
+    var bay = Date.now();
+    function moc(s) {   // qua hết ngày (hoặc qua giờ ghi trong "luc") mới tính là đã diễn ra
+      return s.luc ? Date.parse(s.luc) : ngayD(s.ngay).getTime() + 864e5;
+    }
+    var sap = d.su_kien.filter(function (s) { return moc(s) > bay; }).sort(function (a, b) { return moc(a) - moc(b); });
+    var qua = d.su_kien.filter(function (s) { return moc(s) <= bay; }).sort(function (a, b) { return moc(b) - moc(a); });
+    function dong(s, daQua) {
+      var lk = s.link ? ' <a href="' + esc(s.link) + '" target="_blank" rel="noopener" style="font-size: 13px">nguồn ↗</a>' : "";
+      return '<div class="vm-li"><b' + (s.nong && !daQua ? ' style="color: #A50F15"' : "") + '>' + esc(s.nhan) + '</b><span>' + esc(s.t) + lk +
+        (daQua ? '<span class="vm-kq">' + (s.kq ? "Kết quả: " + esc(s.kq) : "Đang cập nhật kết quả.") + '</span>' : "") + '</span></div>';
+    }
+    var h = '<h3 class="vm-nhom">SẮP DIỄN RA</h3><div>' + sap.map(function (s) { return dong(s, false); }).join("") + '</div>';
+    if (qua.length) h += '<h3 class="vm-nhom" style="margin-top: 14px">ĐÃ DIỄN RA</h3><div>' + qua.slice(0, 8).map(function (s) { return dong(s, true); }).join("") + '</div>';
+    if (d.nguon_lich) h += '<p class="src" style="margin: 10px 0 0">Nguồn: ' + esc(d.nguon_lich) + '</p>';
+    document.getElementById("vm-lich-than").innerHTML = h;
+  }
+  fetch("assets/data/vi-mo.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    veChiSo(d); veMoi(d); veLich(d);
+  }).catch(function () {
+    ["vm-cs-than", "vm-moi-than", "vm-lich-than"].forEach(function (id) {
+      document.getElementById(id).innerHTML = '<p class="src" style="margin: 0">Chưa tải được số liệu, thử tải lại trang.</p>';
+    });
+  });
+
   var h = location.hash.slice(1);
   if (h && P.some(function (p) { return p.id === h; })) open(h);
 })();
