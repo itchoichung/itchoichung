@@ -55,8 +55,19 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <div class="wrap" style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
 <p class="eyebrow">LỖI 404</p>
 <h1 style="margin: 0; font-size: var(--co-36,36px); font-weight: 800">Không tìm thấy trang này</h1>
-<p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.7; color: var(--chu-3,#333333)">Link có thể đã đổi hoặc gõ nhầm. Thử tìm mã ở ô phía trên, hoặc xem danh sách cổ phiếu.</p>
+<p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.7; color: var(--chu-3,#333333)">Link có thể đã đổi hoặc gõ nhầm. Gõ mã, tên công ty hoặc ngành để tìm hồ sơ cổ phiếu:</p>
+<p id="nf-goi-y" style="margin: 0; font-size: var(--co-15,15px)" hidden></p>
+<label class="nf-tim"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm mã cổ phiếu</span>
+<input type="text" placeholder="Tìm mã, tên công ty hoặc ngành (ví dụ: HPG, Vinamilk, ngân hàng)"></label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: var(--co-15,15px)"><span style="color: var(--chu-mo,#666666)">Hay xem:</span><a href="co-phieu.html">Tất cả cổ phiếu</a><a href="nganh.html">Các ngành</a><a href="vnindex.html">Nhận định VN-Index</a><a href="vi-mo.html">Vĩ mô</a><a href="blog.html">Blog</a></div>
 <div style="display: flex; flex-wrap: wrap; gap: 12px"><a class="btn btn-red" href="co-phieu.html">Danh sách cổ phiếu</a><a class="btn btn-dark" href="index.html">Về trang chủ</a></div>
+<style>.nf-tim{position:relative;display:flex;align-items:center;gap:10px;width:min(100%,560px);height:54px;padding:0 16px;border:1.5px solid var(--xam,#D4D4D4);border-radius:12px;background:var(--trang,#FFFFFF)}
+.nf-tim input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:var(--co-16,16px);outline:none}.nf-tim:focus-within{border-color:var(--do,#D71920)}</style>
+<script>addEventListener("DOMContentLoaded",function(){ /* Đường dẫn giống mã (vd /itchoichung/HPG hoặc /hpg.htm): gợi ý trang mã */
+var p=decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'').replace(/\.html?$/i,'').toUpperCase(), P=window.ITCC_PAGES||{}, g=document.getElementById('nf-goi-y');
+if(p&&P[p]&&g){g.innerHTML='Có phải bạn tìm <a href="'+P[p]+'"><b>'+p+'</b></a>?';g.hidden=false;}
+var i=document.querySelector('.nf-tim input'); if(i&&!/Mobi|Android/i.test(navigator.userAgent)) i.focus();});</script>
 </div>
 </section>
 
