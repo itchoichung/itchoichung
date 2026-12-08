@@ -243,8 +243,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
           <svg class="ttc-dongho" id="ttc-dongho" width="300" height="172" viewBox="-22 -8 344 198" role="img" aria-label="Đồng hồ tâm lý thị trường"></svg>
           <div class="ttc-diem" id="ttc-diem"></div>
           <div class="ttc-tpt">Điểm thành phần (0–100)</div><div class="ttc-tp" id="ttc-tp"></div>
-          <div id="ttc-tlLs" hidden><div class="ttc-hang ttc-wrap" style="margin-top:16px;gap:2px 10px"><b class="ttc-tieu" style="white-space:nowrap">Điểm tâm lý 60 phiên</b><small class="ttc-mo" id="ttc-tlSo"></small></div>
-            <div class="ttc-bd" id="ttc-tlBd" data-cao="90"></div></div>
         </div>
         <div class="ttc-rpane" data-r="nd">
           <h2>Nhận định thị trường</h2>
@@ -1335,18 +1333,10 @@ function ve_trang(D, ND, VK, SYMS){
   $('diem').innerHTML = '<b style="color:' + md[2] + '">' + TL.diem + '</b><span style="color:' + md[2] + '">' + TL.nhan + '</span>';
   var TP = TL.thanh_phan;
   $('tp').innerHTML = [
-    ['Mã trên MA20', fmt(TP.tren_ma20.gia_tri,1) + '% số mã', TP.tren_ma20],
-    ['Thanh khoản', (function(L){ var p = Math.round((L - 1) * 100); return Math.abs(p) < 3 ? 'ngang TB 20 phiên' : (p > 0 ? '+' : '−') + Math.abs(p) + '% so TB 20 phiên'; })(TP.thanh_khoan.gia_tri), TP.thanh_khoan]]
+    ['Mã trên MA20', fmt(TP.tren_ma20.gia_tri,1) + '% số mã', TP.tren_ma20]]
     .map(function(a){ return '<div><div class="h"><b>' + a[0] + '</b><b>' + a[2].diem + '<small>/100</small></b></div><div class="ct">' + a[1] + '</div>'
       + '<div class="ttc-thanh"><i style="width:' + a[2].diem + '%;background:' + mucCua(a[2].diem)[2] + '"></i></div></div>'; }).join('');
   var veTlLs = null;
-  if (MR && MR.tam_ly_ls && MR.tam_ly_ls.diem && MR.tam_ly_ls.diem.length > 5){
-    var TLS = MR.tam_ly_ls, nd = TLS.diem.length;
-    $('tlLs').hidden = false;
-    $('tlSo').textContent = 'phiên trước ' + TLS.diem[nd - 2] + ' · 5 phiên trước ' + TLS.diem[Math.max(0, nd - 6)];
-    veTlLs = function(){ veDuong($('tlBd'), {nhan:TLS.ngay, min:0, max:100, vach:[25,50,75], giua:50, trai:26, yfmt:function(x){ return x; }, duong:[{v:TLS.diem, mau:'#111', w:1.6, cham:md[2]}],
-      tip:function(i){ return '<b>' + TLS.ngay[i] + '</b>' + dongTip([['Tâm lý', TLS.diem[i] + ' · ' + mucCua(TLS.diem[i])[3]]]); }}); };
-  }
 
   // Nhận định
   if (ND && ND.ngay){
