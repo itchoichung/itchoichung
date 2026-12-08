@@ -79,7 +79,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 </div></section>
 
 <div class="wrap ttc-main">
-  <div class="ttc-bc">
+  <div class="ttc-bc" id="ttc-bc">
+    <button type="button" class="ttc-nut ttc-bcnut" id="ttc-bcNut" aria-expanded="false" aria-controls="ttc-bc">⋯ Bố cục trang</button>
     <div class="ttc-hang"><span class="ttc-mo">Bố cục</span>
       <div class="ttc-seg" id="ttc-bocuc" role="group" aria-label="Bố cục trang chủ">
         <button type="button" data-bc="du">Đầy đủ</button><button type="button" data-bc="gon">Gọn</button><button type="button" data-bc="toi">Của tôi</button>
@@ -238,7 +239,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="ttc-raynoi">
         <div class="ttc-rpane" data-r="tl">
           <h2>Tâm lý thị trường</h2>
-          <svg class="ttc-dongho" id="ttc-dongho" width="300" height="165" viewBox="-22 -8 344 175" role="img" aria-label="Đồng hồ tâm lý thị trường"></svg>
+          <svg class="ttc-dongho" id="ttc-dongho" width="300" height="172" viewBox="-22 -8 344 198" role="img" aria-label="Đồng hồ tâm lý thị trường"></svg>
           <div class="ttc-diem" id="ttc-diem"></div>
           <div class="ttc-muc" id="ttc-muc"></div>
           <div class="ttc-tp" id="ttc-tp"></div>
@@ -294,7 +295,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-cs{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;width:100%;overflow-x:auto;padding-bottom:2px}
 .ttc-cs>div{background:#1C1C1C;border:1px solid #2C2C2C;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}
 .ttc-cs .ten{font-size:var(--co-12,12px);color:#bbb;font-weight:600;grid-column:1/3;display:flex;justify-content:space-between;gap:6px}
-.ttc-cs .ten small{color:#777;font-weight:500;white-space:nowrap}
+.ttc-cs .ten small{color:#999;font-size:var(--co-11,11px);font-weight:500;white-space:nowrap}
 .ttc-cs .gt{font-size:var(--co-19,19px);font-weight:800}
 .ttc-cs .bd{font-size:var(--co-12,12px);font-weight:600}
 .ttc-cs svg{grid-row:2/4;grid-column:2}
@@ -303,6 +304,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-hang{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ttc-wrap{flex-wrap:wrap}
 .ttc-bc{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ttc-bcnut{display:none}
 .ttc-seg{display:inline-flex;gap:3px;background:#F4F4F4;border-radius:9px;padding:3px}
 .ttc-seg button{border:0;background:none;font:inherit;font-size:var(--co-13,13px);padding:5px 11px;border-radius:7px;color:#555;cursor:pointer;white-space:nowrap}
 .ttc-seg button.on{background:#111;color:#fff;font-weight:600}
@@ -374,7 +376,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-mabar .nen{height:10px;background:#F0F0F0;border-radius:5px;position:relative}
 .ttc-mabar .nen i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
 .ttc-mabar .nen u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#111}
-.ttc-mabar small{grid-column:2/4;color:#888;font-size:var(--co-11,11px);margin-top:-8px}
+.ttc-mabar small{grid-column:2/4;color:#6B6B6B;font-size:var(--co-11,11px);margin-top:-8px}
 .ttc-cham{display:flex;gap:3px;margin:12px 0 4px}
 .ttc-cham i{flex:1;height:20px;border-radius:4px;background:#F0F0F0}
 .ttc-cham i.p{background:#E0262C}.ttc-cham i.x{background:#F6CBCD}
@@ -400,7 +402,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-bang tr+tr td{border-top:1px solid #EEE}
 .ttc-bang .ten-ng{cursor:pointer;font-weight:600}
 .ttc-bang .ten-ng:hover{color:var(--do,#D71920)}
-.ttc-bang .nhat{color:#888}
+.ttc-bang .nhat{color:#6B6B6B}
 .ttc-o2{display:inline-block;min-width:60px;padding:2px 6px;border-radius:5px;color:#fff;font-weight:600;text-align:center}
 .ttc-thanh2{display:inline-block;width:110px;height:8px;border-radius:4px;background:#EEE;vertical-align:middle;position:relative;margin-right:6px}
 .ttc-thanh2 i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
@@ -484,6 +486,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   #ttc-hm{height:460px}
 }
 @media (max-width:600px){
+  /* Điện thoại: hàng Bố cục / Sắp xếp khối gập sau nút ⋯ (đang sắp xếp thì luôn hiện) */
+  .ttc-bcnut{display:inline-flex;margin-left:auto}.ttc-bc>.ttc-hang{display:none}.ttc-bc.mo>.ttc-hang,.ttc.sx .ttc-bc>.ttc-hang{display:flex}
   .ttc-tt{display:flex;width:fit-content;max-width:100%;margin:4px 0 0;border-radius:10px;padding:3px 10px;line-height:1.35}.ttc-tt i{flex:none}
   #ttc-hm,.ttc-trai>[data-khoi].dau #ttc-hm{height:420px;min-height:420px}.ttc-so{margin-left:0}.ttc-dai h1{font-size:19px}.ttc-gt .nut{margin-left:0}
   .ttc-xh{grid-template-columns:1fr}.ttc-the{padding:14px}.ttc-dau h2{font-size:17px}
@@ -727,6 +731,7 @@ function ve_trang(D, ND, VK, SYMS){
     fn(CH.toi); luu(); apBoCuc();
   }
   Q('#ttc-bocuc button').forEach(function(x){ x.onclick = function(){ CH.bc = x.dataset.bc; luu(); apBoCuc(); }; });
+  $('bcNut').onclick = function(){ var mo = $('bc').classList.toggle('mo'); this.setAttribute('aria-expanded', mo); };
   $('nutSx').onclick = function(){ goc.classList.toggle('sx'); Q('[data-khoi]').forEach(function(s){ s.draggable = goc.classList.contains('sx'); }); };
   function thuTuHienTai(){ return Q('[data-khoi]').map(function(s){ return s.dataset.khoi; }); }
   Q('[data-khoi]').forEach(function(s){
@@ -809,7 +814,7 @@ function ve_trang(D, ND, VK, SYMS){
     var buoc = o.vach || (function(){ var r = (mx - mn) / 4, p = Math.pow(10, Math.floor(Math.log10(r))), m = r / p; var b = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; var a = []; for (var v = Math.ceil(mn / b) * b; v <= mx; v += b) a.push(v); return a; })();
     buoc.forEach(function(v){ var y = Y(v).toFixed(1);
       h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="' + (o.giua === v ? '#CCC' : '#EFEFEF') + '"' + (o.giua === v ? ' stroke-dasharray="4 3"' : '') + '/>'
-        + '<text x="' + (L - 6) + '" y="' + (+y + 3.5) + '" font-size="10.5" fill="#888" text-anchor="end">' + (o.yfmt ? o.yfmt(v) : fmt(v)) + '</text>'; });
+        + '<text x="' + (L - 6) + '" y="' + (+y + 3.5) + '" font-size="11" fill="#6B6B6B" text-anchor="end">' + (o.yfmt ? o.yfmt(v) : fmt(v)) + '</text>'; });
     [o.cot, o.cot2].forEach(function(cot){ if (!cot) return;
       // Cột mọc từ mốc 0 (hoặc đáy trục nếu cả trục dương): cột âm vẽ xuống dưới
       cot.v.forEach(function(v, i){ if (v == null) return; var y = Y(v), y0 = Y(Math.min(Math.max(mn, 0), mx));
@@ -824,7 +829,7 @@ function ve_trang(D, ND, VK, SYMS){
     });
     var soNhan = Math.max(2, Math.min(7, Math.floor((W - L) / 90)));
     for (var j = 0; j < soNhan; j++){ var i = Math.round(j * (n - 1) / (soNhan - 1));
-      h += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" font-size="10.5" fill="#888" text-anchor="' + (j === 0 ? 'start' : j === soNhan - 1 ? 'end' : 'middle') + '">' + o.nhan[i] + '</text>'; }
+      h += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" font-size="11" fill="#6B6B6B" text-anchor="' + (j === 0 ? 'start' : j === soNhan - 1 ? 'end' : 'middle') + '">' + o.nhan[i] + '</text>'; }
     // Dò theo chuột: đường dọc + giá trị
     h += '<line class="do" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="#111" stroke-width="1" opacity="0"/><rect class="vung" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/>';
     el.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img">' + h + '</svg>';
@@ -848,11 +853,12 @@ function ve_trang(D, ND, VK, SYMS){
     if (thang === 1 && p <= -6.7) return '#0A8FB5';
     if (Math.abs(p) < 0.05 * thang) return '#B8860B';
     var t = Math.min(1, Math.abs(p) / (4 * thang));
-    var a = p > 0 ? [40,70,48] : [70,40,42], b = p > 0 ? [11,160,70] : [225,30,38];
+    var a = p > 0 ? [40,70,48] : [70,40,42], b = p > 0 ? [8,128,56] : [225,30,38];
     return 'rgb(' + a.map(function(v,i){ return Math.round(v + (b[i]-v) * (0.25 + 0.75*t)); }).join(',') + ')';
   }
+  var chuTrenMau = function(bg){ return bg === '#B8860B' ? '#111' : ''; };   // ô vàng đứng giá: chữ đen cho đủ tương phản
   var THANG = {'1p':1, '1t':1.8, '1th':3.5, '3th':6};
-  var oMau = function(p, k){ return p == null ? '<span class="nhat">—</span>' : '<span class="ttc-o2" style="background:' + mau(p, THANG[k] || 1) + '">' + pctS(p) + '</span>'; };
+  var oMau = function(p, k){ return p == null ? '<span class="nhat">—</span>' : '<span class="ttc-o2" style="background:' + mau(p, THANG[k] || 1) + (chuTrenMau(mau(p, THANG[k] || 1)) ? ';color:#111' : '') + '">' + pctS(p) + '</span>'; };
 
   // ================= BẢN ĐỒ NHIỆT =================
   function squarify(items, x, y, w, h){
@@ -909,11 +915,11 @@ function ve_trang(D, ND, VK, SYMS){
     squarify(ngs, 0, 0, W, H).forEach(function(n){
       squarify(nhom[n.k].map(function(r){ return Object.assign({}, r, {v: giaTri(r)}); }), n.x, n.y + TIEU, n.w, Math.max(0, n.h - TIEU)).forEach(function(r){
         var d = document.createElement('div'); d.className = 'ttc-o'; d.dataset.ma = r.ma;
-        Object.assign(d.style, {left:r.x+'px', top:r.y+'px', width:r.w+'px', height:r.h+'px', background:mau(r.pk, th)});
+        var nen = mau(r.pk, th); Object.assign(d.style, {left:r.x+'px', top:r.y+'px', width:r.w+'px', height:r.h+'px', background:nen, color:chuTrenMau(nen)});
         var nho = Math.min(r.w, r.h);
-        if (nho > 26 && r.w > 34){
-          var fs = Math.max(10, Math.min(26, Math.sqrt(r.w*r.h)/5));
-          d.innerHTML = '<b style="font-size:' + fs + 'px">' + r.ma + '</b>' + (nho > 40 ? '<span style="font-size:' + Math.max(9.5, fs*.62) + 'px">' + pctS(r.pk) + '</span>' : '');
+        if (nho > 26 && r.w > 36){
+          var fs = Math.max(11, Math.min(26, Math.sqrt(r.w*r.h)/5));
+          d.innerHTML = '<b style="font-size:' + fs + 'px">' + r.ma + '</b>' + (nho > 40 ? '<span style="font-size:' + Math.max(11, fs*.62) + 'px">' + pctS(r.pk) + '</span>' : '');
         }
         d.onmousemove = function(e){ hien(e, r); }; d.onmouseleave = function(){ tip.style.display = 'none'; };
         var u = link(r.ma); if (u) d.onclick = function(){ location.href = u; }; else d.style.cursor = 'default';
@@ -1261,8 +1267,9 @@ function ve_trang(D, ND, VK, SYMS){
   var mucCua = function(v){ return MUC.filter(function(m){ return v >= m[0] && v < m[1]; })[0] || MUC[2]; };
   var svg = MUC.map(function(m){ var p1 = xy(m[0],rr), p2 = xy(Math.min(100, m[1]),rr);
     return '<path d="M' + p1[0] + ' ' + p1[1] + ' A' + rr + ' ' + rr + ' 0 0 1 ' + p2[0] + ' ' + p2[1] + '" stroke="' + m[2] + '" stroke-width="22" fill="none"/>'; }).join('');
-  [['Sợ hãi',12],['Trung lập',50],['Hưng phấn',88]].forEach(function(a){ var p = xy(a[1], rr+22);
-    svg += '<text x="' + p[0] + '" y="' + p[1] + '" font-size="10.5" fill="#888" text-anchor="middle">' + a[0] + '</text>'; });
+  // Nhãn hai đầu đặt dưới chân cung (chữ to không đè lên cung), nhãn giữa trên đỉnh
+  [['Sợ hãi',0],['Trung lập',50],['Hưng phấn',100]].forEach(function(a){ var p = a[1] === 50 ? xy(50, rr+24) : [xy(a[1], rr)[0], cy + 34];
+    svg += '<text x="' + p[0] + '" y="' + p[1] + '" font-size="15" fill="#6B6B6B" text-anchor="middle">' + a[0] + '</text>'; });   // SVG thu nhỏ ~0,75 lần: 15 → ~11 px
   var kim = xy(TL.diem, rr - 26);
   svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + kim[0] + '" y2="' + kim[1] + '" stroke="#111" stroke-width="4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#111"/>';
   $('dongho').innerHTML = svg;
