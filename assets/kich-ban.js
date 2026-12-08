@@ -47,7 +47,7 @@
   var CB_K = {}; CB.forEach(function (c) { CB_K[c.k] = c; });
   var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], MA: ['MA20', 'MA50'], NEN: ['MA50'], FIBO: ['MA50'], RSI: ['MA50'] };   // đường đi kèm mỗi phương pháp (đổi phương pháp thì thay)
   var CB_GON = { GCMA: true, MR: true };   // chọn phương pháp này thì chỉ để đường của nó (tắt chỉ báo khác; bật lại được trong menu Chỉ báo)
-  var GIA_MIN = 10000;   // bảng lọc không hiện mã penny (giá đóng cửa dưới 10.000 đ)
+  // Mã penny (dưới 10.000 đ) đã bị loại ngay khi ghi bảng, trừ vài mã lớn, thanh khoản tốt bị kéo xuống do thị trường: bảng hiện mọi dòng có trong dữ liệu
   var CB_PP_THEM = { FIBO: ['FIB'], RSI: ['RSI'], NEN: ['MA20'] };   // bật thêm khi chọn phương pháp, không tự tắt
   var LUU = 'itcc_chi_bao';
   // Các mức kịch bản (mã cột, tên, màu, kiểu nét). 'gv' = giá vốn bình quân của vị thế đang giữ (them.vt.gia_von), không phải cột của bảng.
@@ -187,7 +187,7 @@
       }
       function dongPP(pp, nhom) {   // các dòng có tín hiệu của một phương pháp, mới nhất trước
         var k = nhomPP(pp).map(function (x) { return x[0]; });
-        return mas.map(function (m) { return theo[m][pp]; }).filter(function (r) { return r && +r.gia >= GIA_MIN && (nhom ? r.trang_thai === nhom : k.indexOf(r.trang_thai) >= 0); })
+        return mas.map(function (m) { return theo[m][pp]; }).filter(function (r) { return r && (nhom ? r.trang_thai === nhom : k.indexOf(r.trang_thai) >= 0); })
           .sort(function (a, b) { return k.indexOf(a.trang_thai) - k.indexOf(b.trang_thai) || (((b.them || {}).manh || 0) - ((a.them || {}).manh || 0)) || String(b.ngay_tin_hieu || '').localeCompare(String(a.ngay_tin_hieu || '')) || (a.ma < b.ma ? -1 : 1); });
       }
       var chamMau = { MUA: MAU.UP, DANG_GIU: MAU.mua2, CHO: MAU.mua1, CHO_VUOT: '#8A4A00', BAN: MAU.DN };
