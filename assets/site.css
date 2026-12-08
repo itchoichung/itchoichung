@@ -121,3 +121,10 @@ label:focus-within{outline:3px solid var(--do,#D71920);outline-offset:2px}
 /* Luồng 4: trang tài khoản (dang-nhap.html khi đã đăng nhập) */
 .tk-ds{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:var(--co-15,15px);line-height:1.6;color:var(--chu-3,#333333)}
 .tk-phu{font-weight:700;align-self:flex-start;padding:10px 0}
+
+/* Luồng 4: nút Nhắn Hưng nổi (web_extra.nut_zalo), ẩn khi khối liên hệ cuối trang đang hiện */
+.zalo-noi{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border-radius:999px;background:var(--do,#D71920);color:var(--trang,#FFFFFF)!important;font-weight:700;font-size:var(--co-15,15px);box-shadow:0 6px 20px rgba(0,0,0,.18);text-decoration:none!important;transition:opacity .2s,transform .2s}
+.zalo-noi:hover{background:var(--do-dam,#A50F15)}
+.zalo-noi.an{opacity:0;transform:translateY(12px);pointer-events:none}
+@media (max-width:600px){.zalo-noi{right:12px;bottom:12px;padding:0 14px 0 12px}}
+@media print{.zalo-noi{display:none}}
