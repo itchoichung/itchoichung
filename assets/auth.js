@@ -146,7 +146,7 @@
     function o(id, nhan, type, ac) { return '<label for="' + id + '" style="font-size:14px;font-weight:600">' + nhan + '</label><input id="' + id + '" name="' + id + '" type="' + type + '" required autocomplete="' + ac + '"' + (type === 'password' ? ' minlength="8"' : '') + '>'; }
     function nut(t) { return '<button type="submit" class="btn btn-red">' + t + '</button>'; }
     function tab(cur) {
-      var t = [['dn', 'Đăng nhập'], ['tk', 'Tạo tài khoản'], ['qm', 'Quên mật khẩu']];
+      var t = [['dn', 'Đăng nhập'], ['tk', 'Đăng ký'], ['qm', 'Quên mật khẩu']];
       return '<div class="dn-tab" role="tablist">' + t.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (x[0] === cur) + '" data-tab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
     }
     function ve_lai(cur, thongbao, mau) {
@@ -154,6 +154,7 @@
       if (cur === 'mk') {
         h += '<h1 style="margin:0;font-size:28px;font-weight:800">Đặt mật khẩu mới</h1><form>' + o('mk', 'Mật khẩu mới (ít nhất 8 ký tự)', 'password', 'new-password') + o('mk2', 'Nhập lại mật khẩu', 'password', 'new-password') + nut('Lưu mật khẩu') + '</form>';
       } else {
+        h += '<h1 class="dn-h1">Xem đầy đủ hồ sơ cổ phiếu</h1><p class="dn-loi-ich">Thành viên đọc được kết quả kinh doanh, luận điểm, rủi ro, định giá, so sánh ngành và giá trong phiên cập nhật 5 phút/lần.</p>';
         h += tab(cur);
         if (cur === 'dn') h += '<form>' + o('email', 'Email', 'email', 'email') + o('mk', 'Mật khẩu', 'password', 'current-password') + nut('Đăng nhập') + '</form>';
         if (cur === 'tk') h += '<p style="margin:0;font-size:14px;line-height:1.6;color:#333">Tài khoản mới cần được duyệt trước khi xem nội dung chi tiết. Hưng sẽ liên hệ qua số điện thoại bạn để lại để hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem.</p><form>' + o('ho_ten', 'Họ và tên', 'text', 'name') + o('sdt', 'Số điện thoại (Zalo)', 'tel', 'tel') + o('email', 'Email', 'email', 'email') + o('mk', 'Mật khẩu (ít nhất 8 ký tự)', 'password', 'new-password') + o('mk2', 'Nhập lại mật khẩu', 'password', 'new-password') + nut('Tạo tài khoản') + '</form>';
@@ -172,7 +173,7 @@
         if (cur === 'dn') {
           api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email, password: mk }) })
             .then(function (j) { luu({ access_token: j.access_token, refresh_token: j.refresh_token, het_han: Date.now() / 1000 + j.expires_in }); location.href = ve; })
-            .catch(function (er) { loi(/confirm/i.test(JSON.stringify(er)) ? 'Email chưa được xác nhận. Kiểm tra hộp thư.' : 'Sai email hoặc mật khẩu. Chưa có tài khoản? Chọn "Tạo tài khoản".'); });
+            .catch(function (er) { loi(/confirm/i.test(JSON.stringify(er)) ? 'Email chưa được xác nhận. Kiểm tra hộp thư.' : 'Sai email hoặc mật khẩu. Chưa có tài khoản? Chọn "Đăng ký".'); });
         } else if (cur === 'tk') {
           var sdt = (f.sdt.value || '').replace(/[\s.\-]/g, ''), ten = (f.ho_ten.value || '').trim();
           if (!/^(\+?84|0)\d{9,10}$/.test(sdt)) return loi('Số điện thoại chưa đúng (ví dụ 0912345678).');
