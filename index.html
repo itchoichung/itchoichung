@@ -207,11 +207,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <div class="ttc-chu" id="ttc-knChu"></div>
       </div>
       <div class="ttc-pane" data-p="ma">
-        <p class="ttc-phu2" id="ttc-knMaTieu"></p>
+        <div class="ttc-hang ttc-wrap"><p class="ttc-phu2" style="margin:0" id="ttc-knMaTieu"></p><label class="ttc-chon"><small>Khung</small><select class="ttc-knTl"><option value="1">1 phiên</option><option value="5">5 phiên</option><option value="20">20 phiên</option></select></label></div>
         <div class="ttc-g2 ttc-ah" id="ttc-knMa"></div>
       </div>
       <div class="ttc-pane" data-p="ng">
-        <p class="ttc-phu2" id="ttc-knNgTieu"></p>
+        <div class="ttc-hang ttc-wrap"><p class="ttc-phu2" style="margin:0" id="ttc-knNgTieu"></p><label class="ttc-chon"><small>Khung</small><select class="ttc-knTl"><option value="1">1 phiên</option><option value="5">5 phiên</option><option value="20">20 phiên</option></select></label></div>
         <div class="ttc-cuon"><table class="ttc-bang" id="ttc-knNg"></table></div>
       </div>
       </div>
@@ -1196,22 +1196,35 @@ function ve_trang(D, ND, VK, SYMS){
           + dongTip([['Mua', fmt(r[1], 1) + ' tỷ'], ['Bán', fmt(r[2], 1) + ' tỷ'], ['Ròng', knTy(r[3])]]); }});
     };
     if (KN.co_chi_tiet){
-      $('knMaTieu').textContent = 'Mã được khối ngoại mua ròng và bán ròng nhiều nhất phiên ' + knPhien + ', tỷ đồng. Rê chuột lên mã để xem giá trị mua và bán.';
-      var mxMa = Math.max.apply(null, KN.top_mua.concat(KN.top_ban).map(function(a){ return Math.abs(a[1]); }).concat([0.1]));
-      var cotKn = function(tieu, ds, m){ return '<div><h3>' + tieu + '</h3>' + (ds.length ? ds.map(function(a){
-        return '<div class="ttc-ahh" title="' + a[0] + ': mua ' + fmt(a[2], 1) + ' tỷ, bán ' + fmt(a[3], 1) + ' tỷ">' + maO(a[0]) + '<div class="nen"><i style="width:' + (Math.abs(a[1]) / mxMa * 100).toFixed(1) + '%;background:' + m + '"></i></div><b style="text-align:right;color:' + m + '">' + soS(a[1], 1) + '</b></div>';
+      // Khung 1 phiên (có mua/bán từng mã) hoặc cộng dồn 5 / 20 phiên (KN.tich_luy, có khi đủ số phiên theo mã)
+      var KTL = KN.tich_luy || {}, knTl = String(CH.knTl || '1');
+      if (knTl !== '1' && !KTL[knTl]) knTl = '1';
+      var knKhungChu = function(k){ if (k === '1') return 'phiên ' + knPhien; var t = KTL[k]; return k + ' phiên ' + knNgay(t.tu) + '–' + knNgay(t.den) + (knChua ? ' (phiên cuối chưa chốt)' : ''); };
+      Q('.ttc-knTl').forEach(function(sel){
+        Q('option', sel).forEach(function(o){ if (o.value !== '1' && !KTL[o.value]){ o.disabled = true; o.textContent = o.value + ' phiên (đang tích lũy ' + Math.min(+o.value, KN.so_phien_ma || 0) + '/' + o.value + ')'; } });
+        sel.value = knTl;
+        sel.onchange = function(){ knTl = this.value; CH.knTl = knTl; luu(); Q('.ttc-knTl').forEach(function(x){ x.value = knTl; }); veKnTl(); };
+      });
+      var cotKn = function(tieu, ds, m, mx){ return '<div><h3>' + tieu + '</h3>' + (ds.length ? ds.map(function(a){
+        return '<div class="ttc-ahh"' + (a.length > 2 ? ' title="' + a[0] + ': mua ' + fmt(a[2], 1) + ' tỷ, bán ' + fmt(a[3], 1) + ' tỷ"' : '') + '>' + maO(a[0]) + '<div class="nen"><i style="width:' + (Math.abs(a[1]) / mx * 100).toFixed(1) + '%;background:' + m + '"></i></div><b style="text-align:right;color:' + m + '">' + soS(a[1], 1) + '</b></div>';
       }).join('') : '<p class="ttc-mo">Không có mã nào.</p>') + '</div>'; };
-      $('knMa').innerHTML = cotKn('Mua ròng nhiều nhất', KN.top_mua, '#0B9A43') + cotKn('Bán ròng nhiều nhất', KN.top_ban, '#E0262C');
-      $('knNgTieu').textContent = 'Giá trị mua ròng của khối ngoại theo ngành, phiên ' + knPhien + ', tỷ đồng. Bấm tên ngành để xem trên bản đồ nhiệt.';
-      var mxNg = Math.max.apply(null, KN.nganh.map(function(a){ return Math.abs(a[2]); }).concat([0.1]));
-      $('knNg').innerHTML = '<tr><th>Ngành</th><th class="trai">Mua ròng (tỷ đồng)</th></tr>' + KN.nganh.map(function(a){
-        var m = a[2] >= 0 ? '#0B9A43' : '#E0262C';
-        return '<tr><td><span class="ten-ng" data-knng="' + a[0] + '" title="Xem ngành trên bản đồ nhiệt">' + a[1] + '</span></td><td class="trai"><span class="ttc-thanh2"><i style="width:' + (Math.abs(a[2]) / mxNg * 100).toFixed(1) + '%;background:' + m + '"></i></span><b style="color:' + m + '">' + soS(a[2], 1) + '</b></td></tr>';
-      }).join('');
-      Q('[data-knng]', $('knNg')).forEach(function(s){ s.onclick = function(){
-        var k = s.dataset.knng; if (!D.nganh[k] || !the('hm') || the('hm').hidden) return;
-        HM.pv = 'all'; $('hmPv').value = 'all'; vaoNganh(k); the('hm').scrollIntoView({behavior:'smooth', block:'start'});
-      }; });
+      var veKnTl = function(){
+        var t = knTl === '1' ? {top_mua:KN.top_mua, top_ban:KN.top_ban, nganh:KN.nganh} : KTL[knTl], kc = knKhungChu(knTl);
+        $('knMaTieu').textContent = 'Mã được khối ngoại mua ròng và bán ròng nhiều nhất, ' + kc + ', tỷ đồng.' + (knTl === '1' ? ' Rê chuột lên mã để xem giá trị mua và bán.' : '');
+        var mxMa = Math.max.apply(null, t.top_mua.concat(t.top_ban).map(function(a){ return Math.abs(a[1]); }).concat([0.1]));
+        $('knMa').innerHTML = cotKn('Mua ròng nhiều nhất', t.top_mua, '#0B9A43', mxMa) + cotKn('Bán ròng nhiều nhất', t.top_ban, '#E0262C', mxMa);
+        $('knNgTieu').textContent = 'Giá trị mua ròng của khối ngoại theo ngành, ' + kc + ', tỷ đồng. Bấm tên ngành để xem trên bản đồ nhiệt.';
+        var mxNg = Math.max.apply(null, t.nganh.map(function(a){ return Math.abs(a[2]); }).concat([0.1]));
+        $('knNg').innerHTML = '<tr><th>Ngành</th><th class="trai">Mua ròng (tỷ đồng)</th></tr>' + t.nganh.map(function(a){
+          var m = a[2] >= 0 ? '#0B9A43' : '#E0262C';
+          return '<tr><td><span class="ten-ng" data-knng="' + a[0] + '" title="Xem ngành trên bản đồ nhiệt">' + a[1] + '</span></td><td class="trai"><span class="ttc-thanh2"><i style="width:' + (Math.abs(a[2]) / mxNg * 100).toFixed(1) + '%;background:' + m + '"></i></span><b style="color:' + m + '">' + soS(a[2], 1) + '</b></td></tr>';
+        }).join('');
+        Q('[data-knng]', $('knNg')).forEach(function(sp){ sp.onclick = function(){
+          var k = sp.dataset.knng; if (!D.nganh[k] || !the('hm') || the('hm').hidden) return;
+          HM.pv = 'all'; $('hmPv').value = 'all'; vaoNganh(k); the('hm').scrollIntoView({behavior:'smooth', block:'start'});
+        }; });
+      };
+      veKnTl();
     } else {
       // Chỉ có số tổng (không có chi tiết từng mã): bỏ hai tab theo mã, theo ngành
       Q('[data-nhom="kn"] [data-p="ma"], [data-nhom="kn"] [data-p="ng"], [data-khoi="kn"] .ttc-pane[data-p="ma"], [data-khoi="kn"] .ttc-pane[data-p="ng"]').forEach(function(x){ x.remove(); });
