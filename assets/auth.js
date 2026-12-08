@@ -242,7 +242,7 @@
       h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Vị thế đang giữ theo hệ thống</h2><div id="vt-box"></div>';
       h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Tín hiệu gần đây</h2>';
       h += th.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Ngày</th><th>Mã</th><th>Tín hiệu</th><th>Lớp</th><th>Xu hướng</th><th class="r">Giá</th><th>Ghi chú</th></tr></thead><tbody>' +
-        th.map(function (s) { return '<tr style="cursor:pointer"><td>' + s.ngay + '</td><td><b>' + s.ma + '</b></td><td>' + (tag[s.hanh_dong] || s.hanh_dong) + '</td><td>' + (lop[s.lop] || s.lop) + '</td><td>' + (s.xu_huong || '') + '</td><td class="r">' + fmt(s.gia) + '</td><td>' + (s.ghi_chu || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có tín hiệu. Script chạy hằng tối sẽ ghi vào đây.</p>';
+        th.map(function (s) { return '<tr style="cursor:pointer" data-pp="' + (s.lop === 'SIDE2' ? 'SW' : 'BOT') + '"><td>' + ngayVN(s.ngay) + '</td><td><b>' + s.ma + '</b></td><td>' + (tag[s.hanh_dong] || s.hanh_dong) + '</td><td>' + (lop[s.lop] || s.lop) + '</td><td>' + (s.xu_huong || '') + '</td><td class="r">' + fmt(s.gia) + '</td><td>' + (s.ghi_chu || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có tín hiệu. Script chạy hằng tối sẽ ghi vào đây.</p>';
       bt.forEach(function (b) {
         var k = b.ket_qua || {};
         h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Backtest: ' + b.ten + '</h2><div style="overflow-x:auto"><table class="rt"><thead><tr><th>Nhóm lệnh</th><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB/lệnh</th></tr></thead><tbody>' +
@@ -254,7 +254,7 @@
         ITCC_KB(document.getElementById('kb-box'), api, t);
         box.addEventListener('click', function (e) {   // bấm mã trong bảng để xem biểu đồ
           var td = e.target.closest('td'); if (!td || td.cellIndex > 1 || !window.ITCC_KB.chonMa) return;
-          var b = td.parentNode.querySelector('b'); if (b && td.contains(b)) ITCC_KB.chonMa(b.textContent.trim());
+          var b = td.parentNode.querySelector('b'); if (b && td.contains(b)) ITCC_KB.chonMa(b.textContent.trim(), td.parentNode.getAttribute('data-pp'));
         });
       }).catch(function () { document.getElementById('kb-box').innerHTML = '<p class="sub">Không tải được thư viện biểu đồ.</p>'; });
     }).catch(function () { box.innerHTML = '<p>Không tải được dữ liệu. Thử tải lại trang.</p>'; });
@@ -301,13 +301,13 @@
       // Cần xử lý hôm nay
       var xl = xem.filter(function (r) { return r._xl; });
       h += '<h3 style="font-size:18px;margin:14px 0 6px">Cần xử lý hôm nay (' + xl.length + ')</h3>' + (xl.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Phương pháp</th><th>Việc cần làm</th><th class="r">Giá vốn</th><th class="r">Giá hiện tại</th><th class="r">Lãi/lỗ</th></tr></thead><tbody>' +
-        xl.map(function (r) { var v = r.them.vt; return '<tr style="cursor:pointer" data-vt="' + r.ma + '" data-mua="' + v.gia_von + '" data-ngay="' + r.ngay + '" data-cat="' + (r.cat_loi1 || '') + '"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + r._xl + '</td><td class="r">' + fmt(v.gia_von) + '</td><td class="r vt-gia">' + fmt(r.gia) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td></tr>'; }).join('') +
+        xl.map(function (r) { var v = r.them.vt; return '<tr style="cursor:pointer" data-pp="' + r.phuong_phap + '" data-vt="' + r.ma + '" data-mua="' + v.gia_von + '" data-ngay="' + r.ngay + '" data-cat="' + (r.cat_loi1 || '') + '"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + r._xl + '</td><td class="r">' + fmt(v.gia_von) + '</td><td class="r vt-gia">' + fmt(r.gia) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td></tr>'; }).join('') +
         '</tbody></table></div>' : '<p class="sub">Không có vị thế nào cần xử lý.</p>');
       // Bảng tất cả vị thế
       h += '<h3 style="font-size:18px;margin:14px 0 6px">Tất cả vị thế (' + xem.length + ')</h3>' + (xem.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Phương pháp</th><th>Trạng thái</th><th class="r" title="Số phương pháp cùng đang giữ mã này">Đồng thuận</th><th>Ngày mua</th><th class="r">Giá vốn</th><th>Tỷ trọng</th><th class="r">Giá hiện tại</th><th class="r">Lãi/lỗ</th><th class="r">Còn tới cắt lỗ</th><th class="r">Số phiên</th></tr></thead><tbody>' +
         xem.map(function (r) {
           var v = r.them.vt;
-          return '<tr style="cursor:pointer" data-vt="' + r.ma + '" data-mua="' + v.gia_von + '" data-ngay="' + r.ngay + '" data-cat="' + (r.cat_loi1 || '') + '"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + (TEN_TT_VT[r.trang_thai] || r.trang_thai) + '</td><td class="r">' + (r._dt > 1 ? '<b>' + r._dt + '</b>' : r._dt) + '</td><td>' + ngayVN(v.ngay_mua) + '</td><td class="r">' + fmt(v.gia_von) + '</td><td>' + (v.ty_trong || '') + '</td><td class="r vt-gia">' + fmt(r.gia) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td><td class="r vt-cat">' + (r._cat == null ? '—' : pct(r._cat)) + '</td><td class="r">' + (v.so_phien != null ? v.so_phien : '') + '</td></tr>';
+          return '<tr style="cursor:pointer" data-pp="' + r.phuong_phap + '" data-vt="' + r.ma + '" data-mua="' + v.gia_von + '" data-ngay="' + r.ngay + '" data-cat="' + (r.cat_loi1 || '') + '"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + (TEN_TT_VT[r.trang_thai] || r.trang_thai) + '</td><td class="r">' + (r._dt > 1 ? '<b>' + r._dt + '</b>' : r._dt) + '</td><td>' + ngayVN(v.ngay_mua) + '</td><td class="r">' + fmt(v.gia_von) + '</td><td>' + (v.ty_trong || '') + '</td><td class="r vt-gia">' + fmt(r.gia) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td><td class="r vt-cat">' + (r._cat == null ? '—' : pct(r._cat)) + '</td><td class="r">' + (v.so_phien != null ? v.so_phien : '') + '</td></tr>';
         }).join('') + '</tbody></table></div><p class="sub" id="vt-tam" style="margin-top:6px"></p>' : '<p class="sub">Không có vị thế.</p>');
       // Lệnh đã đóng: theo tháng để so với backtest
       var dx = dong.filter(function (r) { return pp === 'ALL' || r.phuong_phap === pp; });
@@ -321,7 +321,7 @@
           '<tr><td><b>Cả giai đoạn</b></td>' + ppT.map(function (p) { return o(cong[p]); }).join('') + '</tr></tbody></table></div>' : '<p class="sub">Chưa có lệnh đã đóng.</p>');
       var gan = dx.slice(0, 30);
       if (gan.length) h += '<details style="margin-top:10px"><summary style="cursor:pointer">30 lệnh đóng gần nhất</summary><div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Phương pháp</th><th>Ngày mua</th><th>Ngày bán</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Lãi/lỗ</th><th>Tỷ trọng</th><th class="r">Số phiên</th><th>Lý do bán</th></tr></thead><tbody>' +
-        gan.map(function (r) { return '<tr style="cursor:pointer"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + ngayVN(r.ngay_mua) + '</td><td>' + ngayVN(r.ngay_ban) + '</td><td class="r">' + fmt(r.gia_von) + '</td><td class="r">' + fmt(r.gia_ban) + '</td><td class="r">' + pct(r.lai) + '</td><td>' + (r.ty_trong || '') + '</td><td class="r">' + r.so_phien + '</td><td>' + (r.ly_do || '') + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
+        gan.map(function (r) { return '<tr style="cursor:pointer" data-pp="' + r.phuong_phap + '"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + ngayVN(r.ngay_mua) + '</td><td>' + ngayVN(r.ngay_ban) + '</td><td class="r">' + fmt(r.gia_von) + '</td><td class="r">' + fmt(r.gia_ban) + '</td><td class="r">' + pct(r.lai) + '</td><td>' + (r.ty_trong || '') + '</td><td class="r">' + r.so_phien + '</td><td>' + (r.ly_do || '') + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
       box.innerHTML = h;
       var self = this;
       box.querySelectorAll('[data-vtpp]').forEach(function (b) { b.onclick = function () { self.dat('pp', b.getAttribute('data-vtpp')); }; });
