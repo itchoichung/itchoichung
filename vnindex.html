@@ -220,6 +220,142 @@ function ndHtml(d) {
   }).catch(function () { var el = document.getElementById('vni-chart'); if (el) el.innerHTML = '<p class="sub">Không tải được dữ liệu.</p>'; });
 })();
 </script>
+<!-- Khối Thanh khoản trang VN-Index (luồng 3, 10/12/2026). build.py chèn ngay sau khối Diễn biến (vnichart.html).
+     Số liệu: assets/data/trang-chu.json, khóa mo_rong.thanh_khoan (trang_chu_mo_rong.py: 120 phiên GTGD toàn sàn HOSE, TB5, TB20,
+     chiều VN-Index từng phiên, nhóm vốn hóa). Không có số thì khối tự ẩn. -->
+<section class="card vtk" data-block="vni-thanh-khoan" id="vtk" aria-busy="true">
+<div class="vtk-dau">
+  <p class="sub" style="font-weight: 700; letter-spacing: 0.5px; margin: 0">THANH KHOẢN TOÀN SÀN HOSE</p>
+  <div class="vtk-k" role="group" aria-label="Số phiên hiển thị"><button type="button" data-n="30">30 phiên</button><button type="button" data-n="60" aria-pressed="true">60 phiên</button><button type="button" data-n="120">120 phiên</button></div>
+</div>
+<div class="vtk-so" id="vtk-so"></div>
+<div class="vtk-cg" id="vtk-cg">
+  <span><i class="vtk-cot" style="background:#1E9E4A"></i>Phiên VN-Index tăng</span>
+  <span><i class="vtk-cot" style="background:#E0262C"></i>Phiên VN-Index giảm</span>
+  <span><i class="vtk-vach" style="border-top:3px solid #D9A21B"></i><span><b>Đường vàng</b>: trung bình 5 phiên gần nhất</span></span>
+  <span><i class="vtk-vach" style="border-top:2px dashed #111"></i><span><b>Đường nét đứt</b>: trung bình 20 phiên gần nhất</span></span>
+</div>
+<div class="vtk-bd" id="vtk-bd"><div class="vtk-tip" id="vtk-tip" hidden></div></div>
+<p class="sub vtk-doc" id="vtk-doc"></p>
+<div id="vtk-nhom"></div>
+<p class="sub" style="margin: 0">Giá trị giao dịch ước tính bằng giá đóng cửa × khối lượng khớp của các cổ phiếu HOSE, đơn vị tỷ đồng. Chỉ để tham khảo, không phải khuyến nghị đầu tư.</p>
+</section>
+<style>
+.vtk{display:flex;flex-direction:column;gap:12px}
+.vtk[aria-busy="true"] .vtk-bd{background:#F7F7F7;border-radius:8px}
+.vtk-dau{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.vtk-k{display:flex;gap:6px}
+.vtk-k button{font:inherit;font-size:13px;font-weight:600;border:1px solid #D4D4D4;background:#FFFFFF;color:#111111;border-radius:8px;padding:6px 10px;cursor:pointer}
+.vtk-k button[aria-pressed="true"]{background:#111111;color:#FFFFFF;border-color:#111111}
+.vtk-so{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-height:74px}
+.vtk-so>div{border:1px solid #E5E5E5;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.vtk-so span{font-size:12px;color:#555555}
+.vtk-so b{font-size:20px;font-weight:800;color:#111111;font-variant-numeric:tabular-nums}
+.vtk-so small{font-size:12px;color:#555555}
+.vtk-cg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#333333}
+.vtk-cg>span{display:inline-flex;align-items:center;gap:6px}
+.vtk-cg b{font-weight:700;color:#111111}
+.vtk-cot{display:inline-block;width:10px;height:12px;border-radius:2px}
+.vtk-vach{display:inline-block;width:22px;height:0;flex:0 0 22px}
+.vtk-bd{position:relative;height:260px}
+.vtk-bd svg{display:block;width:100%;height:100%}
+.vtk-tip{position:absolute;top:4px;background:#111111;color:#FFFFFF;font-size:12px;line-height:1.5;padding:6px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;z-index:2}
+.vtk-doc{margin:0;color:#333333}
+.u-vtk{color:#0B7A35}.d-vtk{color:#D71920}
+.vtk-bang{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.vtk-bang th{font-size:12px;font-weight:600;color:#555555;text-align:right;padding:6px 8px;border-bottom:1px solid #E5E5E5}
+.vtk-bang th:first-child,.vtk-bang td:first-child{text-align:left}
+.vtk-bang td{text-align:right;padding:8px;border-bottom:1px solid #F0F0F0;white-space:nowrap}
+.vtk-ty{display:inline-block;height:8px;border-radius:4px;background:#1458C4;vertical-align:middle;margin-right:6px}
+@media (max-width:600px){.vtk-so{grid-template-columns:1fr 1fr}.vtk-so>div:first-child{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.vtk-so b{font-size:17px}.vtk-cg{font-size:12px}.vtk-bd{height:220px}.vtk-bang{font-size:13px}.vtk-bang th,.vtk-bang td{padding:6px 4px}.vtk-an{display:none}}
+</style>
+<script>
+(function(){
+  var goc = document.getElementById('vtk'); if (!goc) return;
+  var nf = function(x, d){ return x == null || isNaN(x) ? '—' : (+x).toLocaleString('vi-VN', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}); };
+  var pct = function(x){ return x == null || isNaN(x) ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x), 1) + '%'; };
+  var lop = function(x){ return x > 0 ? 'u-vtk' : x < 0 ? 'd-vtk' : ''; };
+  var N = 60, TK, NG;
+  try { var l = +localStorage.getItem('itcc_vtk'); if ([30, 60, 120].indexOf(l) >= 0) N = l; } catch (e) {}
+
+  function tb(a, i, k){ if (i - k + 1 < 0) return null; var s = 0; for (var j = i - k + 1; j <= i; j++) s += a[j]; return s / k; }
+
+  function ve(){
+    var n = Math.min(N, TK.gt.length), a = TK.gt.length - n;
+    var gt = TK.gt.slice(a), t5 = TK.tb5.slice(a), t20 = TK.tb20.slice(a), tg = TK.tang.slice(a), ng = TK.ngay.slice(a);
+    var el = document.getElementById('vtk-bd'), W = el.clientWidth || 600, H = el.clientHeight || 260;
+    var trai = 44, phai = 8, tren = 18, duoi = 22, w = W - trai - phai, h = H - tren - duoi;
+    var mx = Math.max.apply(null, gt.concat(t5.filter(Boolean), t20.filter(Boolean))) * 1.08;
+    var y = function(v){ return tren + h - v / mx * h; }, bw = w / n, x = function(i){ return trai + bw * (i + 0.5); };
+    var s = '';
+    // lưới ngang + nhãn trục (nghìn tỷ)
+    var buoc = [2000, 5000, 10000, 20000].filter(function(b){ return mx / b <= 5; })[0] || 20000;
+    for (var v = 0; v <= mx; v += buoc) s += '<line x1="' + trai + '" x2="' + (W - phai) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#EEEEEE"/>'
+      + '<text x="' + (trai - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="#555555">' + nf(v / 1000, v % 1000 ? 1 : 0) + '</text>';
+    s += '<text x="0" y="' + (tren - 1) + '" font-size="11" fill="#555555">nghìn tỷ</text>';
+    gt.forEach(function(v, i){ var c = tg[i] ? '#1E9E4A' : '#E0262C', bh = Math.max(1, v / mx * h);
+      s += '<rect x="' + (x(i) - bw * 0.36) + '" y="' + (tren + h - bh) + '" width="' + Math.max(1, bw * 0.72) + '" height="' + bh + '" fill="' + c + '" opacity=".85"/>'; });
+    var duong = function(arr, net){ var d = '', m = 0; arr.forEach(function(v, i){ if (v == null){ m = 0; return; } d += (m ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); m = 1; }); return d; };
+    s += '<path d="' + duong(t20) + '" fill="none" stroke="#111111" stroke-width="1.6" stroke-dasharray="5 4"/>';
+    s += '<path d="' + duong(t5) + '" fill="none" stroke="#D9A21B" stroke-width="2.4"/>';
+    var nhan = Math.ceil(n / (W < 500 ? 4 : 7));
+    ng.forEach(function(d, i){ if ((n - 1 - i) % nhan === 0) s += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="' + (i === n - 1 ? 'end' : i === 0 ? 'start' : 'middle') + '" font-size="11" fill="#555555">' + d + '</text>'; });
+    s += '<line id="vtk-tro" x1="0" x2="0" y1="' + tren + '" y2="' + (tren + h) + '" stroke="#999999" stroke-width="1" visibility="hidden"/>';
+    var tip = document.getElementById('vtk-tip');
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Giá trị giao dịch toàn sàn HOSE ' + n + ' phiên, kèm trung bình 5 và 20 phiên">' + s + '</svg>';
+    el.appendChild(tip);
+    var tro = el.querySelector('#vtk-tro');
+    function chi(ev){
+      var r = el.getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      var i = Math.max(0, Math.min(n - 1, Math.floor((px * W / r.width - trai) / bw))); if (isNaN(i)) return;
+      tro.setAttribute('x1', x(i)); tro.setAttribute('x2', x(i)); tro.setAttribute('visibility', 'visible');
+      tip.hidden = false;
+      tip.innerHTML = '<b>Phiên ' + ng[i] + '</b> · VN-Index ' + (tg[i] ? 'tăng' : 'giảm') + '<br>Giá trị GD: ' + nf(gt[i]) + ' tỷ'
+        + '<br>TB 5 phiên: ' + nf(t5[i]) + ' tỷ<br>TB 20 phiên: ' + nf(t20[i]) + ' tỷ';
+      var tx = x(i) * r.width / W; tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, tx - tip.offsetWidth / 2)) + 'px';
+    }
+    function an(){ tip.hidden = true; tro.setAttribute('visibility', 'hidden'); }
+    el.onmousemove = chi; el.onmouseleave = an; el.ontouchstart = chi; el.ontouchmove = chi;
+    // Câu đọc nhanh cho khung đang xem
+    var cao = Math.max.apply(null, gt), iCao = gt.indexOf(cao), soT = tg.filter(Boolean).length;
+    var tbK = gt.reduce(function(a, b){ return a + b; }, 0) / n;
+    document.getElementById('vtk-doc').innerHTML = n + ' phiên gần nhất: trung bình ' + nf(tbK) + ' tỷ/phiên, cao nhất ' + nf(cao) + ' tỷ (' + ng[iCao] + '); VN-Index tăng ' + soT + ' phiên, giảm ' + (n - soT) + ' phiên. '
+      + (TK.tb5_nay > TK.tb20_nay ? 'Đường vàng (TB 5 phiên, ' + nf(TK.tb5_nay) + ' tỷ) đang <b>trên</b> đường nét đứt (TB 20 phiên, ' + nf(TK.tb20_nay) + ' tỷ) ' : 'Đường vàng (TB 5 phiên, ' + nf(TK.tb5_nay) + ' tỷ) đang <b>dưới</b> đường nét đứt (TB 20 phiên, ' + nf(TK.tb20_nay) + ' tỷ) ')
+      + pct((TK.tb5_nay / TK.tb20_nay - 1) * 100) + ': dòng tiền những phiên gần đây ' + (TK.tb5_nay > TK.tb20_nay ? 'sôi động hơn' : 'yếu hơn') + ' mức bình thường của tháng.';
+  }
+
+  function veSo(){
+    var c = TK.gt.length - 1;
+    document.getElementById('vtk-so').innerHTML =
+        '<div><span>Phiên ' + TK.ngay[c] + '</span><b>' + nf(TK.hom_nay) + ' tỷ</b><small>VN-Index ' + (TK.tang[c] ? 'tăng' : 'giảm') + '</small></div>'
+      + '<div><span>So với TB 5 phiên trước</span><b class="' + lop(TK.so_tb5_pct) + '">' + pct(TK.so_tb5_pct) + '</b><small>TB5: ' + nf(TK.tb5_nay) + ' tỷ</small></div>'
+      + '<div><span>So với TB 20 phiên trước</span><b class="' + lop(TK.so_tb20_pct) + '">' + pct(TK.so_tb20_pct) + '</b><small>TB20: ' + nf(TK.tb20_nay) + ' tỷ</small></div>';
+  }
+
+  function veNhom(){
+    var el = document.getElementById('vtk-nhom'); if (!NG || !NG.gt || NG.gt.length !== 3){ el.innerHTML = ''; return; }
+    var c = NG.gt[0].length - 1, tong = NG.gt.reduce(function(a, g){ return a + g[c]; }, 0) || 1;
+    el.innerHTML = '<p class="sub" style="font-weight:700;margin:4px 0 6px">THEO NHÓM VỐN HÓA · PHIÊN ' + TK.ngay[TK.ngay.length - 1] + '</p>'
+      + '<div style="overflow-x:auto"><table class="vtk-bang"><thead><tr><th>Nhóm vốn hóa</th><th>Giá trị GD (tỷ)</th><th class="vtk-an">TB 20 phiên trước (tỷ)</th><th>So TB20</th><th>Tỷ trọng</th></tr></thead><tbody>'
+      + NG.ten.map(function(t, k){ var g = NG.gt[k], v = g[c], t20 = tb(g, c - 1, 20), p = t20 ? (v / t20 - 1) * 100 : null, ty = v / tong * 100;
+          return '<tr><td>' + t + '</td><td>' + nf(v) + '</td><td class="vtk-an">' + nf(t20) + '</td><td class="' + lop(p) + '">' + pct(p) + '</td><td><span class="vtk-ty" style="width:' + Math.round(ty * 0.6) + 'px"></span>' + nf(ty) + '%</td></tr>'; }).join('')
+      + '</tbody></table></div><p class="sub" style="margin:6px 0 0">Xếp nhóm theo vốn hóa phiên gần nhất. Tỷ trọng = phần giá trị giao dịch của nhóm trong toàn sàn.</p>';
+  }
+
+  Array.prototype.forEach.call(goc.querySelectorAll('.vtk-k button'), function(b){
+    b.setAttribute('aria-pressed', +b.dataset.n === N);
+    b.onclick = function(){ N = +b.dataset.n; try { localStorage.setItem('itcc_vtk', N); } catch (e) {}
+      Array.prototype.forEach.call(goc.querySelectorAll('.vtk-k button'), function(x){ x.setAttribute('aria-pressed', x === b); }); if (TK) ve(); };
+  });
+
+  fetch('assets/data/trang-chu.json', {cache: 'no-cache'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(d){
+    TK = d && d.mo_rong && d.mo_rong.thanh_khoan; if (!TK || !TK.gt || TK.gt.length < 30) throw 0;
+    NG = TK.nhom; goc.removeAttribute('aria-busy');
+    veSo(); ve(); veNhom();
+    var w0 = 0; window.addEventListener('resize', function(){ var w = goc.clientWidth; if (w !== w0){ w0 = w; ve(); } });
+  }).catch(function(){ goc.hidden = true; });
+})();
+</script>
 <section class="card" style="display: flex; flex-direction: column; gap: 12px">
 <p class="sub" style="font-weight: 700; letter-spacing: 0.5px">VIC VÀ VINGROUP KÉO HAY ĐÈ CHỈ SỐ (ĐIỂM)</p>
 <div style="overflow-x: auto"><table class="rt"><thead><tr><th>Giai đoạn</th><th class="r">VIC đóng góp</th><th class="r">Nhóm Vingroup đóng góp</th><th class="r">VNINDEX thay đổi</th></tr></thead><tbody id="vni-bang"><tr><td>5 phiên</td><td class="r">−12,9</td><td class="r">−17,1</td><td class="r">−21,1</td></tr><tr><td>20 phiên</td><td class="r">−7,4</td><td class="r">−10,3</td><td class="r">−34,7</td></tr><tr><td>Từ đầu năm 2026</td><td class="r">+99,7</td><td class="r">+94,8</td><td class="r">−108,4</td></tr></tbody></table></div>
