@@ -239,8 +239,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 
   <aside class="ttc-ray" id="ttc-ray">
     <div class="ttc-the ttc-raythe">
-      <div class="ttc-raytab" role="tablist">
-        <button type="button" data-r="tl">Tâm lý</button><button type="button" data-r="nd" id="ttc-rNd">Nhận định</button><button type="button" data-r="td">Theo dõi</button>
+      <div class="ttc-raytab">
+        <div role="tablist" style="display:contents"><button type="button" data-r="tl">Tâm lý</button><button type="button" data-r="nd" id="ttc-rNd">Nhận định</button><button type="button" data-r="td">Theo dõi</button></div>
         <button type="button" class="thu" id="ttc-rayThu" title="Thu gọn cột phải">»</button>
       </div>
       <div class="ttc-raynoi">
@@ -274,7 +274,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <div class="wrap ttc-gtw"><section class="ttc-gt"><div><h2>Phân tích cổ phiếu <span style="color: rgb(255, 59, 63)">khách quan</span>, dễ hiểu.</h2><p>Tôi tổng hợp báo cáo của nhiều công ty chứng khoán thành hồ sơ ngắn gọn cho từng mã: vì sao có thể tăng, rủi ro là gì, các CTCK định giá bao nhiêu. Bạn đọc trong 5 phút thay vì 50 trang.</p></div><div class="nut"><a href="co-phieu.html" class="btn btn-red">Xem phân tích cổ phiếu</a>
 <a href="https://zalo.me/0775591708" class="btn btn-line">Nhắn Zalo 0775 591 708</a></div></section></div>
 <style>
-.ttc{position:relative;--tang:#0B7A35;--giam:#D71920;--tran:#7B2FBE;--san:#0A8FB5;--dung:#B8860B}
+.ttc{position:relative;--tang:#0B7A35;--giam:#D71920;--tran:#7B2FBE;--san:#0B7593;--dung:#B8860B}
 .ttc-dai{background:#111;color:#fff}
 .ttc-dai .wrap{display:flex;align-items:center;gap:22px 28px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
 .ttc-dai h1{margin:0;font-size:var(--co-22,22px);font-weight:800;line-height:1.2}
@@ -451,7 +451,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-raytab{display:flex;border-bottom:1px solid #E5E5E5;background:#F7F7F7}
 .ttc-raytab button{flex:1;border:0;background:none;font:inherit;font-size:var(--co-13,13px);font-weight:600;color:#555;padding:11px 6px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .ttc-raytab button.on{color:#111;border-bottom-color:var(--do,#D71920);background:#fff}
-.ttc-raytab .thu{flex:0 0 40px;color:#999;font-size:16px}
+.ttc-raytab .thu{flex:0 0 40px;color:#6B6B6B;font-size:16px}
 .ttc-raynoi{padding:16px 18px}
 .ttc-bo.thu .ttc-raytab{flex-direction:column}
 .ttc-bo.thu .ttc-raytab button{writing-mode:vertical-rl;padding:12px 0;border-bottom:0;border-left:3px solid transparent}
@@ -692,7 +692,11 @@ Promise.all([J('assets/data/trang-chu.json'), J('assets/data/nhan-dinh.json'), J
   });
 
 function ve_trang(D, ND, VK, SYMS){
-  var goc = document.getElementById('ttc'); goc.hidden = false; goc.classList.remove('ttc-cho'); goc.removeAttribute('aria-busy');
+  var goc = document.getElementById('ttc'); goc.hidden = false;
+  Array.prototype.forEach.call(goc.querySelectorAll('.ttc-raytab button[data-r]'), function(b){ b.setAttribute('role', 'tab'); });
+  // Vùng cuộn ngang phải bấm Tab tới được (bàn phím)
+  if (!goc.__moCuon){ goc.__moCuon = new MutationObserver(function(){ Array.prototype.forEach.call(goc.querySelectorAll('.ttc-cuon:not([tabindex])'), function(x){ x.tabIndex = 0; }); });
+    goc.__moCuon.observe(goc, {childList: true, subtree: true}); } goc.classList.remove('ttc-cho'); goc.removeAttribute('aria-busy');
   var GEN = window.__ttcGen = (window.__ttcGen || 0) + 1, CON = function(){ return GEN === window.__ttcGen; }; // vẽ lại: listener của lần vẽ cũ tự tắt
   var $ = function(id){ return document.getElementById('ttc-' + id); };
   var Q = function(s, el){ return Array.prototype.slice.call((el || goc).querySelectorAll(s)); };
@@ -804,7 +808,7 @@ function ve_trang(D, ND, VK, SYMS){
     var khoi = tabs.closest('[data-khoi]');
     function chon(p){
       if (!tabs.querySelector('[data-p="' + p + '"]')) p = macDinh;
-      Q('button', tabs).forEach(function(b){ b.classList.toggle('on', b.dataset.p === p); b.setAttribute('aria-selected', b.dataset.p === p); });
+      Q('button', tabs).forEach(function(b){ b.setAttribute('role', 'tab'); b.classList.toggle('on', b.dataset.p === p); b.setAttribute('aria-selected', b.dataset.p === p); });
       Q('.ttc-pane', khoi).forEach(function(x){ x.classList.toggle('on', x.dataset.p === p); });
       CH.tab[nhom] = p; if (VE_TAB[nhom]) VE_TAB[nhom](p);
     }
@@ -853,7 +857,8 @@ function ve_trang(D, ND, VK, SYMS){
       h += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" font-size="11" fill="#6B6B6B" text-anchor="' + (j === 0 ? 'start' : j === soNhan - 1 ? 'end' : 'middle') + '">' + o.nhan[i] + '</text>'; }
     // Dò theo chuột: đường dọc + giá trị
     h += '<line class="do" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="#111" stroke-width="1" opacity="0"/><rect class="vung" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/>';
-    el.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img">' + h + '</svg>';
+    var tenBd = o.ten || (function(){ var t = el.closest('[data-khoi], .ttc-rpane'), h2 = t && t.querySelector('h2, h3'), tab = t && t.querySelector('.ttc-tabs .on'); return 'Biểu đồ ' + ((h2 ? h2.textContent : '') + (tab ? ' · ' + tab.textContent : '')).trim(); })();
+    el.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + tenBd.replace(/"/g, '') + '">' + h + '</svg>';
     if (!o.tip) return;
     var svg = el.firstChild, vach = svg.querySelector('.do');
     svg.querySelector('.vung').onmousemove = function(e){
@@ -871,7 +876,7 @@ function ve_trang(D, ND, VK, SYMS){
   function mau(p, thang){
     thang = thang || 1;
     if (thang === 1 && p >= 6.7) return '#7B2FBE';
-    if (thang === 1 && p <= -6.7) return '#0A8FB5';
+    if (thang === 1 && p <= -6.7) return '#0B7593';
     if (Math.abs(p) < 0.05 * thang) return '#B8860B';
     var t = Math.min(1, Math.abs(p) / (4 * thang));
     var a = p > 0 ? [40,70,48] : [70,40,42], b = p > 0 ? [8,128,56] : [225,30,38];
@@ -1118,7 +1123,7 @@ function ve_trang(D, ND, VK, SYMS){
       var cot = function(tieu, ds, m){ return '<div><h3>' + tieu + '</h3>' + (ds.length ? ds.map(function(a){
         return '<div class="ttc-ahh">' + maO(a[0]) + '<div class="nen"><i style="width:' + (Math.abs(a[1]) / mx * 100).toFixed(1) + '%;background:' + m + '"></i></div><b style="text-align:right;color:' + m + '">' + soS(a[1]) + '</b></div>';
       }).join('') : '<p class="ttc-mo">Không có mã nào.</p>') + '</div>'; };
-      $('ah').innerHTML = cot('Kéo tăng nhiều nhất', x.keo_tang, '#0B9A43') + cot('Kéo giảm nhiều nhất', x.keo_giam, '#E0262C');
+      $('ah').innerHTML = cot('Kéo tăng nhiều nhất', x.keo_tang, '#0B7A35') + cot('Kéo giảm nhiều nhất', x.keo_giam, '#E0262C');
     };
     VE_TAB.tt = function(p){ if (veTt[p]) veTt[p](); };
     gan_tab('tt', 'xh');
@@ -1272,11 +1277,11 @@ function ve_trang(D, ND, VK, SYMS){
         var t = knTl === '1' ? {top_mua:KN.top_mua, top_ban:KN.top_ban, nganh:KN.nganh} : KTL[knTl], kc = knKhungChu(knTl);
         $('knMaTieu').textContent = 'Mã được khối ngoại mua ròng và bán ròng nhiều nhất, ' + kc + ', tỷ đồng.' + (knTl === '1' ? ' Rê chuột lên mã để xem giá trị mua và bán.' : '');
         var mxMa = Math.max.apply(null, t.top_mua.concat(t.top_ban).map(function(a){ return Math.abs(a[1]); }).concat([0.1]));
-        $('knMa').innerHTML = cotKn('Mua ròng nhiều nhất', t.top_mua, '#0B9A43', mxMa) + cotKn('Bán ròng nhiều nhất', t.top_ban, '#E0262C', mxMa);
+        $('knMa').innerHTML = cotKn('Mua ròng nhiều nhất', t.top_mua, '#0B7A35', mxMa) + cotKn('Bán ròng nhiều nhất', t.top_ban, '#E0262C', mxMa);
         $('knNgTieu').textContent = 'Giá trị mua ròng của khối ngoại theo ngành, ' + kc + ', tỷ đồng. Bấm tên ngành để xem trên bản đồ nhiệt.';
         var mxNg = Math.max.apply(null, t.nganh.map(function(a){ return Math.abs(a[2]); }).concat([0.1]));
         $('knNg').innerHTML = '<tr><th>Ngành</th><th class="trai">Mua ròng (tỷ đồng)</th></tr>' + t.nganh.map(function(a){
-          var m = a[2] >= 0 ? '#0B9A43' : '#E0262C';
+          var m = a[2] >= 0 ? '#0B7A35' : '#D71920';
           return '<tr><td><span class="ten-ng" data-knng="' + a[0] + '" title="Xem ngành trên bản đồ nhiệt">' + a[1] + '</span></td><td class="trai"><span class="ttc-thanh2"><i style="width:' + (Math.abs(a[2]) / mxNg * 100).toFixed(1) + '%;background:' + m + '"></i></span><b style="color:' + m + '">' + soS(a[2], 1) + '</b></td></tr>';
         }).join('');
         Q('[data-knng]', $('knNg')).forEach(function(sp){ sp.onclick = function(){
@@ -1324,7 +1329,7 @@ function ve_trang(D, ND, VK, SYMS){
 
   // ================= CỘT PHẢI =================
   function chonRay(r){
-    Q('.ttc-raytab [data-r]').forEach(function(b){ b.classList.toggle('on', b.dataset.r === r); });
+    Q('.ttc-raytab [data-r]').forEach(function(b){ b.classList.toggle('on', b.dataset.r === r); b.setAttribute('aria-selected', b.dataset.r === r); });
     Q('.ttc-rpane').forEach(function(p){ p.classList.toggle('on', p.dataset.r === r); });
     CH.ray = r; if (r === 'tl' && veTlLs) veTlLs();
   }
@@ -1334,7 +1339,7 @@ function ve_trang(D, ND, VK, SYMS){
   if (CH.rayThu && innerWidth > 900) datThu(true);
 
   // Tâm lý
-  var TL = D.tam_ly, MUC = [[0,25,'#B71C1C','Sợ hãi tột độ'],[25,45,'#EF6C00','Sợ hãi'],[45,55,'#9E9E9E','Trung lập'],[55,75,'#2E9D4F','Hưng phấn'],[75,101,'#0B6B2E','Hưng phấn tột độ']];
+  var TL = D.tam_ly, MUC = [[0,25,'#B71C1C','Sợ hãi tột độ'],[25,45,'#C2410C','Sợ hãi'],[45,55,'#6B6B6B','Trung lập'],[55,75,'#1E7B3A','Hưng phấn'],[75,101,'#0B6B2E','Hưng phấn tột độ']];
   var cx = 150, cy = 150, rr = 118;
   var xy = function(v, r){ var a = Math.PI * (1 - v/100); return [cx + r*Math.cos(a), cy - r*Math.sin(a)]; };
   var mucCua = function(v){ return MUC.filter(function(m){ return v >= m[0] && v < m[1]; })[0] || MUC[2]; };
