@@ -7,6 +7,7 @@
 
 
 
+
 html{-webkit-text-size-adjust:100%}
 body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--chu,#111111)}
 *{box-sizing:border-box}
@@ -96,3 +97,12 @@ label:focus-within{outline:3px solid var(--do,#D71920);outline-offset:2px}
   .goi-luoi > .goi{flex:0 0 84%;scroll-snap-align:start}
   .goi-goi-y{display:block}
 }
+
+/* Thẻ khóa trang mã: tên khối bị khóa, thẻ sau thu gọn một dòng (auth.js mục 4) */
+.khoa-ten{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--co-13,13px);font-weight:700;letter-spacing:.4px;color:var(--chu-mo,#666666)}
+.khoa:has(.khoa-than){min-height:0}
+.khoa-than{position:relative;min-height:220px}
+.khoa-gon .khoa-than{min-height:0}.khoa-gon .khoa-mo{display:none}
+.khoa-gon .khoa-msg{position:static;padding:0;background:none;align-items:flex-start;text-align:left}
+.khoa-gon-chu{display:inline-flex;align-items:center;gap:8px;font-size:var(--co-14,14px);color:var(--chu-3,#333333)}
+.khoa-gon .khoa-ten{margin-bottom:8px}
