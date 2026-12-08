@@ -17,7 +17,7 @@
     '.dn-the h3{margin:0;font-size:var(--co-16,16px)}.dn-the .dn-mo{margin:-6px 0 0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.5}' +
     '.dn-ds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}' +
     '.dn-ds li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--vien-nhat,#EEEEEE)}' +
-    '.dn-ds li:first-child{border-top:0}.dn-ds a.dn-ma{font-weight:800;font-size:var(--co-15,15px);min-width:44px}' +
+    '.dn-ds li:first-child{border-top:0}.dn-ds .dn-ma{font-weight:800;font-size:var(--co-15,15px);min-width:44px}' +
     '.dn-ds .dn-ly{font-size:var(--co-13,13px);color:var(--chu-3,#333333);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}' +
     '.dn-ds .dn-so{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:var(--co-14,14px)}' +
     '.dn-ds button.dn-ng{all:unset;cursor:pointer;font-weight:700;font-size:var(--co-14,14px);color:var(--do,#D71920)}' +
@@ -42,7 +42,7 @@
     '.lm-bang td:first-child a{font-weight:800;font-size:var(--co-15,15px)}.lm-bang td:first-child small{display:block;font-size:var(--co-12,12px);color:var(--chu-phu,#555555);font-weight:400;max-width:170px;overflow:hidden;text-overflow:ellipsis}' +
     '.lm-bang td.lm-dn{white-space:normal;min-width:280px;max-width:420px}.lm-dn .tag{margin:0 4px 4px 0}.lm-dn span.lm-y{display:block;font-size:var(--co-13,13px);color:var(--chu-3,#333333);line-height:1.45}' +
     '@media (max-width:600px){.lm-ng{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.lm-ng .lm-chip{flex:0 0 auto}.lm-dn span.lm-y{display:none}.lm-bang td.lm-dn{min-width:200px}.lm-bang td:first-child small{max-width:96px}.lm-bang td,.lm-bang th button{padding-left:10px;padding-right:10px}}' +
-    '.lm-sao{color:var(--vang,#B7791F);font-size:var(--co-14,14px)}.lm-tang{color:var(--xanh-dam,#08602A)}.lm-giam{color:var(--do-dam,#A50F15)}' +
+    '.lm-sao{color:var(--vang,#B7791F);font-size:var(--co-14,14px)}.lm-tang{color:var(--xanh-dam,#08602A)}.lm-giam{color:var(--do-dam,#A50F15)}.lm-dung{color:var(--vang,#B7791F)}.dn-ds .dn-ma.kho{color:var(--chu,#111111);text-decoration:none}' +
     '.lm-them{align-self:center;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--chu,#111111);background:var(--trang,#FFFFFF);font:inherit;font-weight:700;cursor:pointer}' +
     '.lm-chu{margin:0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.6}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -54,7 +54,7 @@
     return (v < 0 ? '−' : '') + s.join(',');
   }
   function pct(v) { return v == null || !isFinite(v) ? '—' : (v > 0 ? '+' : '') + fmt(v, 1) + '%'; }
-  function lopPct(v) { return v == null ? '' : v > 0 ? 'lm-tang' : v < 0 ? 'lm-giam' : ''; }
+  function lopPct(v) { return v == null ? '' : v > 0 ? 'lm-tang' : v < 0 ? 'lm-giam' : 'lm-dung'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function bo_dau(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
   function lay(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -73,7 +73,7 @@
     { k: 'pe', t: 'P/E' }, { k: 'pb', t: 'P/B' }, { k: 'vh', t: 'Vốn hóa (tỷ)' }, { k: 'dn', t: 'Điểm nhấn' }
   ];
   var tt = { q: '', nhom: '', loc: {}, sx: 'vh', tang: false, het: false };
-  var DS = [], NHOM = [], DNM = {}, NG = null, NGAY = '';
+  var DS = [], NHOM = [], DNM = {}, NG = null, NGAY = '', SAN = [], TEN_NG = {}, GT_MIN = 5;
 
   Promise.all([lay('assets/data/loc-ma.json'), lay('assets/data/trang-chu.json'), lay('assets/data/diem-nhan.json'), lay('assets/data/nganh.json')]).then(function (r) {
     var lm = r[0], tc = r[1], dnj = r[2] || {};
@@ -83,7 +83,8 @@
     NHOM = (dnj.nganh || []).map(function (a) { return { ten: a[0], bc: a[1], lop: a[2], cau: a[3], ma: a[4], ma_cs: a[5] }; });
     var cua = {}; NHOM.forEach(function (n) { n.ma.forEach(function (m) { cua[m] = n.ten; }); });
     var gia = {};
-    if (tc && tc.ma) tc.ma.forEach(function (x) { gia[x[0]] = { gia: x[2], pct: x[3], vh: x[5] }; });
+    if (tc && tc.ma) tc.ma.forEach(function (x) { gia[x[0]] = { gia: x[2], pct: x[3], vh: x[5] }; SAN.push({ ma: x[0], ng: x[1], gia: x[2], pct: x[3], gt: x[4] }); });
+    TEN_NG = tc && tc.nganh || {}; if (tc && tc.nguong && tc.nguong.gt_tb20_toi_thieu_ty) GT_MIN = tc.nguong.gt_tb20_toi_thieu_ty;
     NGAY = tc && tc.asof || '';
     var cho = [];
     DS = lm.ma.map(function (a) {
@@ -125,9 +126,9 @@
 
   // ---------------- Điểm nhấn ----------------
   function the1(o) { return o.dn && o.dn.t && o.dn.t[0] ? o.dn.t[0][1] : (o.dn ? o.dn.y : ''); }
-  function ly(o) { return o.dn ? (o.dn.y || the1(o)) : ''; }
+  function ly(o) { return o.dn ? (o.dn.y || the1(o)) : o.ten_ng ? o.ten_ng + ' · chưa có hồ sơ' : ''; }
   function dong_ma(o, so, lop) {
-    return '<li><a class="dn-ma" href="' + esc(o.trang) + '">' + esc(o.ma) + '</a><span class="dn-ly" title="' + esc(ly(o)) + '">' + esc(ly(o)) + '</span><span class="dn-so ' + (lop || '') + '">' + so + '</span></li>';
+    return '<li>' + (o.trang ? '<a class="dn-ma" href="' + esc(o.trang) + '">' + esc(o.ma) + '</a>' : '<span class="dn-ma kho">' + esc(o.ma) + '</span>') + '<span class="dn-ly" title="' + esc(ly(o)) + '">' + esc(ly(o)) + '</span><span class="dn-so ' + (lop || '') + '">' + so + '</span></li>';
   }
   function ve_diem_nhan() {
     if (!dn) return;
@@ -148,7 +149,12 @@
     if (re.length) html += '<div class="dn-the"><h3>Rẻ hơn ngành</h3><p class="dn-mo">P/E thấp nhất so với trung vị P/E cùng ngành. Rẻ có thể vì lý do, hãy đọc rủi ro trong hồ sơ.</p><ul class="dn-ds">' +
       re.map(function (o) { return dong_ma(o, 'P/E ' + fmt(o.pe, 1) + ' <small style="font-weight:500;color:var(--chu-phu,#555555)">/ ' + fmt(o.pe_ng, 1) + '</small>'); }).join('') + '</ul></div>';
     // 3. Biến động mạnh phiên gần nhất
-    var co = DS.filter(function (o) { return o.pct != null; });
+    // Xét toàn bộ mã HOSE (bỏ mã thanh khoản dưới ngưỡng), không chỉ mã đã có hồ sơ
+    var hs = {}; DS.forEach(function (o) { hs[o.ma] = o; });
+    var co = SAN.filter(function (x) { return x.pct != null && (hs[x.ma] || x.gt >= GT_MIN); }).map(function (x) {
+      return hs[x.ma] || { ma: x.ma, pct: x.pct, trang: '', dn: null, ten_ng: TEN_NG[x.ng] || '' };
+    });
+    if (!co.length) co = DS.filter(function (o) { return o.pct != null; });
     var tang = co.filter(function (o) { return o.pct > 0; }).sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3);
     var giam = co.filter(function (o) { return o.pct < 0; }).sort(function (a, b) { return a.pct - b.pct; }).slice(0, 3);
     if (tang.length || giam.length) html += '<div class="dn-the"><h3>Biến động mạnh ' + (TP ? 'trong phiên ' + esc(TP.slice(-5)) : NGAY ? 'phiên ' + esc(NGAY.slice(0, 5)) : 'phiên gần nhất') + '</h3><p class="dn-mo">Kèm điểm nhấn trong hồ sơ để biết mã đang có câu chuyện gì.</p><ul class="dn-ds">' +
@@ -257,13 +263,12 @@
   function trong_gio() { var g = gio_vn(); return g.thu > 0 && g.thu < 6 && g.ph >= 540 && g.ph <= 915; }
   function trong_phien() {
     if (!trong_gio() || document.hidden) return hen();
-    var mas = DS.map(function (o) { return o.ma; }).join(',');
     var p = window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function () { return null; }) : Promise.resolve(null);
     p.then(function (ph) {
       var tok = ph && ph.access_token;
       function doc(bang) {
         var h = { apikey: SBK }; if (tok) h.Authorization = 'Bearer ' + tok;
-        return fetch(SB + '/rest/v1/' + bang + '?select=ma,phien,gia,pct,cap_nhat&ma=in.(' + mas + ')', { headers: h, cache: 'no-store' })
+        return fetch(SB + '/rest/v1/' + bang + '?select=ma,phien,gia,pct,cap_nhat', { headers: h, cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
       }
       return (tok ? doc('gia_hien_tai') : Promise.resolve([])).then(function (a) { return a && a.length ? a : doc('gia_khach'); });
@@ -273,6 +278,7 @@
       a.forEach(function (x) { m[x.ma] = x; if (x.cap_nhat > moi) moi = x.cap_nhat; });
       var doi = false;
       DS.forEach(function (o) { var x = m[o.ma]; if (x && x.gia) { ap(o, x.gia, x.pct, null); doi = true; } });
+      SAN.forEach(function (o) { var x = m[o.ma]; if (x && x.gia) { o.gia = x.gia; o.pct = x.pct; } });
       if (!doi) return;
       var t = new Date(moi); TP = isNaN(t) ? '' : ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + ' ' + ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2);
       NGAY = NGAY || dmy(moi.slice(0, 10));
