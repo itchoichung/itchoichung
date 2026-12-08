@@ -242,8 +242,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
           <h2>Tâm lý thị trường</h2>
           <svg class="ttc-dongho" id="ttc-dongho" width="300" height="172" viewBox="-22 -8 344 198" role="img" aria-label="Đồng hồ tâm lý thị trường"></svg>
           <div class="ttc-diem" id="ttc-diem"></div>
-          <div class="ttc-tp" id="ttc-tp"></div>
-          <div id="ttc-tlLs" hidden><div class="ttc-hang ttc-wrap" style="margin-top:16px;gap:2px 10px"><b class="ttc-tieu" style="white-space:nowrap">60 phiên gần nhất</b><small class="ttc-mo" id="ttc-tlSo"></small></div>
+          <div class="ttc-tpt">Điểm thành phần (0–100)</div><div class="ttc-tp" id="ttc-tp"></div>
+          <div id="ttc-tlLs" hidden><div class="ttc-hang ttc-wrap" style="margin-top:16px;gap:2px 10px"><b class="ttc-tieu" style="white-space:nowrap">Điểm tâm lý 60 phiên</b><small class="ttc-mo" id="ttc-tlSo"></small></div>
             <div class="ttc-bd" id="ttc-tlBd" data-cao="90"></div></div>
         </div>
         <div class="ttc-rpane" data-r="nd">
@@ -455,9 +455,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-diem{text-align:center;margin-top:-6px}
 .ttc-diem b{font-size:var(--co-40,40px);font-weight:800;display:block;line-height:1}
 .ttc-diem span{font-weight:700;font-size:var(--co-15,15px)}
-.ttc-tp{margin-top:14px;display:grid;gap:10px}
+.ttc-tp{margin-top:8px;display:grid;gap:10px}
 .ttc-tp .h{display:flex;justify-content:space-between;font-size:var(--co-13,13px);gap:8px}
-.ttc-tp .h span{color:#666;text-align:right}.ttc-tp .h>b{white-space:nowrap}
+.ttc-tp .h>b{white-space:nowrap}.ttc-tp .h small{color:#6B6B6B;font-weight:400}.ttc-tp .ct{font-size:var(--co-12,12px);color:#6B6B6B;margin:1px 0 4px}.ttc-tpt{margin-top:14px;font-size:var(--co-12,12px);color:#6B6B6B}
 .ttc-thanh{height:7px;background:#F4F4F4;border-radius:4px;overflow:hidden;margin-top:4px}
 .ttc-thanh i{display:block;height:100%;border-radius:4px}
 .ttc-nhan{display:inline-block;background:#FDECEC;color:#A50F15;font-weight:700;font-size:var(--co-12,12px);border-radius:6px;padding:3px 8px}
@@ -1337,7 +1337,7 @@ function ve_trang(D, ND, VK, SYMS){
   $('tp').innerHTML = [
     ['Mã trên MA20', fmt(TP.tren_ma20.gia_tri,1) + '% số mã', TP.tren_ma20],
     ['Thanh khoản', (function(L){ var p = Math.round((L - 1) * 100); return Math.abs(p) < 3 ? 'ngang TB 20 phiên' : (p > 0 ? '+' : '−') + Math.abs(p) + '% so TB 20 phiên'; })(TP.thanh_khoan.gia_tri), TP.thanh_khoan]]
-    .map(function(a){ return '<div><div class="h"><b>' + a[0] + '</b><span>' + a[1] + ' · <b style="color:#111">' + a[2].diem + '</b></span></div>'
+    .map(function(a){ return '<div><div class="h"><b>' + a[0] + '</b><b>' + a[2].diem + '<small>/100</small></b></div><div class="ct">' + a[1] + '</div>'
       + '<div class="ttc-thanh"><i style="width:' + a[2].diem + '%;background:' + mucCua(a[2].diem)[2] + '"></i></div></div>'; }).join('');
   var veTlLs = null;
   if (MR && MR.tam_ly_ls && MR.tam_ly_ls.diem && MR.tam_ly_ls.diem.length > 5){
