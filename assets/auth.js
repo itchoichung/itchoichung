@@ -182,16 +182,15 @@
     var t = tt.p.access_token;
     Promise.all([
       api('/rest/v1/tin_hieu?select=*&order=ngay.desc,ma.asc&limit=200', {}, t),
-      api('/rest/v1/vi_the?select=*&order=mua_ngay.desc', {}, t),
-      api('/rest/v1/backtest?select=*', {}, t)
+      api('/rest/v1/kich_ban?select=ma,phuong_phap,trang_thai,them,cat_loi1,gia,ngay&them->vt=not.is.null', {}, t),
+      api('/rest/v1/backtest?select=*', {}, t),
+      api('/rest/v1/lenh_dong?select=ma,phuong_phap,ngay_mua,ngay_ban,gia_von,gia_ban,lai,ly_do,so_phien,ty_trong,theo_doi&order=ngay_ban.desc&limit=5000', {}, t)
     ]).then(function (r) {
-      var th = r[0], vt = r[1], bt = r[2];
+      var th = r[0], bt = r[2];
       var tag = { MUA: '<span class="tag pos">Mua</span>', BAN: '<span class="tag neg">Bán</span>', THEO_DOI: '<span class="tag mid">Theo dõi</span>' };
       var lop = { UP: 'Uptrend', SIDE2: 'Sideway (tham khảo)' };
       var h = '<h2 class="h2" style="font-size:24px">Biểu đồ tín hiệu &amp; kịch bản giao dịch</h2><div id="kb-box"></div>';
-      h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Vị thế đang giữ theo hệ thống</h2>';
-      h += vt.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Lớp</th><th>Ngày mua</th><th class="r">Giá mua</th><th class="r">Giá hiện tại</th><th class="r">Lãi/lỗ</th></tr></thead><tbody>' +
-        vt.map(function (v) { return '<tr style="cursor:pointer" data-vt="' + v.ma + '" data-mua="' + (v.gia_mua || '') + '" data-ngay="' + (v.cap_nhat || '') + '"><td><b>' + v.ma + '</b></td><td>' + (lop[v.lop] || v.lop) + '</td><td>' + (v.mua_ngay || '') + '</td><td class="r">' + fmt(v.gia_mua) + '</td><td class="r vt-gia">' + fmt(v.gia_hien_tai) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="sub" id="vt-tam" style="margin-top:6px"></p>' : '<p class="sub">Chưa có dữ liệu.</p>';
+      h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Vị thế đang giữ theo hệ thống</h2><div id="vt-box"></div>';
       h += '<h2 class="h2" style="font-size:24px;margin-top:28px">Tín hiệu gần đây</h2>';
       h += th.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Ngày</th><th>Mã</th><th>Tín hiệu</th><th>Lớp</th><th>Xu hướng</th><th class="r">Giá</th><th>Ghi chú</th></tr></thead><tbody>' +
         th.map(function (s) { return '<tr style="cursor:pointer"><td>' + s.ngay + '</td><td><b>' + s.ma + '</b></td><td>' + (tag[s.hanh_dong] || s.hanh_dong) + '</td><td>' + (lop[s.lop] || s.lop) + '</td><td>' + (s.xu_huong || '') + '</td><td class="r">' + fmt(s.gia) + '</td><td>' + (s.ghi_chu || '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="sub">Chưa có tín hiệu. Script chạy hằng tối sẽ ghi vào đây.</p>';
@@ -201,7 +200,7 @@
           (k.dong || []).map(function (d) { return '<tr><td>' + d.ten + '</td><td class="r">' + fmt(d.so_lenh) + '</td><td class="r">' + Math.round(d.thang * 100) + '%</td><td class="r">' + pct(d.lai_tb) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (k.ghi_chu ? '<p class="sub" style="margin-top:8px">' + k.ghi_chu + '</p>' : '');
       });
       box.innerHTML = h;
-      giaViThe(t);
+      ViThe.dl = { vt: r[1], lenh: r[3], t: t }; ViThe.ve();
       napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js']).then(function () {
         ITCC_KB(document.getElementById('kb-box'), api, t);
         box.addEventListener('click', function (e) {   // bấm mã trong bảng để xem biểu đồ
@@ -219,12 +218,75 @@
       });
     }, Promise.resolve());
   }
-  // Giá trong phiên cho bảng vị thế (gia_hien_tai, 5 phút/lần): thay cột Giá hiện tại và Lãi/lỗ bằng số tạm tính
+  // Vị thế đang giữ của mọi phương pháp (kich_ban.them.vt) và lệnh đã đóng (lenh_dong); bộ lọc lưu trên trình duyệt
+  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI' };
+  var TEN_TT_VT = { DANG_GIU: 'Đang giữ', MUA_GIA_TANG: 'Mua gia tăng', BAN: 'Bán phiên tới', BAN_SOM: 'Cảnh báo: dưới MA20', BAN_MOT_PHAN: 'Bán một nửa' };
+  function ngayVN(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  function tenPP(p) { return TEN_PP_VT[p] || p; }
+  var ViThe = {
+    loc: (function () { try { return JSON.parse(localStorage.getItem('itcc_vithe')) || {}; } catch (e) { return {}; } })(),
+    ve: function () {
+      var box = document.getElementById('vt-box'); if (!box || !this.dl) return;
+      var L = this.loc, pp = L.pp || 'ALL', td = L.td !== false;
+      var mo = this.dl.vt.filter(function (r) { return !td || r.them.vt.td; });
+      var dong = this.dl.lenh.filter(function (r) { return !td || r.theo_doi; });
+      var dsPP = []; mo.concat(dong).forEach(function (r) { if (dsPP.indexOf(r.phuong_phap) < 0) dsPP.push(r.phuong_phap); });
+      dsPP.sort(function (a, b) { return ['BOT', 'GCMA', 'MR'].indexOf(a) - ['BOT', 'GCMA', 'MR'].indexOf(b); });
+      var dt = {}; mo.forEach(function (r) { dt[r.ma] = (dt[r.ma] || 0) + 1; });   // đồng thuận: số phương pháp cùng giữ mã
+      mo.forEach(function (r) {
+        var v = r.them.vt; r._lai = v.lai; r._cat = r.cat_loi1 && r.gia ? r.gia / r.cat_loi1 - 1 : null; r._dt = dt[r.ma];
+        r._xl = [r.trang_thai === 'BAN' ? 'Tín hiệu bán: bán ở giá mở cửa phiên tới' : r.trang_thai === 'BAN_SOM' ? 'Giá đóng cửa dưới MA20 (cảnh báo)' : '',
+          r._cat != null && r._cat < 0.03 ? 'Cách cắt lỗ ' + pct(r._cat).replace('+', '') : ''].filter(Boolean).join('; ');
+      });
+      var xem = mo.filter(function (r) { return pp === 'ALL' || r.phuong_phap === pp; })
+        .sort(function (a, b) { return b._dt - a._dt || a.ma.localeCompare(b.ma) || a.phuong_phap.localeCompare(b.phuong_phap); });
+      var nut = function (k, ten) { return '<button type="button" class="tag ' + (pp === k ? 'pos' : 'mid') + '" data-vtpp="' + k + '" style="cursor:pointer;border:0;margin:0 6px 6px 0">' + ten + '</button>'; };
+      var h = '<div style="margin-bottom:8px">' + nut('ALL', 'Tất cả') + dsPP.map(function (k) { return nut(k, tenPP(k)); }).join('') +
+        '<label class="sub" style="margin-left:8px;cursor:pointer"><input type="checkbox" id="vt-td"' + (td ? ' checked' : '') + '> Chỉ 99 mã theo dõi</label></div>';
+      // Tóm tắt theo phương pháp
+      h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px">' + dsPP.map(function (k) {
+        var a = mo.filter(function (r) { return r.phuong_phap === k; }), lai = a.map(function (r) { return r._lai; });
+        var tb = lai.length ? lai.reduce(function (x, y) { return x + y; }, 0) / lai.length : null;
+        return '<div style="border:1px solid #E5E5E5;border-radius:8px;padding:8px 12px;min-width:170px"><b>' + tenPP(k) + '</b><div class="sub">' + a.length + ' vị thế · lãi/lỗ TB <span class="vt-tb" data-pp="' + k + '">' + pct(tb) + '</span><br>đang lãi ' + lai.filter(function (x) { return x > 0; }).length + '/' + a.length + '</div></div>';
+      }).join('') + '</div>';
+      // Cần xử lý hôm nay
+      var xl = xem.filter(function (r) { return r._xl; });
+      h += '<h3 style="font-size:18px;margin:14px 0 6px">Cần xử lý hôm nay (' + xl.length + ')</h3>' + (xl.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Phương pháp</th><th>Việc cần làm</th><th class="r">Giá vốn</th><th class="r">Giá hiện tại</th><th class="r">Lãi/lỗ</th></tr></thead><tbody>' +
+        xl.map(function (r) { var v = r.them.vt; return '<tr style="cursor:pointer" data-vt="' + r.ma + '" data-mua="' + v.gia_von + '" data-ngay="' + r.ngay + '" data-cat="' + (r.cat_loi1 || '') + '"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + r._xl + '</td><td class="r">' + fmt(v.gia_von) + '</td><td class="r vt-gia">' + fmt(r.gia) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' : '<p class="sub">Không có vị thế nào cần xử lý.</p>');
+      // Bảng tất cả vị thế
+      h += '<h3 style="font-size:18px;margin:14px 0 6px">Tất cả vị thế (' + xem.length + ')</h3>' + (xem.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Phương pháp</th><th>Trạng thái</th><th class="r" title="Số phương pháp cùng đang giữ mã này">Đồng thuận</th><th>Ngày mua</th><th class="r">Giá vốn</th><th>Tỷ trọng</th><th class="r">Giá hiện tại</th><th class="r">Lãi/lỗ</th><th class="r">Còn tới cắt lỗ</th><th class="r">Số phiên</th></tr></thead><tbody>' +
+        xem.map(function (r) {
+          var v = r.them.vt;
+          return '<tr style="cursor:pointer" data-vt="' + r.ma + '" data-mua="' + v.gia_von + '" data-ngay="' + r.ngay + '" data-cat="' + (r.cat_loi1 || '') + '"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + (TEN_TT_VT[r.trang_thai] || r.trang_thai) + '</td><td class="r">' + (r._dt > 1 ? '<b>' + r._dt + '</b>' : r._dt) + '</td><td>' + ngayVN(v.ngay_mua) + '</td><td class="r">' + fmt(v.gia_von) + '</td><td>' + (v.ty_trong || '') + '</td><td class="r vt-gia">' + fmt(r.gia) + '</td><td class="r vt-lai">' + pct(v.lai) + '</td><td class="r vt-cat">' + (r._cat == null ? '—' : pct(r._cat)) + '</td><td class="r">' + (v.so_phien != null ? v.so_phien : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div><p class="sub" id="vt-tam" style="margin-top:6px"></p>' : '<p class="sub">Không có vị thế.</p>');
+      // Lệnh đã đóng: theo tháng để so với backtest
+      var dx = dong.filter(function (r) { return pp === 'ALL' || r.phuong_phap === pp; });
+      var thang = {}, ppT = pp === 'ALL' ? dsPP : [pp];
+      dx.forEach(function (r) { var k = r.ngay_ban.slice(0, 7); (thang[k] = thang[k] || {}); (thang[k][r.phuong_phap] = thang[k][r.phuong_phap] || []).push(r.lai); });
+      var o = function (a) { if (!a || !a.length) return '<td class="r">—</td>'; var tb = a.reduce(function (x, y) { return x + y; }, 0) / a.length; return '<td class="r">' + a.length + ' lệnh · ' + Math.round(a.filter(function (x) { return x > 0; }).length / a.length * 100) + '% thắng · <span style="color:' + (tb >= 0 ? '#1A7F37' : '#A50F15') + '">' + pct(tb) + '</span></td>'; };
+      var cong = {}; dx.forEach(function (r) { (cong[r.phuong_phap] = cong[r.phuong_phap] || []).push(r.lai); });
+      h += '<h3 style="font-size:18px;margin:18px 0 6px">Lệnh đã đóng theo tháng</h3><p class="sub" style="margin:0 0 6px">Lãi/lỗ mỗi lệnh tính từ giá vốn bình quân, chưa trừ phí. So với bảng backtest bên dưới.</p>' +
+        (dx.length ? '<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Tháng</th>' + ppT.map(function (k) { return '<th class="r">' + tenPP(k) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          Object.keys(thang).sort().reverse().slice(0, 12).map(function (k) { return '<tr><td>' + k.slice(5) + '/' + k.slice(0, 4) + '</td>' + ppT.map(function (p) { return o(thang[k][p]); }).join('') + '</tr>'; }).join('') +
+          '<tr><td><b>Cả giai đoạn</b></td>' + ppT.map(function (p) { return o(cong[p]); }).join('') + '</tr></tbody></table></div>' : '<p class="sub">Chưa có lệnh đã đóng.</p>');
+      var gan = dx.slice(0, 30);
+      if (gan.length) h += '<details style="margin-top:10px"><summary style="cursor:pointer">30 lệnh đóng gần nhất</summary><div style="overflow-x:auto"><table class="rt"><thead><tr><th>Mã</th><th>Phương pháp</th><th>Ngày mua</th><th>Ngày bán</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Lãi/lỗ</th><th>Tỷ trọng</th><th class="r">Số phiên</th><th>Lý do bán</th></tr></thead><tbody>' +
+        gan.map(function (r) { return '<tr style="cursor:pointer"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + ngayVN(r.ngay_mua) + '</td><td>' + ngayVN(r.ngay_ban) + '</td><td class="r">' + fmt(r.gia_von) + '</td><td class="r">' + fmt(r.gia_ban) + '</td><td class="r">' + pct(r.lai) + '</td><td>' + (r.ty_trong || '') + '</td><td class="r">' + r.so_phien + '</td><td>' + (r.ly_do || '') + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
+      box.innerHTML = h;
+      var self = this;
+      box.querySelectorAll('[data-vtpp]').forEach(function (b) { b.onclick = function () { self.dat('pp', b.getAttribute('data-vtpp')); }; });
+      document.getElementById('vt-td').onchange = function () { self.dat('td', this.checked); };
+      giaViThe(this.dl.t);
+    },
+    dat: function (k, v) { this.loc[k] = v; try { localStorage.setItem('itcc_vithe', JSON.stringify(this.loc)); } catch (e) {} this.ve(); }
+  };
+  // Giá trong phiên cho bảng vị thế (gia_hien_tai, 5 phút/lần): thay cột Giá hiện tại, Lãi/lỗ, Còn tới cắt lỗ bằng số tạm tính
   var henViThe = null;
   function giaViThe(t) {
     var dong = Array.prototype.slice.call(document.querySelectorAll('tr[data-vt]'));
     if (!dong.length) return;
-    var mas = dong.map(function (d) { return d.getAttribute('data-vt'); }).join(',');
+    var mas = dong.map(function (d) { return d.getAttribute('data-vt'); }).filter(function (m, i, a) { return a.indexOf(m) === i; }).join(',');
     api('/rest/v1/gia_hien_tai?select=ma,phien,gia,cap_nhat&ma=in.(' + mas + ')', {}, t).then(function (a) {
       var theoMa = {}, luc = '';
       a.forEach(function (x) { theoMa[x.ma] = x; });
@@ -234,6 +296,8 @@
         luc = new Date(Date.parse(x.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16);
         d.querySelector('.vt-gia').innerHTML = fmt(x.gia) + '<sup style="color:#888888">*</sup>';
         if (mua) d.querySelector('.vt-lai').textContent = pct(x.gia / mua - 1);
+        var cat = +d.getAttribute('data-cat'), o = d.querySelector('.vt-cat');
+        if (cat && o) o.textContent = pct(x.gia / cat - 1);
       });
       var n = document.getElementById('vt-tam');
       if (n) n.textContent = luc ? '* Giá trong phiên, tạm tính lúc ' + luc + '. Số chốt phiên cập nhật buổi tối.' : '';
