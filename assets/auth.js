@@ -190,7 +190,7 @@
                 luu({ access_token: j.access_token, refresh_token: j.refresh_token, het_han: Date.now() / 1000 + j.expires_in });
                 return api('/rest/v1/members?select=role&user_id=eq.' + j.user.id, {}, j.access_token).then(function (r) {
                   if (r && r[0] && (r[0].role === 'thanh_vien' || r[0].role === 'admin')) { location.href = ve; return; }
-                  box.innerHTML = dau + '<h1 style="margin:0;font-size:26px;font-weight:800">Đã tạo tài khoản</h1><p style="margin:0;font-size:15px;line-height:1.7;color:#333">Tài khoản của bạn đang <b>chờ duyệt</b>. Hưng sẽ liên hệ số <b>' + sdt + '</b> để hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem nội dung chi tiết. Muốn nhanh hơn, nhắn ' + ZALO + '.</p><a class="btn btn-red" href="index.html">Về trang chủ</a>';
+                  box.innerHTML = dau + '<h1 style="margin:0;font-size:26px;font-weight:800">Đã tạo tài khoản</h1><p style="margin:0;font-size:15px;line-height:1.7;color:#333">Tài khoản của bạn đang <b>chờ duyệt</b>. Hưng sẽ liên hệ số <b>' + sdt + '</b> để hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem nội dung chi tiết. Muốn nhanh hơn, nhắn ' + ZALO + '.</p><p class="dn-loi-ich">Được duyệt rồi thì tải lại trang mã là thấy đủ nội dung, không cần đăng nhập lại. Trong lúc chờ, phần công khai (giá, biểu đồ, <a href="co-phieu.html">bảng lọc mã</a>) vẫn xem được.</p><a class="btn btn-red" href="' + ve + '">Tiếp tục xem trang</a>';
                 });
               }
               else if (j && j.user && j.user.identities && j.user.identities.length === 0) loi('Email này đã có tài khoản. Hãy đăng nhập, hoặc chọn "Quên mật khẩu" để đặt mật khẩu.');
@@ -218,7 +218,16 @@
       });
     }
     if (LOAI_LINK === 'recovery' && tt) return ve_lai('mk');
-    if (tt) { box.innerHTML = dau + '<p class="dn-ok">Bạn đã đăng nhập bằng <b>' + tt.u.email + '</b>.</p><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>'; return; }
+    // Đã đăng nhập: trang này thành trang tài khoản, nói rõ trạng thái và bước tiếp theo (luồng 4 – 10/12/2026)
+    if (tt) {
+      var tv = tt.role === 'thanh_vien' || tt.role === 'admin', bi_khoa = tt.role === 'khoa';
+      var h = dau + '<h1 class="dn-h1">' + (tv ? 'Bạn là thành viên' : bi_khoa ? 'Tài khoản đang tạm khóa' : 'Tài khoản đang chờ duyệt') + '</h1>';
+      h += '<p class="dn-loi-ich">Đăng nhập bằng <b>' + tt.u.email.replace(/</g, '&lt;') + '</b>.</p>';
+      if (tv) h += '<ul class="tk-ds"><li>Hồ sơ đầy đủ mọi trang mã: kết quả kinh doanh, luận điểm, rủi ro, định giá, so sánh ngành.</li><li>Giá mục tiêu CTCK trong hồ sơ mã và bảng trang ngành.</li><li>Giá trong phiên cập nhật 5 phút/lần trên trang chủ và biểu đồ.</li><li>Bấm ☆ Theo dõi trên trang mã để lưu danh mục, lọc lại ở trang <a href="co-phieu.html">Cổ phiếu</a>.</li></ul><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>';
+      else if (bi_khoa) h += '<p class="dn-loi-ich">Nội dung chi tiết tạm thời không mở cho tài khoản này. Nhắn ' + ZALO + ' nếu cần hỗ trợ.</p><a class="btn btn-red" href="https://zalo.me/0775591708">Nhắn Zalo</a>';
+      else h += '<ol class="tk-ds"><li><b>Đã nhận đăng ký.</b> Hưng được báo ngay khi bạn tạo tài khoản.</li><li><b>Hưng liên hệ</b> qua số điện thoại bạn để lại để hỗ trợ mở tài khoản chứng khoán.</li><li><b>Được duyệt:</b> tải lại trang mã là thấy đủ 7 khối, không cần đăng nhập lại.</li></ol><p class="dn-loi-ich">Trong lúc chờ, phần công khai vẫn xem được: giá, biểu đồ, <a href="co-phieu.html">bảng lọc mã</a>, <a href="so-sanh.html">So sánh cổ phiếu</a>.</p><a class="btn btn-red" href="https://zalo.me/0775591708">Nhắn Zalo để duyệt nhanh</a><a class="tk-phu" href="' + ve + '">Tiếp tục xem trang →</a>';
+      box.innerHTML = h; return;
+    }
     ve_lai('dn', LOI, LOI ? '#A50F15' : '');
   }
 
