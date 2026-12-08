@@ -4,13 +4,14 @@
 (function () {
   var MAU = { mua1: '#E8750A', mua2: '#1F5FBF', chot: '#0B7A35', cat: '#A50F15', UP: '#0B7A35', DN: '#D71920' };
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
-  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
-  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
-  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
+  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
+  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
   var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']],
     MR: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán hết']],
-    SW: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']] };
+    SW: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
+    TANG: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']] };
   var MO_PP = {};   // giải thích luật: lấy từ them.luat do máy nhà ghi (chỉ admin đọc), không viết luật vào file công khai này
   var TT = {
     MUA: ['pos', 'Tín hiệu mua'], DANG_GIU: ['pos', 'Đang giữ'], CHO: ['mid', 'Chờ về vùng mua'],
@@ -44,7 +45,7 @@
     { k: 'MFI', loai: 'phu', ten: 'MFI (14)', mo: 'RSI có tính khối lượng: trên 80 quá mua, dưới 20 quá bán' }
   ];
   var CB_K = {}; CB.forEach(function (c) { CB_K[c.k] = c; });
-  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], MA: ['MA20', 'MA50'], NEN: ['MA50'], FIBO: ['MA50'], RSI: ['MA50'] };   // đường đi kèm mỗi phương pháp (đổi phương pháp thì thay)
+  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], MA: ['MA20', 'MA50'], NEN: ['MA50'], FIBO: ['MA50'], RSI: ['MA50'] };   // đường đi kèm mỗi phương pháp (đổi phương pháp thì thay)
   var CB_GON = { GCMA: true, MR: true };   // chọn phương pháp này thì chỉ để đường của nó (tắt chỉ báo khác; bật lại được trong menu Chỉ báo)
   var GIA_MIN = 10000;   // bảng lọc không hiện mã penny (giá đóng cửa dưới 10.000 đ)
   var CB_PP_THEM = { FIBO: ['FIB'], RSI: ['RSI'], NEN: ['MA20'] };   // bật thêm khi chọn phương pháp, không tự tắt
