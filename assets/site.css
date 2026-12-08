@@ -117,3 +117,7 @@ label:focus-within{outline:3px solid var(--do,#D71920);outline-offset:2px}
 .ss-bang-hop:has(.ss-bang:empty){min-height:602px}
 @media (max-width:600px){.ss-bang-hop:has(.ss-bang:empty){min-height:653px}}
 .ss-bd-hop{min-height:418px}
+
+/* Luồng 4: trang tài khoản (dang-nhap.html khi đã đăng nhập) */
+.tk-ds{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:var(--co-15,15px);line-height:1.6;color:var(--chu-3,#333333)}
+.tk-phu{font-weight:700;align-self:flex-start;padding:10px 0}
