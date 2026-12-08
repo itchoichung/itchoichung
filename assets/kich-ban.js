@@ -1,4 +1,4 @@
-/* itchoichung — Biểu đồ tín hiệu & kịch bản giao dịch (trang Tín hiệu, chỉ admin).
+﻿/* itchoichung — Biểu đồ tín hiệu & kịch bản giao dịch (trang Tín hiệu, chỉ admin).
    Chỉ đọc bảng kich_ban (các mức do máy chủ tính sẵn mỗi tối) và vẽ; không chứa cách tính.
    Gọi: ITCC_KB(phanTu, api, token). Trạng thái lưu trên địa chỉ trang: #ma=STB&pp=BOT&k=6T */
 (function () {
@@ -9,7 +9,7 @@
   var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
   var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']],
-    MR: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['MUA_LAI', 'Mua lại'], ['DANG_GIU', 'Đang giữ'], ['CHO_MUA_LAI', 'Chờ mua lại'], ['BAN_MOT_PHAN', 'Bán một nửa'], ['BAN', 'Bán hết']] };
+    MR: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán hết']] };
   var MO_PP = {};   // giải thích luật: lấy từ them.luat do máy nhà ghi (chỉ admin đọc), không viết luật vào file công khai này
   var TT = {
     MUA: ['pos', 'Tín hiệu mua'], DANG_GIU: ['pos', 'Đang giữ'], CHO: ['mid', 'Chờ về vùng mua'],
