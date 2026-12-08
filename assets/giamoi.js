@@ -183,7 +183,7 @@
       box.querySelectorAll('.src, p').forEach(function (p) {
         p.childNodes.forEach(function (n) {
           if (n.nodeType !== 3) return;
-          var s = n.nodeValue.replace(/(P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày) \d\d\/\d\d\/\d{4}( \(SSI iBoard\))?/g, function (a, k) {
+          var s = n.nodeValue.replace(/(P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày) \d\d\/\d\d\/\d{4}/g, function (a, k) {
             return k + ' ' + dmy(newest) + ' (theo giá đóng cửa' + (skipped.length ? '; ' + skipped.join(', ') + ' giữ số ngày ' + dmy(BASE) : '') + ')';
           });
           if (s !== n.nodeValue) n.nodeValue = s;
