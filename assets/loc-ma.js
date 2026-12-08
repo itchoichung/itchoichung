@@ -170,8 +170,12 @@
   // ---------------- Bảng ----------------
   function chon_nhom(n) {
     tt.nhom = tt.nhom === n ? '' : n; tt.het = false;
-    goc.querySelectorAll('[data-nh]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-nh') === tt.nhom ? 'true' : 'false'); });
+    var chon = null;
+    goc.querySelectorAll('[data-nh]').forEach(function (b) { var on = b.getAttribute('data-nh') === tt.nhom; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) chon = b; });
     ve_bang();
+    // nút ngành đang chọn có thể nằm khuất bên phải hàng vuốt ngang (điện thoại): cuộn ngang cho nó hiện ra
+    var hang = goc.querySelector('.lm-ng');
+    if (chon && hang && hang.scrollWidth > hang.clientWidth) hang.scrollTo({ left: Math.max(0, chon.offsetLeft - hang.offsetLeft - (hang.clientWidth - chon.offsetWidth) / 2), behavior: 'smooth' });
   }
   function nut_td() { // chỉ hiện khi đã đăng nhập (auth.js tạo ITCC_THEO_DOI)
     var nhom = goc.querySelector('.lm-loc'); if (!nhom || !TD() || !TD().dang_nhap) return;
