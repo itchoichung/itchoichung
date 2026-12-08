@@ -246,7 +246,7 @@ links: [
   };
   // Ảnh minh họa trong popup (bảng, infographic): id tin -> [ảnh, chú thích]
   var FIG = {
-    moodys: ["assets/img/moodys-13-ngan-hang.png", "Sau khi nâng hạng quốc gia, Moody's điều chỉnh xếp hạng 13 ngân hàng Việt Nam (30/11/2026): 8 ngân hàng được nâng xếp hạng tiền gửi và nhà phát hành dài hạn, 5 ngân hàng được nâng xếp hạng rủi ro đối tác. Nguồn: tổng hợp theo công bố của Moody's. Bấm vào ảnh để xem cỡ lớn."]
+    moodys: ["assets/img/moodys-13-ngan-hang.jpg", "Sau khi nâng hạng quốc gia, Moody's điều chỉnh xếp hạng 13 ngân hàng Việt Nam (30/11/2026): 8 ngân hàng được nâng xếp hạng tiền gửi và nhà phát hành dài hạn, 5 ngân hàng được nâng xếp hạng rủi ro đối tác. Nguồn: tổng hợp theo công bố của Moody's. Bấm vào ảnh để xem cỡ lớn."]
   };
   var STAR = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
   function esc(t) {
@@ -283,7 +283,7 @@ links: [
     modal.innerHTML =
       '<div class="ov" data-close style="position: fixed; inset: 0; background: rgba(17, 17, 17, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; box-sizing: border-box">' +
       '<div class="dlg" role="dialog" aria-modal="true" aria-label="' + esc(p.title) + '" style="background: #FFFFFF; border-radius: 16px; max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; border-top: 6px solid ' + color + '">' +
-      (IMG[p.id] ? '<div style="margin: -28px -28px 4px; height: 200px; position: relative; overflow: hidden; flex: 0 0 auto"><img class="bimg" src="' + IMG[p.id] + '" alt=""></div>' : "") +
+      (IMG[p.id] ? '<div style="margin: -28px -28px 4px; height: 200px; position: relative; overflow: hidden; flex: 0 0 auto"><img class="bimg" src="' + IMG[p.id] + '" alt="" loading="lazy"></div>' : "") +
       '<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><div style="display: flex; flex-direction: column; gap: 8px">' +
       '<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span class="tag ' + tone + '">' + esc(p.label) + '</span><span class="src">' + esc(p.when) + '</span></div>' +
       '<p style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">' + esc(p.title) + '</p></div>' +
@@ -291,7 +291,7 @@ links: [
       row("Chuyện gì", esc(p.what)) + row("Tác động", esc(p.impact)) +
       '<div class="row"><span class="lb">Ngành</span><span style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">' + nganh + '</span></div>' +
       row("Cần theo dõi", esc(p.watch)) +
-      (FIG[p.id] ? '<figure style="margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px"><a href="' + FIG[p.id][0] + '" target="_blank" rel="noopener"><img src="' + FIG[p.id][0] + '" alt="" style="width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E5E5E5"></a><figcaption class="src">' + esc(FIG[p.id][1]) + '</figcaption></figure>' : "") +
+      (FIG[p.id] ? '<figure style="margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px"><a href="' + FIG[p.id][0] + '" target="_blank" rel="noopener"><img src="' + FIG[p.id][0] + '" alt="" loading="lazy" style="width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid #E5E5E5"></a><figcaption class="src">' + esc(FIG[p.id][1]) + '</figcaption></figure>' : "") +
       '<div style="border-top: 1px solid #EEEEEE; padding-top: 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #333333">Đọc thêm</span>' +
       p.links.map(function (l) { return '<a href="' + esc(l.u) + '" target="_blank" rel="noopener" style="font-size: 14px">' + esc(l.t) + ' ↗</a>'; }).join("") +
       '</div></div></div>';
