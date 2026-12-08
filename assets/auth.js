@@ -83,11 +83,18 @@
   function moKhoa(tt) {
     var khoa = document.querySelectorAll('[data-khoa]'); if (!khoa.length) { chayGiaMoi(); return; }
     var ma = document.body.getAttribute('data-ma');
-    function thongBao(txt, nut) {
-      khoa.forEach(function (k) { var m = k.querySelector('.khoa-msg'); if (m) m.innerHTML = txt + (nut || ''); });
+    // gon: thẻ khóa thứ 2 trở đi thu gọn một dòng (chỉ thẻ đầu có nút), luồng 4 – 10/12/2026
+    var KHOA_IC = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
+    function thongBao(txt, nut, gon) {
+      khoa.forEach(function (k, i) {
+        var m = k.querySelector('.khoa-msg'); if (!m) return;
+        if (gon && i > 0) { k.classList.add('khoa-gon'); m.innerHTML = '<span class="khoa-gon-chu">' + KHOA_IC + '<span>' + gon + '</span></span>'; }
+        else m.innerHTML = txt + (nut || '');
+      });
     }
-    if (!tt) { thongBao('<b>Nội dung dành cho thành viên</b><span>Đăng nhập để xem kết quả kinh doanh, luận điểm, rủi ro, định giá và so sánh ngành.</span>', '<a class="khoa-btn" href="dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop()) + '">Đăng nhập</a>'); chayGiaMoi(); return; }
-    if (tt.role !== 'thanh_vien' && tt.role !== 'admin') { thongBao('<b>Tài khoản đang chờ duyệt</b><span>Nhắn Zalo 0775 591 708 để Hưng hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem.</span>', '<a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>'); chayGiaMoi(); return; }
+    var dn = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop());
+    if (!tt) { thongBao('<b>Nội dung dành cho thành viên</b><span>Đăng nhập để xem kết quả kinh doanh, luận điểm, rủi ro, định giá và so sánh ngành.</span>', '<a class="khoa-btn" href="' + dn + '">Đăng nhập</a>', 'Dành cho thành viên. <a href="' + dn + '">Đăng nhập để xem</a>'); chayGiaMoi(); return; }
+    if (tt.role !== 'thanh_vien' && tt.role !== 'admin') { thongBao('<b>Tài khoản đang chờ duyệt</b><span>Nhắn Zalo 0775 591 708 để Hưng hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem.</span>', '<a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>', 'Mở khi tài khoản được duyệt.'); chayGiaMoi(); return; }
     api('/rest/v1/noi_dung_ma?select=noi_dung&ma=eq.' + encodeURIComponent(ma), {}, tt.p.access_token).then(function (rows) {
       var nd = rows && rows[0] && rows[0].noi_dung;
       if (!nd) { thongBao('<b>Chưa có nội dung chi tiết cho mã này</b>'); chayGiaMoi(); return; }
