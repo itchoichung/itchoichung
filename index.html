@@ -68,11 +68,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
      thành viên đọc gói 'song' (5 phút/lần, nghe kênh Realtime riêng tư 'trang-chu-song'), khách đọc gói 'khach' (tối đa 1 lần/giờ).
      nhan-dinh.json, vnindex-khong-vic.json. Chưa có trang-chu.json thì khối tự ẩn; thiếu mo_rong thì ẩn khối Diễn biến và Ngành.
      Bố cục (thứ tự, khối ẩn, tab đang xem) lưu trên trình duyệt (localStorage 'itcc_trangchu'); đã đăng nhập thì lưu thêm vào bảng Supabase bo_cuc_trang_chu. -->
-<div class="ttc" id="ttc" hidden>
+<div class="ttc ttc-cho" id="ttc" aria-busy="true"><noscript><style>.ttc{display:none}</style></noscript>
 <div class="ttc-bao" id="ttc-bao" role="status" hidden></div>
 <section class="ttc-dai"><div class="wrap">
   <div class="ttc-cs" id="ttc-cs"></div>
-  <div><h1>Thị trường hôm nay · HOSE</h1><div class="ttc-phu" id="ttc-capnhat"></div></div>
+  <div class="ttc-tieude"><h1>Thị trường hôm nay · HOSE</h1><div class="ttc-phu" id="ttc-capnhat">Đang tải số liệu…</div></div>
   <div class="ttc-so" id="ttc-so"></div>
   <div class="ttc-dorong" id="ttc-dorong"></div>
   <div class="ttc-dorong-ct" id="ttc-dorongct"></div>
@@ -484,6 +484,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-gt .nut{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
 .ttc-gtw{padding-top:4px;padding-bottom:40px}
 .ttc[hidden]+.ttc-gtw{padding-top:28px}
+/* Giữ chỗ khi chờ số liệu (tránh đẩy bố cục, CLS): khối cao hơn màn hình nên phần dưới không bị đẩy trong tầm nhìn */
+.ttc.ttc-cho{min-height:calc(100vh + 120px);background:#F4F4F4}
+.ttc.ttc-cho>*:not(.ttc-dai),.ttc.ttc-cho .ttc-dai .wrap>*:not(.ttc-tieude){visibility:hidden}
+.ttc.ttc-cho .ttc-dai{min-height:490px}.ttc.ttc-cho #ttc-cs{min-height:97px}
+@media (min-width:768px){.ttc.ttc-cho .ttc-dai{min-height:320px}}
+@media (min-width:1024px){.ttc.ttc-cho .ttc-dai{min-height:239px}.ttc.ttc-cho #ttc-cs{min-height:82px}}
+@media (min-width:1440px){.ttc.ttc-cho #ttc-cs{min-height:85px}}
+@media (min-width:1800px){.ttc.ttc-cho #ttc-cs{min-height:92px}}
 @media (max-width:1100px){.ttc-g2{grid-template-columns:1fr}}
 @media (max-width:900px){
   .ttc-bo,.ttc-bo.thu{grid-template-columns:1fr}
@@ -673,7 +681,7 @@ function taiBoCucTaiKhoan(){
 Promise.all([J('assets/data/trang-chu.json'), J('assets/data/nhan-dinh.json'), J('assets/data/vnindex-khong-vic.json'), T('assets/data/symbols.txt'),
              layGoi(false).catch(function(){ return null; })])
   .then(function(x){
-    if (!x[0] || !x[0].ma) return;
+    if (!x[0] || !x[0].ma){ var g0 = document.getElementById('ttc'); g0.hidden = true; g0.classList.remove('ttc-cho'); return; }
     NEN = x[0]; ND = x[1]; VK = x[2]; SYMS = x[3];
     var g = x[4]; if (g){ PB = +g.phien_ban; LUC = Date.parse(g.cap_nhat); }
     LAN_HOI = Date.now();
@@ -683,7 +691,7 @@ Promise.all([J('assets/data/trang-chu.json'), J('assets/data/nhan-dinh.json'), J
   });
 
 function ve_trang(D, ND, VK, SYMS){
-  var goc = document.getElementById('ttc'); goc.hidden = false;
+  var goc = document.getElementById('ttc'); goc.hidden = false; goc.classList.remove('ttc-cho'); goc.removeAttribute('aria-busy');
   var GEN = window.__ttcGen = (window.__ttcGen || 0) + 1, CON = function(){ return GEN === window.__ttcGen; }; // vẽ lại: listener của lần vẽ cũ tự tắt
   var $ = function(id){ return document.getElementById('ttc-' + id); };
   var Q = function(s, el){ return Array.prototype.slice.call((el || goc).querySelectorAll(s)); };
