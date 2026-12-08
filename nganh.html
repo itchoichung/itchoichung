@@ -96,6 +96,8 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
   function f1(x){ return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1).replace('.', ',') + '%'; }
   fetch('assets/data/nganh.json').then(function(r){ return r.json(); }).then(function(d){
     document.getElementById('sm-asof').textContent = d.asof;
+    // ngày 'Cập nhật' đầu trang theo phiên mới nhất của dữ liệu ngành (thay ngày cố định trong canvas)
+    document.querySelectorAll('header .tag').forEach(function(t){ if (/^Cập nhật /.test(t.textContent)) t.textContent = 'Cập nhật ' + d.asof; });
     var S = CFG.filter(function(c){ return d.series[c.code]; });
     S.forEach(function(c, i){ c.color = PAL[i % PAL.length]; c.on = !!DEF[c.code]; c.data = d.series[c.code]; });
     var chart = LightweightCharts.createChart(document.getElementById('sm-chart'), {
