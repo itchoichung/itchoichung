@@ -65,7 +65,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
      rồi ghép gói trong phiên từ Supabase bảng trang_chu_goi (bản vẽ thoi-gian-thuc.html, duyệt 07/12/2026):
      thành viên đọc gói 'song' (5 phút/lần, nghe kênh Realtime riêng tư 'trang-chu-song'), khách đọc gói 'khach' (tối đa 1 lần/giờ).
      nhan-dinh.json, vnindex-khong-vic.json. Chưa có trang-chu.json thì khối tự ẩn; thiếu mo_rong thì ẩn khối Diễn biến và Ngành.
-     Bố cục (thứ tự, khối ẩn, tab đang xem) lưu trên trình duyệt: localStorage 'itcc_trangchu'. -->
+     Bố cục (thứ tự, khối ẩn, tab đang xem) lưu trên trình duyệt (localStorage 'itcc_trangchu'); đã đăng nhập thì lưu thêm vào bảng Supabase bo_cuc_trang_chu. -->
 <div class="ttc" id="ttc" hidden>
 <div class="ttc-bao" id="ttc-bao" role="status" hidden></div>
 <section class="ttc-dai"><div class="wrap">
@@ -99,7 +99,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <div class="ttc-cc">
           <label class="ttc-chon"><small>Khung</small><select id="ttc-hmKhung"><option value="1p">1 phiên</option><option value="1t">1 tuần</option><option value="1th">1 tháng</option><option value="3th">3 tháng</option></select></label>
           <label class="ttc-chon"><small>Ô to theo</small><select id="ttc-hmKt"><option value="vh">Vốn hóa</option><option value="gt">Giá trị GD</option></select></label>
-          <label class="ttc-chon"><small>Phạm vi</small><select id="ttc-hmPv"><option value="all">Toàn sàn</option><option value="top30">30 mã vốn hóa lớn</option><option value="td">Danh mục theo dõi</option></select></label>
+          <label class="ttc-chon"><small>Phạm vi</small><select id="ttc-hmPv"><option value="all">Toàn sàn</option><option value="vn30">Rổ VN30</option><option value="td">Danh mục theo dõi</option></select></label>
           <button type="button" class="ttc-ic" id="ttc-phongTo" title="Toàn màn hình (Esc để thoát)">⛶</button>
           <button type="button" class="ttc-ic" data-menu title="Tùy chọn khối">⋯</button>
         </div>
@@ -608,6 +608,39 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden &
 addEventListener('online', function(){ if (NEN) capNhat(); });
 addEventListener('offline', function(){ MAT = true; veTrangThai(); });
 
+// Bố cục theo tài khoản (bảng bo_cuc_trang_chu, chỉ chính chủ đọc/ghi). Khách chỉ dùng localStorage.
+// Đăng nhập: lần đầu tải bản trên máy chủ; có thì thay bản trên trình duyệt và vẽ lại, chưa có thì gửi bản trên trình duyệt lên.
+// Sau đó mỗi lần đổi bố cục gửi lên (gom 1,5 giây).
+var LS_BC = 'itcc_trangchu', BC_TK = {san:false, t:null};
+function docLS(){ try { return localStorage.getItem(LS_BC) || ''; } catch (e) { return ''; } }
+function guiBoCuc(){
+  if (!BC_TK.san) return;
+  clearTimeout(BC_TK.t);
+  BC_TK.t = setTimeout(function(){
+    var s = docLS(); if (!s || s === BC_TK.da) return;
+    window.ITCC_PHIEN().then(function(p){
+      if (!p) return;
+      return fetch(SB + '/rest/v1/rpc/luu_bo_cuc', {method:'POST', headers:{apikey:SBK, Authorization:'Bearer ' + p.access_token, 'Content-Type':'application/json'},
+        body:JSON.stringify({p:JSON.parse(s)})}).then(function(r){ if (r.ok) BC_TK.da = s; });
+    }).catch(function(){});
+  }, 1500);
+}
+function taiBoCucTaiKhoan(){
+  sanSang.then(function(){ return window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function(){ return null; }) : null; }).then(function(p){
+    if (!p) return;
+    return fetch(SB + '/rest/v1/bo_cuc_trang_chu?select=du_lieu', {headers:{apikey:SBK, Authorization:'Bearer ' + p.access_token}, cache:'no-store'})
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(a){
+        BC_TK.san = true;
+        var cuc = docLS(), may = a && a[0] && a[0].du_lieu ? JSON.stringify(a[0].du_lieu) : '';
+        if (may){
+          BC_TK.da = may;
+          if (may !== cuc){ try { localStorage.setItem(LS_BC, may); } catch (e) {} if (HIEN) ve(HIEN, HIEN); }
+        } else if (cuc && cuc !== '{}') guiBoCuc();
+      });
+  }).catch(function(){});
+}
+
 Promise.all([J('assets/data/trang-chu.json'), J('assets/data/nhan-dinh.json'), J('assets/data/vnindex-khong-vic.json'), T('assets/data/symbols.txt'),
              layGoi(false).catch(function(){ return null; })])
   .then(function(x){
@@ -617,6 +650,7 @@ Promise.all([J('assets/data/trang-chu.json'), J('assets/data/nhan-dinh.json'), J
     LAN_HOI = Date.now();
     ve(ghep(g), null);
     noiRealtime();
+    taiBoCucTaiKhoan();
   });
 
 function ve_trang(D, ND, VK, SYMS){
@@ -640,13 +674,13 @@ function ve_trang(D, ND, VK, SYMS){
   var pctKhung = function(ma, k){ if (k === '1p') return theoMa[ma] ? theoMa[ma].pct : null; var a = PK && PK.ma[ma]; return a ? a[PKi[k]] : null; };
   var TEN_KHUNG = {'1p':'1 phiên', '1t':'1 tuần', '1th':'1 tháng', '3th':'3 tháng'};
 
-  // ---- Lưu bố cục trên trình duyệt ----
-  var LS = 'itcc_trangchu';
+  // ---- Lưu bố cục: trình duyệt + tài khoản (taiBoCucTaiKhoan, guiBoCuc ở trên) ----
+  var LS = LS_BC;
   var KHOI = ['hm', 'tt', 'ng', 'kn', 'cp'], TEN_KHOI = {hm:'Bản đồ nhiệt', tt:'Diễn biến thị trường', ng:'Ngành', kn:'Khối ngoại', cp:'Cổ phiếu'};
   var BC_GON = {thu_tu:['hm', 'cp', 'tt', 'ng', 'kn'], an:['tt', 'ng', 'kn']};
   var CH = (function(){ try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } })();
   CH.bc = CH.bc || 'du'; CH.tab = CH.tab || {}; CH.toi = CH.toi || {thu_tu:KHOI.slice(), an:[], gon:[]};
-  var luu = function(){ try { localStorage.setItem(LS, JSON.stringify(CH)); } catch (e) {} };
+  var luu = function(){ try { localStorage.setItem(LS, JSON.stringify(CH)); } catch (e) {} guiBoCuc(); };
 
   // Khối cần mo_rong: không có thì gỡ hẳn
   if (!MR) Q('[data-can-mr]').forEach(function(s){ s.remove(); });
@@ -828,12 +862,15 @@ function ve_trang(D, ND, VK, SYMS){
     return out;
   }
   var HM = Object.assign({k:'1p', kt:'vh', pv:'all'}, CH.hm || {});
+  if (HM.pv === 'top30') HM.pv = 'vn30';   // tên cũ trước khi có rổ VN30 thật
   if (!PK && HM.k !== '1p') HM.k = '1p';
   if (!PK) Q('#ttc-hmKhung option').forEach(function(o){ if (o.value !== '1p') o.remove(); });
   $('hmKhung').value = HM.k; $('hmKt').value = HM.kt; $('hmPv').value = HM.pv;
   ['hmKhung', 'hmKt', 'hmPv'].forEach(function(id, i){ $(id).onchange = function(){ HM[['k','kt','pv'][i]] = this.value; CH.hm = HM; luu(); nganhChon = null; veHm(); }; });
   var nganhChon = null, hm = $('hm');
-  var TOP30 = rows.slice().sort(function(a,b){ return (b.vh || 0) - (a.vh || 0); }).slice(0, 30).reduce(function(o, r){ o[r.ma] = 1; return o; }, {});
+  // Rổ VN30 thật (danh-sach-hose.json, cập nhật mỗi kỳ review); bản cũ chưa có rổ thì lấy 30 mã vốn hóa lớn nhất
+  var VN30 = D.vn30 && D.vn30.ma && D.vn30.ma.length ? D.vn30.ma.slice() : rows.slice().sort(function(a,b){ return (b.vh || 0) - (a.vh || 0); }).slice(0, 30).map(function(r){ return r.ma; });
+  VN30 = VN30.reduce(function(o, m){ o[m] = 1; return o; }, {});
   function vaoNganh(k){ nganhChon = k; tip.style.display = 'none'; history.pushState({ttcNganh:k}, ''); veHm(); }
   function veToanSan(){ if (!nganhChon) return; if (history.state && history.state.ttcNganh) history.back(); else { nganhChon = null; veHm(); } }
   addEventListener('popstate', function(e){ var k = e.state && e.state.ttcNganh || null; if (k !== nganhChon){ nganhChon = k; veHm(); } });
@@ -848,7 +885,7 @@ function ve_trang(D, ND, VK, SYMS){
       if (!TD.dang_nhap){ $('duong').textContent = ''; return trong('<a href="dang-nhap.html?ve=index.html">Đăng nhập</a> để xem bản đồ nhiệt của danh mục theo dõi.'); }
     }
     var ds = rows.filter(function(r){ return giaTri(r) > 0 && (!nganhChon || r.ng === nganhChon)
-      && (HM.pv !== 'top30' || TOP30[r.ma]) && (HM.pv !== 'td' || TD.co(r.ma)); })
+      && (HM.pv !== 'vn30' || VN30[r.ma]) && (HM.pv !== 'td' || TD.co(r.ma)); })
       .map(function(r){ return Object.assign({}, r, {pk: pctKhung(r.ma, HM.k)}); }).filter(function(r){ return r.pk != null; });
     if (!ds.length){ $('duong').textContent = ''; return trong(HM.pv === 'td' ? 'Danh mục theo dõi chưa có mã HOSE nào. Vào trang hồ sơ mã và bấm ☆ Theo dõi để thêm.' : 'Không có dữ liệu.'); }
     var th = THANG[HM.k], nhom = {};
@@ -877,7 +914,7 @@ function ve_trang(D, ND, VK, SYMS){
         hm.appendChild(g);
       }
     });
-    var pv = HM.pv === 'top30' ? '30 mã vốn hóa lớn' : HM.pv === 'td' ? 'Danh mục theo dõi' : 'Toàn sàn';
+    var pv = HM.pv === 'vn30' ? (D.vn30 && D.vn30.ky ? 'Rổ VN30 (' + D.vn30.ky + ')' : '30 mã vốn hóa lớn') : HM.pv === 'td' ? 'Danh mục theo dõi' : 'Toàn sàn';
     $('duong').innerHTML = (nganhChon ? '<a id="ttc-ve">' + pv + '</a> › <b>' + D.nganh[nganhChon] + '</b> (' + ds.length + ' mã)' : pv + ' · ' + ds.length + ' mã') + ' · ' + TEN_KHUNG[HM.k];
     if (nganhChon){
       $('ve').onclick = veToanSan;
