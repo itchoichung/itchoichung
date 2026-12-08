@@ -96,6 +96,47 @@
     }).catch(function () { thongBao('<b>Không tải được nội dung</b><span>Thử tải lại trang.</span>'); chayGiaMoi(); });
   }
 
+  // 4b) Trang ngành: cột Giá mục tiêu CTCK (chỉ thành viên). Số ở noi_dung_ma dòng '_NGANH' (gmt: {mã: [trung vị, số CTCK]}).
+  function nganhGmt(tt) {
+    var o = document.querySelectorAll('[data-gmt]'); if (!o.length) return;
+    var mo = document.querySelectorAll('[data-gmt-mo] a');
+    mo.forEach(function (a) { a.href = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop()); });
+    if (!tt || (tt.role !== 'thanh_vien' && tt.role !== 'admin')) return;
+    function f0(v) { return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function pct(x) { return (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100)) + '%'; }
+    function gia(ma) {
+      return fetch('assets/data/' + ma.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return d && d.bars && d.bars.length ? d.bars[d.bars.length - 1] : null; }).catch(function () { return null; });
+    }
+    api('/rest/v1/noi_dung_ma?select=noi_dung&ma=eq._NGANH', {}, tt.p.access_token).then(function (rows) {
+      var g = rows && rows[0] && rows[0].noi_dung && rows[0].noi_dung.gmt; if (!g) return;
+      document.querySelectorAll('[data-gmt-mo]').forEach(function (e) { e.remove(); });
+      document.querySelectorAll('table.tbl').forEach(function (tb) {
+        var cells = tb.querySelectorAll('[data-gmt]'); if (!cells.length) return;
+        var ups = [], ngay = null, jobs = [];
+        cells.forEach(function (td) {
+          var ma = td.getAttribute('data-gmt'), x = g[ma], up = tb.querySelector('[data-gmt-up="' + ma + '"]');
+          if (!x) { td.textContent = '—'; if (up) up.textContent = '—'; return; }
+          td.innerHTML = f0(x[0]) + ' <span style="color:var(--chu-phu,#555555);font-weight:400">(' + x[1] + ')</span>';
+          if (!up) return;
+          up.textContent = '…';
+          jobs.push(gia(ma).then(function (b) {
+            if (!b) { up.textContent = '—'; return; }
+            var u = x[0] / b[4] - 1; ups.push(u); if (!ngay || b[0] > ngay) ngay = b[0];
+            up.textContent = pct(u); up.style.color = u > 0 ? '#0B7A35' : '#A50F15'; up.style.fontWeight = '600';
+          }));
+        });
+        Promise.all(jobs).then(function () {
+          var tv = tb.querySelector('[data-gmt-tv]'); if (!tv) return;
+          if (!ups.length) { tv.textContent = '—'; return; }
+          ups.sort(function (a, b) { return a - b; }); var n = ups.length, m = n % 2 ? ups[(n - 1) / 2] : (ups[n / 2 - 1] + ups[n / 2]) / 2;
+          tv.textContent = pct(m);
+          var th = tb.querySelectorAll('thead th'); th.forEach(function (h) { if (h.textContent === 'So với giá' && ngay) h.textContent = 'So với giá ' + ngay.slice(8, 10) + '/' + ngay.slice(5, 7); });
+        });
+      });
+    }).catch(function () {});
+  }
+
   // 5) Trang đăng nhập: email + mật khẩu; chỉ email đã được duyệt mới tạo được tài khoản
   function trangDangNhap(tt) {
     var box = document.getElementById('dang-nhap'); if (!box) return;
@@ -430,6 +471,6 @@
 
   phien().then(thongTin).then(function (tt) {
     if (LOI && !tt && !document.getElementById('dang-nhap')) { location.href = 'dang-nhap.html#error_description=' + encodeURIComponent(LOI); return; }
-    gan_menu(tt); moKhoa(tt); trangDangNhap(tt); trangTinHieu(tt); trangThanhVien(tt); theoDoi(tt);
+    gan_menu(tt); moKhoa(tt); nganhGmt(tt); trangDangNhap(tt); trangTinHieu(tt); trangThanhVien(tt); theoDoi(tt);
   });
 })();
