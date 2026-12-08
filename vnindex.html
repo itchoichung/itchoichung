@@ -154,7 +154,7 @@ function ndHtml(d) {
 <p class="sub" style="font-weight: 700; letter-spacing: 0.5px">DIỄN BIẾN</p>
 <div class="vni-k" role="group" aria-label="Khung thời gian" style="display: flex; gap: 6px"><button type="button" data-n="60">3T</button><button type="button" data-n="125">6T</button><button type="button" data-n="250" aria-pressed="true">1N</button><button type="button" data-n="0">Từ 2024</button></div>
 </div>
-<div class="vni-line" role="group" aria-label="Bật tắt đường" style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" data-s="0" aria-pressed="true"><b style="color:#111111">━</b> VNINDEX</button><button type="button" data-s="1" aria-pressed="true"><b style="color:#D71920">━</b> Không VIC</button><button type="button" data-s="2" aria-pressed="true"><b style="color:#8A8A8A">━</b> Không Vingroup</button></div>
+<div class="vni-line" role="group" aria-label="Bật tắt đường" style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" data-s="0" aria-pressed="true"><i aria-hidden="true" style="display:inline-block;width:16px;height:3px;border-radius:2px;background:#111111;vertical-align:middle;margin-right:2px"></i> VNINDEX</button><button type="button" data-s="1" aria-pressed="true"><i aria-hidden="true" style="display:inline-block;width:16px;height:3px;border-radius:2px;background:#D71920;vertical-align:middle;margin-right:2px"></i> Không VIC</button><button type="button" data-s="2" aria-pressed="true"><i aria-hidden="true" style="display:inline-block;width:16px;height:3px;border-radius:2px;background:#737373;vertical-align:middle;margin-right:2px"></i> Không Vingroup</button></div>
 <div id="vni-chart" style="height: 380px"></div>
 <p class="sub" style="font-weight: 700; margin-top: 6px">Điểm VIC kéo (+) hay đè (−) VNINDEX mỗi phiên</p>
 <div id="vni-diem" style="height: 160px"></div>
@@ -193,7 +193,7 @@ function ndHtml(d) {
       grid: { vertLines: { color: '#F2F2F2' }, horzLines: { color: '#F2F2F2' } }, rightPriceScale: { borderColor: '#E5E5E5' },
       timeScale: { borderColor: '#E5E5E5' }, localization: { locale: 'vi-VN' }, autoSize: true };
     var c1 = LC.createChart(document.getElementById('vni-chart'), opt);
-    var s = [['#111111', 1], ['#D71920', 2], ['#8A8A8A', 3]].map(function (x) {
+    var s = [['#111111', 1], ['#D71920', 2], ['#737373', 3]].map(function (x) {
       var se = c1.addLineSeries({ color: x[0], lineWidth: 2, priceLineVisible: false });
       se.setData(rows.map(function (r) { return { time: r[0], value: r[x[1]] }; })); return se;
     });
