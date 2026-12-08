@@ -117,7 +117,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="ttc-dau"><h2>Diễn biến thị trường</h2><div class="ttc-cc"><button type="button" class="ttc-ic" data-menu title="Tùy chọn khối">⋯</button></div></div>
       <div class="ttc-than">
       <div class="ttc-tabs" data-nhom="tt" role="tablist">
-        <button type="button" data-p="xh">Xu hướng</button><button type="button" data-p="dr">Độ rộng</button><button type="button" data-p="pp">Ngày phân phối</button><button type="button" data-p="tk">Thanh khoản</button><button type="button" data-p="ah">Mã ảnh hưởng</button>
+        <button type="button" data-p="xh">Xu hướng</button><button type="button" data-p="dr">Độ rộng</button><button type="button" data-p="dd">Đỉnh/đáy mới</button><button type="button" data-p="pp">Ngày phân phối</button><button type="button" data-p="tk">Thanh khoản</button><button type="button" data-p="ah">Mã ảnh hưởng</button>
       </div>
       <div class="ttc-pane" data-p="xh">
         <p class="ttc-phu2" id="ttc-xhQt"></p>
@@ -133,6 +133,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
             <div class="ttc-seg nho" id="ttc-drChon"><button type="button" data-v="ma20">MA20</button><button type="button" data-v="ma50">MA50</button><button type="button" data-v="ma200">MA200</button></div></div>
             <div class="ttc-bd" id="ttc-drBd" data-cao="170"></div></div>
         </div>
+      </div>
+      <div class="ttc-pane" data-p="dd">
+        <p class="ttc-phu2" id="ttc-ddQt"></p>
+        <div class="ttc-chiso" id="ttc-ddSo"></div>
+        <div class="ttc-bd" id="ttc-ddBd" data-cao="200"></div>
+        <div class="ttc-chu"><i class="ttc-vuong" style="background:#0B9A43"></i>số mã lập đỉnh <i class="ttc-vuong" style="background:#E0262C"></i>số mã lập đáy (vẽ phía dưới) <i class="ttc-gach" style="background:#111"></i>chênh lệch, trung bình 10 phiên</div>
+        <div class="ttc-g2 ttc-dd" id="ttc-ddMa"></div>
       </div>
       <div class="ttc-pane" data-p="pp">
         <p class="ttc-phu2" id="ttc-ppQt"></p>
@@ -378,6 +385,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-ahh{display:grid;grid-template-columns:48px 1fr 54px;gap:8px;align-items:center;font-size:var(--co-13,13px);margin:5px 0}
 .ttc-ahh .nen{height:12px;border-radius:3px;background:#F4F4F4;position:relative}
 .ttc-ahh .nen i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.ttc-dd h3{margin:14px 0 6px;font-size:var(--co-14,14px)}.ttc-dd .ds{display:flex;flex-wrap:wrap;gap:6px}
+.ttc-dd .ds span{display:inline-flex;gap:6px;align-items:baseline;padding:4px 9px;border-radius:999px;background:#F6F6F6;font-size:var(--co-13,13px)}
+.ttc-dd .ds a{color:inherit;text-decoration:none}
 .ttc-ahh a,.ttc-bang a{color:inherit;text-decoration:underline;text-decoration-color:#ccc;text-underline-offset:3px}
 .ttc-cuon{overflow-x:auto}
 .ttc-bang{width:100%;border-collapse:collapse;font-size:var(--co-13,13px);font-variant-numeric:tabular-nums}
@@ -474,6 +484,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   #ttc-hm{height:460px}
 }
 @media (max-width:600px){
+  .ttc-tt{display:flex;width:fit-content;max-width:100%;margin:4px 0 0;border-radius:10px;padding:3px 10px;line-height:1.35}.ttc-tt i{flex:none}
   #ttc-hm,.ttc-trai>[data-khoi].dau #ttc-hm{height:420px;min-height:420px}.ttc-so{margin-left:0}.ttc-dai h1{font-size:19px}.ttc-gt .nut{margin-left:0}
   .ttc-xh{grid-template-columns:1fr}.ttc-the{padding:14px}.ttc-dau h2{font-size:17px}
   .ttc-dau>.ttc-cc{margin-left:auto}.ttc-cc:has(.ttc-chon){width:100%}.ttc-chon{flex:1 1 auto}
@@ -789,6 +800,7 @@ function ve_trang(D, ND, VK, SYMS){
     var k = khung(el), W = k.W, H = k.H, L = o.trai == null ? 46 : o.trai, R = 8, T = 8, B = 22;
     var tat = []; o.duong.forEach(function(d){ d.v.forEach(function(x){ if (x != null) tat.push(x); }); });
     if (o.cot) o.cot.v.forEach(function(x){ if (x != null) tat.push(x); });
+    if (o.cot2) o.cot2.v.forEach(function(x){ if (x != null) tat.push(x); });
     var mn = o.min != null ? o.min : Math.min.apply(null, tat), mx = o.max != null ? o.max : Math.max.apply(null, tat);
     if (o.min == null){ var dem = (mx - mn) * 0.06 || 1; mn -= dem; mx += dem; }
     var n = (o.duong[0] || o.cot).v.length, bw = (W - L - R) / n;
@@ -798,12 +810,12 @@ function ve_trang(D, ND, VK, SYMS){
     buoc.forEach(function(v){ var y = Y(v).toFixed(1);
       h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="' + (o.giua === v ? '#CCC' : '#EFEFEF') + '"' + (o.giua === v ? ' stroke-dasharray="4 3"' : '') + '/>'
         + '<text x="' + (L - 6) + '" y="' + (+y + 3.5) + '" font-size="10.5" fill="#888" text-anchor="end">' + (o.yfmt ? o.yfmt(v) : fmt(v)) + '</text>'; });
-    if (o.cot){
+    [o.cot, o.cot2].forEach(function(cot){ if (!cot) return;
       // Cột mọc từ mốc 0 (hoặc đáy trục nếu cả trục dương): cột âm vẽ xuống dưới
-      o.cot.v.forEach(function(v, i){ if (v == null) return; var y = Y(v), y0 = Y(Math.min(Math.max(mn, 0), mx));
+      cot.v.forEach(function(v, i){ if (v == null) return; var y = Y(v), y0 = Y(Math.min(Math.max(mn, 0), mx));
         h += '<rect x="' + (L + i * bw + bw * 0.14).toFixed(1) + '" y="' + Math.min(y, y0).toFixed(1) + '" width="' + Math.max(1, bw * 0.72).toFixed(1) + '" height="' + Math.max(0.5, Math.abs(y0 - y)).toFixed(1)
-          + '" rx="1.5" fill="' + o.cot.mau(i) + '" opacity="' + (i === n - 1 ? 1 : 0.55) + '"><title>' + o.nhan[i] + ': ' + fmt(v) + '</title></rect>'; });
-    }
+          + '" rx="1.5" fill="' + cot.mau(i) + '" opacity="' + (i === n - 1 ? 1 : 0.55) + '"><title>' + o.nhan[i] + ': ' + fmt(Math.abs(v)) + '</title></rect>'; });
+    });
     o.duong.forEach(function(d){
       var p = '', mo = false;
       d.v.forEach(function(v, i){ if (v == null){ mo = false; return; } p += (mo ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(v).toFixed(1); mo = true; });
@@ -1013,6 +1025,28 @@ function ve_trang(D, ND, VK, SYMS){
       veDuong($('drBd'), {nhan:DR.ngay, min:0, max:100, vach:[0,20,50,80,100], giua:50, trai:36, yfmt:function(x){ return x + '%'; }, duong:[{v:v, mau:'#111', w:1.6, cham:'#E0262C'}],
         tip:function(i){ return '<b>' + DR.ngay[i] + '</b>' + dongTip([['Trên ' + drMa.toUpperCase(), fmt(v[i],1) + '%']]); }}); };
     seg('drChon', drMa, function(v){ drMa = v; CH.drMa = v; luu(); veTt.dr(); });
+    // Đỉnh / đáy mới 52 tuần (bản EOD cũ chưa có thì gỡ tab)
+    var DD = MR.dinh_day;
+    if (!DD) Q('[data-p="dd"]').forEach(function(x){ x.remove(); });
+    else {
+      var ddN = DD.ngay.length, ddC = DD.dinh.map(function(v, i){ return v - DD.day[i]; }),
+        dd10 = ddC.map(function(v, i){ if (i < 9) return null; var t = 0; for (var j = i - 9; j <= i; j++) t += ddC[j]; return Math.round(t / 10 * 10) / 10; });
+      $('ddQt').textContent = DD.quy_tac + phienMr;
+      var c1 = ddC[ddN - 1];
+      $('ddSo').innerHTML = '<div><small>Lập đỉnh 52 tuần</small><b class="u">' + DD.dinh[ddN - 1] + ' mã</b></div>'
+        + '<div><small>Lập đáy 52 tuần</small><b class="d">' + DD.day[ddN - 1] + ' mã</b></div>'
+        + '<div><small>Chênh lệch</small><b class="' + (c1 >= 0 ? 'u' : 'd') + '">' + soS(c1, 0) + '</b></div>'
+        + '<div><small>Chênh lệch TB 10 phiên</small><b class="' + (dd10[ddN - 1] >= 0 ? 'u' : 'd') + '">' + soS(dd10[ddN - 1], 1) + '</b></div>';
+      var dsMa = function(tieu, a){ return '<div><h3>' + tieu + '</h3>' + (a.length ? '<div class="ds">' + a.map(function(x){
+        return '<span>' + maO(x[0]) + '<small class="' + lop(x[1]) + '">' + pctS(x[1]) + '</small></span>'; }).join('') + '</div>' : '<p class="ttc-mo">Không có mã nào.</p>') + '</div>'; };
+      $('ddMa').innerHTML = dsMa('Lập đỉnh phiên ' + DD.ngay[ddN - 1], DD.ma_dinh) + dsMa('Lập đáy phiên ' + DD.ngay[ddN - 1], DD.ma_day);
+      veTt.dd = function(){
+        var am = DD.day.map(function(v){ return -v; });
+        veDuong($('ddBd'), {nhan:DD.ngay, trai:40, giua:0, cot:{v:DD.dinh, mau:function(){ return '#0B9A43'; }},
+          duong:[{v:dd10, mau:'#111', w:1.6}], cot2:{v:am, mau:function(){ return '#E0262C'; }}, yfmt:function(x){ return soS(x, 0).replace('+', ''); },
+          tip:function(i){ return '<b>' + DD.ngay[i] + '</b>' + dongTip([['Lập đỉnh', DD.dinh[i] + ' mã'], ['Lập đáy', DD.day[i] + ' mã'], ['Chênh lệch', soS(ddC[i], 0)], ['TB 10 phiên', dd10[i] == null ? '—' : soS(dd10[i], 1)]]); }});
+      };
+    }
     // Ngày phân phối
     var PP = MR.phan_phoi;
     $('ppQt').textContent = PP.quy_tac + phienMr;
