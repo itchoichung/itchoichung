@@ -76,7 +76,7 @@
       dong.map(function (d) { return '<tr><th scope="row">' + d[0] + '</th>' + chon.map(function (m, i) { return '<td>' + d[1](m, cs[i]) + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody>';
     $('ss-bang').setAttribute('data-ngay', ng);
-    document.querySelectorAll('[data-ss-ngay]').forEach(function (e) { e.textContent = ngay(ng); });
+    document.querySelectorAll('[data-ss-ngay]').forEach(function (e) { e.textContent = ng ? ', phiên gần nhất ' + ngay(ng) : ''; });
   }
   function lop(x) { return x == null ? '' : x > 0 ? 'ss-tang' : x < 0 ? 'ss-giam' : ''; }
 
