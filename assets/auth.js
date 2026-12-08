@@ -219,7 +219,7 @@
     }, Promise.resolve());
   }
   // Vị thế đang giữ của mọi phương pháp (kich_ban.them.vt) và lệnh đã đóng (lenh_dong); bộ lọc lưu trên trình duyệt
-  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI' };
+  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway' };
   var TEN_TT_VT = { DANG_GIU: 'Đang giữ', MUA_GIA_TANG: 'Mua gia tăng', BAN: 'Bán phiên tới', BAN_SOM: 'Cảnh báo: dưới MA20', BAN_MOT_PHAN: 'Bán một nửa' };
   function ngayVN(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
   function tenPP(p) { return TEN_PP_VT[p] || p; }
@@ -231,7 +231,7 @@
       var mo = this.dl.vt.filter(function (r) { return !td || r.them.vt.td; });
       var dong = this.dl.lenh.filter(function (r) { return !td || r.theo_doi; });
       var dsPP = []; mo.concat(dong).forEach(function (r) { if (dsPP.indexOf(r.phuong_phap) < 0) dsPP.push(r.phuong_phap); });
-      dsPP.sort(function (a, b) { return ['BOT', 'GCMA', 'MR'].indexOf(a) - ['BOT', 'GCMA', 'MR'].indexOf(b); });
+      dsPP.sort(function (a, b) { return ['BOT', 'GCMA', 'MR', 'SW'].indexOf(a) - ['BOT', 'GCMA', 'MR', 'SW'].indexOf(b); });
       var dt = {}; mo.forEach(function (r) { dt[r.ma] = (dt[r.ma] || 0) + 1; });   // đồng thuận: số phương pháp cùng giữ mã
       mo.forEach(function (r) {
         var v = r.them.vt; r._lai = v.lai; r._cat = r.cat_loi1 && r.gia ? r.gia / r.cat_loi1 - 1 : null; r._dt = dt[r.ma];
