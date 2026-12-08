@@ -118,19 +118,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="ttc-dau"><h2>Diễn biến thị trường</h2><div class="ttc-cc"><button type="button" class="ttc-ic" data-menu title="Tùy chọn khối">⋯</button></div></div>
       <div class="ttc-than">
       <div class="ttc-tabs" data-nhom="tt" role="tablist">
-        <button type="button" data-p="xh">Xu hướng</button><button type="button" data-p="dr">Độ rộng</button><button type="button" data-p="dd">Đỉnh/đáy mới</button><button type="button" data-p="pp">Ngày phân phối</button><button type="button" data-p="tk">Thanh khoản</button><button type="button" data-p="ah">Mã ảnh hưởng</button>
-      </div>
-      <div class="ttc-pane" data-p="xh">
-        <p class="ttc-phu2" id="ttc-xhQt"></p>
-        <div class="ttc-xh" id="ttc-xh"></div>
-        <div class="ttc-bd" id="ttc-xhBd" data-cao="240"></div>
-        <div class="ttc-chu"><i class="ttc-gach" style="background:#111"></i>VN-Index <i class="ttc-gach" style="background:#E0262C"></i>MA20 <i class="ttc-gach" style="background:#D9A21B"></i>MA50 <i class="ttc-gach" style="background:#0B9A43"></i>MA200 · 120 phiên</div>
+        <button type="button" data-p="dr">Độ rộng</button><button type="button" data-p="dd">Đỉnh/đáy mới</button><button type="button" data-p="pp">Ngày phân phối</button><button type="button" data-p="tk">Thanh khoản</button><button type="button" data-p="ah">Mã ảnh hưởng</button>
       </div>
       <div class="ttc-pane" data-p="dr">
         <p class="ttc-phu2">Tỷ lệ mã HOSE có giá đóng cửa nằm trên đường trung bình (MA).</p>
         <div class="ttc-g2">
-          <div><div id="ttc-maBar"></div><div class="ttc-chu">Dưới 20%: rất ít mã còn giữ xu hướng tăng · trên 80%: hầu hết các mã đã tăng mạnh.</div></div>
-          <div><div class="ttc-hang"><b class="ttc-tieu" id="ttc-drTieu"></b>
+          <div><div id="ttc-maBar"></div><div class="ttc-chu">Dưới 20%: đa số mã đang yếu, thị trường thường ở gần vùng đáy · Trên 80%: đa số mã đã tăng, thị trường dễ quá nóng.</div></div>
+          <div><div class="ttc-hang ttc-wrap"><b class="ttc-tieu" id="ttc-drTieu" style="white-space:nowrap"></b>
             <div class="ttc-seg nho" id="ttc-drChon"><button type="button" data-v="ma20">MA20</button><button type="button" data-v="ma50">MA50</button><button type="button" data-v="ma200">MA200</button><button type="button" data-v="ca3">Cả 3</button></div></div>
             <div class="ttc-bd" id="ttc-drBd" data-cao="200"></div>
             <div class="ttc-chu" id="ttc-drChu"></div></div>
@@ -1031,16 +1025,6 @@ function ve_trang(D, ND, VK, SYMS){
     var phienMr = MR.phien && MR.phien !== D.asof ? ' (số liệu đến phiên ' + MR.phien + ')' : '';
     // Xu hướng
     var XH = MR.xu_huong;
-    $('xhQt').textContent = XH.quy_tac + phienMr + (XH.ghi_chu ? ' ' + XH.ghi_chu : '');
-    var MAU_TT = {'Tăng':['#E8F5EC','u'], 'Giảm':['#FDECEC','d'], 'Đi ngang':['#FFF8E6','v']};
-    $('xh').innerHTML = [['ngan','Ngắn hạn','MA20'],['trung','Trung hạn','MA50'],['dai','Dài hạn','MA200']].map(function(a){
-      var x = XH[a[0]]; if (!x) return '';
-      var m = MAU_TT[x.tt] || ['#F7F7F7',''];
-      return '<div style="background:' + m[0] + '"><small>' + a[1] + '</small><b class="' + m[1] + '">' + x.tt + '</b><p>'
-        + (x.lech_pct >= 0 ? 'Trên ' : 'Dưới ') + a[2] + ' (' + fmt(x.ma, 0) + ') ' + fmt(Math.abs(x.lech_pct), 1) + '%<br>' + a[2] + ' 5 phiên: ' + pctS(x.doc_5p_pct, 1) + '</p></div>';
-    }).join('');
-    veTt.xh = function(){ veDuong($('xhBd'), {nhan:XH.ngay, duong:[{v:XH.ma200, mau:'#0B9A43', w:1.4}, {v:XH.ma50, mau:'#D9A21B', w:1.4}, {v:XH.ma20, mau:'#E0262C', w:1.4}, {v:XH.vni, mau:'#111', w:1.9}],
-      tip:function(i){ return '<b>' + XH.ngay[i] + '</b>' + dongTip([['VN-Index', fmt(XH.vni[i],2)], ['MA20', fmt(XH.ma20[i],0)], ['MA50', fmt(XH.ma50[i],0)], ['MA200', fmt(XH.ma200[i],0)]]); }}); };
     // Độ rộng
     var DR = MR.do_rong_ma, drMa = CH.drMa || 'ma50';
     $('maBar').innerHTML = ['ma10','ma20','ma50','ma200'].map(function(k){
@@ -1056,11 +1040,11 @@ function ve_trang(D, ND, VK, SYMS){
     var MAU_DR = {ma20:'#E0262C', ma50:'#D9A21B', ma200:'#0B9A43'};
     veTt.dr = function(){
       var ks = drMa === 'ca3' ? ['ma20', 'ma50', 'ma200'] : [drMa]; if (!DR.ls[ks[0]]) return;
-      $('drTieu').textContent = (drMa === 'ca3' ? '% mã trên MA20, MA50, MA200' : '% mã trên ' + drMa.toUpperCase()) + ' · ' + DR.ngay.length + ' phiên';
+      $('drTieu').textContent = drMa === 'ca3' ? '% mã trên MA' : '% mã trên ' + drMa.toUpperCase();
       var duong = ks.map(function(k){ return {v:DR.ls[k], mau:ks.length > 1 ? MAU_DR[k] : '#111', w:1.6, cham:ks.length > 1 ? null : '#E0262C'}; });
       if (vniTl) duong.unshift({v:vniTl, mau:'#9A9A9A', w:1.3, net:1});
       $('drChu').innerHTML = (ks.length > 1 ? ks.map(function(k){ return '<i class="ttc-gach" style="background:' + MAU_DR[k] + '"></i>' + k.toUpperCase(); }).join(' ') + ' ' : '')
-        + (vniTl ? '<i class="ttc-gach net" style="border-color:#9A9A9A"></i>VN-Index (thang riêng, rê chuột xem điểm). Độ rộng đi xuống trong khi chỉ số đi lên là tín hiệu thị trường yếu dần bên dưới.' : '');
+        + (vniTl ? '<i class="ttc-gach net" style="border-color:#9A9A9A"></i>VN-Index (thang riêng)' : '');
       veDuong($('drBd'), {nhan:DR.ngay, min:0, max:100, vach:[0,20,50,80,100], giua:50, trai:36, yfmt:function(x){ return x + '%'; }, duong:duong,
         tip:function(i){ return '<b>' + DR.ngay[i] + '</b>' + dongTip(ks.map(function(k){ return ['Trên ' + k.toUpperCase(), fmt(DR.ls[k][i],1) + '%']; })
           .concat(vniDr ? [['VN-Index', fmt(vniDr[i], 2)]] : [])); }});
@@ -1122,7 +1106,7 @@ function ve_trang(D, ND, VK, SYMS){
       $('ah').innerHTML = cot('Kéo tăng nhiều nhất', x.keo_tang, '#0B7A35') + cot('Kéo giảm nhiều nhất', x.keo_giam, '#E0262C');
     };
     VE_TAB.tt = function(p){ if (veTt[p]) veTt[p](); };
-    gan_tab('tt', 'xh');
+    gan_tab('tt', 'dr');
   }
 
   // ================= NGÀNH =================
