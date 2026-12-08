@@ -603,7 +603,8 @@
 
       function hienThi(doiMa) {
         var ma = tt.ma; hien = (theo[ma] || {})[tt.pp] || null; nutBam();
-        var lay = nenCache[ma] ? Promise.resolve(nenCache[ma]) : api('/rest/v1/kich_ban?select=nen&phuong_phap=eq.BOT&ma=eq.' + encodeURIComponent(ma) + '&limit=1', {}, token).then(function (a) {
+        // token lúc mở trang hết hạn sau 1 giờ: mỗi lần tải nến lấy phiên còn hạn (tự làm mới)
+        var lay = nenCache[ma] ? Promise.resolve(nenCache[ma]) : phienTK().then(function (p) { return api('/rest/v1/kich_ban?select=nen&phuong_phap=eq.BOT&ma=eq.' + encodeURIComponent(ma) + '&limit=1', {}, p ? p.access_token : token); }).then(function (a) {
           return (nenCache[ma] = ((a[0] || {}).nen || []).map(function (x) { return { time: x[0], open: x[1], high: x[2], low: x[3], close: x[4], value: x[5] }; }));
         });
         lay.then(function () {
@@ -616,7 +617,7 @@
               text: r.phuong_phap === 'GCMA' ? (TT[r.trang_thai] || [0, ''])[1] : ban ? 'Bán' : (r.phuong_phap === 'FIBO' ? 'Đỉnh sóng' : r.phuong_phap === 'NEN' ? 'Bứt phá' : 'Mua') }; })()] : []);
           veMuc(); chuGiai(null);
           veGiaHienTai();   // mỗi lần đổi mã hoặc phương pháp: về phiên mới nhất, thấy giá hiện tại
-        }).catch(function () { $('.kb-tom').innerHTML = '<p class="sub">Không tải được dữ liệu giá của ' + esc(ma) + '.</p>'; });
+        }).catch(function () { $('.kb-tom').innerHTML = '<p class="sub">Không tải được dữ liệu giá của ' + esc(ma) + '. Thử tải lại trang hoặc đăng nhập lại.</p>'; });
       }
 
       function chonMa(ma, pp) {
