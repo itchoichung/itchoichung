@@ -16,6 +16,29 @@ F_VUA = os.path.join(DIR, 'font', 'BeVietnamPro-Medium.ttf')
 AN = {'dang-nhap.html', 'tin-hieu.html', 'thanh-vien.html', '404.html'}  # không đưa vào sitemap
 DO, DEN, XAM = (215, 25, 32), (17, 17, 17), (85, 85, 85)
 W, H = 1200, 630
+# Mô tả riêng cho trang chung (thẻ description, og:description). Trang mã và trang ngành tự sinh trong thong_tin().
+# Không ghi số dễ cũ (lãi suất, số mã) để khỏi phải sửa lại.
+MO_TA = {
+    'index.html': 'Thị trường chứng khoán Việt Nam hôm nay: bản đồ nhiệt HOSE, độ rộng, dòng tiền theo ngành, tâm lý '
+                  'và nhận định VN-Index hằng ngày. Không phải khuyến nghị đầu tư.',
+    'co-phieu.html': 'Hồ sơ cổ phiếu HOSE: luận điểm, rủi ro, định giá và giá mục tiêu của các công ty chứng khoán. '
+                     'Lọc theo ngành, xem mã rẻ hơn ngành và mã biến động mạnh.',
+    'nganh.html': 'So sánh cổ phiếu theo ngành: ngân hàng, chứng khoán, bất động sản, thép, dầu khí, bán lẻ và nhiều ngành khác. '
+                  'Định giá, lợi nhuận và vị trí ngành trong chu kỳ.',
+    'vnindex.html': 'Nhận định VN-Index hằng ngày: xu hướng, hỗ trợ, kháng cự, nhóm ngành dẫn dắt và chỉ số VN-Index '
+                    'không tính nhóm Vingroup. Không phải khuyến nghị đầu tư.',
+    'vi-mo.html': 'Chính sách và sự kiện vĩ mô đang tác động mạnh tới chứng khoán Việt Nam (lãi suất, tỷ giá, Fed, thuế) '
+                  'và ảnh hưởng tới từng nhóm ngành, ngắn hạn và dài hạn.',
+    'blog.html': 'Ghi chép đầu tư của Phan Minh Nhật Hưng: phân tích doanh nghiệp, dòng tiền, vĩ mô và những điều '
+                 'nhà đầu tư cá nhân nên biết.',
+    'gioi-thieu.html': 'Phan Minh Nhật Hưng, chuyên viên tư vấn chứng khoán VPBankS: cách đầu tư khách quan, thuận xu hướng, '
+                       'giữ vốn trước, và cách liên hệ để được hỗ trợ.',
+    'san-pham.html': 'Phí giao dịch, các gói vay margin, Finvest và eMax của VPBankS: so sánh, máy tính lãi Finvest '
+                     'và gợi ý chọn sản phẩm theo cách đầu tư.',
+    'chinh-sach-ctv.html': 'Chính sách cộng tác viên VPBankS: hoa hồng, quyền lợi và lộ trình phát triển khi giới thiệu '
+                           'khách hàng mở tài khoản chứng khoán.',
+    'dang-nhap.html': 'Đăng nhập khu thành viên itchoichung để xem đầy đủ hồ sơ cổ phiếu và giá trong phiên.',
+}
 
 
 def chu(s):
@@ -43,8 +66,10 @@ def thong_tin(ten, s):
     m = re.search(r'name="description" content="([^"]*)"', s)
     mo_ta = html.unescape(m.group(1)) if m else ''
     if ten.startswith('nganh-'):
+        mo_ta = (f'{title_ngan}: so sánh các cổ phiếu cùng ngành (định giá, lợi nhuận, chỉ tiêu đặc thù), vị trí ngành '
+                 'trong chu kỳ và chính sách liên quan. Không phải khuyến nghị đầu tư.')
         return 'nganh', title, mo_ta, title_ngan, 'So sánh các mã, chu kỳ ngành và chính sách', ''
-    return 'chung', title, mo_ta, '', '', ''
+    return 'chung', title, MO_TA.get(ten, mo_ta), '', '', ''
 
 
 def font(p, c):
@@ -96,7 +121,33 @@ def khoi_meta(ten, title, mo_ta, anh):
             f'<meta property="og:image" content="{WEB}{anh}">\n'
             f'<meta property="og:image:width" content="{W}"><meta property="og:image:height" content="{H}">\n'
             '<meta name="twitter:card" content="summary_large_image">\n'
+            + ld_json(ten, title, mo_ta, url) +
             '<!-- /chia-se -->')
+
+
+NGUOI = {'@type': 'Person', 'name': 'Phan Minh Nhật Hưng', 'jobTitle': 'Chuyên viên tư vấn chứng khoán',
+         'worksFor': {'@type': 'Organization', 'name': 'VPBankS'}, 'url': WEB + 'gioi-thieu.html',
+         'sameAs': ['https://www.youtube.com/@ITchoichung', 'https://www.facebook.com/nhathung.phanminh',
+                    'https://www.tiktok.com/@itchoichung']}
+
+
+def ld_json(ten, title, mo_ta, url):
+    """JSON-LD: WebSite ở trang chủ, Person ở trang giới thiệu, BreadcrumbList cho trang mã/ngành."""
+    import json
+    if ten == 'index.html':
+        d = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'itchoichung', 'url': WEB,
+             'inLanguage': 'vi', 'description': mo_ta, 'author': NGUOI}
+    elif ten == 'gioi-thieu.html':
+        d = dict(NGUOI, **{'@context': 'https://schema.org', 'description': mo_ta})
+    elif re.fullmatch(r'[a-z][a-z0-9]{2}\.html', ten) or ten.startswith('nganh-'):
+        cha = ('Cổ phiếu', 'co-phieu.html') if not ten.startswith('nganh-') else ('Ngành', 'nganh.html')
+        d = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Trang chủ', 'item': WEB},
+            {'@type': 'ListItem', 'position': 2, 'name': cha[0], 'item': WEB + cha[1]},
+            {'@type': 'ListItem', 'position': 3, 'name': re.sub(r'\s*\|\s*itchoichung$', '', title), 'item': url}]}
+    else:
+        return ''
+    return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
 
 
 def main():
@@ -113,7 +164,7 @@ def main():
         if loai != 'chung':
             anh = f'assets/share/{ten[:-5]}.png'
             ve(os.path.join(GOC, anh), loai, lon, phu, nho)
-        if loai == 'ma':  # mô tả riêng cho trang mã
+        if loai != 'chung' or ten in MO_TA:  # mô tả riêng cho trang mã, trang ngành và trang chung có trong MO_TA
             s = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + html.escape(mo_ta, quote=True) + m.group(2), s, count=1)
         k = khoi_meta(ten, title, mo_ta, anh)
         if '<!-- chia-se -->' in s:
