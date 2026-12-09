@@ -63,8 +63,9 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 .vm-li>b{flex:0 0 150px;font-weight:700}
 .vm-kq{display:block;color:var(--chu-phu,#555555);font-size:var(--co-13,13px)}
 .vm-vuot{display:none}
+.vm-them{display:none;margin-top:10px;width:100%;padding:10px;border:1px solid var(--chu,#111111);border-radius:8px;background:var(--trang,#FFFFFF);font:inherit;font-size:var(--co-14,14px);font-weight:600;color:var(--chu,#111111);cursor:pointer}
 h2.sub{font-size:var(--co-13,13px) !important;line-height:1.4}
-@media (max-width:700px){.vm-luoi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vm-o{padding:10px}.vm-gt{font-size:var(--co-18,18px)}.vm-li{flex-direction:column;gap:2px}.vm-gc{display:none}.vm-li>b{flex:none}.mx{min-width:620px}.mx th:first-child,.mx td:first-child{min-width:120px;max-width:140px}.vm-vuot{display:block}}
+@media (max-width:700px){.vm-luoi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vm-o{padding:10px}.vm-gt{font-size:var(--co-18,18px)}.vm-li{flex-direction:column;gap:2px}.vm-gc{display:none}.vm-li>b{flex:none}.mx{min-width:620px}.mx th:first-child,.mx td:first-child{min-width:120px;max-width:140px}.vm-vuot{display:block}.vm-luoi:not(.mo) .vm-phu{display:none}.vm-them{display:block}.tile{aspect-ratio:auto}.band{flex:0 0 auto;padding:14px 16px 0 20px;background:none !important}.band::after{display:none}.band .bimg,.band .ico{display:none}}
 .nav a{color:var(--chu-3,#333333);font-weight:500;font-size:var(--co-15,15px);padding:10px 4px}
 </style>
 <link rel="stylesheet" href="assets/site.css">
@@ -390,8 +391,30 @@ links: [
       '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">' + esc(c.nguon) + '</a></span>' +
       (c.ghi_chu ? '<span class="vm-td vm-gc" style="line-height: 1.45" title="' + esc(c.ghi_chu) + '">' + esc(c.ghi_chu) + '</span>' : "") + '</div>';
   }
+  // Điện thoại chỉ hiện 8 ô chính (Hưng duyệt 10/12/2026); liên ngân hàng 1 tuần gộp vào ô qua đêm, tái cấp vốn thành 1 dòng chữ.
+  var CHINH = ["lnh_qd", "usd_tt", "usd_vcb", "cpi", "gdp", "tin_dung", "vn10y", "fed"];
   function veChiSo(d) {
-    document.getElementById("vm-cs-than").innerHTML = '<div class="vm-luoi">' + d.chi_so.map(oChiSo).join("") + '</div>';
+    var theo = {};
+    d.chi_so.forEach(function (c) { theo[c.id] = c; });
+    var o = d.chi_so.filter(function (c) { return c.id !== "lnh_1t" && c.id !== "ls_tcv"; }).map(function (c) {
+      var h = oChiSo(c);
+      var t = theo.lnh_1t;
+      if (c.id === "lnh_qd" && t) {
+        h = h.replace('<span class="vm-ng">', '<span class="vm-td">Kỳ hạn 1 tuần: <b style="color: #111111">' + so(t.gt, t.so_le) + '%</b> · ' + thayDoi(t) + '</span><span class="vm-ng">');
+        h = h.replace(esc(c.ten), "Liên ngân hàng qua đêm, 1 tuần");
+      }
+      return CHINH.indexOf(c.id) < 0 ? h.replace('<div class="vm-o"', '<div class="vm-o vm-phu"') : h;
+    });
+    var tcv = theo.ls_tcv;
+    var dong = tcv ? '<p class="vm-td" style="margin: 10px 0 0; font-size: 13px"><b style="color: #333333">' + esc(tcv.ten) + ':</b> ' + so(tcv.gt, tcv.so_le) + '%/năm (<a href="' + esc(tcv.link) + '" target="_blank" rel="noopener">' + esc(tcv.nguon) + '</a>).' + (tcv.ghi_chu ? " " + esc(tcv.ghi_chu) : "") + '</p>' : "";
+    document.getElementById("vm-cs-than").innerHTML = '<div class="vm-luoi" id="vm-luoi">' + o.join("") + '</div>' +
+      '<button type="button" class="vm-them" aria-expanded="false" aria-controls="vm-luoi">Xem đủ ' + d.chi_so.length + ' chỉ số</button>' + dong;
+    var nut = document.querySelector(".vm-them"), luoi = document.getElementById("vm-luoi");
+    nut.addEventListener("click", function () {
+      var mo = luoi.classList.toggle("mo");
+      nut.setAttribute("aria-expanded", mo ? "true" : "false");
+      nut.textContent = mo ? "Thu gọn" : "Xem đủ " + d.chi_so.length + " chỉ số";
+    });
     if (d.cap_nhat_tu_dong) document.getElementById("vm-cs-ghi").textContent += " Lần tự cập nhật gần nhất: " + d.cap_nhat_tu_dong + ".";
   }
   function veMoi(d) {
@@ -420,7 +443,7 @@ links: [
         (daQua ? '<span class="vm-kq">' + (s.kq ? "Kết quả: " + esc(s.kq) : "Đang cập nhật kết quả.") + '</span>' : "") + '</span></div>';
     }
     var h = '<h3 class="vm-nhom">SẮP DIỄN RA</h3><div>' + sap.map(function (s) { return dong(s, false); }).join("") + '</div>';
-    if (qua.length) h += '<h3 class="vm-nhom" style="margin-top: 14px">ĐÃ DIỄN RA</h3><div>' + qua.slice(0, 8).map(function (s) { return dong(s, true); }).join("") + '</div>';
+    if (qua.length) h += '<h3 class="vm-nhom" style="margin-top: 14px">ĐÃ DIỄN RA</h3><div>' + qua.slice(0, 5).map(function (s) { return dong(s, true); }).join("") + '</div>';
     if (d.nguon_lich) h += '<p class="src" style="margin: 10px 0 0">Nguồn: ' + esc(d.nguon_lich) + '</p>';
     document.getElementById("vm-lich-than").innerHTML = h;
   }
