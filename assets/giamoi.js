@@ -44,10 +44,12 @@
     if (BASE_OVERRIDE) return BASE_OVERRIDE;
     var txt = document.body.innerText, m, y;
     var hdr = Array.prototype.find.call(document.querySelectorAll('header .sub'), function (e) { return /^Giá (đóng cửa \d\d\/\d\d|\(\d\d\/\d\d\))$/.test(e.textContent.trim()); });
-    var full = txt.match(/(?:P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày|P\/E, P\/B theo giá đóng cửa) (\d\d)\/(\d\d)\/(\d{4})/);
+    var full = txt.match(/(?:P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày) (\d\d)\/(\d\d)\/(\d{4})/);
     if (hdr) {
       m = hdr.textContent.match(/(\d\d)\/(\d\d)/);
-      y = full ? full[3] : String(new Date().getFullYear());
+      // trang mã: năm lấy từ câu ngày định giá (cả "P/E, P/B theo giá đóng cửa" của khuôn mới); trang khác giữ quy tắc cũ
+      var full2 = full || txt.match(/P\/E, P\/B theo giá đóng cửa (\d\d)\/(\d\d)\/(\d{4})/);
+      y = full2 ? full2[3] : String(new Date().getFullYear());
       var iso = y + '-' + m[2] + '-' + m[1];
       if (new Date(iso) > new Date()) iso = (+y - 1) + iso.slice(4);
       return iso;
