@@ -225,7 +225,7 @@
         '<div class="kb-bd"><div class="kb-cg"></div><div class="kb-nm"></div><div class="kb-nhan" aria-hidden="true"></div><div class="kb-vung"></div><button type="button" class="kb-ve">Về giá hiện tại →</button></div>' +
         '<div class="kb-phu"></div></div>' +
         '<aside class="kb-phai" aria-label="Thông tin kịch bản"><div class="kb-tom"></div><div class="kb-thang"></div></aside></div>' +
-        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Giao cắt MA đổi luật theo trạng thái thị trường (đo bằng tỷ lệ mã có giá trên MA50). Nhóm Đang chạy thử (Bắt nhịp hồi RSI(2), Supertrend + ngành, MA50 cắt MA200 + ngành) chạy trên giấy 2–3 tháng trước khi dùng thật; MA50 cắt MA200 là xu hướng dài, phần lớn lệnh lỗ nhỏ, lãi dồn vào vài lệnh lớn. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; so backtest với lệnh thực tế ở mục Hiệu quả bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
+        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Giao cắt MA đổi luật theo trạng thái thị trường không Vingroup (đo bằng tỷ lệ mã có giá trên MA50, không tính VIC, VHM, VRE, VPL). Nhóm Đang chạy thử (Bắt nhịp hồi RSI(2), Supertrend + ngành, MA50 cắt MA200 + ngành) chạy trên giấy 2–3 tháng trước khi dùng thật; MA50 cắt MA200 là xu hướng dài, phần lớn lệnh lỗ nhỏ, lãi dồn vào vài lệnh lớn. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; so backtest với lệnh thực tế ở mục Hiệu quả bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
 
       var $ = function (s) { return box.querySelector(s); };
       // trạng thái thị trường (Giao cắt MA bản 5): lấy từ một dòng GCMA bất kỳ của phiên cuối
@@ -233,7 +233,7 @@
         var g = ds.filter(function (r) { return r.phuong_phap === 'GCMA' && r.them && r.them.tt_ten; }).sort(function (a, b) { return a.ngay < b.ngay ? 1 : -1; })[0], el = $('.kb-ttt');
         if (!g) { el.style.display = 'none'; return; }
         var Y = g.them.tt_y || '';
-        el.innerHTML = 'Thị trường: <b class="tt-' + esc(g.them.tt_tt) + '">' + esc(g.them.tt_ten) + '</b>' + (g.them.rong != null ? ' · ' + Math.round(g.them.rong * 100) + '% mã trên MA50' : '') +
+        el.innerHTML = 'Thị trường (không Vingroup): <b class="tt-' + esc(g.them.tt_tt) + '">' + esc(g.them.tt_ten) + '</b>' + (g.them.rong != null ? ' · ' + Math.round(g.them.rong * 100) + '% mã trên MA50' : '') +
           ' (' + ngay(g.ngay) + ')' + (Y ? '<span> · Giao cắt MA đang: ' + Y + '</span>' : '');
       })();
       var elTim = $('.kb-tim'), elBD = $('.kb-bd'), elVung = $('.kb-vung'), elCG = $('.kb-cg');
@@ -448,7 +448,7 @@
         else if (r.them && r.them.nganh != null && r.them.rsi2 == null && r.phuong_phap === 'GX') o2 += '<div><span>Ngành</span><b>' + Math.round(r.them.nganh * 100) + '%</b><small>Xếp hạng sức mạnh 60 phiên (100% = mạnh nhất), cần từ 50%</small></div>';
         if (r.them && r.them.rsi2 != null) o2 += '<div><span>RSI (2)</span><b>' + String(r.them.rsi2).replace('.', ',') + '</b><small>' + (r.them.nganh != null ? 'Ngành ' + Math.round(r.them.nganh * 100) + '%' : 'Ngành —') + ' · RS 63 phiên ' + (r.them.rs63 != null ? Math.round(r.them.rs63 * 100) + '%' : '—') + ' (xếp hạng, 100% = mạnh nhất)</small></div>';
         if (r.them && r.them.rsi != null) o2 += '<div><span>RSI (14)</span><b>' + String(r.them.rsi).replace('.', ',') + '</b><small>MACD ' + (r.them.macd > r.them.sig ? 'trên' : 'dưới') + ' đường tín hiệu' + (r.them.kl_tb10 != null ? ' · KL gấp ' + String(r.them.kl_tb10).replace('.', ',') + ' lần TB10' : '') + '</small></div>';
-        if (r.them && r.them.tt_ten) o2 += '<div><span>Thị trường</span><b>' + esc(r.them.tt_ten) + '</b><small>' + (r.them.rong != null ? Math.round(r.them.rong * 100) + '% mã trên MA50 · ' : '') + 'luật mua/bán đổi theo trạng thái này</small></div>';
+        if (r.them && r.them.tt_ten) o2 += '<div><span>Thị trường (không Vingroup)</span><b>' + esc(r.them.tt_ten) + '</b><small>' + (r.them.rong != null ? Math.round(r.them.rong * 100) + '% mã trên MA50 · ' : '') + 'luật mua/bán đổi theo trạng thái này</small></div>';
         if (r.them && r.them.kc_ma != null) o2 += '<div><span>MA20 so với MA50</span><b>' + pt(r.them.kc_ma / 100) + '</b><small>MA20 ' + so(r.them.ma20) + ' · MA50 ' + so(r.them.ma50) + '</small></div>';
         if (r.ngay_tin_hieu) o2 += '<div><span>' + (/^BAN/.test(r.trang_thai) ? 'Ngày tín hiệu bán' : 'Ngày tín hiệu') + '</span><b>' + ngay(r.ngay_tin_hieu) + '</b><small>' + (r.trang_thai === 'MUA' ? 'khớp giá mở cửa phiên sau' : '&nbsp;') + '</small></div>';
         o2 += '</div>';
