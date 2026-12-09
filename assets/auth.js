@@ -245,7 +245,7 @@
     '.soi-nhap{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}.soi-nhap label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#555555}.soi-nhap input{height:38px;border:1px solid #D4D4D4;border-radius:10px;padding:0 10px;font:inherit;font-size:15px;width:110px}.soi-nhap .gv input{width:150px}.soi-nhap button{height:38px;padding:0 18px;border:0;border-radius:10px;background:#111111;color:#FFFFFF;font:inherit;font-weight:700;cursor:pointer}' +
     '.soi-tom{background:#F5F5F5;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin-bottom:10px}.soi-tom .ngoai{color:#8A4A00;font-weight:700}.soi .rt td.ghi,.sap .rt td.ghi{white-space:normal;min-width:180px;color:#444444;font-size:13px}.soi h4{margin:14px 0 4px;font-size:15px}.soi tr.tot td,.soi tr.tot td b{font-weight:800}.soi .bt td b{font-weight:600}.soi tr.it td{color:#777777}.soi .mien{margin:10px 0 0;font-size:12px;color:#555555}' +
     '.sap .gan{display:inline-block;height:6px;border-radius:3px;background:#D71920;vertical-align:middle;margin-right:8px}.sap .gan-n{display:block;width:72px;height:6px;border-radius:3px;background:#F0F0F0;margin:0 0 5px;overflow:hidden}.sap .chi-hep{display:none}.sap td small{display:block;font-size:12px;color:#666666;font-weight:400;white-space:nowrap}.sap .gan-n i{display:block;height:100%;background:#D71920}.sap tr[data-ma]{cursor:pointer}.sap tr[data-ma]:hover{background:#F7F7F7}.sap .loc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.sap .loc button{height:30px;padding:0 10px;border:1px solid #D4D4D4;border-radius:999px;background:#FFFFFF;font:inherit;font-size:12px;cursor:pointer}.sap .loc button[aria-pressed=true]{background:#111111;color:#FFFFFF;border-color:#111111}@media(max-width:640px){.sap .an-hep{display:none}.sap .chi-hep{display:block}.sap .rt td.ghi,.soi .rt td.ghi{min-width:0}.soi .bt td:first-child{white-space:normal}.soi-bang thead{display:none}.soi-bang tr{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:9px 12px;border-bottom:1px solid #F0F0F0}.soi-bang td{padding:0!important;border:0!important;text-align:left!important}.soi-bang td[data-l]{font-size:13px}.soi-bang td[data-l]::before{content:attr(data-l) " ";color:#666666;font-weight:400}.soi-bang td.ghi{grid-column:1/-1}.soi-bang tr.trong td[data-l]{display:none}.soi .ten-dai{display:none}.th .soi .bt td,.th .soi .bt th{padding:8px 6px}.th .soi .bt td:first-child,.th .soi .bt th:first-child{padding-left:10px}.th-cg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.th-cg::-webkit-scrollbar{display:none}.th .th-cg summary{min-height:32px;padding:0 10px;font-size:12px}.th-cg .luat{position:fixed;left:16px;right:16px;width:auto;max-width:none}}' +
-    '.vh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.vh-cot{border:1px solid #E5E5E5;border-radius:14px;background:#FFFFFF;overflow:hidden}.vh-cot>h3{margin:0;padding:12px 14px;font-size:16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #EEEEEE}.vh-cot>h3 b{font-size:13px;border-radius:999px;padding:1px 9px;background:#F0F0F0}.vh-ban>h3{background:#FDECEC}.vh-ban>h3 b{background:#A50F15;color:#FFFFFF}.vh-mua>h3{background:#E9F6EE}.vh-mua>h3 b{background:#08602A;color:#FFFFFF}.vh-giu>h3{background:#F5F5F5}.vh-cot>p{margin:0;padding:8px 14px;font-size:12px;color:#555555;border-bottom:1px solid #F2F2F2}.vh-d{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid #F2F2F2;padding:10px 14px;cursor:pointer}.vh-d:hover,.vh-d[aria-pressed=true]{background:#F7F7F7}.vh-d:focus-visible{outline:2px solid #D71920;outline-offset:-2px}.vh-d .m{font-weight:800;font-size:15px}.vh-d .n{display:flex;flex-wrap:wrap;gap:4px}.vh-d .s{text-align:right;font-size:13px;white-space:nowrap}.vh-d .s small{display:block;color:#666666;font-size:11px}.vh-d .g{grid-column:2/4;font-size:12px;color:#555555;line-height:1.4}.vh-n{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#F0F0F0;color:#333333;white-space:nowrap}.vh-n.do{background:#FDECEC;color:#A50F15}.vh-n.cam{background:#FFEEDD;color:#8A4A00}.vh-n.xanh{background:#E9F6EE;color:#08602A}.vh-n.tam{background:#FFF4E5;color:#8A4A00}.vh-n.tk{background:#FFFFFF;color:#666666;border:1px dashed #BBBBBB}.vh-trong{padding:14px;font-size:13px;color:#666666}.vh-them{width:100%;border:0;background:#FAFAFA;padding:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.vh-hq{width:100%}.vh-hq .nhom{text-align:center}.vh-hq tr.hq{cursor:pointer}.vh-hq tr.hq:hover{background:#F7F7F7}@media(max-width:1023px){.vh{grid-template-columns:1fr}}' +
+    '.vh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}.vh-cot{border:1px solid #E5E5E5;border-radius:14px;background:#FFFFFF;overflow:hidden;display:flex;flex-direction:column}.vh-cot>h3{margin:0;padding:12px 14px;font-size:16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #EEEEEE}.vh-cot>h3 b{font-size:13px;border-radius:999px;padding:1px 9px;background:#F0F0F0}.vh-ban>h3{background:#FDECEC}.vh-ban>h3 b{background:#A50F15;color:#FFFFFF}.vh-mua>h3{background:#E9F6EE}.vh-mua>h3 b{background:#08602A;color:#FFFFFF}.vh-giu>h3{background:#F5F5F5}.vh-cot>p{margin:0;padding:8px 14px;font-size:12px;line-height:1.45;color:#555555;border-bottom:1px solid #F2F2F2}.vh-d{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;min-height:52px;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid #F2F2F2;padding:8px 14px;cursor:pointer}.vh-d:hover,.vh-d[aria-pressed=true]{background:#F7F7F7}.vh-d:focus-visible{outline:2px solid #D71920;outline-offset:-2px}.vh-d .m{font-weight:800;font-size:15px}.vh-d .n{display:flex;flex-wrap:wrap;gap:4px}.vh-d .s{text-align:right;font-size:13px;white-space:nowrap}.vh-d .s small{display:block;color:#666666;font-size:11px}.vh-d .s small.do{color:#A50F15;font-weight:700}.vh-d .s small.cam{color:#8A4A00;font-weight:700}.vh-n{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#F0F0F0;color:#333333;white-space:nowrap}.vh-n.do{background:#FDECEC;color:#A50F15}.vh-n.cam{background:#FFEEDD;color:#8A4A00}.vh-n.xanh{background:#E9F6EE;color:#08602A}.vh-n.tam{background:#FFF4E5;color:#8A4A00}.vh-n.tk{background:#FFFFFF;color:#666666;border:1px dashed #BBBBBB}.vh.vh-mo{align-items:start}.vh-n.them{background:#FFFFFF;border:1px solid #DDDDDD;color:#555555}.vh-trong{padding:14px;font-size:13px;color:#666666}.vh-them{width:100%;border:0;border-top:1px solid #EEEEEE;margin-top:auto;background:#FAFAFA;padding:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.vh-sap{margin-top:auto;border-top:1px dashed #DDDDDD;background:#FCFCFC}.vh-sap h4{margin:0;padding:8px 14px 2px;font-size:12px;font-weight:700;color:#555555;display:flex;justify-content:space-between;gap:8px}.vh-sap h4 a{color:#A50F15;font-weight:700;text-decoration:none}.vh-sap h4 a:hover{text-decoration:underline}.vh-sap .vh-d{min-height:44px;border-bottom:0}.vh-sap .vh-d .m{font-size:14px;color:#333333}.vh-sap .vh-g{font-size:12px;color:#555555;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}@media(min-width:1024px){.vh-cot>p{min-height:calc(2.9em + 16px)}.vh-d .n{flex-wrap:nowrap;overflow:hidden}}.vh-hq{width:100%}.vh-hq .nhom{text-align:center}.vh-hq tr.hq{cursor:pointer}.vh-hq tr.hq:hover{background:#F7F7F7}@media(max-width:1023px){.vh{grid-template-columns:1fr}}' +
     '.th{display:flex;flex-direction:column;gap:36px}.th section{display:flex;flex-direction:column;gap:12px;scroll-margin-top:64px}' +
     '.th h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px}.th h2 small{font-size:14px;font-weight:600;color:#666666;margin-left:6px}.th h3{margin:6px 0 0;font-size:17px}' +
     '.th-muc{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:#FFFFFF;border-bottom:1px solid #EEEEEE;scrollbar-width:none}.th-muc::-webkit-scrollbar{display:none}.th-hn2{display:none}@media (max-width:599px){.th-dai,.th-hn{display:none}.th-hn2{display:inline}nav.th-muc{gap:4px}nav.th-muc a{flex:1 1 auto;justify-content:center;gap:4px;padding:0 8px;font-size:13px}}' +
@@ -286,7 +286,7 @@
       '<details id="ct-tp"><summary>Tín hiệu trong phiên các phiên gần đây <small id="dem-tp">…</small></summary><div id="tp-box">' + tai + '</div></details>' +
       '</section></div>';
     var V = { kb: null, cb: null };
-    var veV = function () { if (V.kb && V.cb) veViec(V.kb, V.cb); };
+    var veV = function () { if (V.kb && V.cb) veViec(V.kb, V.cb, V.sap || []); };
     var loi = function (id) { return function () { var e = document.getElementById(id); if (e) e.innerHTML = '<p class="sub">Không tải được. Thử tải lại trang.</p>'; }; };
     // Tín hiệu trong phiên: tin mua đã báo Telegram (bảng canh_bao_phien), buổi tối đánh dấu giữ được tới đóng cửa hay không
     var napTP = function () {
@@ -379,7 +379,7 @@
     var elSap = document.getElementById('sap-box');
     elSap.addEventListener('click', function (e) { var b = e.target.closest('button[data-l]'); if (b) { sapLoc = b.getAttribute('data-l'); veSap(); return; } var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSap.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
-    api('/rest/v1/kich_ban?select=ma,phuong_phap,gia,ngay,sap:them->sap&them->sap=not.is.null', {}, t).then(function (a) { SAP = a.filter(function (r) { return r.sap && r.sap.cau; }); veSap(); }).catch(loi('sap-box'));
+    api('/rest/v1/kich_ban?select=ma,phuong_phap,gia,ngay,sap:them->sap&them->sap=not.is.null', {}, t).then(function (a) { SAP = a.filter(function (r) { return r.sap && r.sap.cau; }); veSap(); V.sap = SAP; veV(); }).catch(loi('sap-box'));
 
     // ===== Soi mã (9.3): đọc mọi dòng kich_ban của mã + backtest_ma (kết quả tính sẵn ở máy nhà); giá vốn khách không lưu =====
     var TT_SOI = { MUA: ['pos', 'Báo mua'], MUA_SOM: ['pos', 'Báo mua sớm'], MUA_GIA_TANG: ['pos', 'Giữ · mua thêm'], MUA_LAI: ['pos', 'Báo mua lại'], DANG_GIU: ['pos', 'Đang giữ'],
@@ -453,6 +453,8 @@
   var TEN_V = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · thử', ST: 'Supertrend · thử', GX: 'MA50/200 · thử', EMA: 'EMA9/26 · thử', MA: 'Hồi về MA', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THU_V = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'MA', 'NEN', 'FIBO', 'RSI'], THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'], DANG_THU_V = ['R2', 'ST', 'GX'], PHU_V = THAM_KHAO.concat(DANG_THU_V), MUA_TT = ['MUA', 'MUA_SOM', 'MUA_GIA_TANG'];
   function tenV(k) { return TEN_V[k] || k; }
+  // tối đa 2 nhãn phương pháp mỗi dòng (để mọi dòng cao bằng nhau); phần còn lại gộp "+N", tên đầy đủ ở title
+  function nhanV(ds, ve) { var con = ds.slice(2); return ds.slice(0, 2).map(ve).join('') + (con.length ? '<span class="vh-n them" title="' + esc(con.map(function (n) { return tenV(n.pp); }).join(', ')) + '">+' + con.length + '</span>' : ''); }
   function thuV(k) { var i = THU_V.indexOf(k); return i < 0 ? 99 : i; }
   function mauV(x) { return x == null ? '' : ' style="color:' + (x >= 0 ? '#08602A' : '#A50F15') + '"'; }
   function moMaV(ma, pp) {
@@ -462,7 +464,7 @@
     var d = document.getElementById('vh-dang'); if (d) d.textContent = '· ' + ma;
     document.getElementById('th-kb').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function veViec(kb, cb) {
+  function veViec(kb, cb, sapDs) {
     var ngay = kb.reduce(function (m, r) { return r.ngay > m ? r.ngay : m; }, '');
     var theo = {}; kb.forEach(function (r) { (theo[r.ma] = theo[r.ma] || []).push(r); });
     var ban = [], mua = {}, giu = [];
@@ -493,33 +495,45 @@
     var MD = ['Bán phiên tới', 'Sát cắt lỗ', 'Cảnh báo dưới MA20', ''];
     var dongBan = function (o) {
       return '<button type="button" class="vh-d" data-ma="' + o.ma + '" data-pp="' + o.nhan[0].pp + '"><span class="m">' + o.ma + '</span><span class="n">' +
-        o.nhan.map(function (n) { return '<span class="vh-n ' + (n.md === 0 ? 'do' : n.md === 1 ? 'cam' : '') + '" title="' + esc(MD[n.md]) + '">' + esc(tenV(n.pp)) + '</span>'; }).join('') +
-        '</span><span class="s"' + mauV(o.nhan[0].lai) + '>' + pct(o.nhan[0].lai) + '<small>' + fmt(o.gia) + '</small></span><span class="g">' + esc(MD[o.md]) +
-        (o.nhan[0].cat != null && o.md === 1 ? ' · cách cắt lỗ ' + pct(o.nhan[0].cat) : '') + '</span></button>';
+        nhanV(o.nhan, function (n) { return '<span class="vh-n ' + (n.md === 0 ? 'do' : n.md === 1 ? 'cam' : '') + '" title="' + esc(MD[n.md]) + '">' + esc(tenV(n.pp)) + '</span>'; }) +
+        '</span><span class="s" title="Giá ' + fmt(o.gia) + '"><span' + mauV(o.nhan[0].lai) + '>' + pct(o.nhan[0].lai) + '</span><small class="' + (o.md === 0 ? 'do' : 'cam') + '">' +
+        (o.md === 0 ? 'bán phiên tới' : 'cách cắt lỗ ' + (o.nhan[0].cat != null ? pct(o.nhan[0].cat).replace('+', '') : '')) + '</small></span></button>';
     };
     var dongGiu = function (o) {
       var tb = o.nhan.reduce(function (s, n) { return s + n.lai; }, 0) / o.nhan.length;
       return '<button type="button" class="vh-d" data-ma="' + o.ma + '" data-pp="' + o.nhan[0].pp + '"><span class="m">' + o.ma + '</span><span class="n">' +
-        o.nhan.map(function (n) { return '<span class="vh-n' + (n.md === 2 ? ' cam' : '') + '"' + (n.md === 2 ? ' title="Cảnh báo dưới MA20"' : '') + '>' + esc(tenV(n.pp)) + '</span>'; }).join('') +
+        nhanV(o.nhan, function (n) { return '<span class="vh-n' + (n.md === 2 ? ' cam' : '') + '"' + (n.md === 2 ? ' title="Cảnh báo dưới MA20"' : '') + '>' + esc(tenV(n.pp)) + '</span>'; }) +
         '</span><span class="s"' + mauV(tb) + '>' + pct(tb) + '<small>' + fmt(o.gia) + '</small></span></button>';
     };
     var dongMua = function (o) {
       return '<button type="button" class="vh-d" data-ma="' + o.ma + '" data-pp="' + o.nhan[0].pp + '"><span class="m">' + o.ma + '</span><span class="n">' +
-        o.nhan.map(function (n) { var tk = PHU_V.indexOf(n.pp) >= 0; return '<span class="vh-n ' + (n.tam ? 'tam' : tk ? 'tk' : 'xanh') + '" title="' + (n.tam ? 'Trong phiên lúc ' + esc(n.gio) + ', tạm tính' : tk ? (DANG_THU_V.indexOf(n.pp) >= 0 ? 'Phương pháp đang chạy thử' : 'Phương pháp tham khảo') : 'Đã xác nhận khi đóng cửa') + '">' + esc(tenV(n.pp)) + (n.tam ? ' · ' + esc(n.gio) : '') + '</span>'; }).join('') +
+        nhanV(o.nhan, function (n) { var tk = PHU_V.indexOf(n.pp) >= 0; return '<span class="vh-n ' + (n.tam ? 'tam' : tk ? 'tk' : 'xanh') + '" title="' + (n.tam ? 'Trong phiên lúc ' + esc(n.gio) + ', tạm tính' : tk ? (DANG_THU_V.indexOf(n.pp) >= 0 ? 'Phương pháp đang chạy thử' : 'Phương pháp tham khảo') : 'Đã xác nhận khi đóng cửa') + '">' + esc(tenV(n.pp)) + (n.tam ? ' · ' + esc(n.gio) : '') + '</span>'; }) +
         '</span><span class="s">' + fmt(o.gia) + '<small>' + (o.nhan.some(function (n) { return n.tam; }) && !o.nhan.some(function (n) { return n.xn; }) ? 'tạm tính' : 'đóng cửa') + '</small></span></button>';
     };
-    var cot = function (cls, tieu, ghi, ds, ve, gon) {
-      var het = ds.length <= gon + 3;
+    // Mã sắp có tín hiệu mua (them.sap), gộp theo mã, gần nhất trước: lấp chỗ trống khi Mua mới ít mã
+    var sapM = {}; sapDs.forEach(function (r) { var sp = r.sap; if (!sp || mua.some(function (o) { return o.ma === r.ma; })) return; var o = sapM[r.ma]; if (!o || sp.gan > o.gan) sapM[r.ma] = { ma: r.ma, pp: r.phuong_phap, gan: sp.gan, cau: sp.cau }; });
+    var sap = Object.keys(sapM).map(function (k) { return sapM[k]; }).sort(function (a, b) { return b.gan - a.gan || a.ma.localeCompare(b.ma); });
+    var GON = 6;   // mỗi cột tối đa 6 dòng để ba cột dóng ngang được; bấm "Xem tất cả" mở hết một cột
+    var cot = function (cls, tieu, ghi, ds, ve, mo) {
+      var het = ds.length <= GON, cuoi = '';
+      if (!het) cuoi = '<button type="button" class="vh-them" data-het="' + (mo ? '' : cls) + '">' + (mo ? 'Thu gọn' : 'Xem tất cả ' + ds.length) + '</button>';
+      else if (cls === 'vh-mua' && sap.length && ds.length < GON - 1) {
+        var k = Math.min(sap.length, GON - 1 - ds.length, 4);
+        cuoi = '<div class="vh-sap"><h4><span>Sắp có tín hiệu mua</span><a href="#th-soi">Xem ' + sap.length + ' mã</a></h4>' + sap.slice(0, k).map(function (o) {
+          return '<button type="button" class="vh-d" data-ma="' + o.ma + '" data-pp="' + o.pp + '" title="' + esc(tenV(o.pp)) + ': ' + esc(o.cau) + '"><span class="m">' + o.ma + '</span><span class="vh-g">' + esc(o.cau) + '</span><span class="s">' + Math.round(o.gan * 100) + '<small>/100</small></span></button>';
+        }).join('') + '</div>';
+      }
       return '<div class="vh-cot ' + cls + '"><h3>' + tieu + ' <b>' + ds.length + '</b></h3><p>' + ghi + '</p>' +
-        (ds.length ? (het ? ds : ds.slice(0, gon)).map(ve).join('') + (het ? '' : '<button type="button" class="vh-them" data-het="' + cls + '">Xem tất cả ' + ds.length + '</button>') : '<div class="vh-trong">Không có mã nào.</div>') + '</div>';
+        (ds.length ? (het || mo ? ds : ds.slice(0, GON)).map(ve).join('') : '<div class="vh-trong">Không có mã nào.</div>') + cuoi + '</div>';
     };
     var ve = function (mo) {
+      document.getElementById('vh').className = 'vh' + (mo ? ' vh-mo' : '');   // mở hết một cột thì các cột khác giữ chiều cao gọn
       document.getElementById('vh').innerHTML =
-        cot('vh-ban', 'Cần bán', 'Tín hiệu bán (bán ở giá mở cửa phiên tới) hoặc cách cắt lỗ dưới 3%. Đỏ = bán, cam = sát cắt lỗ.', ban, dongBan, mo === 'vh-ban' ? 1e9 : 10) +
-        cot('vh-mua', 'Mua mới', 'Xanh = đã xác nhận khi đóng cửa ' + ngayVN(ngay) + '; cam = báo trong phiên' + (ngayP && ngayP > ngay ? ' ' + ngayVN(ngayP) : '') + ', tạm tính; viền đứt = phương pháp tham khảo. Nhiều phương pháp cùng báo xếp trước.', mua, dongMua, mo === 'vh-mua' ? 1e9 : 10) +
-        cot('vh-giu', 'Đang giữ', 'Vị thế theo hệ thống, gộp các phương pháp cùng giữ; số là lãi/lỗ trung bình. Cam = giá dưới MA20 (cảnh báo).', giu, dongGiu, mo === 'vh-giu' ? 1e9 : 10);
+        cot('vh-ban', 'Cần bán', 'Đỏ: bán ở giá mở cửa phiên tới. Cam: giá cách cắt lỗ dưới 3%. Số là lãi/lỗ của vị thế.', ban, dongBan, mo === 'vh-ban') +
+        cot('vh-mua', 'Mua mới', 'Xanh: xác nhận khi đóng cửa ' + ngayVN(ngay) + '. Cam: báo trong phiên' + (ngayP && ngayP > ngay ? ' ' + ngayVN(ngayP) : '') + ', tạm tính. Viền đứt: tham khảo.', mua, dongMua, mo === 'vh-mua') +
+        cot('vh-giu', 'Đang giữ', 'Gộp các phương pháp cùng giữ; số là lãi/lỗ trung bình. Cam: giá dưới MA20.', giu, dongGiu, mo === 'vh-giu');
       document.querySelectorAll('.vh-d').forEach(function (b) { b.onclick = function () { moMaV(b.getAttribute('data-ma'), b.getAttribute('data-pp')); }; });
-      document.querySelectorAll('.vh-them').forEach(function (b) { b.onclick = function () { ve(b.getAttribute('data-het')); }; });
+      document.querySelectorAll('.vh-them').forEach(function (b) { b.onclick = function () { var c = b.getAttribute('data-het'); ve(c); if (!c) document.getElementById('th-viec').scrollIntoView({ block: 'start' }); }; });
     };
     ve();
     var dv = document.getElementById('dem-viec'); if (dv) { dv.textContent = ban.length + mua.length; dv.className = ban.some(function (o) { return o.md === 0; }) ? 'gap' : ''; }
