@@ -23,7 +23,7 @@
     KHONG_DU_BIEN: ['mid', 'Không đủ biên lời'], THUNG_CAT_LO: ['neg', 'Đã thủng mức cắt lỗ'], BAN: ['neg', 'Tín hiệu bán'],
     KHONG_XU_HUONG: ['xam', 'Chưa có xu hướng tăng'], CHO_VUOT: ['mid', 'Chờ vượt nền'], KHONG_TIN_HIEU: ['xam', 'Không có tín hiệu'], THANH_KHOAN_THAP: ['xam', 'Thanh khoản thấp'],
     MUA_SOM: ['pos', 'Mua sớm'], MUA_GIA_TANG: ['pos', 'Mua gia tăng'], BAN_SOM: ['neg', 'Bán sớm (cảnh báo)'], CHO_GIAO_CAT: ['mid', 'Chờ giao cắt'],
-    MUA_LAI: ['pos', 'Mua lại'], CHO_MUA_LAI: ['mid', 'Chờ mua lại'], BAN_MOT_PHAN: ['neg', 'Bán một nửa']
+    MUA_LAI: ['pos', 'Mua lại'], CHO_MUA_LAI: ['mid', 'Chờ mua lại'], BAN_MOT_PHAN: ['neg', 'Bán bớt']
   };
   var NHOM = [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['CHO', 'Chờ về vùng mua'], ['CHO_VUOT', 'Chờ vượt nền'], ['BAN', 'Tín hiệu bán']];
   var LOP = { UP: 'Uptrend', SIDE2: 'Sideway' };
@@ -58,7 +58,7 @@
   var LUU = 'itcc_chi_bao';
   // Các mức kịch bản (mã cột, tên, màu, kiểu nét). 'gv' = giá vốn bình quân của vị thế đang giữ (them.vt.gia_von), không phải cột của bảng.
   var MUC = [['chot_loi', 'Chốt lời', MAU.chot, 0], ['gv', 'Giá vốn', '#111111', 1], ['mua1', 'Mua 1', MAU.mua1, 0], ['mua2', 'Mua 2', MAU.mua2, 0], ['cat_loi1', 'Cắt lỗ 1', MAU.cat, 0], ['cat_loi2', 'Cắt lỗ 2', MAU.cat, 2]];
-  var TT_VACH = { MUA_SOM: 'Mua sớm', MUA_GIA_TANG: 'Mua thêm', MUA_LAI: 'Mua lại', BAN_SOM: 'Cảnh báo', BAN_MOT_PHAN: 'Bán một nửa', CHO_MUA_LAI: 'Đã bán một nửa' };   // chữ ngắn trên nến
+  var TT_VACH = { MUA_SOM: 'Mua sớm', MUA_GIA_TANG: 'Mua thêm', MUA_LAI: 'Mua lại', BAN_SOM: 'Cảnh báo', BAN_MOT_PHAN: 'Bán bớt', CHO_MUA_LAI: 'Đã bán một nửa' };   // chữ ngắn trên nến
   function vtCua(r) { return r && r.them && r.them.vt && r.them.vt.gia_von ? r.them.vt : null; }
   function soLanMua(v) { var m = v && /^(\d+) lần mua/.exec(v.ty_trong || ''); return m ? +m[1] : 1; }
   // Giá của từng mức cho một dòng kịch bản. Giá vốn chỉ vẽ riêng khi khác Mua 1 (mua nhiều lần, hoặc Mua 1 là điểm mua thêm hôm nay).
@@ -104,6 +104,7 @@
     '.kb-the span{font-size:12px;color:#666666}.kb-the b{font-size:18px;font-variant-numeric:tabular-nums}.kb-the small{font-size:12px;color:#555555}' +
     '.kb-dau{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}.kb-dau h3{margin:0;font-size:26px;font-weight:800}.kb-dau .sub{font-size:14px}' +
     '.kb-ghi{font-size:13px;color:#555555;margin:0}' +
+    '.kb-ttt{margin:0;font-size:14px;color:#333333}.kb-ttt b{padding:1px 8px;border-radius:999px;font-weight:600}.kb-ttt .tt-M{background:#E5F4EC;color:#0F7B3F}.kb-ttt .tt-N{background:#FFF1DD;color:#8A4A00}.kb-ttt .tt-Y{background:#FDE7E8;color:#B3141B}.kb-ttt span{color:#555555;font-size:13px}' +
     '.kb-bd{position:relative;height:clamp(480px,72vh,820px);border:1px solid #EEEEEE;border-radius:12px;overflow:hidden}' +
     '.kb-cg{position:absolute;left:10px;top:8px;z-index:3;font-size:12px;line-height:1.5;color:#333333;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 90px)}' +
     '.kb-cg b{font-size:13px}.kb-cg i{font-style:normal;display:inline-block;width:10px;height:2px;vertical-align:middle;margin:0 4px 0 8px}' +
@@ -163,7 +164,7 @@
     var COT = 'ma,phuong_phap,ngay,xu_huong,trang_thai,lop,ngay_tin_hieu,gia,mua1,mua2,chot_loi,nguon_chot,cat_loi1,cat_loi2,ghi_chu';
     // Tải nhẹ: lúc mở trang chỉ lấy các dòng có tín hiệu (bỏ dòng "Không …") và các số trong them trừ đoạn giải thích luật (lặp ở mọi dòng);
     // dòng còn lại của một mã tải khi chọn mã đó, luật tải khi chọn phương pháp. Thêm số mới vào them mà web cần thì thêm tên vào THEM.
-    var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong'];
+    var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong', 'tt_tt', 'tt_ten', 'tt_y', 'rong'];
     function gopThem(r) {
       if (r.them !== undefined) return r;
       var t = null; THEM.forEach(function (k) { if (r['t_' + k] != null) (t = t || {})[k] = r['t_' + k]; delete r['t_' + k]; });
@@ -217,15 +218,24 @@
         }).join('') +
         '<p>Lựa chọn được lưu trên máy này. Chỉ báo là công cụ tham khảo, không phải khuyến nghị đầu tư.</p>' +
         '<div class="cuoi"><button type="button" data-act="pp">Theo phương pháp</button><button type="button" data-act="xoa">Bỏ hết</button><button type="button" data-act="dong">Xong</button></div></div>' +
+        '<p class="kb-ttt" role="note"></p>' +
         '<div class="kb-co" aria-label="Cảnh báo trong phiên"></div>' +
         '<div class="kb-loc"><div class="kb-tab" role="group" aria-label="Lọc theo tín hiệu"></div><details class="mo"><summary>Luật của phương pháp</summary><p></p></details><div class="kb-bang"></div></div><p class="kb-song" role="status"></p>' +
         '<div class="kb-khung"><div class="kb-trai">' +
         '<div class="kb-bd"><div class="kb-cg"></div><div class="kb-nm"></div><div class="kb-nhan" aria-hidden="true"></div><div class="kb-vung"></div><button type="button" class="kb-ve">Về giá hiện tại →</button></div>' +
         '<div class="kb-phu"></div></div>' +
         '<aside class="kb-phai" aria-label="Thông tin kịch bản"><div class="kb-tom"></div><div class="kb-thang"></div></aside></div>' +
-        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Nhóm Đang chạy thử (Bắt nhịp hồi RSI(2), Supertrend + ngành, MA50 cắt MA200 + ngành) chạy trên giấy 2–3 tháng trước khi dùng thật; MA50 cắt MA200 là xu hướng dài, phần lớn lệnh lỗ nhỏ, lãi dồn vào vài lệnh lớn. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; so backtest với lệnh thực tế ở mục Hiệu quả bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
+        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Giao cắt MA đổi luật theo trạng thái thị trường (đo bằng tỷ lệ mã có giá trên MA50). Nhóm Đang chạy thử (Bắt nhịp hồi RSI(2), Supertrend + ngành, MA50 cắt MA200 + ngành) chạy trên giấy 2–3 tháng trước khi dùng thật; MA50 cắt MA200 là xu hướng dài, phần lớn lệnh lỗ nhỏ, lãi dồn vào vài lệnh lớn. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; so backtest với lệnh thực tế ở mục Hiệu quả bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
 
       var $ = function (s) { return box.querySelector(s); };
+      // trạng thái thị trường (Giao cắt MA bản 5): lấy từ một dòng GCMA bất kỳ của phiên cuối
+      (function () {
+        var g = ds.filter(function (r) { return r.phuong_phap === 'GCMA' && r.them && r.them.tt_ten; }).sort(function (a, b) { return a.ngay < b.ngay ? 1 : -1; })[0], el = $('.kb-ttt');
+        if (!g) { el.style.display = 'none'; return; }
+        var Y = g.them.tt_y || '';
+        el.innerHTML = 'Thị trường: <b class="tt-' + esc(g.them.tt_tt) + '">' + esc(g.them.tt_ten) + '</b>' + (g.them.rong != null ? ' · ' + Math.round(g.them.rong * 100) + '% mã trên MA50' : '') +
+          ' (' + ngay(g.ngay) + ')' + (Y ? '<span> · Giao cắt MA đang: ' + Y + '</span>' : '');
+      })();
       var elTim = $('.kb-tim'), elBD = $('.kb-bd'), elVung = $('.kb-vung'), elCG = $('.kb-cg');
       var tt = { ma: null, pp: 'BOT', k: '6T' }, nhomChon = '', nenCache = {}, TP = {}, bars = [], hien = null, batDau = null, elVe = $('.kb-ve');
       // đọc trạng thái trên địa chỉ trang
@@ -438,6 +448,7 @@
         else if (r.them && r.them.nganh != null && r.them.rsi2 == null && r.phuong_phap === 'GX') o2 += '<div><span>Ngành</span><b>' + Math.round(r.them.nganh * 100) + '%</b><small>Xếp hạng sức mạnh 60 phiên (100% = mạnh nhất), cần từ 50%</small></div>';
         if (r.them && r.them.rsi2 != null) o2 += '<div><span>RSI (2)</span><b>' + String(r.them.rsi2).replace('.', ',') + '</b><small>' + (r.them.nganh != null ? 'Ngành ' + Math.round(r.them.nganh * 100) + '%' : 'Ngành —') + ' · RS 63 phiên ' + (r.them.rs63 != null ? Math.round(r.them.rs63 * 100) + '%' : '—') + ' (xếp hạng, 100% = mạnh nhất)</small></div>';
         if (r.them && r.them.rsi != null) o2 += '<div><span>RSI (14)</span><b>' + String(r.them.rsi).replace('.', ',') + '</b><small>MACD ' + (r.them.macd > r.them.sig ? 'trên' : 'dưới') + ' đường tín hiệu' + (r.them.kl_tb10 != null ? ' · KL gấp ' + String(r.them.kl_tb10).replace('.', ',') + ' lần TB10' : '') + '</small></div>';
+        if (r.them && r.them.tt_ten) o2 += '<div><span>Thị trường</span><b>' + esc(r.them.tt_ten) + '</b><small>' + (r.them.rong != null ? Math.round(r.them.rong * 100) + '% mã trên MA50 · ' : '') + 'luật mua/bán đổi theo trạng thái này</small></div>';
         if (r.them && r.them.kc_ma != null) o2 += '<div><span>MA20 so với MA50</span><b>' + pt(r.them.kc_ma / 100) + '</b><small>MA20 ' + so(r.them.ma20) + ' · MA50 ' + so(r.them.ma50) + '</small></div>';
         if (r.ngay_tin_hieu) o2 += '<div><span>' + (/^BAN/.test(r.trang_thai) ? 'Ngày tín hiệu bán' : 'Ngày tín hiệu') + '</span><b>' + ngay(r.ngay_tin_hieu) + '</b><small>' + (r.trang_thai === 'MUA' ? 'khớp giá mở cửa phiên sau' : '&nbsp;') + '</small></div>';
         o2 += '</div>';
