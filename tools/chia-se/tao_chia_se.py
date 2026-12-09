@@ -55,7 +55,7 @@ def thong_tin(ten, s):
         manh = [chu(x) for x in re.split(r'<[^>]+>', s[i:i + 6000])]
         manh = [x for x in manh if x]
         ma, cty = manh[0], manh[1]
-        j = next(k for k, x in enumerate(manh) if x.startswith('Cập nhật'))
+        j = next(k for k, x in enumerate(manh) if re.match(r'(Nội dung )?[Cc]ập nhật', x))
         tag = manh[2:j]
         nganh = re.sub(r'^Ngành\s+', '', tag[0]) if tag else ''  # nhãn đầu tiên là ngành
         nganh = nganh[:1].upper() + nganh[1:]
