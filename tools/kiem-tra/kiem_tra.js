@@ -29,7 +29,9 @@ for (const m of ma) {
 // Bảng lọc mã phải có đủ mọi trang mã (chạy lại tools/loc-ma/tao_loc_ma.py nếu thiếu).
 try {
   const lm = JSON.parse(fs.readFileSync(path.join(GOC, 'assets/data/loc-ma.json'), 'utf8')).ma.map(r => r[0]);
-  for (const m of ma) if (!lm.includes(m)) loi.push(`${m}: thiếu trong bảng lọc (assets/data/loc-ma.json); chạy python3 tools/loc-ma/tao_loc_ma.py`);
+  // mã dưới ngưỡng theo dõi (đầu trang có data-duoi-nguong) cố ý không có trong bảng lọc
+  const duoi = ma.filter(m => fs.readFileSync(path.join(GOC, m.toLowerCase() + '.html'), 'utf8').includes('data-duoi-nguong'));
+  for (const m of ma) if (!lm.includes(m) && !duoi.includes(m)) loi.push(`${m}: thiếu trong bảng lọc (assets/data/loc-ma.json); chạy python3 tools/loc-ma/tao_loc_ma.py`);
 } catch (e) { loi.push('assets/data/loc-ma.json: không đọc được (' + e.message + ')'); }
 
 // 2) Kiểm tra bằng trình duyệt: lỗi JS, link nội bộ hỏng, tràn ngang trên điện thoại.
