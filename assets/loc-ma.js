@@ -42,6 +42,14 @@
     '.lm-bang td:first-child a{font-weight:800;font-size:var(--co-15,15px)}.lm-bang td:first-child small{display:block;font-size:var(--co-12,12px);color:var(--chu-phu,#555555);font-weight:400;max-width:170px;overflow:hidden;text-overflow:ellipsis}' +
     '.lm-bang td.lm-dn{white-space:normal;min-width:280px;max-width:420px}.lm-dn .tag{margin:0 4px 4px 0}.lm-dn span.lm-y{display:block;font-size:var(--co-13,13px);color:var(--chu-3,#333333);line-height:1.45}' +
     '@media (max-width:600px){.lm-ng{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.lm-ng .lm-chip{flex:0 0 auto}.lm-dn span.lm-y{display:none}.lm-bang td.lm-dn{min-width:200px}.lm-bang td:first-child small{max-width:96px}.lm-bang td,.lm-bang th button{padding-left:10px;padding-right:10px}}' +
+    // Màn < 900 px (dac-ta/ra-soat-ui-dot-3.md L1): ẩn cột Điểm nhấn, đưa thẻ + câu xuống dòng thứ hai dưới mỗi mã; bảng chỉ còn cột số, không cuộn ngang.
+    '.lm-phu,.lm-phu .lm-nh2{display:none}' +
+    '@media (max-width:899px){.lm-bang{min-width:0}.lm-bang th:last-child,.lm-bang td.lm-dn{display:none}.lm-bang tr.lm-phu{display:table-row}.lm-bang tr.lm-phu.lm-rong{display:none}' +
+    '.lm-bang th:first-child,.lm-bang td:first-child{position:static;box-shadow:none}.lm-bang tr.lm-chinh:not(.lm-mot) td{border-bottom:0;padding-bottom:6px}' +
+    '.lm-bang tr.lm-phu td{text-align:left;white-space:normal;padding-top:0}.lm-phu .tag{margin:0 4px 4px 0}.lm-phu span.lm-y{display:block;font-size:var(--co-13,13px);color:var(--chu-3,#333333);line-height:1.45}' +
+    '.lm-bang tbody tr.lm-chinh:hover td,.lm-bang tbody tr.lm-chinh:hover+tr.lm-phu td{background:var(--nen-2,#F7F7F7)}}' +
+    '@media (max-width:600px){.lm-bang{font-size:var(--co-13,13px)}.lm-bang th{white-space:normal;vertical-align:bottom}.lm-bang td,.lm-bang th button{padding-left:5px;padding-right:5px}.lm-bang td:first-child small{display:none}.lm-bang tr.lm-chinh td{border-bottom:0;padding-bottom:4px}.lm-bang tr.lm-phu.lm-rong{display:table-row}' +
+    '.lm-phu .lm-nh2{display:inline-block;margin:0 8px 4px 0;font-size:var(--co-12,12px);color:var(--chu-phu,#555555)}}' +
     '.lm-sao{color:var(--vang-dam-2,#9A6700);font-size:var(--co-14,14px)}.lm-tang{color:var(--xanh-dam,#08602A)}.lm-giam{color:var(--do-dam,#A50F15)}.lm-dung{color:var(--vang-dam-2,#9A6700)}.dn-ds .dn-ma.kho{color:var(--chu,#111111);text-decoration:none}' +
     '.lm-them{align-self:center;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--chu,#111111);background:var(--trang,#FFFFFF);font:inherit;font-weight:700;cursor:pointer}' +
     '.lm-chu{margin:0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.6}';
@@ -249,10 +257,11 @@
       var the = r.dn ? (r.dn.t || []).slice(0, 2).map(function (t) { return '<span class="tag ' + esc(t[0]) + '">' + esc(t[1]) + '</span>'; }).join('') + (r.dn.y ? '<span class="lm-y">' + esc(r.dn.y) + '</span>' : '') : '';
       var pe = r.pe != null && r.pe <= 0 ? 'Lỗ' : fmt(r.pe, 1);
       if (r.so_nganh != null) pe = '<span title="Trung vị P/E ngành ' + fmt(r.pe_ng, 1) + '" class="' + (r.so_nganh < 1 ? 'lm-tang' : '') + '">' + pe + '</span>';
-      return '<tr><td><a href="' + esc(r.trang) + '">' + esc(r.ma) + '</a>' + sao + '<small title="' + esc(r.ten) + '">' + esc(r.nhom) + '</small></td>' +
+      return '<tr class="lm-chinh' + (the ? '' : ' lm-mot') + '"><td><a href="' + esc(r.trang) + '">' + esc(r.ma) + '</a>' + sao + '<small title="' + esc(r.ten) + '">' + esc(r.nhom) + '</small></td>' +
         '<td>' + fmt(r.gia, 0) + '</td>' +
         '<td class="' + lopPct(r.pct) + '">' + pct(r.pct) + '</td>' +
-        '<td>' + pe + '</td><td>' + fmt(r.pb, 2) + '</td><td>' + fmt(r.vh, 0) + '</td><td class="lm-dn">' + the + '</td></tr>';
+        '<td>' + pe + '</td><td>' + fmt(r.pb, 2) + '</td><td>' + fmt(r.vh, 0) + '</td><td class="lm-dn">' + the + '</td></tr>' +
+        '<tr class="lm-phu' + (the ? '' : ' lm-rong') + '"><td colspan="6"><span class="lm-nh2">' + esc(r.nhom) + '</span>' + the + '</td></tr>';   // màn < 900 px: Điểm nhấn thành dòng thứ hai
     }).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px">Không có mã nào khớp bộ lọc.</td></tr>';
     var them = goc.querySelector('.lm-them');
     them.hidden = hien.length >= ds.length; them.textContent = 'Xem tất cả ' + ds.length + ' mã';
