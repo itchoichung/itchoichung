@@ -6,7 +6,8 @@
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
   var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', EMA: 'EMA9 cắt EMA26 + ngành · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'];   // phương pháp tham khảo: cuối danh sách, nhóm riêng
-  var DANG_THU = ['R2', 'ST', 'GX', 'EMA'];   // phương pháp đang chạy thử (vai trò Theo dõi): nhóm riêng trước Tham khảo
+  var DANG_THU = ['R2', 'ST', 'GX', 'EMA'];
+  var AN = window.ITCC_PP_AN || [];   // phương pháp ẩn khỏi bộ chọn (khai báo một chỗ ở auth.js); dữ liệu cũ của nó vẫn đọc được   // phương pháp đang chạy thử (vai trò Theo dõi): nhóm riêng trước Tham khảo
   var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', EMA: 'EMA9/26 thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
   var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', EMA: 'EMA9 so với EMA26', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
@@ -204,8 +205,15 @@
       var chamMau = { MUA: MAU.UP, DANG_GIU: MAU.mua2, CHO: MAU.mua1, CHO_VUOT: '#8A4A00', BAN: MAU.DN };
       var CBAO = { chot: ['Chạm chốt lời', MAU.chot], cat: ['Thủng cắt lỗ', MAU.cat], vung: ['Vào vùng mua', MAU.mua1], vuot: ['Vượt đỉnh nền', MAU.UP] };
 
-      var ppOpts = (function () { var op = function (k) { return '<option value="' + esc(k) + '">' + esc(tenPP(k)) + ' (' + dongPP(k).length + ')</option>'; }, tk = DS_PP.filter(function (k) { return THAM_KHAO.indexOf(k) >= 0; }), th = DS_PP.filter(function (k) { return DANG_THU.indexOf(k) >= 0; });
-          return DS_PP.filter(function (k) { return THAM_KHAO.indexOf(k) < 0 && DANG_THU.indexOf(k) < 0; }).map(op).join('') + (th.length ? '<optgroup label="Đang chạy thử (theo dõi)">' + th.map(op).join('') + '</optgroup>' : '') + (tk.length ? '<optgroup label="Tham khảo (backtest lãi thấp)">' + tk.map(op).join('') + '</optgroup>' : ''); })();   // dùng cho cả ô chọn ở Biểu đồ và ở bảng lọc (cùng một trạng thái tt.pp)
+      var hienTK = false;   // nhóm Tham khảo gập sau mục "Thêm…" của ô chọn
+      function opsPP() {
+        var cur = typeof tt === 'object' && tt ? tt.pp : '', op = function (k) { return '<option value="' + esc(k) + '">' + esc(tenPP(k)) + ' (' + dongPP(k).length + ')</option>'; };
+        var co = function (k) { return AN.indexOf(k) < 0 || k === cur; }, la = function (ds, k) { return ds.indexOf(k) >= 0; };
+        var chinh = DS_PP.filter(function (k) { return co(k) && !la(THAM_KHAO, k) && !la(DANG_THU, k); }), th = DS_PP.filter(function (k) { return co(k) && la(DANG_THU, k); }), tk = DS_PP.filter(function (k) { return co(k) && la(THAM_KHAO, k); });
+        return chinh.map(op).join('') + (th.length ? '<optgroup label="Chạy thử (theo dõi)">' + th.map(op).join('') + '</optgroup>' : '') +
+          (!tk.length ? '' : hienTK || la(tk, cur) ? '<optgroup label="Tham khảo (backtest lãi thấp)">' + tk.map(op).join('') + '</optgroup>' : '<option value="__TK">Thêm: ' + tk.length + ' phương pháp tham khảo…</option>');
+      }
+      var ppOpts = opsPP();   // dùng cho cả ô chọn ở Biểu đồ và ở bảng lọc (cùng một trạng thái tt.pp)
       box.innerHTML = '<div class="kb">' +
         '<div class="kb-dk">' +
         '<input class="kb-tim" list="kb-ds" placeholder="Nhập mã…" aria-label="Mã cổ phiếu" autocomplete="off" spellcheck="false"><datalist id="kb-ds">' + mas.map(function (m) { return '<option value="' + m + '">'; }).join('') + '</datalist>' +
@@ -243,6 +251,8 @@
       var tt = { ma: null, pp: 'BOT', k: '6T' }, nhomChon = '', nenCache = {}, TP = {}, bars = [], hien = null, batDau = null, elVe = $('.kb-ve');
       // đọc trạng thái trên địa chỉ trang
       location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var a = kv.split('='); if (a[0] in tt && a[1]) tt[a[0]] = decodeURIComponent(a[1]).toUpperCase(); });
+      function veOpsPP() { var h = opsPP(); box.querySelectorAll('.kb-ppc').forEach(function (s) { s.innerHTML = h; s.value = tt.pp; }); }
+      veOpsPP();
       if (DS_PP.indexOf(tt.pp) < 0) tt.pp = DS_PP.indexOf('BOT') >= 0 ? 'BOT' : DS_PP[0];
       if (!theo[tt.ma]) tt.ma = (dongPP(tt.pp)[0] || {}).ma || mas[0];
       if (!KHUNG[tt.k]) tt.k = '6T';
@@ -532,7 +542,9 @@
         box.querySelectorAll('.kb-k button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === tt.k); });
         box.querySelectorAll('.kb-chip').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ma') === tt.ma && b.getAttribute('data-pp') === tt.pp); });
         elTim.value = tt.ma;
-        history.replaceState(null, '', location.pathname + location.search + '#ma=' + tt.ma + '&pp=' + tt.pp + '&k=' + tt.k);
+        var dau = location.hash.replace(/^#/, '').split('&')[0]; dau = dau && dau.indexOf('=') < 0 ? dau + '&' : '';   // giữ tab của trang (#hom-nay / #bieu-do)
+        history.replaceState(null, '', location.pathname + location.search + '#' + dau + 'ma=' + tt.ma + '&pp=' + tt.pp + '&k=' + tt.k);
+        if (ITCC_KB.khiDoi) ITCC_KB.khiDoi(tt.ma, tt.pp);
       }
 
       // ===== Chỉ báo kỹ thuật: đường trên biểu đồ giá, mức ngang và các khung phụ đồng bộ với biểu đồ chính =====
@@ -795,10 +807,16 @@
       elTim.addEventListener('change', function () { if (!chonMa(elTim.value)) elTim.value = tt.ma; });
       elTim.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!chonMa(elTim.value)) elTim.value = tt.ma; elTim.blur(); } });
       elTim.addEventListener('focus', function () { elTim.select(); });
-      box.querySelectorAll('.kb-ppc').forEach(function (sel) { sel.addEventListener('change', function () {
-        var v = this.value; doiPP(tt.pp, v); tt.pp = v; nhomChon = ''; veLoc();
+      function chonPP(v) {
+        if (!v || v === tt.pp || DS_PP.indexOf(v) < 0) return;
+        doiPP(tt.pp, v); tt.pp = v; nhomChon = ''; veLoc();
         hienThi(false);   // giữ mã đang xem (Hưng 10/12/2026): mã không có tín hiệu theo phương pháp mới vẫn hiện biểu đồ, thẻ ghi trạng thái
+      }
+      box.querySelectorAll('.kb-ppc').forEach(function (sel) { sel.addEventListener('change', function () {
+        if (this.value === '__TK') { hienTK = true; veOpsPP(); try { if (this.showPicker) this.showPicker(); } catch (e) {} return; }
+        chonPP(this.value);
       }); });
+      ITCC_KB.chonPP = chonPP;
       $('.kb-tab').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; nhomChon = b.getAttribute('data-n'); veLoc(); nutBam(); });
       function denBieuDo(dau) { var k = $('.kb-khung'), r = k.getBoundingClientRect(); if (dau || r.top > window.innerHeight * 0.55 || r.bottom < 120) k.scrollIntoView({ behavior: 'smooth', block: dau ? 'start' : 'nearest' }); }
       $('.kb-bang').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-ma]'); if (tr && chonMa(tr.getAttribute('data-ma'), tt.pp)) denBieuDo(); });
