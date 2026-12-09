@@ -657,7 +657,7 @@
     if (!ma || !h1 || document.querySelector('.td-nut')) return;
     var st = document.createElement('style');
     st.textContent = '.td-nut{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);font:inherit;font-size:var(--co-14,14px);font-weight:600;color:var(--chu-3,#333333);cursor:pointer;align-self:center}' +
-      '.td-nut:hover{border-color:var(--chu,#111111)}.td-nut[aria-pressed="true"]{border-color:var(--vang,#B7791F);color:var(--vang-dam,#7A4E0C);background:var(--vang-nen,#FFF8E6)}.td-nut .sao{font-size:18px;line-height:1}.td-nut:disabled{opacity:.6;cursor:wait}';
+      '.td-nut:hover{border-color:var(--chu,#111111)}.td-nut[aria-pressed="true"]{border-color:var(--vang-dam-2,#9A6700);color:var(--vang-dam,#7A4E0C);background:var(--vang-nen,#FFF8E6)}.td-nut .sao{font-size:18px;line-height:1}.td-nut:disabled{opacity:.6;cursor:wait}';
     document.head.appendChild(st);
     var b = document.createElement('button'); b.type = 'button'; b.className = 'td-nut';
     function ve() {

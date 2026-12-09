@@ -8,6 +8,7 @@
 
 
 
+
 html{-webkit-text-size-adjust:100%}
 /* Luồng 4 – tốc độ: font dự phòng chỉnh cỡ gần bằng Be Vietnam Pro (đo bằng chữ tiếng Việt: rộng hơn Arial 8,6%), để lúc font chưa về chữ không nhảy dòng. */
 /* Be Vietnam Pro tự host (luồng 4, 10/12/2026): tải từ Google Fonts, giấy phép SIL OFL 1.1; mỗi độ đậm 3 file theo unicode-range, trình duyệt chỉ tải phần cần */
@@ -162,3 +163,6 @@ td a::after,th a::after,.src a::after{content:"";position:absolute;left:-4px;rig
 .src{font-size:var(--co-12,12px);line-height:1.5;color:var(--chu-phu,#555555)}
 .tag{white-space:nowrap}
 @media (pointer:coarse){.card a:not([class]),.ss-chip a,#vong-quay a.vq-ln,a[href^="tel:"],a[href^="https://zalo.me/0"]:not([class]){position:relative}.card a:not([class])::after,.ss-chip a::after,#vong-quay a.vq-ln::after,a[href^="tel:"]::after,a[href^="https://zalo.me/0"]:not([class])::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:32px;transform:translateY(-50%)}}
+/* Luồng 4 – rà soát đợt 3: ô liên hệ không cắt số điện thoại, tên trang ở màn hẹp */
+.btn{text-align:center}
+@media (max-width:420px){.lh-luoi .lh-nut{padding:9px 9px;gap:8px}.lh-luoi .lh-nut small{font-size:var(--co-11,11px);white-space:normal;overflow-wrap:anywhere}}
