@@ -4,11 +4,11 @@
 (function () {
   var MAU = { mua1: '#B85C00', mua2: '#1F5FBF', chot: '#0B7A35', cat: '#A50F15', UP: '#0B7A35', DN: '#D71920' };
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
-  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', EMA: 'EMA9 cắt EMA26 + ngành · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'];   // phương pháp tham khảo: cuối danh sách, nhóm riêng
-  var DANG_THU = ['R2', 'ST', 'GX'];   // phương pháp đang chạy thử (vai trò Theo dõi): nhóm riêng trước Tham khảo
-  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
-  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
+  var DANG_THU = ['R2', 'ST', 'GX', 'EMA'];   // phương pháp đang chạy thử (vai trò Theo dõi): nhóm riêng trước Tham khảo
+  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', EMA: 'EMA9/26 thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
+  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', EMA: 'EMA9 so với EMA26', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
   var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']],
     MR: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán hết']],
@@ -16,14 +16,15 @@
     TANG: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     R2: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     ST: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
-    GX: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']] };
+    GX: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
+    EMA: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']] };
   var MO_PP = {};   // giải thích luật: lấy từ them.luat do máy nhà ghi (chỉ admin đọc), không viết luật vào file công khai này
   var TT = {
     MUA: ['pos', 'Tín hiệu mua'], DANG_GIU: ['pos', 'Đang giữ'], CHO: ['mid', 'Chờ về vùng mua'],
     KHONG_DU_BIEN: ['mid', 'Không đủ biên lời'], THUNG_CAT_LO: ['neg', 'Đã thủng mức cắt lỗ'], BAN: ['neg', 'Tín hiệu bán'],
     KHONG_XU_HUONG: ['xam', 'Chưa có xu hướng tăng'], CHO_VUOT: ['mid', 'Chờ vượt nền'], KHONG_TIN_HIEU: ['xam', 'Không có tín hiệu'], THANH_KHOAN_THAP: ['xam', 'Thanh khoản thấp'],
     MUA_SOM: ['pos', 'Mua sớm'], MUA_GIA_TANG: ['pos', 'Mua gia tăng'], BAN_SOM: ['neg', 'Bán sớm (cảnh báo)'], CHO_GIAO_CAT: ['mid', 'Chờ giao cắt'],
-    MUA_LAI: ['pos', 'Mua lại'], CHO_MUA_LAI: ['mid', 'Chờ mua lại'], BAN_MOT_PHAN: ['neg', 'Bán bớt']
+    MUA_LAI: ['pos', 'Mua lại'], CHO_MUA_LAI: ['mid', 'Chờ mua lại'], BAN_MOT_PHAN: ['neg', 'Bán bớt'], SAP_MUA: ['mid', 'Sắp có tín hiệu mua']
   };
   var NHOM = [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['CHO', 'Chờ về vùng mua'], ['CHO_VUOT', 'Chờ vượt nền'], ['BAN', 'Tín hiệu bán']];
   var LOP = { UP: 'Uptrend', SIDE2: 'Sideway' };
@@ -51,7 +52,7 @@
     { k: 'MFI', loai: 'phu', ten: 'MFI (14)', mo: 'RSI có tính khối lượng: trên 80 quá mua, dưới 20 quá bán' }
   ];
   var CB_K = {}; CB.forEach(function (c) { CB_K[c.k] = c; });
-  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], R2: ['MA5', 'MA200'], ST: ['MA50'], GX: ['MA50', 'MA200'], MA: ['MA20', 'MA50'], NEN: ['MA50'], FIBO: ['MA50'], RSI: ['MA50'] };   // đường đi kèm mỗi phương pháp (đổi phương pháp thì thay)
+  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], R2: ['MA5', 'MA200'], ST: ['MA50'], GX: ['MA50', 'MA200'], EMA: ['EMA9', 'EMA26'], MA: ['MA20', 'MA50'], NEN: ['MA50'], FIBO: ['MA50'], RSI: ['MA50'] };   // đường đi kèm mỗi phương pháp (đổi phương pháp thì thay)
   var CB_GON = { GCMA: true, MR: true };   // chọn phương pháp này thì chỉ để đường của nó (tắt chỉ báo khác; bật lại được trong menu Chỉ báo)
   // Mã penny (dưới 10.000 đ) đã bị loại ngay khi ghi bảng, trừ vài mã lớn, thanh khoản tốt bị kéo xuống do thị trường: bảng hiện mọi dòng có trong dữ liệu
   var CB_PP_THEM = { FIBO: ['FIB'], RSI: ['RSI'], NEN: ['MA20'] };   // bật thêm khi chọn phương pháp, không tự tắt
@@ -164,7 +165,7 @@
     var COT = 'ma,phuong_phap,ngay,xu_huong,trang_thai,lop,ngay_tin_hieu,gia,mua1,mua2,chot_loi,nguon_chot,cat_loi1,cat_loi2,ghi_chu';
     // Tải nhẹ: lúc mở trang chỉ lấy các dòng có tín hiệu (bỏ dòng "Không …") và các số trong them trừ đoạn giải thích luật (lặp ở mọi dòng);
     // dòng còn lại của một mã tải khi chọn mã đó, luật tải khi chọn phương pháp. Thêm số mới vào them mà web cần thì thêm tên vào THEM.
-    var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong', 'tt_tt', 'tt_ten', 'tt_y', 'rong'];
+    var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong', 'tt_tt', 'tt_ten', 'tt_y', 'rong', 'sap', 'ema9', 'ema26'];
     function gopThem(r) {
       if (r.them !== undefined) return r;
       var t = null; THEM.forEach(function (k) { if (r['t_' + k] != null) (t = t || {})[k] = r['t_' + k]; delete r['t_' + k]; });
@@ -433,24 +434,28 @@
           '<div><span>Giá hiện tại</span><b>' + so(g.gia) + '</b><small>' + g.nhan + '</small></div>' +
           '<div><span>Xu hướng</span><b>' + esc(r.xu_huong || '—') + '</b><small>' + (PP_MO[r.phuong_phap] || '') + '</small></div>';
         var vt = vtCua(r);
-        if (vt) o2 += '<div><span>Vị thế đang giữ</span><b style="color:' + (g.gia >= vt.gia_von ? MAU.UP : MAU.DN) + '">' + pt(g.gia / vt.gia_von - 1) + '</b><small>giá vốn ' + so(vt.gia_von) + (vt.ty_trong ? ' · ' + esc(vt.ty_trong) : '') + (vt.so_phien != null ? ' · ' + vt.so_phien + ' phiên' : '') + '</small></div>';
+        if (vt) o2 += '<div><span>Lãi/lỗ vị thế</span><b style="color:' + (g.gia >= vt.gia_von ? MAU.UP : MAU.DN) + '">' + pt(g.gia / vt.gia_von - 1) + '</b><small>So với giá vốn ' + so(vt.gia_von) + ' · mua ' + soLanMua(vt) + ' lần' + (vt.so_phien != null ? ' · đã giữ ' + vt.so_phien + ' phiên' : '') + '</small></div>';
         if (r.mua1 && r.phuong_phap === 'GCMA') {
-          o2 += '<div><span>Tới chốt lời</span><b style="color:' + MAU.chot + '">' + (r.chot_loi ? pt(r.chot_loi / g.gia - 1) : '—') + '</b><small>' + (r.chot_loi ? 'tham khảo: ' + esc(r.nguon_chot || '') + ' ' + so(r.chot_loi) : 'chưa có mức: bán theo tín hiệu') + '</small></div>' +
-            '<div><span>Tới cắt lỗ</span><b style="color:' + MAU.cat + '">' + (r.cat_loi1 ? pt(r.cat_loi1 / g.gia - 1) : '—') + '</b><small>' + (r.cat_loi1 ? 'mức ' + so(r.cat_loi1) + ', tính từ giá hiện tại' : '&nbsp;') + '</small></div>';
-        } else if (r.mua1 && !r.chot_loi && r.cat_loi1) o2 += '<div><span>Tới cắt lỗ</span><b style="color:' + MAU.cat + '">' + pt(r.cat_loi1 / g.gia - 1) + '</b><small>từ giá hiện tại; bán theo tín hiệu, không đặt chốt lời</small></div>';
+          o2 += '<div><span>Còn tới mức chốt lời</span><b style="color:' + MAU.chot + '">' + (r.chot_loi ? pt(r.chot_loi / g.gia - 1) : '—') + '</b><small>' + (r.chot_loi ? so(r.chot_loi) + ' = ' + esc(r.nguon_chot || 'mức tham khảo') + '. Chỉ tham khảo, không bán ở đây' : 'Chưa có mức: bán theo tín hiệu') + '</small></div>' +
+            '<div><span>Còn tới cắt lỗ</span><b style="color:' + MAU.cat + '">' + (r.cat_loi1 ? pt(r.cat_loi1 / g.gia - 1) : '—') + '</b><small>' + (r.cat_loi1 ? so(r.cat_loi1) + ' = ' + esc(cachCat(r)) : 'Chưa có mức cắt lỗ') + '</small></div>';
+        } else if (r.mua1 && !r.chot_loi && r.cat_loi1) o2 += '<div><span>Còn tới cắt lỗ</span><b style="color:' + MAU.cat + '">' + pt(r.cat_loi1 / g.gia - 1) + '</b><small>' + so(r.cat_loi1) + ' = ' + esc(cachCat(r)) + '. Bán theo tín hiệu, không đặt chốt lời</small></div>';
+        else if (r.mua1 && !r.chot_loi && !r.cat_loi1 && vt) o2 += '<div><span>Cắt lỗ</span><b>Không có</b><small>Phương pháp không cắt lỗ cứng: bán khi có tín hiệu bán</small></div>';
         else if (r.mua1) {
           o2 += '<div><span>Lãi tới chốt lời</span><b style="color:' + MAU.chot + '">' + (r.chot_loi ? pt(r.chot_loi / r.mua1 - 1) : '—') + '</b><small>tính từ Mua 1</small></div>' +
             '<div><span>Lời/lỗ kỳ vọng</span><b>' + (rr != null ? rr.toFixed(1).replace('.', ',') + ' : 1' : '—') + '</b><small>lãi tới chốt lời / lỗ tới cắt lỗ 1</small></div>';
         }
-        if (r.them && r.them.manh != null) o2 += '<div><span>Độ mạnh</span><b>' + dmanh(r) + '</b><small>Dốc MA20 ' + pt((r.them.doc20 || 0) / 100) + '/5 phiên · MA50 ' + pt((r.them.doc50 || 0) / 100) + '/10 phiên</small></div>';
-        if (r.them && r.them.da_tang != null) o2 += '<div><span>Từ đáy 60 phiên</span><b' + (r.them.da_tang > r.them.gioi_han ? ' style="color:#8A4A00"' : '') + '>' + pt(r.them.da_tang / 100) + '</b><small>' + (r.them.da_tang > r.them.gioi_han ? 'quá ' + r.them.gioi_han + '%: hạn chế mua thêm' : 'ngưỡng hạn chế mua thêm ' + r.them.gioi_han + '%') + '</small></div>';
+        if (r.them && r.them.manh != null) o2 += '<div><span>Sức xu hướng</span><b>' + dmanh(r) + '</b><small>Thang 0–100 · dốc MA20 ' + pt((r.them.doc20 || 0) / 100) + '/5 phiên, MA50 ' + pt((r.them.doc50 || 0) / 100) + '/10 phiên' + ((r.them.doc20 || 0) < 0 ? ' (MA20 đi xuống kéo điểm thấp)' : '') + '</small></div>';
+        if (r.them && r.them.da_tang != null) o2 += '<div><span>Đã tăng từ đáy 60 phiên</span><b' + (r.them.da_tang > r.them.gioi_han ? ' style="color:#8A4A00"' : '') + '>' + pt(r.them.da_tang / 100) + '</b><small>' + (r.them.da_tang > r.them.gioi_han ? 'Đã quá ' + r.them.gioi_han + '%: không mua thêm (tránh đuổi giá)' : 'Trên ' + r.them.gioi_han + '% thì không mua thêm (tránh đuổi giá)') + '</small></div>';
         if (r.them && r.them.st != null) o2 += '<div><span>Supertrend (10, 3)</span><b>' + so(r.them.st) + '</b><small>' + (r.them.st_huong === 1 ? 'Đang tăng: đường nằm dưới giá, là mức theo dõi' : 'Đang giảm: đường nằm trên giá') + ' · Ngành ' + (r.them.nganh != null ? Math.round(r.them.nganh * 100) + '%' : '—') + ' (xếp hạng, 100% = mạnh nhất)</small></div>';
         else if (r.them && r.them.nganh != null && r.them.rsi2 == null && r.phuong_phap === 'GX') o2 += '<div><span>Ngành</span><b>' + Math.round(r.them.nganh * 100) + '%</b><small>Xếp hạng sức mạnh 60 phiên (100% = mạnh nhất), cần từ 50%</small></div>';
         if (r.them && r.them.rsi2 != null) o2 += '<div><span>RSI (2)</span><b>' + String(r.them.rsi2).replace('.', ',') + '</b><small>' + (r.them.nganh != null ? 'Ngành ' + Math.round(r.them.nganh * 100) + '%' : 'Ngành —') + ' · RS 63 phiên ' + (r.them.rs63 != null ? Math.round(r.them.rs63 * 100) + '%' : '—') + ' (xếp hạng, 100% = mạnh nhất)</small></div>';
         if (r.them && r.them.rsi != null) o2 += '<div><span>RSI (14)</span><b>' + String(r.them.rsi).replace('.', ',') + '</b><small>MACD ' + (r.them.macd > r.them.sig ? 'trên' : 'dưới') + ' đường tín hiệu' + (r.them.kl_tb10 != null ? ' · KL gấp ' + String(r.them.kl_tb10).replace('.', ',') + ' lần TB10' : '') + '</small></div>';
         if (r.them && r.them.tt_ten) o2 += '<div><span>Thị trường (không Vingroup)</span><b>' + esc(r.them.tt_ten) + '</b><small>' + (r.them.rong != null ? Math.round(r.them.rong * 100) + '% mã trên MA50 · ' : '') + 'luật mua/bán đổi theo trạng thái này</small></div>';
-        if (r.them && r.them.kc_ma != null) o2 += '<div><span>MA20 so với MA50</span><b>' + pt(r.them.kc_ma / 100) + '</b><small>MA20 ' + so(r.them.ma20) + ' · MA50 ' + so(r.them.ma50) + '</small></div>';
-        if (r.ngay_tin_hieu) o2 += '<div><span>' + (/^BAN/.test(r.trang_thai) ? 'Ngày tín hiệu bán' : 'Ngày tín hiệu') + '</span><b>' + ngay(r.ngay_tin_hieu) + '</b><small>' + (r.trang_thai === 'MUA' ? 'khớp giá mở cửa phiên sau' : '&nbsp;') + '</small></div>';
+        if (r.them && r.them.kc_ma != null) o2 += '<div><span>MA20 so với MA50</span><b>' + pt(r.them.kc_ma / 100) + '</b><small>MA20 ' + so(r.them.ma20) + ' · MA50 ' + so(r.them.ma50) + (r.them.kc_ma >= 0 ? ' · dương = ngắn hạn còn trên trung hạn' : ' · âm = ngắn hạn dưới trung hạn') + '</small></div>';
+        if (r.them && r.them.ema9 != null) o2 += '<div><span>EMA9 so với EMA26</span><b>' + pt(r.them.ema9 / r.them.ema26 - 1) + '</b><small>EMA9 ' + so(r.them.ema9) + ' · EMA26 ' + so(r.them.ema26) + (r.them.nganh != null ? ' · ngành ' + Math.round(r.them.nganh * 100) + '% (cần từ 50%)' : '') + '</small></div>';
+        if (r.them && r.them.sap) o2 += '<div><span>Sắp có tín hiệu mua</span><b>' + Math.round(r.them.sap.gan * 100) + '/100</b><small>' + esc(r.them.sap.cau) + '</small></div>';
+        if (r.ngay_tin_hieu) o2 += '<div><span>' + (r.trang_thai === 'BAN_SOM' ? 'Ngày cảnh báo' : r.trang_thai === 'BAN_MOT_PHAN' ? 'Ngày bán bớt' : r.trang_thai === 'BAN' ? 'Ngày tín hiệu bán' : /^MUA/.test(r.trang_thai) ? 'Ngày tín hiệu mua' : 'Ngày tín hiệu') + '</span><b>' + ngay(r.ngay_tin_hieu) + '</b><small>' +
+          (r.trang_thai === 'BAN_SOM' ? 'Giá đóng cửa dưới MA20. Theo luật chưa bán' : r.trang_thai === 'BAN' ? 'Bán ở giá mở cửa phiên sau' : /^MUA/.test(r.trang_thai) ? 'Khớp giá mở cửa phiên sau' : '&nbsp;') + '</small></div>';
         o2 += '</div>';
         var k = canhBao(r), bn = k ? '<div class="kb-cb ' + k + '">' + CBAO[k][0] + ' lúc ' + gioTP(TP[r.ma]) + ' · giá ' + so(g.gia) + '</div>' : '';
         if (!k && vt && r.chot_loi && g.gia >= +r.chot_loi) bn = '<div class="kb-cb chot">Giá ' + so(g.gia) + ' đã vượt mức chốt lời ' + so(r.chot_loi) + '</div>';
@@ -463,6 +468,12 @@
       }
 
       // Bảng các mức xếp theo giá: khoảng cách so với giá hiện tại; dòng phụ ghi mức đó tính từ đâu (số % lấy từ chính các mức trong bảng)
+      function cachCat(r) {   // dòng giải thích mức cắt lỗ (chữ hiển thị; số do máy nhà tính)
+        if (r.phuong_phap === 'GCMA') return catMA50(r) ? 'MA50: thị trường chưa mạnh nên đóng cửa dưới MA50 là bán hết' : 'đáy 20 phiên tính đến lần mua gần nhất, không xa quá 10%';
+        if (r.phuong_phap === 'MR') return 'đáy 10 phiên tính đến lần mua gần nhất, không xa quá 8%';
+        var m1 = r.mua1 != null ? +r.mua1 : null; return m1 && r.cat_loi1 ? 'thấp hơn ' + tenMuc(r, 'mua1').toLowerCase() + ' ' + pt(1 - r.cat_loi1 / m1).replace('+', '') : 'mức của phương pháp';
+      }
+      function catMA50(r) { var t = r.them || {}; return r.phuong_phap === 'GCMA' && t.ma50 && r.cat_loi1 && Math.abs(r.cat_loi1 / t.ma50 - 1) < 0.006; }
       function veThang(r) {
         var el = $('.kb-thang'), v = vtCua(r);
         if (!r || (!r.mua1 && !v)) { el.style.display = 'none'; return; }
@@ -479,14 +490,15 @@
         var CAN_MOI = { NEN: ['Đỉnh nền', 'Giữa nền'], FIBO: ['Mức hồi 38,2%', 'Mức hồi 61,8%'], RSI: ['Giá phiên tín hiệu', 'Đáy nhịp chỉnh'], SW: [null, 'Đáy 2'] }[r.phuong_phap];
         if (CAN_MOI && !v) can.mua1 = CAN_MOI[0] || can.mua1;
         if (CAN_MOI && CAN_MOI[1]) can.mua2 = CAN_MOI[1];
-        if (r.phuong_phap === 'GCMA' && r.cat_loi1) can.cat_loi1 = 'Đáy 20 phiên tính đến lần mua gần nhất, không xa quá 10%';
+        if (r.phuong_phap === 'GCMA' && r.cat_loi1) can.cat_loi1 = catMA50(r) ? 'MA50: thị trường chưa mạnh, đóng cửa dưới đây là bán hết' : 'Đáy 20 phiên tính đến lần mua gần nhất, không xa quá 10%';
         if (r.phuong_phap === 'MR' && r.cat_loi1) can.cat_loi1 = 'Đáy 10 phiên tính đến lần mua gần nhất, không xa quá 8%';
         if (r.cat_loi1 && v && +r.cat_loi1 >= +v.gia_von) can.cat_loi1 += (can.cat_loi1 ? '; ' : '') + 'đã cao hơn giá vốn (giữ lãi)';
         var dong = MUC.filter(function (m) { return giaMuc(r, m[0]) != null; }).map(function (m) {
           var x = giaMuc(r, m[0]);
           return { gia: x, html: '<div><span class="ten"><span class="kb-vach" style="background:' + m[2] + '"></span><span>' + esc(tenMuc(r, m[0])) + '<small>' + esc(can[m[0]] || '') + '</small></span></span><span class="gia">' + so(x) + '</span><span class="kc" style="color:' + (x >= g ? MAU.UP : MAU.DN) + '">' + pt(x / g - 1) + '</span></div>' };
         });
-        dong.push({ gia: g, html: '<div class="gia-ht"><span class="ten"><span class="kb-vach" style="background:#888888"></span><span><b>Giá hiện tại</b></span></span><span class="gia">' + so(g) + '</span><span class="kc">0,0%</span></div>' });
+        if (r.phuong_phap === 'GCMA' && r.them && r.them.ma50 && !catMA50(r)) dong.push({ gia: +r.them.ma50, html: '<div><span class="ten"><span class="kb-vach" style="background:#4D4D4D"></span><span>MA50 · mức theo dõi<small>Đóng cửa dưới đây là xu hướng trung hạn yếu đi, không phải lệnh bán</small></span></span><span class="gia">' + so(r.them.ma50) + '</span><span class="kc" style="color:' + (+r.them.ma50 >= g ? MAU.UP : MAU.DN) + '">' + pt(r.them.ma50 / g - 1) + '</span></div>' });
+        dong.push({ gia: g, html: '<div class="gia-ht"><span class="ten"><span class="kb-vach" style="background:#888888"></span><span><b>Giá hiện tại</b><small>' + esc(giaHienTai(r).nhan || '') + '</small></span></span><span class="gia">' + so(g) + '</span><span class="kc">—</span></div>' });
         el.innerHTML = dong.sort(function (a, b) { return b.gia - a.gia; }).map(function (d) { return d.html; }).join('');
       }
 
