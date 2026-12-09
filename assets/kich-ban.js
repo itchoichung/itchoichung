@@ -4,12 +4,12 @@
 (function () {
   var MAU = { mua1: '#B85C00', mua2: '#1F5FBF', chot: '#0B7A35', cat: '#A50F15', UP: '#0B7A35', DN: '#D71920' };
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
-  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', EMA: 'EMA9 cắt EMA26 + ngành · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'];   // phương pháp tham khảo: cuối danh sách, nhóm riêng
-  var DANG_THU = ['R2', 'ST', 'GX', 'EMA'];
+  var DANG_THU = ['R2', 'ST', 'GX'];
   var AN = window.ITCC_PP_AN || [];   // phương pháp ẩn khỏi bộ chọn (khai báo một chỗ ở auth.js); dữ liệu cũ của nó vẫn đọc được   // phương pháp đang chạy thử (vai trò Theo dõi): nhóm riêng trước Tham khảo
-  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', EMA: 'EMA9/26 thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
-  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', EMA: 'EMA9 so với EMA26', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
+  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
+  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
   var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']],
     MR: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán hết']],
@@ -17,8 +17,7 @@
     TANG: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     R2: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     ST: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
-    GX: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
-    EMA: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']] };
+    GX: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']] };
   var MO_PP = {};   // giải thích luật: lấy từ them.luat do máy nhà ghi (chỉ admin đọc), không viết luật vào file công khai này
   var TT = {
     MUA: ['pos', 'Tín hiệu mua'], DANG_GIU: ['pos', 'Đang giữ'], CHO: ['mid', 'Chờ về vùng mua'],
@@ -53,7 +52,7 @@
     { k: 'MFI', loai: 'phu', ten: 'MFI (14)', mo: 'RSI có tính khối lượng: trên 80 quá mua, dưới 20 quá bán' }
   ];
   var CB_K = {}; CB.forEach(function (c) { CB_K[c.k] = c; });
-  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], R2: ['MA5', 'MA200'], ST: ['MA50'], GX: ['MA50', 'MA200'], EMA: ['EMA9', 'EMA26'], MA: ['MA20', 'MA50'], NEN: ['MA50'], FIBO: ['MA50'], RSI: ['MA50'] };   // đường đi kèm mỗi phương pháp (đổi phương pháp thì thay)
+  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], R2: ['MA5', 'MA200'], ST: ['MA50'], GX: ['MA50', 'MA200'], MA: ['MA20', 'MA50'], NEN: ['MA50'], FIBO: ['MA50'], RSI: ['MA50'] };   // đường đi kèm mỗi phương pháp (đổi phương pháp thì thay)
   var CB_GON = { GCMA: true, MR: true };   // chọn phương pháp này thì chỉ để đường của nó (tắt chỉ báo khác; bật lại được trong menu Chỉ báo)
   // Mã penny (dưới 10.000 đ) đã bị loại ngay khi ghi bảng, trừ vài mã lớn, thanh khoản tốt bị kéo xuống do thị trường: bảng hiện mọi dòng có trong dữ liệu
   var CB_PP_THEM = { FIBO: ['FIB'], RSI: ['RSI'], NEN: ['MA20'] };   // bật thêm khi chọn phương pháp, không tự tắt
@@ -167,7 +166,7 @@
     var COT = 'ma,phuong_phap,ngay,xu_huong,trang_thai,lop,ngay_tin_hieu,gia,mua1,mua2,chot_loi,nguon_chot,cat_loi1,cat_loi2,ghi_chu';
     // Tải nhẹ: lúc mở trang chỉ lấy các dòng có tín hiệu (bỏ dòng "Không …") và các số trong them trừ đoạn giải thích luật (lặp ở mọi dòng);
     // dòng còn lại của một mã tải khi chọn mã đó, luật tải khi chọn phương pháp. Thêm số mới vào them mà web cần thì thêm tên vào THEM.
-    var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong', 'tt_tt', 'tt_ten', 'tt_y', 'rong', 'sap', 'ema9', 'ema26'];
+    var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong', 'tt_tt', 'tt_ten', 'tt_y', 'rong', 'sap'];
     function gopThem(r) {
       if (r.them !== undefined) return r;
       var t = null; THEM.forEach(function (k) { if (r['t_' + k] != null) (t = t || {})[k] = r['t_' + k]; delete r['t_' + k]; });
@@ -464,7 +463,6 @@
         if (r.them && r.them.rsi != null) o2 += '<div><span>RSI (14)</span><b>' + String(r.them.rsi).replace('.', ',') + '</b><small>MACD ' + (r.them.macd > r.them.sig ? 'trên' : 'dưới') + ' đường tín hiệu' + (r.them.kl_tb10 != null ? ' · KL gấp ' + String(r.them.kl_tb10).replace('.', ',') + ' lần TB10' : '') + '</small></div>';
         if (r.them && r.them.tt_ten) o2 += '<div><span>Thị trường (không Vingroup)</span><b>' + esc(r.them.tt_ten) + '</b><small>' + (r.them.rong != null ? Math.round(r.them.rong * 100) + '% mã trên MA50 · ' : '') + 'luật mua/bán đổi theo trạng thái này</small></div>';
         if (r.them && r.them.kc_ma != null) o2 += '<div><span>MA20 so với MA50</span><b>' + pt(r.them.kc_ma / 100) + '</b><small>MA20 ' + so(r.them.ma20) + ' · MA50 ' + so(r.them.ma50) + (r.them.kc_ma >= 0 ? ' · dương = ngắn hạn còn trên trung hạn' : ' · âm = ngắn hạn dưới trung hạn') + '</small></div>';
-        if (r.them && r.them.ema9 != null) o2 += '<div><span>EMA9 so với EMA26</span><b>' + pt(r.them.ema9 / r.them.ema26 - 1) + '</b><small>EMA9 ' + so(r.them.ema9) + ' · EMA26 ' + so(r.them.ema26) + (r.them.nganh != null ? ' · ngành ' + Math.round(r.them.nganh * 100) + '% (cần từ 50%)' : '') + '</small></div>';
         if (r.them && r.them.sap) o2 += '<div><span>Sắp có tín hiệu mua</span><b>' + Math.round(r.them.sap.gan * 100) + '/100</b><small>' + esc(r.them.sap.cau) + '</small></div>';
         if (r.ngay_tin_hieu) o2 += '<div><span>' + (r.trang_thai === 'BAN_SOM' ? 'Ngày cảnh báo' : r.trang_thai === 'BAN_MOT_PHAN' ? 'Ngày bán bớt' : r.trang_thai === 'BAN' ? 'Ngày tín hiệu bán' : /^MUA/.test(r.trang_thai) ? 'Ngày tín hiệu mua' : 'Ngày tín hiệu') + '</span><b>' + ngay(r.ngay_tin_hieu) + '</b><small>' +
           (r.trang_thai === 'BAN_SOM' ? 'Giá đóng cửa dưới MA20. Theo luật chưa bán' : r.trang_thai === 'BAN' ? 'Bán ở giá mở cửa phiên sau' : /^MUA/.test(r.trang_thai) ? 'Khớp giá mở cửa phiên sau' : '&nbsp;') + '</small></div>';

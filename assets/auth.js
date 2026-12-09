@@ -240,7 +240,7 @@
   function fmt(x) { return x == null ? '—' : Number(x).toLocaleString('vi-VN'); }
   function pct(x) { return x == null ? '—' : (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1).replace('.', ',') + '%'; }
   // Phương pháp ẩn khỏi chip, bộ chọn, Việc hôm nay, Sắp có (dữ liệu cũ vẫn đọc không lỗi). Ẩn/bỏ một phương pháp: thêm mã vào đây.
-  var PP_AN = ['EMA']; window.ITCC_PP_AN = PP_AN;
+  var PP_AN = ['EMA']; window.ITCC_PP_AN = PP_AN;   // EMA đã bỏ 10/12/2026 (gộp vào BOT); còn để lọc lịch sử lệnh EMA cũ trong lenh_dong, xóa các lệnh đó rồi để mảng rỗng
   var thDoiTab = function () {};   // gán trong trangTinHieu
   var TH_CSS = '.th-cg{display:flex;flex-wrap:wrap;gap:6px;margin-top:-8px}.th .th-cg details,.th .th-cg details[open]{position:relative;border:0;padding:0}.th .th-cg summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;font-weight:500;border:1px solid #D4D4D4;border-radius:999px;background:#FFFFFF;font-size:13px;color:#333333;cursor:pointer;white-space:nowrap}.th-cg summary::-webkit-details-marker{display:none}.th-cg summary b{font-weight:800;color:#111111}.th-cg summary.thu{border-style:dashed;border-color:#999999}.th-cg details[open] summary{border-color:#111111;background:#F5F5F5}' +
     '.th-cg .luat{position:absolute;z-index:45;top:calc(100% + 6px);left:0;width:340px;max-width:calc(100vw - 32px);background:#FFFFFF;border:1px solid #DDDDDD;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:12px 14px;font-size:13px;line-height:1.55;white-space:normal;max-height:min(60vh,420px);overflow:auto}.th-cg .luat p{margin:0 0 6px}.th-cg .luat p:last-child{margin:0}.th-cg .luat .ghi{color:#555555;font-size:12px}' +
@@ -361,8 +361,7 @@
       ['TANG', 'Tăng trưởng lợi nhuận'],
       ['R2', 'RSI(2) bắt nhịp hồi', 1],
       ['ST', 'Supertrend', 1],
-      ['GX', 'MA50 cắt MA200', 1],
-      ['EMA', 'EMA9 cắt EMA26', 1]
+      ['GX', 'MA50 cắt MA200', 1]
     ].filter(function (c) { return PP_AN.indexOf(c[0]) < 0; }), luatCG = {};
     var elCG = document.getElementById('th-cg');
     elCG.innerHTML = CG.map(function (c) { return '<details data-pp="' + c[0] + '"><summary' + (c[2] ? ' class="thu" title="Đang chạy thử"' : '') + '><b>' + c[0] + '</b>' + esc(c[1]) + '</summary><div class="luat"><p class="ghi">Đang tải luật…</p></div></details>'; }).join('');
@@ -396,9 +395,9 @@
       if (!SAP.length) { el.innerHTML = '<p class="sub">Phiên này chưa có mã nào gần đủ điều kiện mua.</p>'; return; }
       var pps = CG.map(function (c) { return c[0]; }).filter(function (k) { return SAP.some(function (r) { return r.phuong_phap === k; }); });
       var ds = SAP.filter(function (r) { return !sapLoc || r.phuong_phap === sapLoc; }), dem = {};
-      ds = ds.sort(function (a, b) { return b.sap.gan - a.sap.gan; }).filter(function (r) { dem[r.phuong_phap] = (dem[r.phuong_phap] || 0) + 1; return dem[r.phuong_phap] <= 5; });
+      ds = ds.sort(function (a, b) { return b.sap.gan - a.sap.gan; }).filter(function (r) { dem[r.phuong_phap] = (dem[r.phuong_phap] || 0) + 1; return dem[r.phuong_phap] <= (sapLoc ? 20 : 5); });
       var ngay = SAP.reduce(function (a, r) { return r.ngay > a ? r.ngay : a; }, '');
-      el.innerHTML = '<p class="sub">Mã còn thiếu một bước để đủ điều kiện mua, xếp theo độ gần (thanh đỏ dài = rất gần). Tính lúc đóng cửa ' + ngayVN(ngay) + '. Tối đa 5 mã mỗi phương pháp; bấm mã để mở biểu đồ.</p>' +
+      el.innerHTML = '<p class="sub">Mã còn thiếu một bước để đủ điều kiện mua, xếp theo độ gần (thanh đỏ dài = rất gần). Tính lúc đóng cửa ' + ngayVN(ngay) + '. Tối đa 5 mã mỗi phương pháp (chọn một phương pháp: tới 20 mã); bấm mã để mở biểu đồ.</p>' +
         (pps.length > 1 ? '<div class="loc" role="group" aria-label="Lọc theo phương pháp"><button type="button" data-l="" aria-pressed="' + !sapLoc + '">Tất cả</button>' + pps.map(function (k) { return '<button type="button" data-l="' + k + '" aria-pressed="' + (sapLoc === k) + '">' + k + '</button>'; }).join('') + '</div>' : '') +
         '<div class="th-cuon"><table class="rt"><thead><tr><th>Mã</th><th class="an-hep">Phương pháp</th><th>Còn thiếu</th><th class="r an-hep">Giá</th></tr></thead><tbody>' +
         ds.map(function (r) { return '<tr tabindex="0" data-ma="' + esc(r.ma) + '" data-sp="' + esc(r.phuong_phap) + '"><td><b>' + esc(r.ma) + '</b><small class="chi-hep">' + esc(r.phuong_phap) + '</small></td><td class="an-hep" title="' + esc(tenPP(r.phuong_phap)) + '"><b>' + esc(r.phuong_phap) + '</b><small>' + esc((CG.filter(function (c) { return c[0] === r.phuong_phap; })[0] || [0, ''])[1]) + '</small></td><td class="ghi"><span class="gan-n" aria-hidden="true"><i style="width:' + Math.round(Math.max(0.06, Math.min(1, r.sap.gan)) * 100) + '%"></i></span>' + esc(r.sap.cau) + '</td><td class="r an-hep">' + fmt(r.gia) + '</td></tr>'; }).join('') +
@@ -484,7 +483,7 @@
     box.addEventListener('mouseover', function (e) { if (e.target.closest('#kb-box')) return; var tr = e.target.closest('tr[data-pp]'), b = tr && tr.querySelector('b'); if (b && window.ITCC_KB && ITCC_KB.giaoTruoc) ITCC_KB.giaoTruoc(b.textContent.trim()); });
   }
   // Việc hôm nay (Hưng duyệt bố cục 09/12/2026): Cần bán / Mua mới / Đang giữ, mỗi mã một dòng, phương pháp gộp thành nhãn
-  var TEN_V = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · thử', ST: 'Supertrend · thử', GX: 'MA50/200 · thử', EMA: 'EMA9/26 · thử', MA: 'Hồi về MA', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var TEN_V = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · thử', ST: 'Supertrend · thử', GX: 'MA50/200 · thử', MA: 'Hồi về MA', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THU_V = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'MA', 'NEN', 'FIBO', 'RSI'], THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'], DANG_THU_V = ['R2', 'ST', 'GX'], PHU_V = THAM_KHAO.concat(DANG_THU_V), MUA_TT = ['MUA', 'MUA_SOM', 'MUA_GIA_TANG'];
   function tenV(k) { return TEN_V[k] || k; }
   // tối đa 2 nhãn phương pháp mỗi dòng (để mọi dòng cao bằng nhau); phần còn lại gộp "+N", tên đầy đủ ở title
@@ -585,13 +584,13 @@
     }, Promise.resolve());
   }
   // Vị thế đang giữ của mọi phương pháp (kich_ban.them.vt) và lệnh đã đóng (lenh_dong); bộ lọc lưu trên trình duyệt
-  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · đang thử', ST: 'Supertrend · đang thử', GX: 'MA50/200 · đang thử', EMA: 'EMA9/26 · đang thử' };
+  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · đang thử', ST: 'Supertrend · đang thử', GX: 'MA50/200 · đang thử' };
   var TEN_TT_VT = { DANG_GIU: 'Đang giữ', MUA_GIA_TANG: 'Mua gia tăng', BAN: 'Bán phiên tới', BAN_SOM: 'Cảnh báo: dưới MA20', BAN_MOT_PHAN: 'Bán bớt' };
   var THU_PP = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX'];
   function ngayVN(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
   // Backtest → số đang chạy của từng phương pháp (để đặt cạnh lệnh thực tế ở mục Hiệu quả)
   function tomBT(bt) {
-    var o = {}, TEN = [[/^Bot 3 lớp/i, 'BOT'], [/Giao cắt MA/i, 'GCMA'], [/MACD/i, 'MR'], [/^Sideway/i, 'SW'], [/Tăng trưởng/i, 'TANG'], [/RSI\(2\)/i, 'R2'], [/^Supertrend/i, 'ST'], [/^MA50 cắt lên MA200/i, 'GX'], [/^EMA9 cắt EMA26/i, 'EMA']], PHU = [[/^Nền/i, 'NEN'], [/^Fibo/i, 'FIBO'], [/^RSI/i, 'RSI']];
+    var o = {}, TEN = [[/^Bot 3 lớp/i, 'BOT'], [/Giao cắt MA/i, 'GCMA'], [/MACD/i, 'MR'], [/^Sideway/i, 'SW'], [/Tăng trưởng/i, 'TANG'], [/RSI\(2\)/i, 'R2'], [/^Supertrend/i, 'ST'], [/^MA50 cắt lên MA200/i, 'GX']], PHU = [[/^Nền/i, 'NEN'], [/^Fibo/i, 'FIBO'], [/^RSI/i, 'RSI']];
     bt.forEach(function (b) {
       var d = (b.ket_qua || {}).dong || [];
       if (/tham khảo/i.test(b.ten)) { d.forEach(function (x) { PHU.forEach(function (m) { if (m[0].test(x.ten)) o[m[1]] = x; }); }); return; }
