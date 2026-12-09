@@ -30,22 +30,24 @@ def mot_ma(ten_file):
     e = s.find('</header>', i)
     m = [x for x in (chu(x) for x in re.split(r'<[^>]+>', s[i:e])) if x]
     ma, cty = m[0], m[1]
-    j = next(k for k, x in enumerate(m) if x.startswith('Cập nhật'))
+    j = next(k for k, x in enumerate(m) if re.match(r'(Nội dung )?[Cc]ập nhật', x))
     nhan = m[2:j]
     nganh = re.sub(r'^Ngành\s+', '', nhan[0]) if nhan else ''
     nganh = nganh[:1].upper() + nganh[1:]
     san = next((x for x in nhan if x in ('HOSE', 'HNX', 'UPCoM', 'UPCOM')), '')
     hst = next((x for x in nhan if x.startswith('Hệ sinh thái')), '')
     kv = dict(zip(m[j + 1::2], m[j + 2::2]))
-    gia_key = next(k for k in kv if k.startswith('Giá ('))
+    gia_key = next(k for k in kv if re.match(r'Giá (đóng cửa )?\(?\d\d/\d\d', k))
     dd, mm = re.search(r'(\d\d)/(\d\d)', gia_key).groups()
     nam = re.search(r'(\d{4})', m[j]).group(1)  # năm của ngày cập nhật
-    if (mm, dd) > (re.search(r'\d\d/(\d\d)', m[j]).group(1), re.search(r'(\d\d)/', m[j]).group(1)):
-        nam = str(int(nam) - 1)  # giá tháng 12, cập nhật tháng 1 năm sau
+    # giá đóng cửa thường mới hơn ngày nội dung; chỉ lệch năm khi cách nhau quá nửa năm
+    thang_nd = int(re.search(r'\d\d/(\d\d)', m[j]).group(1))
+    if int(mm) - thang_nd > 6: nam = str(int(nam) - 1)  # giá tháng 12, nội dung tháng 1 năm sau
+    elif thang_nd - int(mm) > 6: nam = str(int(nam) + 1)  # nội dung tháng 12, giá tháng 1 năm sau
     return {
         'ma': ma, 'ten': cty, 'nganh': nganh, 'san': san, 'hst': hst,
         'trang': ten_file, 'ngay_goc': f'{nam}-{mm}-{dd}',
-        'gia': so(kv[gia_key]), 'vh': so(kv.get('Vốn hóa', '')), 'pe': so(kv.get('P/E', '')), 'pb': so(kv.get('P/B', '')),
+        'gia': so(kv[gia_key]), 'vh': so(kv.get('Vốn hóa', '')), 'pe': so(kv.get('P/E', kv.get('P/E (12 tháng)', ''))), 'pb': so(kv.get('P/B', '')),
     }
 
 
