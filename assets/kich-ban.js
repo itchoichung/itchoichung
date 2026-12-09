@@ -145,6 +145,7 @@
     '.kb-ppc{height:40px;border:1px solid #D4D4D4;border-radius:10px;padding:0 34px 0 12px;font:inherit;font-size:14px;font-weight:700;background:#FFFFFF;color:#111111;max-width:100%}' +
     '.kb-ppc:focus{outline:2px solid #D71920;outline-offset:1px}' +
     '.kb-loc{display:flex;flex-direction:column;gap:8px;border:1px solid #EEEEEE;border-radius:12px;padding:12px}' +
+    '.kb-loc-dau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.kb-loc-pp{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#555555;min-width:0;max-width:100%}.kb-loc-pp span{white-space:nowrap}.kb-loc-pp .kb-ppc{height:36px;font-size:13px;min-width:0;flex:1 1 auto}' +
     '.kb-loc .mo{font-size:12px;color:#666666;line-height:1.5}.kb-loc .mo summary{cursor:pointer;font-weight:600;color:#333333;width:max-content}.kb-loc .mo p{margin:4px 0 0}' +
     '.kb-tab{display:flex;gap:6px;flex-wrap:wrap}.kb-tab button{height:32px;padding:0 12px;border:1px solid #E5E5E5;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;font-weight:600;color:#333333;cursor:pointer;white-space:nowrap}' +
     '.kb-tab button[aria-pressed="true"]{background:#111111;border-color:#111111;color:#FFFFFF}.kb-tab button:disabled{opacity:.45;cursor:default}.kb-tab i{font-style:normal;margin-left:4px;opacity:.75}' +
@@ -155,7 +156,7 @@
     '.kb-bang td.gc{white-space:normal;min-width:220px;color:#555555;font-size:12px;text-align:left}' +
     '.kb-bang tbody tr{cursor:pointer}.kb-bang tbody tr:hover{background:#F7F7F7}.kb-bang tbody tr[aria-selected="true"]{background:#FFF4EA}' +
     '.kb-bang td b{font-size:14px}.kb-bang .tag{font-size:12px}.kb-rong{padding:16px 4px;font-size:13px;color:#666666;margin:0}' +
-    '@media (max-width:640px){.kb-tim{flex:1 1 100%}.kb-ppc{flex:1 1 100%}.kb-tab{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.kb-bang .gc{display:none}.kb-seg button{padding:0 9px;font-size:13px}.kb-bat{flex:1 1 40%;justify-content:center;font-size:13px}' +
+    '@media (max-width:640px){.kb-tim{flex:1 1 100%}.kb-ppc{flex:1 1 100%}.kb-loc-pp{flex:1 1 100%}.kb-loc-dau .kb-tab{flex:1 1 100%}.kb-tab{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.kb-bang .gc{display:none}.kb-seg button{padding:0 9px;font-size:13px}.kb-bat{flex:1 1 40%;justify-content:center;font-size:13px}' +
     '.kb-kp{height:112px}.kb-kp.cuoi{height:136px}.kb-kp .x{right:64px}' +
     '.kb-co{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.kb-nhom>div{flex-wrap:nowrap}.kb-nhom{flex:none}.kb-ohl{display:none}' +
     '.kb-the{grid-template-columns:1fr 1fr}.kb-the>div:last-child:nth-child(odd){grid-column:1/-1}.kb-cg{max-width:calc(100% - 70px)}.kb-bd{height:360px}.kb-dau h3{font-size:22px}.kb-the b{font-size:16px}.kb-thang>div{grid-template-columns:minmax(0,1fr) auto 70px;padding:10px 12px}}';
@@ -203,11 +204,12 @@
       var chamMau = { MUA: MAU.UP, DANG_GIU: MAU.mua2, CHO: MAU.mua1, CHO_VUOT: '#8A4A00', BAN: MAU.DN };
       var CBAO = { chot: ['Chạm chốt lời', MAU.chot], cat: ['Thủng cắt lỗ', MAU.cat], vung: ['Vào vùng mua', MAU.mua1], vuot: ['Vượt đỉnh nền', MAU.UP] };
 
+      var ppOpts = (function () { var op = function (k) { return '<option value="' + esc(k) + '">' + esc(tenPP(k)) + ' (' + dongPP(k).length + ')</option>'; }, tk = DS_PP.filter(function (k) { return THAM_KHAO.indexOf(k) >= 0; }), th = DS_PP.filter(function (k) { return DANG_THU.indexOf(k) >= 0; });
+          return DS_PP.filter(function (k) { return THAM_KHAO.indexOf(k) < 0 && DANG_THU.indexOf(k) < 0; }).map(op).join('') + (th.length ? '<optgroup label="Đang chạy thử (theo dõi)">' + th.map(op).join('') + '</optgroup>' : '') + (tk.length ? '<optgroup label="Tham khảo (backtest lãi thấp)">' + tk.map(op).join('') + '</optgroup>' : ''); })();   // dùng cho cả ô chọn ở Biểu đồ và ở bảng lọc (cùng một trạng thái tt.pp)
       box.innerHTML = '<div class="kb">' +
         '<div class="kb-dk">' +
         '<input class="kb-tim" list="kb-ds" placeholder="Nhập mã…" aria-label="Mã cổ phiếu" autocomplete="off" spellcheck="false"><datalist id="kb-ds">' + mas.map(function (m) { return '<option value="' + m + '">'; }).join('') + '</datalist>' +
-        '<select class="kb-ppc" aria-label="Phương pháp">' + (function () { var op = function (k) { return '<option value="' + esc(k) + '">' + esc(tenPP(k)) + ' (' + dongPP(k).length + ')</option>'; }, tk = DS_PP.filter(function (k) { return THAM_KHAO.indexOf(k) >= 0; }), th = DS_PP.filter(function (k) { return DANG_THU.indexOf(k) >= 0; });
-          return DS_PP.filter(function (k) { return THAM_KHAO.indexOf(k) < 0 && DANG_THU.indexOf(k) < 0; }).map(op).join('') + (th.length ? '<optgroup label="Đang chạy thử (theo dõi)">' + th.map(op).join('') + '</optgroup>' : '') + (tk.length ? '<optgroup label="Tham khảo (backtest lãi thấp)">' + tk.map(op).join('') + '</optgroup>' : ''); })() + '</select>' +
+        '<select class="kb-ppc" aria-label="Phương pháp">' + ppOpts + '</select>' +
         '<span class="kb-seg kb-k" role="group" aria-label="Khung thời gian">' + Object.keys(KHUNG).map(function (k) { return '<button type="button" data-v="' + k + '">' + k + '</button>'; }).join('') + '</span>' +
         '<button type="button" class="kb-bat kb-cbn" aria-expanded="false" aria-haspopup="dialog">Chỉ báo <span class="kb-dem">0</span></button>' +
         '<label class="kb-bat"><input type="checkbox" class="kb-kb" checked> Kịch bản</label></div>' +
@@ -221,7 +223,7 @@
         '<div class="cuoi"><button type="button" data-act="pp">Theo phương pháp</button><button type="button" data-act="xoa">Bỏ hết</button><button type="button" data-act="dong">Xong</button></div></div>' +
         '<p class="kb-ttt" role="note"></p>' +
         '<div class="kb-co" aria-label="Cảnh báo trong phiên"></div>' +
-        '<div class="kb-loc"><div class="kb-tab" role="group" aria-label="Lọc theo tín hiệu"></div><details class="mo"><summary>Luật của phương pháp</summary><p></p></details><div class="kb-bang"></div></div><p class="kb-song" role="status"></p>' +
+        '<div class="kb-loc"><div class="kb-loc-dau"><label class="kb-loc-pp"><span>Phương pháp</span><select class="kb-ppc" aria-label="Phương pháp của bảng lọc">' + ppOpts + '</select></label><div class="kb-tab" role="group" aria-label="Lọc theo tín hiệu"></div></div><details class="mo"><summary>Luật của phương pháp</summary><p></p></details><div class="kb-bang"></div></div><p class="kb-song" role="status"></p>' +
         '<div class="kb-khung"><div class="kb-trai">' +
         '<div class="kb-bd"><div class="kb-cg"></div><div class="kb-nm"></div><div class="kb-nhan" aria-hidden="true"></div><div class="kb-vung"></div><button type="button" class="kb-ve">Về giá hiện tại →</button></div>' +
         '<div class="kb-phu"></div></div>' +
@@ -524,7 +526,8 @@
       }
 
       function nutBam() {
-        $('.kb-ppc').value = tt.pp;
+        box.querySelectorAll('.kb-ppc').forEach(function (s) { s.value = tt.pp; });
+        document.querySelectorAll('.kb-ten-pp').forEach(function (e) { e.textContent = tenPP(tt.pp); });
         box.querySelectorAll('.kb-bang tbody tr').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-ma') === tt.ma); });
         box.querySelectorAll('.kb-k button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === tt.k); });
         box.querySelectorAll('.kb-chip').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ma') === tt.ma && b.getAttribute('data-pp') === tt.pp); });
@@ -792,10 +795,10 @@
       elTim.addEventListener('change', function () { if (!chonMa(elTim.value)) elTim.value = tt.ma; });
       elTim.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!chonMa(elTim.value)) elTim.value = tt.ma; elTim.blur(); } });
       elTim.addEventListener('focus', function () { elTim.select(); });
-      $('.kb-ppc').addEventListener('change', function () {
+      box.querySelectorAll('.kb-ppc').forEach(function (sel) { sel.addEventListener('change', function () {
         var v = this.value; doiPP(tt.pp, v); tt.pp = v; nhomChon = ''; veLoc();
         hienThi(false);   // giữ mã đang xem (Hưng 10/12/2026): mã không có tín hiệu theo phương pháp mới vẫn hiện biểu đồ, thẻ ghi trạng thái
-      });
+      }); });
       $('.kb-tab').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; nhomChon = b.getAttribute('data-n'); veLoc(); nutBam(); });
       function denBieuDo(dau) { var k = $('.kb-khung'), r = k.getBoundingClientRect(); if (dau || r.top > window.innerHeight * 0.55 || r.bottom < 120) k.scrollIntoView({ behavior: 'smooth', block: dau ? 'start' : 'nearest' }); }
       $('.kb-bang').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-ma]'); if (tr && chonMa(tr.getAttribute('data-ma'), tt.pp)) denBieuDo(); });
