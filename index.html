@@ -138,7 +138,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <div class="ttc-g2 ttc-dd" id="ttc-ddMa"></div>
       </div>
       <div class="ttc-pane" data-p="pp">
-        <p class="ttc-phu2" id="ttc-ppQt"></p>
         <div class="ttc-g2">
           <div>
             <div class="ttc-hang"><div><b class="ttc-so-to" id="ttc-ppSo"></b><span class="ttc-mo"> / <span id="ttc-ppN"></span> phiên</span></div>
@@ -1063,7 +1062,6 @@ function ve_trang(D, ND, VK, SYMS){
     }
     // Ngày phân phối
     var PP = MR.phan_phoi;
-    $('ppQt').textContent = PP.quy_tac + phienMr;
     $('ppSo').textContent = PP.so_ngay; $('ppN').textContent = PP.chuoi.length;
     $('ppMuc').textContent = PP.muc; $('ppMuc').className = PP.so_ngay >= 5 ? 'd' : PP.so_ngay >= 3 ? 'v' : 'u';
     $('ppTt').textContent = (PP.so_mua != null ? PP.so_mua + ' ngày mua mạnh' : '') + (PP.tuan_truoc != null ? (PP.so_mua != null ? ' · ' : '') + '5 phiên trước: ' + PP.tuan_truoc + ' ngày phân phối' : '');
