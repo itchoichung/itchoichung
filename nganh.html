@@ -100,6 +100,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 #vong-quay .vq-an{display:none}
 @media (max-width:900px){#vong-quay .vq-luoi{grid-template-columns:1fr}}
 @media (max-width:640px){#vong-quay .vq-h{grid-template-columns:minmax(96px,128px) 1fr 58px;gap:6px;font-size:13px}#vong-quay .vq-thanh{display:none}#vong-quay td,#vong-quay th{padding:6px 5px}}
+.khoa-o-tv{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0;padding:12px 14px;border:1px dashed #CFCFCF;border-radius:10px;background:#FAFAFA;font-size:14px;color:#333}.khoa-o-tv svg{flex:none;width:16px!important;height:16px!important}.khoa-o-tv span{flex:1 1 180px}.khoa-o-tv .khoa-btn{min-height:40px;padding:0 16px}
 </style>
 <div class="vq-dau">
   <div><p class="sub" style="font-weight:700;letter-spacing:0.5px">SỨC MẠNH VÀ VÒNG QUAY NGÀNH</p>
@@ -144,6 +145,12 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 <script>
 (function(){
   var goc = document.getElementById('vong-quay'); if (!goc) return;
+  // Khóa mức 1 (dac-ta/khach-thanh-vien.md, duyệt 10/12/2026): khách và tài khoản chưa duyệt thấy bản rút gọn + ô khóa. Chỉ ẩn giao diện.
+  var QV = (function(){ var tv = false; try { tv = localStorage.getItem('itcc_tv') === '1'; } catch (e) {} return {tv:tv, dn:tv}; })();
+  var oKhoa = function(cau){ return '<div class="khoa-o-tv"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg><span>' + cau + (QV.dn ? ' Mở khi tài khoản được duyệt.' : '') + '</span>'
+    + (QV.dn ? '' : '<a class="khoa-btn" href="dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html') + '">Đăng nhập</a>') + '</div>'; };
+  var theoQuyen = function(fn){ var f = function(){ if (window.ITCC_QUYEN) window.ITCC_QUYEN.then(function(q){ if (q.tv !== QV.tv || q.dn !== QV.dn){ QV = q; fn(); } }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); };
   var $ = function(id){ return document.getElementById(id); };
   var fmt = function(x, d){ return x == null || isNaN(x) ? '—' : (+x).toLocaleString('vi-VN', {minimumFractionDigits:d || 0, maximumFractionDigits:d || 0}); };
   var pctS = function(p){ return p == null ? '—' : (p > 0 ? '+' : p < 0 ? '−' : '') + fmt(Math.abs(p), 2) + '%'; };
@@ -183,7 +190,8 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
     var el = $('vq-rrg'), W = Math.max(300, Math.min(760, el.clientWidth || 600)), H = W < 500 ? Math.round(W * 0.95) : Math.round(W * 0.68), P = 34, k = st.k;
     var ds = NG.filter(function(n){ return n.vong_quay && n.vong_quay[k] && n.vong_quay[k].length; })
       .sort(function(a, b){ return (b.ty_trong_gt || 0) - (a.ty_trong_gt || 0); });
-    if (st.so === '10') ds = ds.slice(0, 10);
+    $('vq-so').style.display = QV.tv ? '' : 'none';
+    if (st.so === '10' || !QV.tv) ds = ds.slice(0, 10);
     if (!ds.length){ el.innerHTML = '<p class="nhat">Chưa đủ dữ liệu.</p>'; return; }
     var lech = function(i){ var m = 0; ds.forEach(function(n){ n.vong_quay[k].forEach(function(q){ m = Math.max(m, Math.abs(q[i] - 100)); }); }); return Math.max(1.5, m * 1.1); };
     var dx = lech(0), dy = lech(1);
@@ -197,8 +205,8 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
     var daDat = [], cham = '', nhan = '';
     ds.forEach(function(n, i){
       var p = n.vong_quay[k], m = MAU[i % MAU.length], l = p[p.length - 1];
-      h += '<path d="' + p.map(function(q, j){ return (j ? 'L' : 'M') + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join('') + '" fill="none" stroke="' + m + '" stroke-width="1.6" opacity=".55"/>';
-      p.slice(0, -1).forEach(function(q){ h += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="2.2" fill="' + m + '" opacity=".5"/>'; });
+      if (QV.tv) h += '<path d="' + p.map(function(q, j){ return (j ? 'L' : 'M') + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join('') + '" fill="none" stroke="' + m + '" stroke-width="1.6" opacity=".55"/>';
+      if (QV.tv) p.slice(0, -1).forEach(function(q){ h += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="2.2" fill="' + m + '" opacity=".5"/>'; });
       var lx = X(l[0]), ly = Y(l[1]);
       cham += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="6" fill="' + m + '" stroke="#fff" stroke-width="1.5"><title>' + n.ten + ': sức mạnh ' + fmt(l[0], 1) + ', đà ' + fmt(l[1], 1) + '</title></circle>';
       var w = n.ten.length * 6.4 + 4, thu = [[lx + 9, ly - 7, 'start'], [lx - 9 - w, ly - 7, 'end'], [lx - w / 2, ly - 22, 'middle'], [lx - w / 2, ly + 9, 'middle']];
@@ -213,7 +221,8 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
       }
     });
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Biểu đồ vòng quay ngành">' + h + cham + nhan + '</svg>'
-      + '<div class="vq-chu">' + ds.map(function(n, i){ return '<span style="white-space:nowrap"><i style="background:' + MAU[i % MAU.length] + '"></i>' + n.ten + '</span>'; }).join(' ') + '</div>';
+      + '<div class="vq-chu">' + ds.map(function(n, i){ return '<span style="white-space:nowrap"><i style="background:' + MAU[i % MAU.length] + '"></i>' + n.ten + '</span>'; }).join(' ') + '</div>'
+      + (QV.tv ? '' : oKhoa('Đuôi các kỳ trước và chế độ Tất cả ngành dành cho thành viên.'));
   }
   function veRs(){
     var ds = NG.filter(function(n){ return n.rs != null; }).sort(function(a, b){ return b.rs - a.rs; });
@@ -231,7 +240,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
     $('vq-ngay').textContent = 'Số liệu đến phiên ' + (D.asof || '') + '.';
     if (location.hash === '#vong-quay') st.tab = 'rrg';
     seg('vq-tab', 'tab', veTab); seg('vq-kd', 'kd', veDien); seg('vq-khung', 'k', veRrg); seg('vq-so', 'so', veRrg);
-    veTab();
+    veTab(); theoQuyen(function(){ if (st.tab === 'rrg') veRrg(); });
     var w0 = 0; addEventListener('resize', function(){ var w = $('vq-rrg').clientWidth; if (Math.abs(w - w0) > 30 && st.tab === 'rrg'){ w0 = w; veRrg(); } });
     if (location.hash === '#vong-quay') goc.scrollIntoView();
   }).catch(function(){});
