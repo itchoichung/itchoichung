@@ -1211,7 +1211,7 @@ function ve_trang(D, ND, VK, SYMS){
       }).join('') : '<p class="ttc-mo">Không có mã nào.</p>') + '</div>'; };
       var veKnTl = function(){
         var t = knTl === '1' ? {top_mua:KN.top_mua, top_ban:KN.top_ban, nganh:KN.nganh} : KTL[knTl], kc = knKhungChu(knTl);
-        $('knMaTieu').textContent = 'Mã được khối ngoại mua ròng và bán ròng nhiều nhất, ' + kc + ', tỷ đồng.' + (knTl === '1' ? ' Rê chuột lên mã để xem giá trị mua và bán.' : '');
+        $('knMaTieu').textContent = 'Mã được khối ngoại mua ròng và bán ròng nhiều nhất, ' + kc + ', tỷ đồng, gồm cả giao dịch thỏa thuận.' + (knTl === '1' ? ' Rê chuột lên mã để xem giá trị mua và bán.' : '');
         var mxMa = Math.max.apply(null, t.top_mua.concat(t.top_ban).map(function(a){ return Math.abs(a[1]); }).concat([0.1]));
         $('knMa').innerHTML = cotKn('Mua ròng nhiều nhất', t.top_mua, '#0B7A35', mxMa) + cotKn('Bán ròng nhiều nhất', t.top_ban, '#E0262C', mxMa);
       };
