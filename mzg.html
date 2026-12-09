@@ -181,6 +181,56 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 <div><p class="sub" style="font-weight: 600; letter-spacing: 0.5px">1 · DOANH NGHIỆP VÀ VỊ THẾ</p></div>
 <p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.6">Sản xuất giấy cuộn bao bì và thùng carton ở miền Bắc (Bắc Ninh, Hà Nội), khách hàng là doanh nghiệp sản xuất, xuất khẩu.</p>
 <p style="margin: 0; font-size: var(--co-15,15px); line-height: 1.6"><b>Vị thế:</b> Doanh thu 12 tháng khoảng <b>5.050 tỷ</b> nhưng biên gộp chỉ khoảng <b>10%</b>; vay khoảng <b>2,5 lần</b> vốn chủ, chi phí lãi vay khoảng 71 tỷ mỗi quý.</p>
+<button type="button" class="sd-nut" data-so-do="sd-mzg">Xem sơ đồ hoạt động</button>
+<dialog class="sd-hop" id="sd-mzg" aria-labelledby="sd-mzg-t">
+<div class="sd-dau"><h3 id="sd-mzg-t">MZG kiếm tiền thế nào</h3><button type="button" class="sd-dong" aria-label="Đóng">✕</button></div>
+<div class="sd-khoa" data-khoa-sd><p>Sơ đồ hoạt động dành cho thành viên.</p><a class="khoa-btn" href="dang-nhap.html?ve=mzg.html">Đăng nhập</a></div>
+</dialog>
+<style>
+.sd-nut{align-self:flex-start;min-height:44px;padding:0 18px;border:1.5px solid var(--do,#D71920);border-radius:10px;background:var(--trang,#FFFFFF);color:var(--do,#D71920);font:inherit;font-weight:700;cursor:pointer}
+.sd-nut:hover{background:var(--do-nen,#FDF3F3)}
+.sd-hop{width:min(1040px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px 22px;border:0;border-radius:16px;box-sizing:border-box;overflow:auto}
+.sd-hop::backdrop{background:rgba(0,0,0,.55)}
+.sd-dau{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.sd-dau h3{margin:0;font-size:var(--co-20,20px)}
+.sd-dong{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:var(--nen,#F4F4F4);font-size:18px;cursor:pointer}
+.sd-luong{display:flex;align-items:stretch;padding:14px 8px;border-radius:14px;background:var(--nen-2,#F7F7F7)}
+.sd-cot{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sd-cn{margin:0;text-align:center;font-size:var(--co-12,12px);font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--chu-mo,#666666)}
+.sd-ns{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.sd-n{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;font-size:var(--co-13,13px);line-height:1.35}
+.sd-n b{font-size:var(--co-14,14px)}.sd-n span{color:var(--chu-phu,#555555)}
+.sd-n em{font-style:normal;font-weight:800;font-size:var(--co-16,16px);color:var(--do,#D71920)}
+.sd-anh{display:flex;justify-content:center}
+.sd-svg{width:60px;height:60px;flex:none}.sd-anh2 .sd-svg{width:46px;height:46px;margin-top:7px}
+.sd-chinh .sd-svg{width:96px;height:96px}
+.sd-chinh b{display:inline-block;margin-top:4px;padding:2px 12px;border-radius:999px;background:var(--chu,#111111);color:var(--trang,#FFFFFF);font-size:var(--co-15,15px)}
+.sd-mui{flex:0 0 30px;position:relative}
+.sd-mui::before{content:"";position:absolute;left:3px;right:9px;top:50%;border-top:2.5px dashed var(--do,#D71920)}
+.sd-mui::after{content:"";position:absolute;right:2px;top:calc(50% - 6px);border:6px solid transparent;border-left:9px solid var(--do,#D71920);border-right:0}
+.sd-nhan{margin:16px 0 8px;font-size:var(--co-13,13px);font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--chu-mo,#666666)}
+.sd-khac{display:flex;flex-wrap:wrap;gap:12px 28px}.sd-khac .sd-n{flex-direction:row;text-align:left;gap:10px}
+.sd-khac .sd-svg{width:44px;height:44px}
+.sd-hsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.sd-hs{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px dashed var(--xam-dam,#BDBDBD);border-radius:12px;font-size:var(--co-14,14px);line-height:1.35}
+.sd-svg-nho{width:40px;height:40px}
+.sd-hs span{display:block;color:var(--chu-phu,#555555);font-size:var(--co-13,13px)}.sd-hs em{font-style:normal;color:var(--do,#D71920);font-weight:700}
+.sd-hs a{color:inherit;text-decoration:underline}
+.sd-khoa{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px;border-radius:14px;background:var(--nen-2,#F7F7F7)}.sd-khoa p{margin:0;font-weight:600}
+.sd-cuoi{margin:14px 0 0;font-size:var(--co-12,12px);color:var(--chu-mo,#666666)}
+@media (max-width:700px){.sd-hop{padding:16px}.sd-luong{flex-direction:column;padding:12px 8px}
+.sd-ns{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:12px 8px}.sd-ns .sd-n{flex:0 1 calc(50% - 8px)}
+.sd-ns .sd-chinh{flex-basis:100%}.sd-chinh .sd-svg{width:80px;height:80px}
+.sd-mui{flex-basis:30px}
+.sd-mui::before{left:50%;right:auto;top:3px;bottom:9px;border-top:0;border-left:2.5px dashed var(--do,#D71920)}
+.sd-mui::after{left:calc(50% - 5px);right:auto;top:auto;bottom:1px;border:6px solid transparent;border-top:9px solid var(--do,#D71920);border-bottom:0}
+.sd-hsl{grid-template-columns:1fr}}
+</style>
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('[data-so-do]');if(b){var d=document.getElementById(b.getAttribute('data-so-do'));if(d&&d.showModal)d.showModal();return}
+if(e.target.closest('.sd-dong')){e.target.closest('dialog').close();return}
+var t=e.target;if(t.tagName==='DIALOG'&&t.classList.contains('sd-hop')){var r=t.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)t.close()}});
+</script>
 </section>
 
 <section class="card khoa" data-khoa="b2" style="flex: 1 1 520px; min-width: 0"><ul class="khoa-ten"><li>2 · KẾT QUẢ KINH DOANH</li></ul><div class="khoa-than"><div class="khoa-mo" aria-hidden="true"><span class="khoa-dong" style="width:92%"></span><span class="khoa-dong" style="width:76%"></span><span class="khoa-dong" style="width:88%"></span><span class="khoa-dong" style="width:60%"></span><span class="khoa-dong" style="width:84%"></span><span class="khoa-dong" style="width:70%"></span></div><div class="khoa-msg"><b>Nội dung dành cho thành viên</b></div></div></section>
