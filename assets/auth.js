@@ -536,7 +536,16 @@
     h1.parentNode.appendChild(b);
   }
 
-  phien().then(thongTin).then(function (tt) {
+  // 4c) Quyền xem các khối khóa mức 1 trên trang công khai (dac-ta/khach-thanh-vien.md): {tv: thành viên/admin, dn: đã đăng nhập}.
+  //     Ghi gợi ý itcc_tv để lần tải sau thành viên không bị nháy ô khóa. Tài khoản chưa duyệt xem như khách.
+  var TT = phien().then(thongTin);
+  window.ITCC_QUYEN = TT.then(function (tt) {
+    var q = { tv: !!tt && (tt.role === 'thanh_vien' || tt.role === 'admin'), dn: !!tt };
+    try { localStorage.setItem('itcc_tv', q.tv ? '1' : '0'); } catch (e) {}
+    return q;
+  }, function () { return { tv: false, dn: false }; });
+
+  TT.then(function (tt) {
     if (LOI && !tt && !document.getElementById('dang-nhap')) { location.href = 'dang-nhap.html#error_description=' + encodeURIComponent(LOI); return; }
     gan_menu(tt); moKhoa(tt); nganhGmt(tt); trangDangNhap(tt); trangTinHieu(tt); trangThanhVien(tt); theoDoi(tt);
   });
