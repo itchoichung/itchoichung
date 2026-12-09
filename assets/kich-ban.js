@@ -426,7 +426,7 @@
       }
 
       function veTom(r) {
-        if (!r) { $('.kb-tom').innerHTML = '<p class="sub">' + tt.ma + ' chưa có dữ liệu theo phương pháp này.</p>'; return; }
+        if (!r) { $('.kb-tom').innerHTML = '<div class="kb-dau"><h3>' + tt.ma + '</h3><span class="tag xam">Ngoài phạm vi</span><span class="sub">' + esc(tenPP(tt.pp)) + '</span></div><p class="sub">' + tt.ma + ' không có dòng theo phương pháp này (ngoài phạm vi của phương pháp).</p>'; return; }
         var g = giaHienTai(r), t = TT[r.trang_thai] || ['xam', r.trang_thai];
         var rr = r.mua1 && r.chot_loi && r.cat_loi1 && +r.mua1 > +r.cat_loi1 ? (r.chot_loi - r.mua1) / (r.mua1 - r.cat_loi1) : null;
         var o = '<div class="kb-dau"><h3>' + r.ma + '</h3><span class="tag ' + t[0] + '">' + t[1] + '</span><span class="sub">' + esc(tenPP(r.phuong_phap)) + (r.lop ? ' · ' + (LOP[r.lop] || r.lop) : '') + '</span></div>';
@@ -794,9 +794,7 @@
       elTim.addEventListener('focus', function () { elTim.select(); });
       $('.kb-ppc').addEventListener('change', function () {
         var v = this.value; doiPP(tt.pp, v); tt.pp = v; nhomChon = ''; veLoc();
-        var dau = dongPP(v)[0], doi = false;
-        if (dau && !dongPP(v).some(function (r) { return r.ma === tt.ma; })) { tt.ma = dau.ma; doi = true; }   // mã đang xem không có tín hiệu: chuyển sang mã đầu bảng
-        hienThi(doi);
+        hienThi(false);   // giữ mã đang xem (Hưng 10/12/2026): mã không có tín hiệu theo phương pháp mới vẫn hiện biểu đồ, thẻ ghi trạng thái
       });
       $('.kb-tab').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || b.disabled) return; nhomChon = b.getAttribute('data-n'); veLoc(); nutBam(); });
       function denBieuDo(dau) { var k = $('.kb-khung'), r = k.getBoundingClientRect(); if (dau || r.top > window.innerHeight * 0.55 || r.bottom < 120) k.scrollIntoView({ behavior: 'smooth', block: dau ? 'start' : 'nearest' }); }
