@@ -130,6 +130,7 @@
     '.kb-nhan .t{padding:0 5px;background:rgba(255,255,255,.9);border-radius:3px}.kb-nhan .g{right:0;box-sizing:border-box;padding:0 6px;color:#FFFFFF;text-align:left;border-radius:2px 0 0 2px}' +
     '.kb-khung{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;scroll-margin-top:12px}.kb-trai{display:flex;flex-direction:column;min-width:0}.kb-trai .kb-phu{margin-top:0}' +
     '.kb-phai{display:flex;flex-direction:column;gap:12px;min-width:0;position:sticky;top:12px}.kb-phai .kb-the{grid-template-columns:1fr 1fr}.kb-phai .kb-the>div:last-child:nth-child(odd){grid-column:1/-1}.kb-phai .kb-dau h3{font-size:24px}.kb-phai .kb-the b{font-size:16px}' +
+    '.kb-cac{display:flex;flex-wrap:wrap;gap:6px}.kb-cac button{display:inline-flex;align-items:center;gap:6px;border:1px solid #E5E5E5;background:#FFFFFF;border-radius:999px;padding:4px 6px 4px 12px;font:inherit;font-size:13px;cursor:pointer}.kb-cac button[aria-pressed=true]{border-color:#111111;background:#F5F5F5}.kb-cac .tag{font-size:11px}' +
     '.kb-thang .ten>span:last-child{min-width:0}.kb-phai .kb-thang .ten small{white-space:normal;line-height:1.35}.kb-phai .kb-thang>div{grid-template-columns:minmax(0,1fr) auto 60px;gap:8px;padding:8px 12px}.kb-tom{min-height:120px}' +
     '@media (max-width:1023px){.kb-khung{grid-template-columns:minmax(0,1fr)}.kb-phai{position:static}}' +
     '.kb-kp{position:relative;height:130px;border-top:1px solid #EEEEEE}.kb-kp.cuoi{height:156px}' +
@@ -217,7 +218,7 @@
         '<div class="kb-bd"><div class="kb-cg"></div><div class="kb-nm"></div><div class="kb-nhan" aria-hidden="true"></div><div class="kb-vung"></div><button type="button" class="kb-ve">Về giá hiện tại →</button></div>' +
         '<div class="kb-phu"></div></div>' +
         '<aside class="kb-phai" aria-label="Thông tin kịch bản"><div class="kb-tom"></div><div class="kb-thang"></div></aside></div>' +
-        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; kết quả backtest ở bảng Backtest bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
+        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; so backtest với lệnh thực tế ở mục Hiệu quả bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
 
       var $ = function (s) { return box.querySelector(s); };
       var elTim = $('.kb-tim'), elBD = $('.kb-bd'), elVung = $('.kb-vung'), elCG = $('.kb-cg');
@@ -424,7 +425,11 @@
         var k = canhBao(r), bn = k ? '<div class="kb-cb ' + k + '">' + CBAO[k][0] + ' lúc ' + gioTP(TP[r.ma]) + ' · giá ' + so(g.gia) + '</div>' : '';
         if (!k && vt && r.chot_loi && g.gia >= +r.chot_loi) bn = '<div class="kb-cb chot">Giá ' + so(g.gia) + ' đã vượt mức chốt lời ' + so(r.chot_loi) + '</div>';
         else if (!k && vt && r.cat_loi1 && g.gia <= +r.cat_loi1) bn = '<div class="kb-cb cat">Giá ' + so(g.gia) + ' đã chạm mức cắt lỗ ' + so(r.cat_loi1) + '</div>';
-        $('.kb-tom').innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' + o + bn + o2 + (r.ghi_chu ? '<p class="kb-ghi">' + esc(r.ghi_chu) + '</p>' : '') + '</div>';
+        // các phương pháp đang báo mã này (có tín hiệu hoặc vị thế): bấm để chuyển
+        var KHONG = ['KHONG_TIN_HIEU', 'KHONG_XU_HUONG', 'KHONG_DU_BIEN', 'THANH_KHOAN_THAP'], cac = DS_PP.filter(function (k) { var x = theo[r.ma] && theo[r.ma][k]; return x && (k === r.phuong_phap || KHONG.indexOf(x.trang_thai) < 0 || vtCua(x)); });
+        var chip = cac.length > 1 ? '<div class="kb-cac" role="group" aria-label="Phương pháp đang báo ' + r.ma + '">' + cac.map(function (k) { var x = theo[r.ma][k], t2 = TT[x.trang_thai] || ['xam', x.trang_thai];
+          return '<button type="button" data-cpp="' + esc(k) + '" aria-pressed="' + (k === r.phuong_phap) + '"><b>' + esc(tenPP(k)) + '</b><span class="tag ' + t2[0] + '">' + esc(t2[1]) + '</span></button>'; }).join('') + '</div>' : '';
+        $('.kb-tom').innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' + o + chip + bn + o2 + (r.ghi_chu ? '<p class="kb-ghi">' + esc(r.ghi_chu) + '</p>' : '') + '</div>';
       }
 
       // Bảng các mức xếp theo giá: khoảng cách so với giá hiện tại; dòng phụ ghi mức đó tính từ đâu (số % lấy từ chính các mức trong bảng)
@@ -734,6 +739,7 @@
         }).catch(function () { $('.kb-tom').innerHTML = '<p class="sub">Không tải được dữ liệu giá của ' + esc(ma) + '. Thử tải lại trang hoặc đăng nhập lại.</p>'; });
       }
 
+      box.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cpp]'); if (b) chonMa(tt.ma, b.getAttribute('data-cpp')); });
       function chonMa(ma, pp) {
         ma = String(ma || '').trim().toUpperCase(); if (!theo[ma]) return false;
         var doi = ma !== tt.ma; tt.ma = ma; if (pp && DS_PP.indexOf(pp) >= 0 && pp !== tt.pp) { doiPP(tt.pp, pp); tt.pp = pp; veLoc(); } hienThi(doi); return true;

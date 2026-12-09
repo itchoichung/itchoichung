@@ -231,7 +231,7 @@
     ve_lai('dn', LOI, LOI ? '#A50F15' : '');
   }
 
-  // 6) Trang Tín hiệu (admin). Thứ tự khối: Cần xử lý hôm nay → Vị thế → Tín hiệu & biểu đồ → Lịch sử lệnh → Backtest.
+  // 6) Trang Tín hiệu (admin). Thứ tự khối: Trong phiên → Cần xử lý hôm nay → Vị thế → Tín hiệu & biểu đồ → Hiệu quả (lệnh thực tế cạnh backtest).
   //    Mỗi khối tải và vẽ riêng, không chờ nhau; thư viện biểu đồ tải song song với dữ liệu.
   function fmt(x) { return x == null ? '—' : Number(x).toLocaleString('vi-VN'); }
   function pct(x) { return x == null ? '—' : (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1).replace('.', ',') + '%'; }
@@ -247,6 +247,7 @@
     '.th-the{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.th-the button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;font:inherit;text-align:left;cursor:pointer}' +
     '.th-the button[aria-pressed="true"]{border-color:#111111;box-shadow:inset 0 0 0 1px #111111}.th-the b{font-size:15px}.th-the span{font-size:13px;color:#555555}' +
     '.th-tam{font-size:13px;font-weight:600;color:#8A4A00;background:#FFF4E5;border-radius:999px;padding:2px 10px;vertical-align:middle}#th-tp details{margin-top:8px}' +
+    '.th-hq .nhom{text-align:center;border-bottom:1px solid #E5E5E5}.th-hq tr.hq-dong{cursor:pointer}.th-hq tr.hq-dong:hover{background:#F7F7F7}.th-hq tr.hq-dong:focus-visible{outline:2px solid #D71920;outline-offset:-2px}#bt-chi-tiet{margin-top:4px}' +
     '.th-muc-do{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}.th-muc-do.d0{background:#FDECEC;color:#A50F15}.th-muc-do.d1{background:#FFEEDD;color:#8A4A00}.th-muc-do.d2{background:#F0F0F0;color:#444444}' +
     '.th-them{align-self:flex-start;height:36px;padding:0 14px;border:1px solid #D4D4D4;border-radius:10px;background:#FFFFFF;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.th-them:hover{border-color:#111111}' +
     '.th details{border:1px solid #EEEEEE;border-radius:12px;padding:0 14px}.th details[open]{padding-bottom:12px}.th summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15px}.th summary small{font-weight:500;color:#555555;margin-left:6px}' +
@@ -258,13 +259,13 @@
     if (!document.getElementById('th-css')) { var st = document.createElement('style'); st.id = 'th-css'; st.textContent = TH_CSS; document.head.appendChild(st); }
     var t = tt.p.access_token, tai = '<p class="sub">Đang tải…</p>';
     box.innerHTML = '<div class="th">' +
-      '<nav class="th-muc" aria-label="Các khối trên trang"><a href="#th-tp">Trong phiên <b id="dem-tp">…</b></a><a href="#th-xl">Cần xử lý <b id="dem-xl">…</b></a><a href="#th-vt">Vị thế <b id="dem-vt">…</b></a><a href="#th-kb">Tín hiệu &amp; biểu đồ</a><a href="#th-ls">Lịch sử lệnh</a><a href="#th-bt">Backtest</a></nav>' +
+      '<nav class="th-muc" aria-label="Các khối trên trang"><a href="#th-tp">Trong phiên <b id="dem-tp">…</b></a><a href="#th-xl">Cần xử lý <b id="dem-xl">…</b></a><a href="#th-vt">Vị thế <b id="dem-vt">…</b></a><a href="#th-kb">Tín hiệu &amp; biểu đồ</a><a href="#th-hq">Hiệu quả</a></nav>' +
       '<section id="th-tp" aria-labelledby="h-tp"><h2 id="h-tp">Tín hiệu trong phiên <small class="th-tam">tạm tính</small></h2><div id="tp-box">' + tai + '</div></section>' +
       '<section id="th-xl" aria-labelledby="h-xl"><h2 id="h-xl">Cần xử lý hôm nay</h2><div class="th-loc" id="vt-loc"></div><div id="xl-box">' + tai + '</div></section>' +
       '<section id="th-vt" aria-labelledby="h-vt"><h2 id="h-vt">Vị thế đang giữ theo hệ thống</h2><div id="vt-box">' + tai + '</div></section>' +
       '<section id="th-kb" aria-labelledby="h-kb"><h2 id="h-kb">Tín hiệu &amp; biểu đồ kịch bản</h2><div id="kb-box">' + tai + '</div></section>' +
-      '<section id="th-ls" aria-labelledby="h-ls"><h2 id="h-ls">Lịch sử lệnh</h2><div id="ls-box">' + tai + '</div><div id="th-bot"></div></section>' +
-      '<section id="th-bt" aria-labelledby="h-bt"><h2 id="h-bt">Backtest</h2><p class="sub" style="margin:0">Kết quả kiểm tra luật trên dữ liệu quá khứ, để so với lệnh đã đóng ở trên.</p><div id="bt-box" style="display:flex;flex-direction:column;gap:8px">' + tai + '</div></section></div>';
+      '<section id="th-hq" aria-labelledby="h-hq"><h2 id="h-hq">Hiệu quả</h2><div id="ls-box">' + tai + '</div><div id="th-bot"></div>' +
+      '<details id="bt-chi-tiet"><summary>Chi tiết backtest từng bước <small>kết quả kiểm tra luật trên dữ liệu quá khứ</small></summary><div id="bt-box" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + tai + '</div></details></section></div>';
     var loi = function (id) { return function () { var e = document.getElementById(id); if (e) e.innerHTML = '<p class="sub">Không tải được. Thử tải lại trang.</p>'; }; };
     // Tín hiệu trong phiên: tin mua đã báo Telegram (bảng canh_bao_phien), buổi tối đánh dấu giữ được tới đóng cửa hay không
     var napTP = function () {
@@ -298,6 +299,7 @@
     }).catch(function () {});
     api('/rest/v1/backtest?select=ten,ket_qua', {}, t).then(function (bt) {
       var bo = function (b) { return /không dùng/i.test(b.ten); }, phu = function (b) { return /tham khảo/i.test(b.ten) ? 1 : 0; };
+      ViThe.dl.bt = tomBT(bt.filter(function (b) { return !bo(b); })); ViThe.ve();
       var dung = bt.filter(function (b) { return !bo(b); }).sort(function (a, b) { return phu(a) - phu(b); }), thu = bt.filter(bo);
       var veBT = function (b) {
         var k = b.ket_qua || {}, d = k.dong || [], c = d.filter(function (x) { return /đang chạy/i.test(x.ten); })[0] || d[d.length - 1];
@@ -330,6 +332,17 @@
   var TEN_TT_VT = { DANG_GIU: 'Đang giữ', MUA_GIA_TANG: 'Mua gia tăng', BAN: 'Bán phiên tới', BAN_SOM: 'Cảnh báo: dưới MA20', BAN_MOT_PHAN: 'Bán một nửa' };
   var THU_PP = ['BOT', 'GCMA', 'MR', 'SW', 'TANG'];
   function ngayVN(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  // Backtest → số đang chạy của từng phương pháp (để đặt cạnh lệnh thực tế ở mục Hiệu quả)
+  function tomBT(bt) {
+    var o = {}, TEN = [[/^Bot 3 lớp/i, 'BOT'], [/Giao cắt MA/i, 'GCMA'], [/MACD/i, 'MR'], [/^Sideway/i, 'SW'], [/Tăng trưởng/i, 'TANG']], PHU = [[/^Nền/i, 'NEN'], [/^Fibo/i, 'FIBO'], [/^RSI/i, 'RSI']];
+    bt.forEach(function (b) {
+      var d = (b.ket_qua || {}).dong || [];
+      if (/tham khảo/i.test(b.ten)) { d.forEach(function (x) { PHU.forEach(function (m) { if (m[0].test(x.ten)) o[m[1]] = x; }); }); return; }
+      var k = TEN.filter(function (m) { return m[0].test(b.ten); })[0]; if (!k) return;
+      o[k[1]] = d.filter(function (x) { return /đang chạy/i.test(x.ten); })[0] || d[d.length - 1];
+    });
+    return o;
+  }
   function tenPP(p) { return TEN_PP_VT[p] || p; }
   var ViThe = {
     loc: (function () { try { return JSON.parse(localStorage.getItem('itcc_vithe')) || {}; } catch (e) { return {}; } })(),
@@ -392,20 +405,35 @@
       giaViThe(this.dl.t);
     },
     veLichSu: function (dong, pp, dsPP) {
-      // Lệnh đã đóng: theo tháng để so với backtest
-      var dx = dong.filter(function (r) { return pp === 'ALL' || r.phuong_phap === pp; });
-      var thang = {}, ppT = pp === 'ALL' ? dsPP : [pp];
-      dx.forEach(function (r) { var k = r.ngay_ban.slice(0, 7); (thang[k] = thang[k] || {}); (thang[k][r.phuong_phap] = thang[k][r.phuong_phap] || []).push(r.lai); });
-      var o = function (a) { if (!a || !a.length) return '<td class="r">—</td>'; var tb = a.reduce(function (x, y) { return x + y; }, 0) / a.length; return '<td class="r">' + a.length + ' lệnh · ' + Math.round(a.filter(function (x) { return x > 0; }).length / a.length * 100) + '% thắng · <span style="color:' + (tb >= 0 ? '#08602A' : '#A50F15') + '">' + pct(tb) + '</span></td>'; };
-      var cong = {}; dx.forEach(function (r) { (cong[r.phuong_phap] = cong[r.phuong_phap] || []).push(r.lai); });
-      var h = '<p class="sub" style="margin:0">Lệnh đã đóng theo tháng. Lãi/lỗ mỗi lệnh tính từ giá vốn bình quân, chưa trừ phí; so với bảng Backtest bên dưới.</p>' +
-        (dx.length ? '<div class="th-cuon"><table class="rt"><thead><tr><th>Tháng</th>' + ppT.map(function (k) { return '<th class="r">' + tenPP(k) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-          Object.keys(thang).sort().reverse().slice(0, 12).map(function (k) { return '<tr><td>' + k.slice(5) + '/' + k.slice(0, 4) + '</td>' + ppT.map(function (p) { return o(thang[k][p]); }).join('') + '</tr>'; }).join('') +
-          '<tr><td><b>Cả giai đoạn</b></td>' + ppT.map(function (p) { return o(cong[p]); }).join('') + '</tr></tbody></table></div>' : '<p class="sub">Chưa có lệnh đã đóng.</p>');
-      var gan = dx.slice(0, 30);
-      if (gan.length) h += '<details><summary>30 lệnh đóng gần nhất <small>mới nhất ' + ngayVN(gan[0].ngay_ban) + '</small></summary><div class="th-cuon"><table class="rt"><thead><tr><th>Mã</th><th>Phương pháp</th><th>Ngày mua</th><th>Ngày bán</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Lãi/lỗ</th><th>Tỷ trọng</th><th class="r">Số phiên</th><th>Lý do bán</th></tr></thead><tbody>' +
-        gan.map(function (r) { return '<tr tabindex="0" data-pp="' + r.phuong_phap + '"><td><b>' + r.ma + '</b></td><td>' + tenPP(r.phuong_phap) + '</td><td>' + ngayVN(r.ngay_mua) + '</td><td>' + ngayVN(r.ngay_ban) + '</td><td class="r">' + fmt(r.gia_von) + '</td><td class="r">' + fmt(r.gia_ban) + '</td><td class="r" style="color:' + (r.lai >= 0 ? '#08602A' : '#A50F15') + '">' + pct(r.lai) + '</td><td>' + (r.ty_trong || '') + '</td><td class="r">' + r.so_phien + '</td><td class="dai">' + esc(r.ly_do || '') + '</td></tr>'; }).join('') + '</tbody></table></div></details>';
-      document.getElementById('ls-box').innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' + h + '</div>';
+      // Hiệu quả: mỗi phương pháp một dòng, backtest cạnh lệnh đã đóng thực tế; bấm dòng mở danh sách lệnh
+      var self = this, bt = this.dl.bt || {}, dx = dong.filter(function (r) { return pp === 'ALL' || r.phuong_phap === pp; });
+      var ppT = (pp === 'ALL' ? dsPP : [pp]).slice(); Object.keys(bt).forEach(function (k) { if ((pp === 'ALL' || k === pp) && ppT.indexOf(k) < 0) ppT.push(k); });
+      var vt_ = function (k) { var i = THU_PP.indexOf(k); return i < 0 ? 99 : i; }; ppT.sort(function (a, b) { return vt_(a) - vt_(b); });
+      var mau = function (x) { return x == null ? '' : ' style="color:' + (x >= 0 ? '#08602A' : '#A50F15') + '"'; };
+      var ba = function (n, th, tb) { return n ? '<td class="r">' + fmt(n) + '</td><td class="r">' + Math.round(th * 100) + '%</td><td class="r"' + mau(tb) + '>' + pct(tb) + '</td>' : '<td class="r">—</td><td class="r">—</td><td class="r">—</td>'; };
+      var thucTe = function (a) { if (!a.length) return [0]; var l = a.map(function (r) { return r.lai; }); return [l.length, l.filter(function (x) { return x > 0; }).length / l.length, l.reduce(function (x, y) { return x + y; }, 0) / l.length]; };
+      var mo = this.loc.mo, h = '<p class="sub" style="margin:0">Lệnh thực tế: lãi/lỗ từ giá vốn bình quân, chưa trừ phí. Backtest: dữ liệu quá khứ, đã trừ phí. Bấm một dòng để xem các lệnh.</p>' +
+        '<div class="th-cuon"><table class="rt th-hq"><thead><tr><th rowspan="2">Phương pháp</th><th colspan="3" class="nhom">Backtest</th><th colspan="3" class="nhom">Thực tế (lệnh đã đóng)</th></tr><tr><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB</th><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB</th></tr></thead><tbody>' +
+        ppT.map(function (k) {
+          var b = bt[k], a = dx.filter(function (r) { return r.phuong_phap === k; }), t = thucTe(a);
+          var dongK = '<tr class="hq-dong" tabindex="0" data-hq="' + k + '" aria-expanded="' + (mo === k) + '"><td><b class="hq-ten">' + (mo === k ? '▾ ' : '▸ ') + tenPP(k) + '</b></td>' + (b ? ba(b.so_lenh, b.thang, b.lai_tb) : ba(0)) + ba(t[0], t[1], t[2]) + '</tr>';
+          if (mo !== k) return dongK;
+          return dongK + '<tr><td colspan="7" style="padding:0"><div class="th-cuon" style="border:0;border-radius:0"><table class="rt"><thead><tr><th>Mã</th><th>Ngày mua</th><th>Ngày bán</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Lãi/lỗ</th><th class="r">Số phiên</th><th>Lý do bán</th></tr></thead><tbody>' +
+            (a.length ? a.slice(0, 100).map(function (r) { return '<tr tabindex="0" data-pp="' + r.phuong_phap + '"><td><b>' + r.ma + '</b></td><td>' + ngayVN(r.ngay_mua) + '</td><td>' + ngayVN(r.ngay_ban) + '</td><td class="r">' + fmt(r.gia_von) + '</td><td class="r">' + fmt(r.gia_ban) + '</td><td class="r"' + mau(r.lai) + '>' + pct(r.lai) + '</td><td class="r">' + (r.so_phien != null ? r.so_phien : '') + '</td><td class="dai">' + esc(r.ly_do || '') + '</td></tr>'; }).join('') : '<tr><td colspan="8" class="sub">Chưa có lệnh đã đóng.</td></tr>') +
+            '</tbody></table></div>' + (a.length > 100 ? '<p class="sub" style="margin:6px 12px">100 lệnh gần nhất trong ' + a.length + ' lệnh.</p>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      // Theo tháng (gập)
+      var thang = {}; dx.forEach(function (r) { var k = r.ngay_ban.slice(0, 7); (thang[k] = thang[k] || {}); (thang[k][r.phuong_phap] = thang[k][r.phuong_phap] || []).push(r.lai); });
+      var o = function (a) { if (!a || !a.length) return '<td class="r">—</td>'; var tb = a.reduce(function (x, y) { return x + y; }, 0) / a.length; return '<td class="r">' + a.length + ' lệnh · ' + Math.round(a.filter(function (x) { return x > 0; }).length / a.length * 100) + '% thắng · <span' + mau(tb) + '>' + pct(tb) + '</span></td>'; };
+      var cot = (pp === 'ALL' ? dsPP : [pp]);
+      if (dx.length) h += '<details><summary>Lệnh đã đóng theo tháng <small>12 tháng gần nhất</small></summary><div class="th-cuon"><table class="rt"><thead><tr><th>Tháng</th>' + cot.map(function (k) { return '<th class="r">' + tenPP(k) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        Object.keys(thang).sort().reverse().slice(0, 12).map(function (k) { return '<tr><td>' + k.slice(5) + '/' + k.slice(0, 4) + '</td>' + cot.map(function (p) { return o(thang[k][p]); }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details>';
+      var box = document.getElementById('ls-box');
+      box.innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' + h + '</div>';
+      box.querySelectorAll('tr[data-hq]').forEach(function (tr) {
+        var bat = function () { var k = tr.getAttribute('data-hq'); self.loc.mo = self.loc.mo === k ? null : k; self.veLichSu(dong, pp, dsPP); var n = document.querySelector('tr[data-hq="' + k + '"]'); if (n) n.focus(); };
+        tr.onclick = bat; tr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bat(); } };
+      });
     },
     dat: function (k, v) { this.loc[k] = v; try { localStorage.setItem('itcc_vithe', JSON.stringify({ pp: this.loc.pp, td: this.loc.td })); } catch (e) {} this.ve(); }
   };
