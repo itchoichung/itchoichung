@@ -320,6 +320,14 @@
       ['pointerup', 'wheel'].forEach(function (ev) { elBD.addEventListener(ev, function () { setTimeout(lamMoi, 30); }, { passive: true }); });   // kéo/thu phóng trục giá: vẽ lại nhãn
       elBD.addEventListener('pointermove', function (e) { if (e.buttons) lamMoi(); }, { passive: true });
 
+      var mocNen = [];
+      function hep() { return elBD.clientWidth < 600; }
+      // Màn hẹp: mốc mua/bán gần phiên đang chạm (nến chỉ rộng 1–2 px nên lấy trong vòng 3 phiên)
+      function chuMoc(i) {
+        if (!hep() || i < 0) return '';
+        return mocNen.filter(function (m) { var k = bars.findIndex(function (b) { return b.time === m.time; }); return k >= 0 && Math.abs(k - i) <= 3; })
+          .map(function (m) { return '<br><b style="color:' + m.color + '">' + (m.ban ? '▼ ' : '▲ ') + esc(m.text) + '</b> ' + ngay(m.time); }).join('');
+      }
       // Chú giải góc trái: giá của phiên dưới con trỏ (mặc định phiên cuối) và giá trị đường trung bình
       function chuGiai(t) {
         if (!bars.length) { elCG.innerHTML = ''; return; }
@@ -329,9 +337,12 @@
         var dong2 = CB.filter(function (d) { return d.loai === 'tb' && cbGT[d.k]; }).map(function (d) { return '<i style="background:' + d.mau + '"></i>' + d.ten + ' ' + so(cbGT[d.k][i]); });
         if (cbGT.BB) dong2.push('<i style="background:' + CB_K.BB.mau + '"></i>BB ' + so(cbGT.BB.duoi[i]) + ' – ' + so(cbGT.BB.tren[i]));
         elCG.innerHTML = '<b>' + tt.ma + '</b> ' + ngay(b.time) + '<span class="kb-ohl"> · Mở ' + so(b.open) + ' Cao ' + so(b.high) + ' Thấp ' + so(b.low) + '</span> · Đóng <b style="color:' + (b.close >= tr ? MAU.UP : MAU.DN) + '">' + so(b.close) + ' ' + pt(b.close / tr - 1) + '</b>' +
-          (dong2.length ? '<br>' + dong2.join('') : '');
+          (dong2.length ? '<br>' + dong2.join('') : '') + (t ? chuMoc(i) : '');
       }
       chart.subscribeCrosshairMove(function (p) { var t = p && p.time ? tStr(p.time) : null; if (troChuot(chart, t)) chuGiai(t); });
+      chart.subscribeClick(function (p) { if (hep() && p && p.time) chuGiai(tStr(p.time)); });   // chạm trên điện thoại: chú giải theo nến vừa chạm (kèm mốc mua/bán gần đó)
+      var hepCu = null;
+      if (window.ResizeObserver) new ResizeObserver(function () { if (hep() !== hepCu) { hepCu = hep(); if (bars.length) nen.setMarkers(vachNen(hien)); } }).observe(elBD);   // xoay máy / đổi cỡ: bật tắt chữ trên mũi tên
 
       function gioTP(x) { return new Date(Date.parse(x.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16); }
       function giaHienTai(r) {
@@ -709,7 +720,10 @@
           var chu = TT_VACH[r.trang_thai] || (ban ? 'Bán' : r.phuong_phap === 'FIBO' ? 'Đỉnh sóng' : r.phuong_phap === 'NEN' ? 'Bứt phá' : v ? 'Tín hiệu mua' : 'Mua');
           o.push({ time: r.ngay_tin_hieu, position: ban ? 'aboveBar' : 'belowBar', color: ban ? MAU.DN : MAU.mua1, shape: ban ? 'arrowDown' : 'arrowUp', text: chu });
         }
-        return o.sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+        o.sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+        // Màn hẹp (< 600 px): chữ trên mũi tên đè nhãn mức giá, nên chỉ giữ mũi tên; chạm gần mũi tên thì chữ hiện ở dòng chú giải (chuGiai)
+        mocNen = o.map(function (m) { return { time: m.time, text: m.text, color: m.color, ban: m.shape === 'arrowDown' }; });
+        return hep() ? o.map(function (m) { return Object.assign({}, m, { text: '' }); }) : o;
       }
 
       // token lúc mở trang hết hạn sau 1 giờ: mỗi lần tải lấy phiên còn hạn (tự làm mới). Kết quả giữ lại (bảng gọi trước khi rê chuột).
