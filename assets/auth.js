@@ -246,6 +246,7 @@
     '.th-cuon tbody tr[data-pp]{cursor:pointer}.th-cuon tbody tr[data-pp]:hover{background:#F7F7F7}.th-cuon tbody tr[data-pp]:focus-visible{outline:2px solid #D71920;outline-offset:-2px}' +
     '.th-the{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.th-the button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid #E5E5E5;border-radius:10px;background:#FFFFFF;font:inherit;text-align:left;cursor:pointer}' +
     '.th-the button[aria-pressed="true"]{border-color:#111111;box-shadow:inset 0 0 0 1px #111111}.th-the b{font-size:15px}.th-the span{font-size:13px;color:#555555}' +
+    '.th-tam{font-size:13px;font-weight:600;color:#8A4A00;background:#FFF4E5;border-radius:999px;padding:2px 10px;vertical-align:middle}#th-tp details{margin-top:8px}' +
     '.th-muc-do{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}.th-muc-do.d0{background:#FDECEC;color:#A50F15}.th-muc-do.d1{background:#FFEEDD;color:#8A4A00}.th-muc-do.d2{background:#F0F0F0;color:#444444}' +
     '.th-them{align-self:flex-start;height:36px;padding:0 14px;border:1px solid #D4D4D4;border-radius:10px;background:#FFFFFF;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.th-them:hover{border-color:#111111}' +
     '.th details{border:1px solid #EEEEEE;border-radius:12px;padding:0 14px}.th details[open]{padding-bottom:12px}.th summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15px}.th summary small{font-weight:500;color:#555555;margin-left:6px}' +
@@ -257,13 +258,32 @@
     if (!document.getElementById('th-css')) { var st = document.createElement('style'); st.id = 'th-css'; st.textContent = TH_CSS; document.head.appendChild(st); }
     var t = tt.p.access_token, tai = '<p class="sub">Đang tải…</p>';
     box.innerHTML = '<div class="th">' +
-      '<nav class="th-muc" aria-label="Các khối trên trang"><a href="#th-xl">Cần xử lý <b id="dem-xl">…</b></a><a href="#th-vt">Vị thế <b id="dem-vt">…</b></a><a href="#th-kb">Tín hiệu &amp; biểu đồ</a><a href="#th-ls">Lịch sử lệnh</a><a href="#th-bt">Backtest</a></nav>' +
+      '<nav class="th-muc" aria-label="Các khối trên trang"><a href="#th-tp">Trong phiên <b id="dem-tp">…</b></a><a href="#th-xl">Cần xử lý <b id="dem-xl">…</b></a><a href="#th-vt">Vị thế <b id="dem-vt">…</b></a><a href="#th-kb">Tín hiệu &amp; biểu đồ</a><a href="#th-ls">Lịch sử lệnh</a><a href="#th-bt">Backtest</a></nav>' +
+      '<section id="th-tp" aria-labelledby="h-tp"><h2 id="h-tp">Tín hiệu trong phiên <small class="th-tam">tạm tính</small></h2><div id="tp-box">' + tai + '</div></section>' +
       '<section id="th-xl" aria-labelledby="h-xl"><h2 id="h-xl">Cần xử lý hôm nay</h2><div class="th-loc" id="vt-loc"></div><div id="xl-box">' + tai + '</div></section>' +
       '<section id="th-vt" aria-labelledby="h-vt"><h2 id="h-vt">Vị thế đang giữ theo hệ thống</h2><div id="vt-box">' + tai + '</div></section>' +
       '<section id="th-kb" aria-labelledby="h-kb"><h2 id="h-kb">Tín hiệu &amp; biểu đồ kịch bản</h2><div id="kb-box">' + tai + '</div></section>' +
       '<section id="th-ls" aria-labelledby="h-ls"><h2 id="h-ls">Lịch sử lệnh</h2><div id="ls-box">' + tai + '</div><div id="th-bot"></div></section>' +
       '<section id="th-bt" aria-labelledby="h-bt"><h2 id="h-bt">Backtest</h2><p class="sub" style="margin:0">Kết quả kiểm tra luật trên dữ liệu quá khứ, để so với lệnh đã đóng ở trên.</p><div id="bt-box" style="display:flex;flex-direction:column;gap:8px">' + tai + '</div></section></div>';
     var loi = function (id) { return function () { var e = document.getElementById(id); if (e) e.innerHTML = '<p class="sub">Không tải được. Thử tải lại trang.</p>'; }; };
+    // Tín hiệu trong phiên: tin mua đã báo Telegram (bảng canh_bao_phien), buổi tối đánh dấu giữ được tới đóng cửa hay không
+    var napTP = function () {
+      api('/rest/v1/canh_bao_phien?select=ngay,ma,phuong_phap,gio,gia,noi_dung,xac_nhan&order=ngay.desc,gio.desc,ma.asc&limit=300', {}, t).then(function (a) {
+        var ngays = a.map(function (x) { return x.ngay; }).filter(function (d, i, m) { return m.indexOf(d) === i; }).slice(0, 5);
+        var TTX = function (x) { return x.xac_nhan === true ? '<span class="tag pos">Đã xác nhận</span>' : x.xac_nhan === false ? '<span class="tag neg">Không giữ được tới đóng cửa</span>' : '<span class="tag mid">Tạm tính</span>'; };
+        var bang = function (ds) { return '<div class="th-cuon"><table class="rt"><thead><tr><th>Giờ báo</th><th>Mã</th><th>Kết quả</th><th>Phương pháp</th><th class="r">Giá lúc báo</th><th>Ghi chú</th></tr></thead><tbody>' +
+          ds.map(function (x) { return '<tr tabindex="0" data-pp="' + esc(x.phuong_phap) + '"><td>' + esc(x.gio || '') + '</td><td><b>' + esc(x.ma) + '</b></td><td>' + TTX(x) + '</td><td>' + esc(tenPP(x.phuong_phap)) + '</td><td class="r">' + fmt(x.gia) + '</td><td class="dai">' + esc(x.noi_dung || '') + '</td></tr>'; }).join('') + '</tbody></table></div>'; };
+        var dau = ngays[0], hn = a.filter(function (x) { return x.ngay === dau; });
+        var dem = document.getElementById('dem-tp'); if (dem) dem.textContent = hn.length;
+        var cho = hn.filter(function (x) { return x.xac_nhan == null; }).length;
+        document.getElementById('tp-box').innerHTML = !a.length ? '<p class="sub">Chưa có tín hiệu nào được báo trong phiên.</p>' :
+          '<p class="sub" style="margin:0">Phiên ' + ngayVN(dau) + ': ' + hn.length + ' mã đã báo Telegram' + (cho ? '. Tạm tính theo giá đang khớp, xác nhận khi đóng cửa (sau lần tính buổi tối).' : ', đã đối chiếu với giá đóng cửa.') + '</p>' + bang(hn) +
+          ngays.slice(1).map(function (d) { var ds = a.filter(function (x) { return x.ngay === d; }), ok = ds.filter(function (x) { return x.xac_nhan === true; }).length;
+            return '<details><summary>Phiên ' + ngayVN(d) + ' <small>' + ds.length + ' mã · giữ được ' + ok + '/' + ds.length + '</small></summary>' + bang(ds) + '</details>'; }).join('');
+      }).catch(loi('tp-box'));
+    };
+    napTP();
+    setInterval(function () { var g = new Date(); if (g.getDay() > 0 && g.getDay() < 6 && g.getHours() >= 9 && g.getHours() < 16 && !document.hidden) napTP(); }, 300000);   // trong giờ giao dịch: hỏi lại 5 phút/lần như lịch báo
     ViThe.dl = { vt: null, lenh: null, t: t };
     api('/rest/v1/kich_ban?select=ma,phuong_phap,trang_thai,vt:them->vt,cat_loi1,gia,ngay&them->vt=not.is.null', {}, t).then(function (a) {
       ViThe.dl.vt = a.map(function (r) { r.them = { vt: r.vt }; delete r.vt; return r; }); ViThe.ve();
