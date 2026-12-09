@@ -119,8 +119,8 @@
       return fetch('assets/data/' + ma.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { return d && d.bars && d.bars.length ? d.bars[d.bars.length - 1] : null; }).catch(function () { return null; });
     }
-    api('/rest/v1/noi_dung_ma?select=noi_dung&ma=eq._NGANH', {}, tt.p.access_token).then(function (rows) {
-      var g = rows && rows[0] && rows[0].noi_dung && rows[0].noi_dung.gmt; if (!g) return;
+    window.ITCC_GMT.then(function (g) {
+      if (!g) return;
       document.querySelectorAll('[data-gmt-mo]').forEach(function (e) { e.remove(); });
       document.querySelectorAll('table.tbl').forEach(function (tb) {
         var cells = tb.querySelectorAll('[data-gmt]'); if (!cells.length) return;
@@ -683,6 +683,14 @@
     try { localStorage.setItem('itcc_tv', q.tv ? '1' : '0'); } catch (e) {}
     return q;
   }, function () { return { tv: false, dn: false }; });
+  // 4d) Giá mục tiêu CTCK trung vị theo mã (dòng _NGANH của noi_dung_ma: {MÃ: [giá, số CTCK]}), chỉ thành viên/admin; khách nhận null.
+  //     Trang ngành (nganhGmt) và trang So sánh (so-sanh.js) dùng chung, tải một lần.
+  window.ITCC_GMT = TT.then(function (tt) {
+    if (!tt || (tt.role !== 'thanh_vien' && tt.role !== 'admin')) return null;
+    return api('/rest/v1/noi_dung_ma?select=noi_dung&ma=eq._NGANH', {}, tt.p.access_token).then(function (rows) {
+      return (rows && rows[0] && rows[0].noi_dung && rows[0].noi_dung.gmt) || {};
+    });
+  }).catch(function () { return null; });
 
   TT.then(function (tt) {
     if (LOI && !tt && !document.getElementById('dang-nhap')) { location.href = 'dang-nhap.html#error_description=' + encodeURIComponent(LOI); return; }

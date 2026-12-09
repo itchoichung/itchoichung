@@ -54,7 +54,13 @@
     if (chon.length < 2) $('ss-nhac').textContent = $('ss-nhac').textContent || 'Chọn ít nhất 2 mã để so sánh.';
     Promise.all(chon.map(taiGia)).then(function () { bang(); bieuDo(); });
   }
+  var gmt;   // undefined: chưa biết; null: không phải thành viên; {MÃ: [giá, số CTCK]}
+  function layGmt() {
+    if (layGmt.da || !window.ITCC_GMT) return; layGmt.da = 1;
+    ITCC_GMT.then(function (g) { gmt = g || null; if (chon.length) bang(); });
+  }
   function bang() {
+    layGmt();
     if (!chon.length) { $('ss-bang').innerHTML = ''; return; }
     var cs = chon.map(chiSo), ng = cs.map(function (x) { return x.ngay; }).sort().pop();
     var dong = [
@@ -69,7 +75,12 @@
       ['1 tháng', function (m, x) { return '<span class="' + lop(x.t1) + '">' + pt(x.t1) + '</span>'; }],
       ['3 tháng', function (m, x) { return '<span class="' + lop(x.t3) + '">' + pt(x.t3) + '</span>'; }],
       ['1 năm', function (m, x) { return '<span class="' + lop(x.n1) + '">' + pt(x.n1) + '</span>'; }],
-      ['Giá mục tiêu CTCK (trung vị)', function (m) { return '<a class="ss-khoa" href="' + theoMa[m].trang + '">' + (localStorage.getItem('itcc_phien') ? 'Xem ở trang mã' : 'Thành viên xem') + '</a>'; }]
+      ['Giá mục tiêu CTCK (trung vị)', function (m) {
+        // Thành viên: trung vị giá mục tiêu + số CTCK (cùng số với cột Giá mục tiêu trang ngành). Khách, tài khoản chưa duyệt: ô khóa.
+        if (gmt) { var x = gmt[m]; return x ? '<b>' + so(x[0]) + '</b> <span class="sub">(' + x[1] + ' CTCK)</span>' : '—'; }
+        if (gmt === undefined && localStorage.getItem('itcc_phien')) return '<span class="sub">…</span>';
+        return '<a class="ss-khoa" href="dang-nhap.html?ve=so-sanh.html">Thành viên xem</a>';
+      }]
     ];
     $('ss-bang').innerHTML = '<caption class="ss-an">Bảng so sánh ' + chon.join(', ') + '</caption><thead><tr><th scope="col">Chỉ tiêu</th>' +
       chon.map(function (m, i) { return '<th scope="col"><a href="' + theoMa[m].trang + '" style="--mau:' + MAU[i] + '"><i aria-hidden="true"></i>' + m + '</a></th>'; }).join('') + '</tr></thead><tbody>' +
