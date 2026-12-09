@@ -116,7 +116,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
       layout: {background: {color: '#FFFFFF'}, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"},
       grid: {vertLines: {color: '#F2F2F2'}, horzLines: {color: '#F2F2F2'}},
       rightPriceScale: {borderColor: '#E5E5E5'},
-      timeScale: {borderColor: '#E5E5E5', tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); }},
+      timeScale: {borderColor: '#E5E5E5', rightOffset: 2, tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); }},
       crosshair: {mode: 0},
       localization: {locale: 'vi-VN', priceFormatter: function(p){ return nf.format(Math.round(p)); }},
       handleScroll: {vertTouchDrag: false}
@@ -149,7 +149,9 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
     chart.subscribeCrosshairMove(function(p){ show(p && p.time ? byTime[p.time] : bars[bars.length - 1]); });
     function setRange(m){
       var last = bars[bars.length - 1].time, dt = new Date(last); dt.setMonth(dt.getMonth() - m);
-      chart.timeScale().setVisibleRange({from: dt.toISOString().slice(0, 10), to: last});
+      // chừa khoảng trống bên phải ~22 px để cột giá không che nhãn ngày cuối trục (rà soát UI đợt 3, L2)
+      var from = dt.toISOString().slice(0, 10), i0 = 0; while (i0 < bars.length - 1 && bars[i0].time < from) i0++;
+      chart.timeScale().setVisibleLogicalRange({from: i0, to: bars.length - 1 + Math.max(2, Math.ceil((bars.length - i0) * 22 / Math.max(el.clientWidth - 60, 100)))});
     }
     setRange(6);
     document.querySelectorAll('#lw-range button').forEach(function(btn){
@@ -255,9 +257,9 @@ var t=e.target;if(t.tagName==='DIALOG'&&t.classList.contains('sd-hop')){var r=t.
 
 </div>
 </div></main>
-<script src="assets/site.js?v=a4ddec71"></script>
+<script src="assets/site.js?v=ca2ea865"></script>
 <script data-giamoi-cho data-sym="VPX"></script>
-<script src="assets/auth.js?v=7bdb4daa"></script>
+<script src="assets/auth.js?v=45da85a1"></script>
 <aside class="zalo-noi-vung" aria-label="Liên hệ nhanh"><a class="zalo-noi" href="https://zalo.me/0775591708" target="_blank" rel="noopener" aria-label="Nhắn Hưng qua Zalo 0775 591 708"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.6c0 2.7 1.5 5.1 3.8 6.7L5 21.5l3.6-1.9c1.1.3 2.2.5 3.4.5 5.5 0 10-3.9 10-8.5S17.5 3 12 3z" fill="currentColor"/></svg><span>Nhắn Hưng</span></a></aside><script>(function(){var n=document.querySelector(".zalo-noi");if(!n)return;if("IntersectionObserver" in window){var d=new Set();var o=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?d.add(e.target):d.delete(e.target)});n.classList.toggle("an",d.size>0)});document.querySelectorAll(".lh-ma,footer").forEach(function(x){if(x.querySelector('a[href*="zalo.me"]'))o.observe(x)})}var m=window.matchMedia("(max-width:600px)"),y=window.scrollY,t;function c(){if(!m.matches){n.classList.remove("cuon");return}var k=window.scrollY;n.classList.toggle("cuon",k<300||k>y);y=k;clearTimeout(t);t=setTimeout(function(){n.classList.toggle("cuon",window.scrollY<300)},900)}window.addEventListener("scroll",c,{passive:true});c()})();</script>
 </body>
 </html>
