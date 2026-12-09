@@ -18,7 +18,7 @@ Không nên làm ở quy mô này: máy chủ riêng, app điện thoại, giá 
 
 1. **Trang Thành viên** (`thanh-vien.html`, chỉ admin thấy trên menu): duyệt, từ chối, khóa, mở lại tài khoản; duyệt trước email của khách; bấm gọi hoặc mở Zalo của khách. Trang dùng phân quyền Supabase đã có sẵn, không đổi cơ sở dữ liệu. Đã thử với dữ liệu giả, và thử trên cơ sở dữ liệu thật trong giao dịch hủy ngay sau đó (người không phải admin không đọc hay ghi được).
 2. **Link chia sẻ có ảnh**: gửi link trang mã qua Zalo hoặc Facebook sẽ hiện ảnh có mã, tên công ty, ngành và sàn. Mỗi trang mã có mô tả riêng cho Google. Thêm `sitemap.xml` và trang 404 (tự sửa `HPG.html` thành `hpg.html`).
-3. **Kiểm tra tự động** (`tools/kiem-tra/kiem_tra.js` và GitHub Action): mỗi PR hoặc commit lên `main` sẽ kiểm tra lỗi JS, link hỏng, tràn ngang trên điện thoại, mã thiếu trong ô tìm, file giá thiếu hoặc cũ. Khi lỗi, GitHub gửi email cho chủ repo, nên nếu script fdata ghi hỏng file giá thì Hưng biết ngay.
+3. **Kiểm tra tự động** (`tools/kiem-tra/kiem_tra.js` và GitHub Action): mỗi PR hoặc commit lên `main` sẽ kiểm tra lỗi JS, link hỏng, tràn ngang trên điện thoại, mã thiếu trong ô tìm, file giá thiếu hoặc cũ. Khi lỗi, GitHub gửi email cho chủ repo, nên nếu script cập nhật giá ghi hỏng file giá thì Hưng biết ngay.
 
 ## 3. Việc cần Hưng quyết
 
@@ -30,13 +30,13 @@ Repo để **công khai**, nên khối 2–7 (luận điểm, rủi ro, định 
 
 Các lựa chọn:
 - **A. Chấp nhận** vì khách khó tìm ra. Cách này 0 đồng.
-- **B. (Đã làm 05/12)** Bộ công cụ nằm ở repo riêng tư `itchoichung-congcu`; đã bỏ `tools/build`, `tools/canvas`, `tools/fdata-sync`, `docs/notes` khỏi nhánh này. Khi gộp PR, chọn **Squash and merge** rồi xóa nhánh.
+- **B. (Đã làm 05/12)** Bộ công cụ nằm ở repo riêng tư `itchoichung-congcu`; đã bỏ `tools/build`, `tools/canvas`, script giá cũ, `docs/notes` khỏi nhánh này. Khi gộp PR, chọn **Squash and merge** rồi xóa nhánh.
 - **C. Kín hoàn toàn**: đổi repo web sang riêng tư và chuyển web sang Cloudflare Pages (miễn phí, có thể giữ link cũ bằng chuyển hướng). Cách này làm sạch được lịch sử, nhưng tốn khoảng nửa ngày và Hưng phải đăng nhập Cloudflare.
 
 ### 3.2 Giá cập nhật phụ thuộc máy PC
-Script fdata chạy trên máy Windows lúc 18:00–21:00. Máy tắt thì giá không cập nhật. Phương án dự phòng: GitHub Action tự lấy giá đóng cửa từ nguồn công khai mỗi tối, chỉ chạy khi fdata chưa cập nhật. Cần Hưng chọn nguồn giá được phép dùng.
+Script cập nhật giá chạy trên máy Windows lúc 18:00–21:00. Máy tắt thì giá không cập nhật. Phương án dự phòng: GitHub Action tự lấy giá đóng cửa từ nguồn công khai mỗi tối, chỉ chạy khi script trên máy chưa cập nhật. Cần Hưng chọn nguồn giá được phép dùng.
 
-**Gia hạn token:** script fdata dùng token GitHub `itchoichung-fdata` (chỉ mở cho repo này, quyền đọc và ghi code). Token **hết hạn ngày 05/12/2027**. Trước ngày đó, vào GitHub → Settings → Developer settings → Fine-grained tokens, bấm **Regenerate token**, rồi chạy `capnhat-bieudo.ps1 -Setup` trên máy để dán token mới. Token được lưu mã hóa trong `token.txt` trên máy, không nằm trong repo.
+**Gia hạn token** của script cập nhật giá: xem hướng dẫn trong repo riêng tư `itchoichung-congcu` (không ghi tên token, ngày hết hạn ở repo công khai).
 
 ### 3.3 Nhỏ, có thể làm luôn nếu đồng ý
 - ✅ Đã làm 05/12: tin Telegram báo đăng ký mới kèm link mở thẳng trang Thành viên (hàm `tao_member_moi` trên Supabase; SQL lưu ở repo công cụ `supabase/`).

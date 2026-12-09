@@ -24,7 +24,7 @@ Script dựng trang (`build/`, `canvas/`), script cập nhật giá (`itchoichun
 | `*.html` | Các trang web. Trang mã là `<mã viết thường>.html` |
 | `assets/site.css`, `assets/site.js` | Giao diện chung; ô tìm mã (bảng `PAGES`) |
 | `assets/giamoi.js` | Tự cập nhật giá, vốn hóa, P/E, P/B, % so với giá mục tiêu |
-| `assets/data/<mã>.json`, `nganh.json` | Giá và chỉ số ngành từ fdata |
+| `assets/data/<mã>.json`, `nganh.json` | Giá và chỉ số ngành (nguồn dữ liệu cuối ngày, script cập nhật giá ghi) |
 | `assets/data/symbols.txt`, `nganh-codes.txt` | Danh sách mã và chỉ số cần cập nhật |
 | `docs/KE-HOACH.md` | Kế hoạch phát triển |
 | `assets/auth.js` | Đăng nhập Supabase, mở khóa khối 2–7, trang Tín hiệu và Thành viên (admin) |
@@ -44,8 +44,8 @@ Script dựng trang (`build/`, `canvas/`), script cập nhật giá (`itchoichun
 
 ## Dữ liệu giá
 
-- Script fdata chạy trên máy chủ repo (Windows), lịch 18:00–21:00 mỗi ngày, và commit thẳng vào `main`. Vì vậy luôn `git fetch` trước khi làm, và không force-push `main`.
-- Bản đang chạy nằm ở `FDATA\itchoichung-capnhat` trên máy đó; mã nguồn ở repo riêng tư `itchoichung-congcu`.
+- Script cập nhật giá chạy trên máy chủ repo (Windows), lịch 18:00–21:00 mỗi ngày, và commit thẳng vào `main`. Vì vậy luôn `git fetch` trước khi làm, và không force-push `main` (ngoại lệ duy nhất: 10/12/2026 Hưng cho viết lại lịch sử để xóa `tools/`, `docs/notes/` và tên nguồn dữ liệu; mọi bản clone cũ phải clone lại).
+- Bản đang chạy nằm trên máy đó; mã nguồn ở repo riêng tư `itchoichung-congcu`.
 - Không sửa tay file JSON giá.
 - `giamoi.js` nhân số trong HTML theo tỷ lệ giá mới / giá ngày gốc. Nó đọc ngày gốc từ chữ trên trang (ví dụ `Giá (dd/mm)`, `P/E, P/B ngày dd/mm/yyyy`) hoặc `data-base`. Khi sửa số phụ thuộc giá, phải sửa cả ngày đi kèm.
 
@@ -53,7 +53,7 @@ Script dựng trang (`build/`, `canvas/`), script cập nhật giá (`itchoichun
 
 1. Tạo `<mã>.html`, dựa trên một trang mã cùng ngành.
 2. Thêm mã vào `PAGES` trong `assets/site.js`.
-3. Thêm mã vào `assets/data/symbols.txt` để fdata cập nhật giá.
+3. Thêm mã vào `assets/data/symbols.txt` để script cập nhật giá.
 4. Thêm liên kết ở `co-phieu.html` và trang ngành liên quan.
 5. Chạy `python3 tools/chia-se/tao_chia_se.py` (ảnh chia sẻ, thẻ meta, sitemap), `python3 tools/loc-ma/tao_loc_ma.py` (bảng lọc mã) rồi `node tools/kiem-tra/kiem_tra.js`. Nếu dựng bằng `build.py` của repo công cụ thì hai script đầu tự chạy.
 
