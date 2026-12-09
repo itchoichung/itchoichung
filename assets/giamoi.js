@@ -43,8 +43,8 @@
   function baseDate() {
     if (BASE_OVERRIDE) return BASE_OVERRIDE;
     var txt = document.body.innerText, m, y;
-    var hdr = Array.prototype.find.call(document.querySelectorAll('header .sub'), function (e) { return /^Giá \(\d\d\/\d\d\)$/.test(e.textContent.trim()); });
-    var full = txt.match(/(?:P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày) (\d\d)\/(\d\d)\/(\d{4})/);
+    var hdr = Array.prototype.find.call(document.querySelectorAll('header .sub'), function (e) { return /^Giá (đóng cửa \d\d\/\d\d|\(\d\d\/\d\d\))$/.test(e.textContent.trim()); });
+    var full = txt.match(/(?:P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày|P\/E, P\/B theo giá đóng cửa) (\d\d)\/(\d\d)\/(\d{4})/);
     if (hdr) {
       m = hdr.textContent.match(/(\d\d)\/(\d\d)/);
       y = full ? full[3] : String(new Date().getFullYear());
@@ -70,8 +70,8 @@
     var hd = [], gia = null;
     document.querySelectorAll('header .sub').forEach(function (lab) {
       var t = lab.textContent.trim(), val = lab.nextElementSibling; if (!val) return;
-      if (/^Giá \(\d\d\/\d\d\)$/.test(t)) gia = { lab: lab, val: val };
-      else if (t === 'Vốn hóa' || t === 'P/E' || t === 'P/B') { var v = num(val.textContent); if (v) hd.push({ t: t, val: val, v: v, d: decs(val.textContent) }); }
+      if (/^Giá (đóng cửa \d\d\/\d\d|\(\d\d\/\d\d\))$/.test(t)) gia = { lab: lab, val: val };
+      else if (t === 'Vốn hóa' || t === 'P/E' || t === 'P/E (12 tháng)' || t === 'P/B') { var v = num(val.textContent); if (v) hd.push({ t: t, val: val, v: v, d: decs(val.textContent) }); }
     });
     var vb = document.querySelector('[data-block="dinh-gia-ctck"]'), vgia = null, med = null, vup = null, vtb = [];
     if (vb) {
@@ -93,7 +93,7 @@
     function apply(price, nhan, chg) {
       var r = price / c0;
       if (gia) {
-        gia.lab.textContent = 'Giá (' + nhan + ')';
+        gia.lab.textContent = (/ /.test(nhan) ? 'Giá lúc ' : 'Giá đóng cửa ') + nhan;
         gia.val.textContent = fmt(price, 0) + ' đ';
         if (chg !== null && isFinite(chg)) {
           var sp = document.createElement('span');
@@ -183,7 +183,8 @@
       box.querySelectorAll('.src, p').forEach(function (p) {
         p.childNodes.forEach(function (n) {
           if (n.nodeType !== 3) return;
-          var s = n.nodeValue.replace(/(P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày) \d\d\/\d\d\/\d{4}/g, function (a, k) {
+          var s = n.nodeValue.replace(/(P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày|P\/E, P\/B theo giá đóng cửa) \d\d\/\d\d\/\d{4}/g, function (a, k) {
+            if (/theo giá/.test(k)) return k + ' ' + dmy(newest) + (skipped.length ? ' (' + skipped.join(', ') + ' giữ số ngày ' + dmy(BASE) + ')' : '');
             return k + ' ' + dmy(newest) + ' (theo giá đóng cửa' + (skipped.length ? '; ' + skipped.join(', ') + ' giữ số ngày ' + dmy(BASE) : '') + ')';
           });
           if (s !== n.nodeValue) n.nodeValue = s;
