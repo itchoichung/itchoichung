@@ -197,6 +197,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <div class="ttc-g2 ttc-ah" id="ttc-knMa"></div>
         <p class="ttc-chu"><a href="#ttc-theHm" id="ttc-knHm">Xem cả sàn trên bản đồ nhiệt, tô màu theo khối ngoại →</a></p>
       </div>
+      <p class="ttc-phu2" style="margin:10px 0 0">Số mua, bán khối ngoại gồm cả khớp lệnh và giao dịch thỏa thuận: một giao dịch thỏa thuận lớn có thể làm số ròng của mã đó và của cả sàn lệch hẳn trong phiên.</p>
       </div>
     </section>
 
@@ -951,7 +952,7 @@ function ve_trang(D, ND, VK, SYMS){
       }
     });
     var pv = HM.pv === 'vn30' ? (D.vn30 && D.vn30.ky ? 'Rổ VN30 (' + D.vn30.ky + ')' : '30 mã vốn hóa lớn') : HM.pv === 'td' ? 'Danh mục theo dõi' : 'Toàn sàn';
-    $('duong').innerHTML = (nganhChon ? '<a id="ttc-ve">' + pv + '</a> › <b>' + D.nganh[nganhChon] + '</b> (' + ds.length + ' mã)' : pv + ' · ' + ds.length + ' mã') + ' · ' + (KNH ? 'Khối ngoại ròng ' + TEN_KHUNG[KNH.k] + ' (tỷ đồng, xanh mua ròng, đỏ bán ròng)' + (KNH.k !== HM.k ? '; khung ' + TEN_KHUNG[HM.k] + ' chưa đủ số' : '') : TEN_KHUNG[HM.k]);
+    $('duong').innerHTML = (nganhChon ? '<a id="ttc-ve">' + pv + '</a> › <b>' + D.nganh[nganhChon] + '</b> (' + ds.length + ' mã)' : pv + ' · ' + ds.length + ' mã') + ' · ' + (KNH ? 'Khối ngoại ròng ' + TEN_KHUNG[KNH.k] + ' (tỷ đồng, gồm cả thỏa thuận; xanh mua ròng, đỏ bán ròng)' + (KNH.k !== HM.k ? '; khung ' + TEN_KHUNG[HM.k] + ' chưa đủ số' : '') : TEN_KHUNG[HM.k]);
     if (nganhChon){
       $('ve').onclick = veToanSan;
       var lui = document.createElement('button'); lui.type = 'button'; lui.className = 'ttc-lui';
