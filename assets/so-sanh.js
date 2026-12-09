@@ -69,7 +69,7 @@
       ['1 tháng', function (m, x) { return '<span class="' + lop(x.t1) + '">' + pt(x.t1) + '</span>'; }],
       ['3 tháng', function (m, x) { return '<span class="' + lop(x.t3) + '">' + pt(x.t3) + '</span>'; }],
       ['1 năm', function (m, x) { return '<span class="' + lop(x.n1) + '">' + pt(x.n1) + '</span>'; }],
-      ['Giá mục tiêu CTCK (trung vị)', function (m) { return '<a class="ss-khoa" href="' + theoMa[m].trang + '">Thành viên xem</a>'; }]
+      ['Giá mục tiêu CTCK (trung vị)', function (m) { return '<a class="ss-khoa" href="' + theoMa[m].trang + '">' + (localStorage.getItem('itcc_phien') ? 'Xem ở trang mã' : 'Thành viên xem') + '</a>'; }]
     ];
     $('ss-bang').innerHTML = '<caption class="ss-an">Bảng so sánh ' + chon.join(', ') + '</caption><thead><tr><th scope="col">Chỉ tiêu</th>' +
       chon.map(function (m, i) { return '<th scope="col"><a href="' + theoMa[m].trang + '" style="--mau:' + MAU[i] + '"><i aria-hidden="true"></i>' + m + '</a></th>'; }).join('') + '</tr></thead><tbody>' +

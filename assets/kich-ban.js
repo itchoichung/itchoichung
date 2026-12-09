@@ -2,7 +2,7 @@
    Chỉ đọc bảng kich_ban (các mức do máy chủ tính sẵn mỗi tối) và vẽ; không chứa cách tính.
    Gọi: ITCC_KB(phanTu, api, token). Trạng thái lưu trên địa chỉ trang: #ma=STB&pp=BOT&k=6T */
 (function () {
-  var MAU = { mua1: '#E8750A', mua2: '#1F5FBF', chot: '#0B7A35', cat: '#A50F15', UP: '#0B7A35', DN: '#D71920' };
+  var MAU = { mua1: '#B85C00', mua2: '#1F5FBF', chot: '#0B7A35', cat: '#A50F15', UP: '#0B7A35', DN: '#D71920' };
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
   var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'];   // phương pháp tham khảo: cuối danh sách, nhóm riêng
@@ -137,7 +137,7 @@
     '.kb-thang .ten>span:last-child{min-width:0}.kb-phai .kb-thang .ten small{white-space:normal;line-height:1.35}.kb-phai .kb-thang>div{grid-template-columns:minmax(0,1fr) auto 60px;gap:8px;padding:8px 12px}.kb-tom{min-height:120px}' +
     '@media (max-width:1023px){.kb-khung{grid-template-columns:minmax(0,1fr)}.kb-phai{position:static}}' +
     '.kb-kp{position:relative;height:130px;border-top:1px solid #EEEEEE}.kb-kp.cuoi{height:156px}' +
-    '.kb-kp .kb-cg{top:4px;padding:2px 6px}.kb-kp .x{position:absolute;right:84px;top:4px;z-index:4;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:#888888;font-size:16px;line-height:1;cursor:pointer}.kb-kp .x:hover{background:#F0F0F0;color:#111111}' +
+    '.kb-kp .kb-cg{top:4px;padding:2px 6px}.kb-kp .x{position:absolute;right:84px;top:4px;z-index:4;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:#555555;font-size:16px;line-height:1;cursor:pointer}.kb-kp .x:hover{background:#F0F0F0;color:#111111}' +
     '.kb-ppc{height:40px;border:1px solid #D4D4D4;border-radius:10px;padding:0 34px 0 12px;font:inherit;font-size:14px;font-weight:700;background:#FFFFFF;color:#111111;max-width:100%}' +
     '.kb-ppc:focus{outline:2px solid #D71920;outline-offset:1px}' +
     '.kb-loc{display:flex;flex-direction:column;gap:8px;border:1px solid #EEEEEE;border-radius:12px;padding:12px}' +
@@ -242,7 +242,7 @@
         layout: { background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 12 },
         grid: { vertLines: { visible: false }, horzLines: { color: '#F2F2F2' } },
         rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: 0.12, bottom: 0.18 }, minimumWidth: RONG_TRUC },
-        timeScale: { borderColor: '#E5E5E5', rightOffset: 2 }, crosshair: { mode: 0 },
+        timeScale: { borderColor: '#E5E5E5', rightOffset: 2, tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } }, crosshair: { mode: 0 },
         localization: { locale: 'vi-VN', priceFormatter: function (p) { return nf.format(Math.round(p)); }, timeFormatter: function (t) { return ngay(tStr(t)); } },
         handleScroll: { vertTouchDrag: false }
       });
@@ -565,7 +565,7 @@
           layout: { background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 11 },
           grid: { vertLines: { visible: false }, horzLines: { visible: false } },
           rightPriceScale: { borderColor: '#E5E5E5', minimumWidth: RONG_TRUC, scaleMargins: { top: 0.22, bottom: 0.06 } },
-          timeScale: { borderColor: '#E5E5E5', rightOffset: 2, visible: false }, crosshair: { mode: 0 },
+          timeScale: { borderColor: '#E5E5E5', rightOffset: 2, visible: false, tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } }, crosshair: { mode: 0 },
           localization: { locale: 'vi-VN', priceFormatter: dn.dang, timeFormatter: function (t) { return ngay(tStr(t)); } },
           handleScroll: { vertTouchDrag: false }
         });

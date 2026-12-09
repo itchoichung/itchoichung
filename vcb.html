@@ -114,7 +114,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
       layout: {background: {color: '#FFFFFF'}, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"},
       grid: {vertLines: {color: '#F2F2F2'}, horzLines: {color: '#F2F2F2'}},
       rightPriceScale: {borderColor: '#E5E5E5'},
-      timeScale: {borderColor: '#E5E5E5'},
+      timeScale: {borderColor: '#E5E5E5', tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); }},
       crosshair: {mode: 0},
       localization: {locale: 'vi-VN', priceFormatter: function(p){ return nf.format(Math.round(p)); }},
       handleScroll: {vertTouchDrag: false}
