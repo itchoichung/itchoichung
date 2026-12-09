@@ -125,10 +125,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <p class="ttc-phu2">Tỷ lệ mã HOSE có giá đóng cửa nằm trên đường trung bình (MA).</p>
         <div class="ttc-g2">
           <div><div id="ttc-maBar"></div></div>
-          <div><div class="ttc-hang ttc-wrap"><b class="ttc-tieu" id="ttc-drTieu" style="white-space:nowrap"></b>
+          <div><div class="khoa-o-tv" data-tv-khach hidden data-cau="Lịch sử độ rộng theo phiên dành cho thành viên."></div><div data-tv><div class="ttc-hang ttc-wrap"><b class="ttc-tieu" id="ttc-drTieu" style="white-space:nowrap"></b>
             <div class="ttc-seg nho" id="ttc-drChon"><button type="button" data-v="ma20">MA20</button><button type="button" data-v="ma50">MA50</button><button type="button" data-v="ma200">MA200</button><button type="button" data-v="ca3">Cả 3</button></div></div>
             <div class="ttc-bd" id="ttc-drBd" data-cao="200"></div>
-            <div class="ttc-chu" id="ttc-drChu"></div></div>
+            <div class="ttc-chu" id="ttc-drChu"></div></div></div>
         </div>
       </div>
       <div class="ttc-pane" data-p="dd">
@@ -143,9 +143,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
           <div>
             <div class="ttc-hang"><div><b class="ttc-so-to" id="ttc-ppSo"></b><span class="ttc-mo"> / <span id="ttc-ppN"></span> phiên</span></div>
               <div style="text-align:right"><b id="ttc-ppMuc"></b><br><span class="ttc-mo" id="ttc-ppTt"></span></div></div>
-            <div class="ttc-cham" id="ttc-ppCham"></div>
+            <div class="khoa-o-tv" data-tv-khach hidden data-cau="Chi tiết từng phiên dành cho thành viên."></div>
+            <div data-tv><div class="ttc-cham" id="ttc-ppCham"></div>
             <div class="ttc-hang ttc-mo" style="font-size:var(--co-11,11px)"><span id="ttc-ppDau"></span><span id="ttc-ppCuoi"></span></div>
-            <div class="ttc-chu"><i class="ttc-vuong" style="background:#E0262C"></i>ngày phân phối <i class="ttc-vuong" style="background:#0B7A35"></i>ngày mua mạnh <i class="ttc-vuong" style="background:#F6CBCD"></i>giảm nhẹ hoặc giảm với thanh khoản thấp · ô trái là phiên cũ nhất</div>
+            <div class="ttc-chu"><i class="ttc-vuong" style="background:#E0262C"></i>ngày phân phối <i class="ttc-vuong" style="background:#0B7A35"></i>ngày mua mạnh <i class="ttc-vuong" style="background:#F6CBCD"></i>giảm nhẹ hoặc giảm với thanh khoản thấp · ô trái là phiên cũ nhất</div></div>
           </div>
           <table class="ttc-bang"><tr><th>Số ngày</th><th class="trai">Cách đọc</th></tr>
             <tr><td>0–2</td><td class="trai">Áp lực bán thấp</td></tr><tr><td>3–4</td><td class="trai">Áp lực bán tăng dần</td></tr><tr><td>5 trở lên</td><td class="trai">Áp lực bán cao</td></tr></table>
@@ -488,6 +489,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   .ttc-xh{grid-template-columns:1fr}.ttc-the{padding:14px}.ttc-dau h2{font-size:17px}
   .ttc-dau>.ttc-cc{margin-left:auto}.ttc-cc:has(.ttc-chon){width:100%}.ttc-chon{flex:1 1 auto}
 }
+.khoa-o-tv{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0;padding:12px 14px;border:1px dashed #CFCFCF;border-radius:10px;background:#FAFAFA;font-size:var(--co-14,14px);color:#333}
+.khoa-o-tv[hidden]{display:none}.khoa-o-tv svg{flex:none}.khoa-o-tv span{flex:1 1 180px}.khoa-o-tv .khoa-btn{min-height:40px;padding:0 16px}
 </style>
 <script>
 (function(){
@@ -500,6 +503,20 @@ var NEN = null, ND = null, VK = null, SYMS = '', HIEN = null, CHO = null;
 var PB = 0, LUC = null, TV = false, TOKEN = null, MAT = false, LAN_HOI = 0, CAN = false;
 var WS = null, RT = false, LOI_RT = 0;
 var sanSang = new Promise(function(r){ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', r); else r(); });
+// Khóa mức 1 (dac-ta/khach-thanh-vien.md, duyệt 10/12/2026): khách và tài khoản chưa duyệt không thấy [data-tv], thấy ô [data-tv-khach].
+// Chỉ ẩn giao diện. Lúc tải dùng gợi ý itcc_tv (auth.js ghi) để thành viên không bị nháy ô khóa, rồi theo ITCC_QUYEN.
+var QUYEN = (function(){ var tv = false; try { tv = localStorage.getItem('itcc_tv') === '1'; } catch (e) {} return {tv:tv, dn:tv}; })(), veLaiKhoa = null;
+var IC_KHOA = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
+function apKhoa(){
+  var g = document.getElementById('ttc'); if (!g) return;
+  Array.prototype.forEach.call(g.querySelectorAll('[data-tv]'), function(e){ e.hidden = !QUYEN.tv; });
+  Array.prototype.forEach.call(g.querySelectorAll('[data-tv-khach]'), function(e){
+    e.hidden = QUYEN.tv; if (QUYEN.tv) return;
+    e.innerHTML = IC_KHOA + '<span>' + e.getAttribute('data-cau') + (QUYEN.dn ? ' Mở khi tài khoản được duyệt.' : '') + '</span>'
+      + (QUYEN.dn ? '' : '<a class="khoa-btn" href="dang-nhap.html?ve=index.html">Đăng nhập</a>');
+  });
+}
+sanSang.then(function(){ if (window.ITCC_QUYEN) window.ITCC_QUYEN.then(function(q){ var doi = q.tv !== QUYEN.tv || q.dn !== QUYEN.dn; QUYEN = q; if (doi){ apKhoa(); if (veLaiKhoa) veLaiKhoa(); } }); });
 var iso = function(s){ s = String(s || ''); return s.slice(6, 10) + '-' + s.slice(3, 5) + '-' + s.slice(0, 2); };
 var gioVN = function(){ var v = new Date(Date.now() + 7 * 36e5); return {thu:v.getUTCDay(), ph:v.getUTCHours() * 60 + v.getUTCMinutes(), ngay:v.toISOString().slice(0, 10)}; };
 var trongGio = function(){ var g = gioVN(); return g.thu > 0 && g.thu < 6 && g.ph >= 540 && g.ph <= 910 && !(g.ph >= 695 && g.ph < 780); };
@@ -1323,6 +1340,8 @@ function ve_trang(D, ND, VK, SYMS){
   veTd();
 
   $('mien').textContent = (D.ghi_chu || 'Số liệu tổng hợp tự động sau phiên, chỉ để tham khảo, không phải khuyến nghị đầu tư.');
+
+  apKhoa(); veLaiKhoa = function(){ if (CH.tab.tt && veTt[CH.tab.tt]) veTt[CH.tab.tt](); };
 
   // Vẽ lại phần đang hiện khi đổi kích thước / bố cục
   function veLai(){
