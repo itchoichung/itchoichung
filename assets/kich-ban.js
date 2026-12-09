@@ -5,6 +5,7 @@
   var MAU = { mua1: '#E8750A', mua2: '#1F5FBF', chot: '#0B7A35', cat: '#A50F15', UP: '#0B7A35', DN: '#D71920' };
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
   var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'];   // phương pháp tham khảo: cuối danh sách, nhóm riêng
   var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
   var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
@@ -177,6 +178,7 @@
       // Danh sách phương pháp: các phương pháp đã biết (theo thứ tự PP) rồi phương pháp mới có trong dữ liệu
       var DS_PP = Object.keys(PP).slice();   // phương pháp đã biết luôn có trong danh sách (kể cả phiên này chưa mã nào có tín hiệu)
       ds.forEach(function (r) { if (DS_PP.indexOf(r.phuong_phap) < 0) DS_PP.push(r.phuong_phap); });
+      DS_PP.sort(function (a, b) { return (THAM_KHAO.indexOf(a) >= 0) - (THAM_KHAO.indexOf(b) >= 0); });   // nhóm Tham khảo xuống cuối (sort ổn định giữ thứ tự còn lại)
       function tenPP(k) { return PP[k] || k; }
       function nhomPP(pp) {
         if (NHOM_PP[pp]) return NHOM_PP[pp];
@@ -196,7 +198,8 @@
       box.innerHTML = '<div class="kb">' +
         '<div class="kb-dk">' +
         '<input class="kb-tim" list="kb-ds" placeholder="Nhập mã…" aria-label="Mã cổ phiếu" autocomplete="off" spellcheck="false"><datalist id="kb-ds">' + mas.map(function (m) { return '<option value="' + m + '">'; }).join('') + '</datalist>' +
-        '<select class="kb-ppc" aria-label="Phương pháp">' + DS_PP.map(function (k) { return '<option value="' + esc(k) + '">' + esc(tenPP(k)) + ' (' + dongPP(k).length + ')</option>'; }).join('') + '</select>' +
+        '<select class="kb-ppc" aria-label="Phương pháp">' + (function () { var op = function (k) { return '<option value="' + esc(k) + '">' + esc(tenPP(k)) + ' (' + dongPP(k).length + ')</option>'; }, tk = DS_PP.filter(function (k) { return THAM_KHAO.indexOf(k) >= 0; });
+          return DS_PP.filter(function (k) { return THAM_KHAO.indexOf(k) < 0; }).map(op).join('') + (tk.length ? '<optgroup label="Tham khảo (backtest lãi thấp)">' + tk.map(op).join('') + '</optgroup>' : ''); })() + '</select>' +
         '<span class="kb-seg kb-k" role="group" aria-label="Khung thời gian">' + Object.keys(KHUNG).map(function (k) { return '<button type="button" data-v="' + k + '">' + k + '</button>'; }).join('') + '</span>' +
         '<button type="button" class="kb-bat kb-cbn" aria-expanded="false" aria-haspopup="dialog">Chỉ báo <span class="kb-dem">0</span></button>' +
         '<label class="kb-bat"><input type="checkbox" class="kb-kb" checked> Kịch bản</label></div>' +
@@ -214,7 +217,7 @@
         '<div class="kb-bd"><div class="kb-cg"></div><div class="kb-nm"></div><div class="kb-nhan" aria-hidden="true"></div><div class="kb-vung"></div><button type="button" class="kb-ve">Về giá hiện tại →</button></div>' +
         '<div class="kb-phu"></div></div>' +
         '<aside class="kb-phai" aria-label="Thông tin kịch bản"><div class="kb-tom"></div><div class="kb-thang"></div></aside></div>' +
-        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Giao cắt MA, Nền giá, Fibonacci, RSI hồi là kịch bản bổ sung để tham khảo; kết quả backtest ở bảng Backtest bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
+        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; kết quả backtest ở bảng Backtest bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
 
       var $ = function (s) { return box.querySelector(s); };
       var elTim = $('.kb-tim'), elBD = $('.kb-bd'), elVung = $('.kb-vung'), elCG = $('.kb-cg');
