@@ -93,12 +93,16 @@
       });
     }
     var dn = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop());
+    // Sơ đồ hoạt động khối 1 (dac-ta/so-do-kinh-doanh.md): ô [data-khoa-sd] trong cửa sổ; thân sơ đồ là khóa "sd" của noi_dung_ma.
+    var sd = document.querySelector('[data-khoa-sd]');
+    if (sd && tt && tt.role !== 'thanh_vien' && tt.role !== 'admin') sd.innerHTML = '<p>Mở khi tài khoản được duyệt.</p><a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>';
     if (!tt) { thongBao('<b>Nội dung dành cho thành viên</b><span>Đăng nhập để xem kết quả kinh doanh, luận điểm, rủi ro, định giá và so sánh ngành.</span>', '<a class="khoa-btn" href="' + dn + '">Đăng nhập</a>', 'Dành cho thành viên. <a href="' + dn + '">Đăng nhập để xem</a>'); chayGiaMoi(); return; }
     if (tt.role !== 'thanh_vien' && tt.role !== 'admin') { thongBao('<b>Tài khoản đang chờ duyệt</b><span>Nhắn Zalo 0775 591 708 để Hưng hỗ trợ mở tài khoản chứng khoán và duyệt quyền xem.</span>', '<a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>', 'Mở khi tài khoản được duyệt.'); chayGiaMoi(); return; }
     api('/rest/v1/noi_dung_ma?select=noi_dung&ma=eq.' + encodeURIComponent(ma), {}, tt.p.access_token).then(function (rows) {
       var nd = rows && rows[0] && rows[0].noi_dung;
       if (!nd) { thongBao('<b>Chưa có nội dung chi tiết cho mã này</b>'); chayGiaMoi(); return; }
       khoa.forEach(function (k) { var html = nd[k.getAttribute('data-khoa')]; if (html != null) k.outerHTML = html; });
+      if (sd && nd.sd) sd.outerHTML = nd.sd;
       chayGiaMoi();
     }).catch(function () { thongBao('<b>Không tải được nội dung</b><span>Thử tải lại trang.</span>'); chayGiaMoi(); });
   }
