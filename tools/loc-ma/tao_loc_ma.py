@@ -52,7 +52,8 @@ def mot_ma(ten_file):
 
 
 def main():
-    ds = [mot_ma(f) for f in sorted(os.listdir(GOC)) if re.fullmatch(r'[a-z][a-z0-9]{2}\.html', f)]
+    ds = [mot_ma(f) for f in sorted(os.listdir(GOC)) if re.fullmatch(r'[a-z][a-z0-9]{2}\.html', f)
+          and 'data-duoi-nguong' not in open(os.path.join(GOC, f), encoding='utf-8').read()]  # mã dưới ngưỡng theo dõi: không vào bảng mã, So sánh
     ra = {'ghi_chu': 'Số tại ngày gốc lấy từ đầu mỗi trang mã; trang web tự quy đổi theo giá mới nhất. Không phải khuyến nghị đầu tư.',
           'cot': ['ma', 'ten', 'nganh', 'san', 'hst', 'trang', 'ngay_goc', 'gia', 'vh', 'pe', 'pb'],
           'ma': [[d[k] for k in ['ma', 'ten', 'nganh', 'san', 'hst', 'trang', 'ngay_goc', 'gia', 'vh', 'pe', 'pb']] for d in ds]}
