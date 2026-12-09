@@ -307,16 +307,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-khay{font-size:var(--co-13,13px);color:#666;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ttc-chip{border:1px dashed #BDBDBD;background:#fff;border-radius:999px;font:inherit;font-size:var(--co-12,12px);padding:3px 10px;cursor:pointer}
 .ttc-chip:hover{border-color:#111}
-/* Cột phải chỉ đứng cạnh khối đầu tiên (hàng 1); các khối sau trải hết bề ngang, không để trống bên phải.
-   Khối đầu kéo cao bằng cột phải; cột phải luôn cao bằng tab cao nhất nên đổi tab không làm khối bên trái nhảy. */
+/* Cột phải (Tâm lý / Nhận định / Theo dõi) đứng cạnh khối Diễn biến thị trường (Hưng chốt 10/12/2026; khối đó bị ẩn thì cạnh khối hiện đầu tiên).
+   Hàng của nó do JS đặt vào biến --hang; các khối khác (cả bản đồ nhiệt) trải hết bề ngang.
+   Khối cạnh cột phải kéo cao bằng cột phải; cột phải luôn cao bằng tab cao nhất nên đổi tab không làm khối bên trái nhảy. */
 .ttc-bo{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,24vw,420px);gap:18px;margin-top:14px;align-items:start}
 .ttc-bo.thu{grid-template-columns:minmax(0,1fr) 46px}
 .ttc-trai{display:contents}
 .ttc-trai>[data-khoi]{grid-column:1/-1}
-.ttc-trai>[data-khoi].dau{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column}
-.ttc-trai>[data-khoi].dau>.ttc-than{flex:1;display:flex;flex-direction:column}
-.ttc-trai>[data-khoi].dau #ttc-hm{flex:1;height:auto;min-height:clamp(460px,34vw,640px)}
-.ttc-ray{grid-column:2;grid-row:1;align-self:stretch;min-width:0}
+.ttc-trai>[data-khoi].canh{grid-column:1;grid-row:var(--hang,1);align-self:stretch;display:flex;flex-direction:column}
+.ttc-trai>[data-khoi].canh>.ttc-than{flex:1;display:flex;flex-direction:column}
+.ttc-trai>[data-khoi].canh #ttc-hm{flex:1;height:auto;min-height:clamp(460px,34vw,640px)}
+.ttc-ray{grid-column:2;grid-row:var(--hang,1);align-self:stretch;min-width:0}
 .ttc-ray>.ttc-the{height:100%}
 .ttc-raynoi{display:grid}
 .ttc-rpane{grid-area:1/1;visibility:hidden}.ttc-rpane.on{visibility:visible}
@@ -476,10 +477,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 @media (max-width:1100px){.ttc-g2{grid-template-columns:1fr}}
 @media (max-width:900px){
   .ttc-bo,.ttc-bo.thu{grid-template-columns:1fr}
-  .ttc-ray,.ttc-trai>[data-khoi].dau{grid-column:1/-1;grid-row:auto}
+  .ttc-ray,.ttc-trai>[data-khoi].canh{grid-column:1/-1;grid-row:auto}
   .ttc-ray{order:-1}
   .ttc-rpane{display:none}.ttc-rpane.on{display:block}
-  .ttc-trai>[data-khoi].dau #ttc-hm{min-height:460px}
+  .ttc-trai>[data-khoi].canh #ttc-hm{min-height:460px}
   .ttc-raytab .thu{display:none}
   .ttc-bo.thu .ttc-raynoi{display:block}
   .ttc-bo.thu .ttc-raytab{flex-direction:row}
@@ -490,7 +491,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   /* Điện thoại: hàng Bố cục / Sắp xếp khối gập sau nút ⋯ (đang sắp xếp thì luôn hiện) */
   .ttc-bcnut{display:inline-flex;margin-left:auto}.ttc-bc>.ttc-hang{display:none}.ttc-bc.mo>.ttc-hang,.ttc.sx .ttc-bc>.ttc-hang{display:flex}
   .ttc-tt{display:flex;width:fit-content;max-width:100%;margin:4px 0 0;border-radius:10px;padding:3px 10px;line-height:1.35}.ttc-tt i{flex:none}
-  #ttc-hm,.ttc-trai>[data-khoi].dau #ttc-hm{height:420px;min-height:420px}.ttc-so{margin-left:0;row-gap:14px}.ttc-so>div:first-child{flex-basis:100%}.ttc-dai h1{font-size:19px}.ttc-gt .nut{margin-left:0}
+  #ttc-hm,.ttc-trai>[data-khoi].canh #ttc-hm{height:420px;min-height:420px}.ttc-so{margin-left:0;row-gap:14px}.ttc-so>div:first-child{flex-basis:100%}.ttc-dai h1{font-size:19px}.ttc-gt .nut{margin-left:0}
   .ttc-xh{grid-template-columns:1fr}.ttc-the{padding:14px}.ttc-dau h2{font-size:17px}
   .ttc-dau>.ttc-cc{margin-left:auto}.ttc-cc:has(.ttc-chon){width:100%}.ttc-chon{flex:1 1 auto}
 }
@@ -721,9 +722,10 @@ function ve_trang(D, ND, VK, SYMS){
     var tt = b.thu_tu.filter(coKhoi); KHOI.forEach(function(k){ if (tt.indexOf(k) < 0 && coKhoi(k)) tt.push(k); });
     tt.forEach(function(k){ trai.appendChild(the(k)); });
     KHOI.filter(coKhoi).forEach(function(k){ the(k).hidden = b.an.indexOf(k) >= 0; the(k).classList.toggle('gon', (b.gon || []).indexOf(k) >= 0); });
-    // Khối hiện đầu tiên đứng cạnh cột phải (CSS .dau)
-    var dau = tt.filter(function(k){ return !the(k).hidden; })[0];
-    KHOI.filter(coKhoi).forEach(function(k){ the(k).classList.toggle('dau', k === dau); });
+    // Cột phải đứng cạnh khối Diễn biến (ẩn thì cạnh khối hiện đầu tiên): CSS .canh + biến --hang
+    var hien = tt.filter(function(k){ return !the(k).hidden; }), canh = hien.indexOf('tt') >= 0 ? 'tt' : hien[0];
+    KHOI.filter(coKhoi).forEach(function(k){ the(k).classList.toggle('canh', k === canh); });
+    $('bo').style.setProperty('--hang', Math.max(1, hien.indexOf(canh) + 1));
     Q('#ttc-bocuc button').forEach(function(x){ x.classList.toggle('on', x.dataset.bc === CH.bc); });
     var an = b.an.filter(coKhoi);
     $('khay').innerHTML = an.length ? 'Khối đã ẩn: ' + an.map(function(k){ return '<button type="button" class="ttc-chip" data-hien="' + k + '">+ ' + TEN_KHOI[k] + '</button>'; }).join('') : '';
