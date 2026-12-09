@@ -76,6 +76,148 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 </div>
 <p class="sub" style="font-size: 12px">% thay đổi chỉ số giá ngành theo chuẩn ICB (chưa gồm cổ tức). Bất động sản: chỉ số tự tính, chia đều cho VRE, NVL, KDH, DXG, PDR, NLG, DIG, không gồm VIC, VHM để không bị 2 mã lớn này chi phối; cập nhật cuối phiên <span id="sm-asof"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
 </section>
+<!-- Vòng quay ngành (RRG) + xếp hạng sức mạnh (RS) ngành ICB cấp 2 trên HOSE.
+     Chuyển từ trang chủ sang 10/12/2026 (Hưng duyệt, dac-ta/trang-chu.md). build.py chèn sau khối "Sức mạnh các ngành" của nganh.html.
+     Số: assets/data/trang-chu.json → mo_rong.nganh[].vong_quay {ngay, tuan: [[sức mạnh, đà], ...]}, rs, rs_truoc, pct['3th'], ty_trong_gt. -->
+<section class="card" id="vong-quay" data-block="vong-quay-nganh" style="display:flex;flex-direction:column;gap:14px" hidden>
+<style>
+#vong-quay .vq-dau{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+#vong-quay .vq-seg{display:inline-flex;background:#F2F2F2;border-radius:999px;padding:3px;gap:2px}
+#vong-quay .vq-seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#555;padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+#vong-quay .vq-seg button.on{background:#111;color:#fff}
+#vong-quay .vq-luoi{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:20px;align-items:start}
+#vong-quay .vq-bd{min-width:0}
+#vong-quay .vq-bd svg{display:block;width:100%;height:auto}
+#vong-quay .vq-chu{font-size:13px;color:#555;line-height:1.7;margin-top:8px}
+#vong-quay .vq-chu i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px}
+#vong-quay .vq-doc{font-size:14px;line-height:1.6;color:#222}
+#vong-quay .vq-doc p{margin:0 0 8px}
+#vong-quay .vq-o{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#vong-quay .vq-o div{border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45}
+#vong-quay .vq-o b{display:block;font-size:13px}
+#vong-quay table{width:100%;border-collapse:collapse;font-size:14px}
+#vong-quay th{font-size:12px;color:#666;font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid #E5E5E5;white-space:nowrap}
+#vong-quay td{padding:7px 8px;border-bottom:1px solid #F0F0F0;text-align:right;white-space:nowrap}
+#vong-quay th:first-child,#vong-quay td:first-child{text-align:left;white-space:normal}
+#vong-quay .vq-thanh{display:inline-block;width:90px;height:8px;background:#EEE;border-radius:4px;margin-right:8px;vertical-align:middle;overflow:hidden}
+#vong-quay .vq-thanh i{display:block;height:100%}
+#vong-quay .u{color:#0B7A35}#vong-quay .d{color:#D71920}#vong-quay .nhat{color:#888}
+#vong-quay .vq-cuon{overflow-x:auto}
+#vong-quay .vq-an{display:none}
+@media (max-width:900px){#vong-quay .vq-luoi{grid-template-columns:1fr}}
+@media (max-width:640px){#vong-quay .vq-thanh{display:none}#vong-quay td,#vong-quay th{padding:6px 5px}}
+</style>
+<div class="vq-dau">
+  <div><p class="sub" style="font-weight:700;letter-spacing:0.5px">VÒNG QUAY NGÀNH · DÒNG TIỀN LUÂN CHUYỂN</p>
+  <p id="vq-tieu" style="margin:4px 0 0;font-size:15px">Ngành nào đang dẫn dắt, ngành nào đang hồi phục hay yếu đi so với VN-Index (các ngành ICB trên sàn HOSE).</p></div>
+  <div class="vq-seg" id="vq-tab"><button type="button" data-v="rrg" class="on">Vòng quay</button><button type="button" data-v="rs">Xếp hạng sức mạnh</button></div>
+</div>
+<div data-vq="rrg">
+  <div class="vq-luoi">
+    <div class="vq-bd">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <div class="vq-seg" id="vq-khung"><button type="button" data-v="tuan" class="on">Theo tuần</button><button type="button" data-v="ngay">Theo ngày</button></div>
+        <div class="vq-seg" id="vq-so"><button type="button" data-v="10" class="on">10 ngành giao dịch nhiều nhất</button><button type="button" data-v="all">Tất cả</button></div>
+      </div>
+      <div id="vq-rrg"></div>
+    </div>
+    <div class="vq-doc">
+      <p><b>Cách đọc.</b> Mỗi chấm to là một ngành ở kỳ mới nhất, đuôi mờ là 4 kỳ trước đó.</p>
+      <p>Trục ngang: ngành <b>mạnh hơn</b> (bên phải 100) hay <b>yếu hơn</b> (bên trái) VN-Index. Trục dọc: sức mạnh đó đang <b>tăng lên</b> (phía trên 100) hay <b>giảm đi</b> (phía dưới).</p>
+      <div class="vq-o">
+        <div style="background:#EEF3FE"><b style="color:#0B5FA5">Cải thiện</b>Còn yếu hơn thị trường nhưng đang khá lên.</div>
+        <div style="background:#E8F5EC"><b style="color:#08602A">Dẫn đầu</b>Mạnh hơn thị trường và còn đang mạnh thêm.</div>
+        <div style="background:#FDECEC"><b style="color:#A50F15">Tụt hậu</b>Yếu hơn thị trường và còn yếu thêm.</div>
+        <div style="background:#FFF8E6"><b style="color:#8A5A00">Suy yếu</b>Vẫn mạnh hơn thị trường nhưng đà đang chậm lại.</div>
+      </div>
+      <p>Ngành thường đi vòng theo chiều kim đồng hồ: Cải thiện → Dẫn đầu → Suy yếu → Tụt hậu. Đuôi cho biết ngành đang đi theo hướng nào; vòng quay không cố định, có lúc ngành quay ngược lại.</p>
+      <p class="nhat" style="font-size:13px">Tự tính từ chỉ số ngành (bình quân theo vốn hóa). Chỉ là thông tin tham khảo, không phải khuyến nghị đầu tư.</p>
+    </div>
+  </div>
+</div>
+<div data-vq="rs" class="vq-an">
+  <p style="margin:0 0 8px;font-size:14px;color:#444">Điểm RS 1–99: xếp hạng mức tăng 3 tháng của chỉ số ngành so với các ngành còn lại (99 = mạnh nhất). Cột cuối là điểm thay đổi so với 5 phiên trước.</p>
+  <div class="vq-cuon"><table id="vq-rs"></table></div>
+</div>
+<p class="sub" id="vq-ngay" style="margin:0"></p>
+<script>
+(function(){
+  var goc = document.getElementById('vong-quay'); if (!goc) return;
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(x, d){ return x == null || isNaN(x) ? '—' : (+x).toLocaleString('vi-VN', {minimumFractionDigits:d || 0, maximumFractionDigits:d || 0}); };
+  var pctS = function(p){ return p == null ? '—' : (p > 0 ? '+' : p < 0 ? '−' : '') + fmt(Math.abs(p), 2) + '%'; };
+  var MAU = ['#0B9A43','#1458C4','#C9961A','#A50F15','#7B3FC4','#E0262C','#08602A','#0A8FB5','#D9730D','#555','#2E7D32','#AD1457','#6D4C41','#00838F','#5E35B1','#9E9D24','#EF6C00','#37474F','#C62828','#1565C0'];
+  var st = {tab:'rrg', k:'tuan', so:'10'};
+  try { Object.assign(st, JSON.parse(localStorage.getItem('itcc_vongquay') || '{}')); } catch (e) {}
+  var luu = function(){ try { localStorage.setItem('itcc_vongquay', JSON.stringify(st)); } catch (e) {} };
+  var NG = null, TEN = {};
+  function seg(id, key, fn){
+    var el = $(id);
+    [].forEach.call(el.querySelectorAll('button'), function(b){
+      b.classList.toggle('on', b.dataset.v === st[key]);
+      b.onclick = function(){ st[key] = b.dataset.v; luu(); [].forEach.call(el.querySelectorAll('button'), function(x){ x.classList.toggle('on', x === b); }); fn(); };
+    });
+  }
+  function veTab(){
+    [].forEach.call(goc.querySelectorAll('[data-vq]'), function(p){ p.classList.toggle('vq-an', p.dataset.vq !== st.tab); });
+    if (st.tab === 'rrg') veRrg(); else veRs();
+  }
+  function veRrg(){
+    var el = $('vq-rrg'), W = Math.max(300, Math.min(760, el.clientWidth || 600)), H = W < 500 ? Math.round(W * 0.95) : Math.round(W * 0.68), P = 34, k = st.k;
+    var ds = NG.filter(function(n){ return n.vong_quay && n.vong_quay[k] && n.vong_quay[k].length; })
+      .sort(function(a, b){ return (b.ty_trong_gt || 0) - (a.ty_trong_gt || 0); });
+    if (st.so === '10') ds = ds.slice(0, 10);
+    if (!ds.length){ el.innerHTML = '<p class="nhat">Chưa đủ dữ liệu.</p>'; return; }
+    var lech = function(i){ var m = 0; ds.forEach(function(n){ n.vong_quay[k].forEach(function(q){ m = Math.max(m, Math.abs(q[i] - 100)); }); }); return Math.max(1.5, m * 1.1); };
+    var dx = lech(0), dy = lech(1);
+    var X = function(v){ return P + (v - 100 + dx) / (2 * dx) * (W - 2 * P); }, Y = function(v){ return H - P - (v - 100 + dy) / (2 * dy) * (H - 2 * P); };
+    var x0 = X(100), y0 = Y(100), h = '';
+    h += '<rect x="' + x0 + '" y="' + P + '" width="' + (W - P - x0) + '" height="' + (y0 - P) + '" fill="#E8F5EC"/><rect x="' + x0 + '" y="' + y0 + '" width="' + (W - P - x0) + '" height="' + (H - P - y0) + '" fill="#FFF8E6"/>'
+      + '<rect x="' + P + '" y="' + y0 + '" width="' + (x0 - P) + '" height="' + (H - P - y0) + '" fill="#FDECEC"/><rect x="' + P + '" y="' + P + '" width="' + (x0 - P) + '" height="' + (y0 - P) + '" fill="#EEF3FE"/>';
+    h += '<text x="' + (W - P - 6) + '" y="' + (P + 16) + '" text-anchor="end" font-size="12" font-weight="700" fill="#08602A">Dẫn đầu</text><text x="' + (W - P - 6) + '" y="' + (H - P - 8) + '" text-anchor="end" font-size="12" font-weight="700" fill="#8A5A00">Suy yếu</text>'
+      + '<text x="' + (P + 6) + '" y="' + (H - P - 8) + '" font-size="12" font-weight="700" fill="#A50F15">Tụt hậu</text><text x="' + (P + 6) + '" y="' + (P + 16) + '" font-size="12" font-weight="700" fill="#0B5FA5">Cải thiện</text>';
+    h += '<text x="' + (W / 2) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="11" fill="#666">Mạnh hơn VN-Index →</text><text x="13" y="' + (H / 2) + '" font-size="11" fill="#666" transform="rotate(-90 13 ' + (H / 2) + ')" text-anchor="middle">Đang mạnh lên →</text>';
+    var daDat = [], cham = '', nhan = '';
+    ds.forEach(function(n, i){
+      var p = n.vong_quay[k], m = MAU[i % MAU.length], l = p[p.length - 1];
+      h += '<path d="' + p.map(function(q, j){ return (j ? 'L' : 'M') + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join('') + '" fill="none" stroke="' + m + '" stroke-width="1.6" opacity=".55"/>';
+      p.slice(0, -1).forEach(function(q){ h += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="2.2" fill="' + m + '" opacity=".5"/>'; });
+      var lx = X(l[0]), ly = Y(l[1]);
+      cham += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="6" fill="' + m + '" stroke="#fff" stroke-width="1.5"><title>' + n.ten + ': sức mạnh ' + fmt(l[0], 1) + ', đà ' + fmt(l[1], 1) + '</title></circle>';
+      var w = n.ten.length * 6.4 + 4, thu = [[lx + 9, ly - 7, 'start'], [lx - 9 - w, ly - 7, 'end'], [lx - w / 2, ly - 22, 'middle'], [lx - w / 2, ly + 9, 'middle']];
+      for (var t = 0; t < thu.length; t++){
+        var b = {x:thu[t][0], y:thu[t][1], w:w, h:14};
+        if (b.x < P || b.x + w > W - P || b.y < P || b.y + 14 > H - P) continue;
+        if (daDat.some(function(o){ return b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h; })) continue;
+        daDat.push(b);
+        var ax = thu[t][2] === 'start' ? b.x : thu[t][2] === 'end' ? b.x + w : b.x + w / 2;
+        nhan += '<text x="' + ax.toFixed(1) + '" y="' + (b.y + 11).toFixed(1) + '" font-size="11.5" font-weight="700" fill="#111" text-anchor="' + thu[t][2] + '" paint-order="stroke" stroke="#fff" stroke-width="3">' + n.ten + '</text>';
+        break;
+      }
+    });
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Biểu đồ vòng quay ngành">' + h + cham + nhan + '</svg>'
+      + '<div class="vq-chu">' + ds.map(function(n, i){ return '<span style="white-space:nowrap"><i style="background:' + MAU[i % MAU.length] + '"></i>' + n.ten + '</span>'; }).join(' ') + '</div>';
+  }
+  function veRs(){
+    var ds = NG.filter(function(n){ return n.rs != null; }).sort(function(a, b){ return b.rs - a.rs; });
+    $('vq-rs').innerHTML = '<tr><th>Ngành</th><th style="text-align:left">Điểm RS</th><th>3 tháng</th><th>So 5 phiên</th></tr>' + ds.map(function(n){
+      var d = n.rs_truoc != null ? n.rs - n.rs_truoc : null, p3 = n.pct && n.pct['3th'];
+      return '<tr><td>' + n.ten + '</td><td style="text-align:left"><span class="vq-thanh"><i style="width:' + n.rs + '%;background:' + (n.rs >= 70 ? '#0B9A43' : n.rs >= 40 ? '#D9A21B' : '#E0262C') + '"></i></span><b>' + n.rs + '</b></td>'
+        + '<td class="' + (p3 > 0 ? 'u' : p3 < 0 ? 'd' : '') + '">' + pctS(p3) + '</td><td class="' + (d > 0 ? 'u' : d < 0 ? 'd' : 'nhat') + '">' + (d == null ? '—' : d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '0') + '</td></tr>';
+    }).join('');
+  }
+  fetch('assets/data/trang-chu.json', {cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(D){
+    var MR = D && D.mo_rong; if (!MR || !MR.nganh || !MR.nganh.length) return;
+    NG = MR.nganh; goc.hidden = false;
+    $('vq-ngay').textContent = 'Số liệu đến phiên ' + (D.asof || '') + '.';
+    seg('vq-tab', 'tab', veTab); seg('vq-khung', 'k', veRrg); seg('vq-so', 'so', veRrg);
+    veTab();
+    var w0 = 0; addEventListener('resize', function(){ var w = $('vq-rrg').clientWidth; if (Math.abs(w - w0) > 30 && st.tab === 'rrg'){ w0 = w; veRrg(); } });
+    if (location.hash === '#vong-quay') goc.scrollIntoView();
+  }).catch(function(){});
+})();
+</script>
+</section>
 <style>
 #sm-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 12px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
 #sm-range button.on{background:#111111;border-color:#111111;color:#FFFFFF}
