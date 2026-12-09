@@ -440,7 +440,8 @@
     napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js']).then(function () {
       var kbb = document.getElementById('kb-box'); ITCC_KB(kbb, api, t);
       var doi = function () { var l = kbb.querySelector('.kb-loc'); if (!l) return false; var d = document.createElement('details');
-        d.id = 'ct-loc'; d.innerHTML = '<summary>Xem tất cả mã theo phương pháp <small>bảng lọc theo tín hiệu của phương pháp đang chọn ở Biểu đồ</small></summary>'; d.appendChild(l); l.style.marginTop = '8px'; kbb.querySelector('.kb').appendChild(d); return true; };   // vẫn nằm trong khung của kich-ban.js để các bộ chọn của nó còn thấy
+        d.id = 'ct-loc'; var sp = kbb.querySelector('.kb-ppc'), ten = sp && sp.selectedIndex >= 0 ? sp.options[sp.selectedIndex].text.replace(/ \(\d+\)$/, '') : '';
+        d.innerHTML = '<summary>Xem tất cả mã · <span class="kb-ten-pp">' + esc(ten) + '</span> <small>đổi phương pháp ngay trong khối, Biểu đồ đổi theo</small></summary>'; d.appendChild(l); l.style.marginTop = '8px'; kbb.querySelector('.kb').appendChild(d); return true; };   // vẫn nằm trong khung của kich-ban.js để các bộ chọn của nó còn thấy
       if (!doi()) { var mo = new MutationObserver(function () { if (doi()) mo.disconnect(); }); mo.observe(kbb, { childList: true, subtree: true }); }
     }).catch(function () { document.getElementById('kb-box').innerHTML = '<p class="sub">Không tải được thư viện biểu đồ.</p>'; });
     // bấm (hoặc Enter) một dòng ở bảng vị thế, lịch sử: mở biểu đồ mã đó theo đúng phương pháp; rê chuột: tải trước nến
