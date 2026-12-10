@@ -788,16 +788,19 @@
           var nb = lb.da_khop ? lb.ngay_ban : lb.ngay_tin_hieu;
           if (co[nb]) o.push({ time: nb, position: 'aboveBar', color: MAU.DN, shape: 'arrowDown', text: lb.da_khop ? 'Bán ' + so(lb.gia_ban) : lb.ten });
           if (lb.da_khop && lb.ngay_tin_hieu !== lb.ngay_ban && co[lb.ngay_tin_hieu]) o.push({ time: lb.ngay_tin_hieu, position: 'aboveBar', color: MAU.cat, shape: 'circle', text: '' });   // phiên tín hiệu (đóng cửa thủng mức): chỉ chấm, chữ ở thẻ
-          o.sort(function (a, b) { return a.time < b.time ? -1 : 1; });
-          mocNen = o.map(function (m) { return { time: m.time, text: m.text, color: m.color, ban: m.shape === 'arrowDown' }; });
-          return hep() ? o.map(function (m) { return Object.assign({}, m, { text: '' }); }) : o;
         }
-        if (v && co[v.ngay_mua]) o.push({ time: v.ngay_mua, position: 'belowBar', color: MAU.mua2, shape: 'arrowUp', text: soLanMua(v) > 1 ? 'Mua lần 1' : 'Mua ' + so(v.gia_von) });
-        if (r.ngay_tin_hieu && co[r.ngay_tin_hieu] && !(v && r.ngay_tin_hieu === v.ngay_mua)) {
+        if (!lb && v && co[v.ngay_mua]) o.push({ time: v.ngay_mua, position: 'belowBar', color: MAU.mua2, shape: 'arrowUp', text: soLanMua(v) > 1 ? 'Mua lần 1' : 'Mua ' + so(v.gia_von) });
+        if (!lb && r.ngay_tin_hieu && co[r.ngay_tin_hieu] && !(v && r.ngay_tin_hieu === v.ngay_mua)) {
           var ban = /^BAN/.test(r.trang_thai);
           var chu = TT_VACH[r.trang_thai] || (ban ? 'Bán' : r.phuong_phap === 'FIBO' ? 'Đỉnh sóng' : r.phuong_phap === 'NEN' ? 'Bứt phá' : v ? 'Tín hiệu mua' : 'Mua');
           o.push({ time: r.ngay_tin_hieu, position: ban ? 'aboveBar' : 'belowBar', color: ban ? MAU.DN : MAU.mua1, shape: ban ? 'arrowDown' : 'arrowUp', text: chu });
         }
+        // Lệnh đã đóng trước đó của phương pháp này (lenh_dong) trong khung nến: mũi tên mua / bán kèm giá (Hưng 10/12: "không thấy lệnh trước mua ở đâu")
+        (lenhCache[r.ma] || []).forEach(function (l) {
+          if (l.phuong_phap !== r.phuong_phap || (lb && l.ngay_mua === lb.ngay_mua) || (v && l.ngay_mua === v.ngay_mua)) return;
+          if (co[l.ngay_mua]) o.push({ time: l.ngay_mua, position: 'belowBar', color: MAU.mua2, shape: 'arrowUp', text: 'Mua ' + so(l.gia_von) });
+          if (co[l.ngay_ban]) o.push({ time: l.ngay_ban, position: 'aboveBar', color: +l.lai >= 0 ? MAU.UP : MAU.DN, shape: 'arrowDown', text: 'Bán ' + so(l.gia_ban) + ' (' + pt(+l.lai) + ')' });
+        });
         o.sort(function (a, b) { return a.time < b.time ? -1 : 1; });
         // Màn hẹp (< 600 px): chữ trên mũi tên đè nhãn mức giá, nên chỉ giữ mũi tên; chạm gần mũi tên thì chữ hiện ở dòng chú giải (chuGiai)
         mocNen = o.map(function (m) { return { time: m.time, text: m.text, color: m.color, ban: m.shape === 'arrowDown' }; });
@@ -805,7 +808,12 @@
       }
 
       // token lúc mở trang hết hạn sau 1 giờ: mỗi lần tải lấy phiên còn hạn (tự làm mới). Kết quả giữ lại (bảng gọi trước khi rê chuột).
-      var dangNen = {}, dangMa = {};
+      var dangNen = {}, dangMa = {}, lenhCache = {}, dangLenh = {};
+      function napLenh(ma) {   // lệnh đã đóng của mã (mọi phương pháp), để vẽ điểm mua/bán cũ; lỗi thì bỏ qua
+        if (lenhCache[ma]) return Promise.resolve();
+        return dangLenh[ma] || (dangLenh[ma] = phienTK().then(function (p) { return api('/rest/v1/lenh_dong?select=phuong_phap,ngay_mua,ngay_ban,gia_von,gia_ban,lai&ma=eq.' + encodeURIComponent(ma), {}, p ? p.access_token : token); })
+          .then(function (a) { lenhCache[ma] = a || []; }, function () { delete dangLenh[ma]; }));
+      }
       function napNen(ma) {
         if (nenCache[ma]) return Promise.resolve(nenCache[ma]);
         return dangNen[ma] || (dangNen[ma] = phienTK().then(function (p) { return api('/rest/v1/kich_ban?select=nen&phuong_phap=eq.BOT&ma=eq.' + encodeURIComponent(ma) + '&limit=1', {}, p ? p.access_token : token); }).then(function (a) {
@@ -822,7 +830,7 @@
 
       function hienThi(doiMa) {
         var ma = tt.ma; hien = (theo[ma] || {})[tt.pp] || null; nutBam();
-        var lay = Promise.all([napNen(ma), napMa(ma)]);
+        var lay = Promise.all([napNen(ma), napMa(ma), napLenh(ma)]);
         lay.then(function () {
           if (ma !== tt.ma) return;   // đã chọn mã khác trong lúc tải
           hien = (theo[ma] || {})[tt.pp] || null;
