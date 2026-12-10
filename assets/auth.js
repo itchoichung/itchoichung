@@ -74,7 +74,7 @@
         if (/^MUA/.test(x.trang_thai)) { if (x.ngay_tin_hieu === ngay) k['M:' + x.phuong_phap + ':' + x.ma + ':' + x.ngay_tin_hieu] = 1; }
         else if (x.vt) k['B:' + x.phuong_phap + ':' + x.ma + ':' + x.ngay] = 1; });   // bán phiên tới của vị thế đang giữ (như khối Cần bán)
       r[1].forEach(function (x) { if (x.sap && x.sap.ngay_cat && !an(x.phuong_phap)) k['V:' + x.phuong_phap + ':' + x.ma + ':' + x.sap.ngay_cat] = 1; });
-      r[2].forEach(function (x) { if (x.ngay >= ngay && !an(x.phuong_phap)) k['M:' + x.phuong_phap + ':' + x.ma + ':' + x.ngay] = 1; });
+      r[2].forEach(function (x) { if (x.ngay >= ngay && !an(x.phuong_phap) && laXN(x.phuong_phap, x.gio)) k['M:' + x.phuong_phap + ':' + x.ma + ':' + x.ngay] = 1; });
       return Object.keys(k);
     });
   }
@@ -297,6 +297,9 @@
   function fmt(x) { return x == null ? '—' : Number(x).toLocaleString('vi-VN'); }
   function pct(x) { return x == null ? '—' : (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1).replace('.', ',') + '%'; }
   // Phương pháp ẩn khỏi chip, bộ chọn, Việc hôm nay, Sắp có (dữ liệu cũ vẫn đọc không lỗi). Ẩn/bỏ một phương pháp: thêm mã vào đây.
+  // Mua trong phiên từ 14:00 chỉ áp các phương pháp này; MR, R2 (Hưng 10/12/2026) giữ luật cũ: tin trong phiên luôn tạm tính, xác nhận khi đóng cửa
+  var XN_PP = ['BOT', 'GCMA', 'SW', 'TANG', 'ST', 'GX'];
+  function laXN(pp, gio) { return XN_PP.indexOf(pp) >= 0 && String(gio || '') >= '14:00'; }
   var PP_AN = ['EMA']; window.ITCC_PP_AN = PP_AN;   // EMA đã bỏ 10/12/2026 (gộp vào BOT); còn để lọc lịch sử lệnh EMA cũ trong lenh_dong, xóa các lệnh đó rồi để mảng rỗng
   var thDoiTab = function () {};   // gán trong trangTinHieu
   var TH_CSS = '.th-cg{display:flex;flex-wrap:wrap;gap:6px;margin-top:-8px}.th .th-cg details,.th .th-cg details[open]{position:relative;border:0;padding:0}.th .th-cg summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;font-weight:500;border:1px solid #D4D4D4;border-radius:999px;background:#FFFFFF;font-size:13px;color:#333333;cursor:pointer;white-space:nowrap}.th-cg summary::-webkit-details-marker{display:none}.th-cg summary b{font-weight:800;color:#111111}.th-cg summary.thu{border-style:dashed;border-color:#999999}.th-cg details[open] summary{border-color:#111111;background:#F5F5F5}' +
@@ -370,7 +373,7 @@
         V.cb = a; veV(); if (typeof veSap === 'function' && SAP.length) veSap();
         var ngays = a.map(function (x) { return x.ngay; }).filter(function (d, i, m) { return m.indexOf(d) === i; }).slice(0, 5);
         // từ 14:00 (Hưng 10/12/2026): đủ điều kiện là mua chính thức ở giá lúc báo; đóng cửa không còn đủ điều kiện thì vẫn đã mua (ghi chú)
-        var TTX = function (x) { var xn = String(x.gio || '') >= '14:00';
+        var TTX = function (x) { var xn = laXN(x.phuong_phap, x.gio);
           return xn ? '<span class="tag pos">Mua (xác nhận ' + esc(String(x.gio).slice(0, 5)) + ')</span>' + (x.xac_nhan === false ? ' <span class="tag mid">Đóng cửa không còn đủ điều kiện</span>' : '') :
             x.xac_nhan === true ? '<span class="tag pos">Đã xác nhận</span>' : x.xac_nhan === false ? '<span class="tag neg">Không giữ được tới đóng cửa</span>' : '<span class="tag mid">Tạm tính</span>'; };
         var bang = function (ds) { return '<div class="th-cuon"><table class="rt"><thead><tr><th>Giờ báo</th><th>Mã</th><th>Kết quả</th><th>Phương pháp</th><th class="r">Giá lúc báo</th><th>Ghi chú</th></tr></thead><tbody>' +
@@ -379,7 +382,7 @@
         var dem = document.getElementById('dem-tp'); if (dem) dem.textContent = dau ? hn.length + ' mã phiên ' + ngayVN(dau) : 'chưa có';
         var cho = hn.filter(function (x) { return x.xac_nhan == null; }).length;
         document.getElementById('tp-box').innerHTML = !a.length ? '<p class="sub">Chưa có tín hiệu nào được báo trong phiên.</p>' :
-          '<p class="sub" style="margin:0">Phiên ' + ngayVN(dau) + ': ' + hn.length + ' mã đã báo Telegram' + (cho ? '. Trước 14:00 là tạm tính theo giá đang khớp; từ 14:00 đủ điều kiện là tín hiệu mua chính thức, giá mua = giá lúc báo.' : ', đã đối chiếu với giá đóng cửa.') + '</p>' + bang(hn) +
+          '<p class="sub" style="margin:0">Phiên ' + ngayVN(dau) + ': ' + hn.length + ' mã đã báo Telegram' + (cho ? '. Trước 14:00 là tạm tính theo giá đang khớp; từ 14:00 đủ điều kiện là tín hiệu mua chính thức, giá mua = giá lúc báo (MACD + RSI, RSI(2): tạm tính đến khi đóng cửa).' : ', đã đối chiếu với giá đóng cửa.') + '</p>' + bang(hn) +
           ngays.slice(1).map(function (d) { var ds = a.filter(function (x) { return x.ngay === d; }), ok = ds.filter(function (x) { return x.xac_nhan === true; }).length;
             return '<details><summary>Phiên ' + ngayVN(d) + ' <small>' + ds.length + ' mã · giữ được ' + ok + '/' + ds.length + '</small></summary>' + bang(ds) + '</details>'; }).join('');
       }).catch(function () { loi('tp-box')(); V.cb = V.cb || []; veV(); });
@@ -627,8 +630,8 @@
     };
     var dongMua = function (o) {
       return '<button type="button" class="vh-d" data-ma="' + o.ma + '" data-pp="' + o.nhan[0].pp + '"><span class="m">' + o.ma + (o.moi ? MOI : '') + '</span><span class="n">' +
-        nhanV(o.nhan, function (n) { var tk = PHU_V.indexOf(n.pp) >= 0; return '<span class="vh-n ' + (n.tam ? 'tam' : tk ? 'tk' : 'xanh') + '" title="' + (n.tam ? 'Trong phiên lúc ' + esc(n.gio) + (String(n.gio) >= '14:00' ? ', mua chính thức (xác nhận từ 14:00)' : ', tạm tính') : tk ? (DANG_THU_V.indexOf(n.pp) >= 0 ? 'Phương pháp đang chạy thử' : 'Phương pháp tham khảo') : 'Đã xác nhận khi đóng cửa') + '">' + esc(tenV(n.pp)) + (n.tam ? ' · ' + esc(n.gio) : '') + '</span>'; }) +
-        '</span><span class="s">' + fmt(o.gia) + '<small>' + (o.nhan.some(function (n) { return n.tam; }) && !o.nhan.some(function (n) { return n.xn; }) ? (o.nhan.some(function (n) { return n.tam && String(n.gio) >= '14:00'; }) ? 'xác nhận ' + esc(String(o.nhan.filter(function (n) { return n.tam && String(n.gio) >= '14:00'; })[0].gio).slice(0, 5)) : 'tạm tính') : 'đóng cửa') + '</small></span></button>';
+        nhanV(o.nhan, function (n) { var tk = PHU_V.indexOf(n.pp) >= 0; return '<span class="vh-n ' + (n.tam ? 'tam' : tk ? 'tk' : 'xanh') + '" title="' + (n.tam ? 'Trong phiên lúc ' + esc(n.gio) + (laXN(n.pp, n.gio) ? ', mua chính thức (xác nhận từ 14:00)' : ', tạm tính') : tk ? (DANG_THU_V.indexOf(n.pp) >= 0 ? 'Phương pháp đang chạy thử' : 'Phương pháp tham khảo') : 'Đã xác nhận khi đóng cửa') + '">' + esc(tenV(n.pp)) + (n.tam ? ' · ' + esc(n.gio) : '') + '</span>'; }) +
+        '</span><span class="s">' + fmt(o.gia) + '<small>' + (o.nhan.some(function (n) { return n.tam; }) && !o.nhan.some(function (n) { return n.xn; }) ? (o.nhan.some(function (n) { return n.tam && laXN(n.pp, n.gio); }) ? 'xác nhận ' + esc(String(o.nhan.filter(function (n) { return n.tam && laXN(n.pp, n.gio); })[0].gio).slice(0, 5)) : 'tạm tính') : 'đóng cửa') + '</small></span></button>';
     };
     // Mã sắp có tín hiệu mua (them.sap), gộp theo mã, gần nhất trước: lấp chỗ trống khi Mua mới ít mã
     var sapM = {}; sapDs.forEach(function (r) { var sp = r.sap; if (!sp || mua.some(function (o) { return o.ma === r.ma; })) return; var o = sapM[r.ma], tam = r.nh === 0, moi = sp.loai === 'vua' && laMoi('V', r.phuong_phap, r.ma, sp.ngay_cat) ? 1 : 0; if (!o || moi > o.moi || (moi === o.moi && (tam > o.tam || (tam === o.tam && sp.gan > o.gan)))) sapM[r.ma] = { ma: r.ma, pp: r.phuong_phap, gan: sp.gan, cau: (tam ? 'Có thể cắt hôm nay (tạm tính). ' : '') + sp.cau, tam: tam, moi: moi }; });
@@ -650,7 +653,7 @@
       document.getElementById('vh').className = 'vh' + (mo ? ' vh-mo' : '');   // mở hết một cột thì các cột khác giữ chiều cao gọn
       document.getElementById('vh').innerHTML =
         cot('vh-ban', 'Cần bán', 'Đỏ: bán ở giá mở cửa phiên tới. Cam: giá cách cắt lỗ dưới 3%. Số là lãi/lỗ của vị thế.', ban, dongBan, mo === 'vh-ban') +
-        cot('vh-mua', 'Mua mới', 'Xanh: xác nhận khi đóng cửa ' + ngayVN(ngay) + '. Cam: báo trong phiên' + (ngayP && ngayP > ngay ? ' ' + ngayVN(ngayP) : '') + ', trước 14:00 tạm tính, từ 14:00 là mua chính thức. Viền đứt: tham khảo.', mua, dongMua, mo === 'vh-mua') +
+        cot('vh-mua', 'Mua mới', 'Xanh: xác nhận khi đóng cửa ' + ngayVN(ngay) + '. Cam: báo trong phiên' + (ngayP && ngayP > ngay ? ' ' + ngayVN(ngayP) : '') + ', trước 14:00 tạm tính, từ 14:00 là mua chính thức (MACD + RSI, RSI(2): tạm tính đến khi đóng cửa). Viền đứt: tham khảo.', mua, dongMua, mo === 'vh-mua') +
         cot('vh-giu', 'Đang giữ', 'Mọi vị thế đang giữ, gộp các phương pháp; số là lãi/lỗ trung bình. Cam: giá dưới MA20 hoặc sát cắt lỗ (cũng có ở Cần bán).', giu, dongGiu, mo === 'vh-giu');
       document.querySelectorAll('.vh-d').forEach(function (b) { b.onclick = function () { moMaV(b.getAttribute('data-ma'), b.getAttribute('data-pp')); }; });
       document.querySelectorAll('.vh-them').forEach(function (b) { b.onclick = function () { var c = b.getAttribute('data-het'); ve(c); if (!c) document.getElementById('th-viec').scrollIntoView({ block: 'start' }); }; });
