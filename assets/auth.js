@@ -530,7 +530,7 @@
         PPS.forEach(function (k) { var r = theo[k]; if (!r) return; if (GIU.indexOf(r.trang_thai) >= 0 || (r.vt && r.trang_thai !== 'BAN')) giu.push(k); else if (MUA_.indexOf(r.trang_thai) >= 0) mua.push(k); else if (r.trang_thai === 'BAN') ban.push(k); });
         var ss = function (n, x) { var m = tb(c, n); return m == null ? '' : (gia >= m ? 'trên' : 'dưới') + ' MA' + n + ' (' + fmt(Math.round(m / 10) * 10) + ')'; };
         var ma3 = [ss(20), ss(50), ss(200)].filter(Boolean);
-        var tom = '<b>' + ma + ' ' + fmt(gia) + '</b>' + (ngay ? ' (' + ngayVN(ngay) + ')' : '') + ' · ';
+        var tom = (window.ITCC_SAO ? window.ITCC_SAO(ma) + ' ' : '') + '<b>' + ma + ' ' + fmt(gia) + '</b>' + (ngay ? ' (' + ngayVN(ngay) + ')' : '') + ' · ';
         if (rows.length) tom += '<b>' + giu.length + '/' + PPS.length + '</b> phương pháp đang giữ' + (giu.length ? ' (' + giu.join(', ') + ')' : '') + ', <b>' + mua.length + '</b> báo mua' + (mua.length ? ' (' + mua.join(', ') + ')' : '') + ', <b>' + ban.length + '</b> báo bán' + (ban.length ? ' (' + ban.join(', ') + ')' : '') + '. ';
         else tom += '<span class="ngoai">ngoài phạm vi theo dõi (thanh khoản/giá)</span>: không có trạng thái theo phương pháp. ';
         if (ma3.length) tom += 'Giá ' + ma3.join(', ') + '.';
@@ -564,7 +564,7 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=aa1da2cd']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=23b31198']).then(function () {
       var kbb = document.getElementById('kb-box');
       ITCC_KB.khiDoi = function (ma, pp) { elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
       ITCC_KB(kbb, api, t);
@@ -919,6 +919,24 @@
     };
     var xong = tt ? api('/rest/v1/theo_doi?select=ma', {}, t).then(function (r) { (r || []).forEach(function (x) { ds[x.ma] = 1; }); }).catch(function () {}) : Promise.resolve();
     xong.then(function () { TD.san_sang = true; bao(); nutSao(TD); });
+    saoNho(TD);
+  }
+  // 8b) Nút ☆ nhỏ trong trang (thẻ mã ở Biểu đồ & soi mã trang Tín hiệu, Soi mã): window.ITCC_SAO(ma) trả HTML nút data-td;
+  //     auth.js lo trạng thái và bấm (dac-ta/watchlist.md). Nút vẽ trước khi danh mục tải xong sẽ được cập nhật khi có sự kiện itcc-theo-doi.
+  function saoNho(TD) {
+    var st = document.createElement('style');
+    st.textContent = '.td-sao{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);font:inherit;font-size:13px;font-weight:600;color:var(--chu-3,#333333);cursor:pointer;vertical-align:middle;white-space:nowrap}' +
+      '.td-sao:hover{border-color:var(--chu,#111111)}.td-sao[aria-pressed="true"]{border-color:var(--vang-dam-2,#9A6700);color:var(--vang-dam,#7A4E0C);background:var(--vang-nen,#FFF8E6)}.td-sao b{font-size:15px;line-height:1;font-weight:400}.td-sao:disabled{opacity:.6;cursor:wait}';
+    document.head.appendChild(st);
+    function trong(ma) { var on = TD.san_sang && TD.co(ma); return [on, '<b aria-hidden="true">' + (on ? '★' : '☆') + '</b>' + (on ? 'Đang theo dõi' : 'Theo dõi')]; }
+    window.ITCC_SAO = function (ma) { var t = trong(ma); return '<button type="button" class="td-sao" data-td="' + ma + '" aria-pressed="' + t[0] + '" title="' + (t[0] ? 'Bỏ ' + ma + ' khỏi' : 'Thêm ' + ma + ' vào') + ' danh mục theo dõi">' + t[1] + '</button>'; };
+    function capNhat() { [].forEach.call(document.querySelectorAll('[data-td]'), function (b) { var ma = b.getAttribute('data-td'), t = trong(ma); b.setAttribute('aria-pressed', t[0]); b.innerHTML = t[1]; b.title = (t[0] ? 'Bỏ ' + ma + ' khỏi' : 'Thêm ' + ma + ' vào') + ' danh mục theo dõi'; }); }
+    document.addEventListener('itcc-theo-doi', capNhat);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-td]'); if (!b) return;
+      e.preventDefault(); e.stopPropagation(); b.disabled = true;
+      TD.bat(b.getAttribute('data-td')).catch(function () {}).then(function () { b.disabled = false; capNhat(); });
+    }, true);
   }
   function nutSao(TD) {
     var ma = document.body.getAttribute('data-ma'), h1 = document.querySelector('header h1');
