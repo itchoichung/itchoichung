@@ -124,6 +124,7 @@
     '.kb-the span{font-size:12px;color:#666666}.kb-the b{font-size:18px;font-variant-numeric:tabular-nums}.kb-the small{font-size:12px;color:#555555}' +
     '.kb-dau{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}.kb-dau h3{margin:0;font-size:26px;font-weight:800}.kb-dau .sub{font-size:14px}' +
     '.kb-ghi{font-size:13px;color:#555555;margin:0}' +
+    '.kb-moi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#666666}.kb-chep{height:32px;padding:0 12px;border:1px solid #111111;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.kb-chep:hover{background:#F5F5F5}.kb-chep.xong{background:#08602A;border-color:#08602A;color:#FFFFFF}' +
     '.kb-ttt{margin:0;font-size:14px;color:#333333}.kb-ttt b{padding:1px 8px;border-radius:999px;font-weight:600}.kb-ttt .tt-M{background:#E5F4EC;color:#0F7B3F}.kb-ttt .tt-N{background:#FFF1DD;color:#8A4A00}.kb-ttt .tt-Y{background:#FDE7E8;color:#B3141B}.kb-ttt span{color:#555555;font-size:13px}' +
     '.kb-bd{position:relative;height:clamp(480px,72vh,820px);border:1px solid #EEEEEE;border-radius:12px;overflow:hidden}' +
     '.kb-cg{position:absolute;left:10px;top:8px;z-index:3;font-size:12px;line-height:1.5;color:#333333;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 90px)}' +
@@ -182,7 +183,7 @@
 
   window.ITCC_KB = function (box, api, token) {
     if (!document.getElementById('kb-css')) { var st = document.createElement('style'); st.id = 'kb-css'; st.textContent = CSS; document.head.appendChild(st); }
-    var COT = 'ma,phuong_phap,ngay,xu_huong,trang_thai,lop,ngay_tin_hieu,gia,mua1,mua2,chot_loi,nguon_chot,cat_loi1,cat_loi2,ghi_chu';
+    var COT = 'ma,phuong_phap,ngay,xu_huong,trang_thai,lop,ngay_tin_hieu,gia,mua1,mua2,chot_loi,nguon_chot,cat_loi1,cat_loi2,ghi_chu,cap_nhat';
     // Tải nhẹ: lúc mở trang chỉ lấy các dòng có tín hiệu (bỏ dòng "Không …") và các số trong them trừ đoạn giải thích luật (lặp ở mọi dòng);
     // dòng còn lại của một mã tải khi chọn mã đó, luật tải khi chọn phương pháp. Thêm số mới vào them mà web cần thì thêm tên vào THEM.
     var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong', 'tt_tt', 'tt_ten', 'tt_y', 'rong', 'sap', 'lenh_ban', 'sw', 'vni_duoi_ma50', 'tt', 'tt_dat', 'nen', 'pivot', 'cach_pivot', 'day_nen'];
@@ -463,6 +464,28 @@
           (t.pivot ? '<div><span>Pivot (đỉnh 10 phiên cuối)</span><b>' + so(t.pivot) + '</b><small>' + (t.cach_pivot == null ? 'Pivot lúc mua · đáy nền ' + so(t.day_nen) : t.cach_pivot > 0 ? 'Giá cần tăng ' + vn1(t.cach_pivot) + ' để chạm pivot · đáy nền ' + so(t.day_nen) : 'Giá trên pivot ' + vn1(-t.cach_pivot) + ' · đáy nền ' + so(t.day_nen)) + '</small></div>' : '');
       }
 
+      // Tóm tắt cho khách (Hưng duyệt 11/12/2026): chỉ giá, trạng thái, các mức; không tên nguồn, không chi tiết thuật toán
+      var kbR = null;
+      function tomTat(r) {
+        var g = giaHienTai(r), x = TP[r.ma], v = vtCua(r), lb = banCua(r), t = ttCua(r), L = [];
+        L.push(r.ma + ': giá ' + so(g.gia) + ' (' + (x ? 'lúc ' + gioTP(x) + ' ngày ' + ngay(x.phien || r.ngay) : 'đóng cửa ' + ngay(r.ngay)) + ')');
+        L.push('Phương pháp: ' + tenPP(r.phuong_phap) + ' · Trạng thái: ' + t[1]);
+        if (v) L.push('Giá vốn: ' + so(v.gia_von) + ' (mua ' + ngay(v.ngay_mua) + '), ' + (g.gia >= v.gia_von ? 'lãi ' : 'lỗ ') + pt(g.gia / v.gia_von - 1).replace(/^[+\u2212]/, ''));
+        else if (lb && lb.gia_mua) L.push('Giá mua: ' + so(lb.gia_mua) + ' (' + ngay(lb.ngay_mua) + ')');
+        else if (/^MUA/.test(r.trang_thai) && r.mua1) L.push('Giá mua: ' + so(r.mua1) + (r.ngay_tin_hieu ? ' (' + ngay(r.ngay_tin_hieu) + ')' : ''));
+        if (lb && lb.da_khop) L.push('Đã bán: ' + so(lb.gia_ban) + ' (' + ngay(lb.ngay_ban) + ')');
+        var cat = lb && lb.cat ? lb.cat : r.cat_loi1, coMuc = v || /^MUA/.test(r.trang_thai) || r.trang_thai === 'CHO';
+        if (coMuc) L.push('Cắt lỗ: ' + (cat ? so(cat) + ' (' + pt(cat / g.gia - 1) + ' so với giá hiện tại)' : 'không đặt mức cố định, bán khi có tín hiệu bán'));
+        if (coMuc && r.chot_loi) L.push('Chốt lời tham khảo: ' + so(r.chot_loi) + ' (' + pt(r.chot_loi / g.gia - 1) + ' so với giá hiện tại)');
+        L.push('Thông tin tham khảo, không phải khuyến nghị đầu tư.');
+        return L.join('\n');
+      }
+      function chepTomTat(r, nut) {
+        var s = tomTat(r), xong = function () { nut.textContent = 'Đã chép'; nut.classList.add('xong'); setTimeout(function () { nut.textContent = 'Chép tóm tắt cho khách'; nut.classList.remove('xong'); }, 2000); };
+        var cu = function () { var a = document.createElement('textarea'); a.value = s; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(a); if (ok) xong(); else window.prompt('Chép đoạn sau:', s); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(s).then(xong, cu); else cu();
+      }
+      window.ITCC_TOM_TAT = function () { return kbR ? tomTat(kbR) : ''; };   // để kiểm thử
       function veTom(r) {
         if (!r) { $('.kb-tom').innerHTML = '<div class="kb-dau"><h3>' + tt.ma + '</h3><span class="tag xam">Ngoài phạm vi</span><span class="sub">' + esc(tenPP(tt.pp)) + '</span></div><p class="sub">' + tt.ma + ' không có dòng theo phương pháp này (ngoài phạm vi của phương pháp).</p>'; return; }
         var g = giaHienTai(r), t = ttCua(r), lb = banCua(r), sw = r.phuong_phap === 'SW' && r.them && r.them.sw;
@@ -511,7 +534,10 @@
         var KHONG = ['KHONG_TIN_HIEU', 'KHONG_XU_HUONG', 'KHONG_DU_BIEN', 'THANH_KHOAN_THAP'], cac = DS_PP.filter(function (k) { var x = theo[r.ma] && theo[r.ma][k]; return x && (k === r.phuong_phap || KHONG.indexOf(x.trang_thai) < 0 || vtCua(x)); });
         var chip = cac.length > 1 ? '<div class="kb-cac" role="group" aria-label="Phương pháp đang báo ' + r.ma + '">' + cac.map(function (k) { var x = theo[r.ma][k], t2 = ttCua(x);
           return '<button type="button" data-cpp="' + esc(k) + '" aria-pressed="' + (k === r.phuong_phap) + '"><b>' + esc(tenPP(k)) + '</b><span class="tag ' + t2[0] + '">' + esc(t2[1]) + '</span></button>'; }).join('') + '</div>' : '';
-        $('.kb-tom').innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' + o + chip + bn + o2 + (lb && lb.cau ? '<p class="kb-ghi"><b>' + esc(lb.ten) + ':</b> ' + esc(lb.cau) + '</p>' : r.ghi_chu ? '<p class="kb-ghi">' + esc(r.ghi_chu) + '</p>' : '') + '</div>';
+        kbR = r;
+        var cn = r.cap_nhat ? new Date(Date.parse(r.cap_nhat) + 7 * 36e5).toISOString() : '';   // giờ Việt Nam
+        var moi = '<div class="kb-moi"><span>Số tính đến phiên ' + ngay(r.ngay).slice(0, 5) + (cn ? ' · cập nhật ' + cn.slice(11, 16) + (cn.slice(0, 10) !== r.ngay ? ' ngày ' + ngay(cn.slice(0, 10)).slice(0, 5) : '') : '') + '</span><button type="button" class="kb-chep">Chép tóm tắt cho khách</button></div>';
+        $('.kb-tom').innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' + o + chip + bn + o2 + (lb && lb.cau ? '<p class="kb-ghi"><b>' + esc(lb.ten) + ':</b> ' + esc(lb.cau) + '</p>' : r.ghi_chu ? '<p class="kb-ghi">' + esc(r.ghi_chu) + '</p>' : '') + moi + '</div>';
       }
 
       // Bảng các mức xếp theo giá: khoảng cách so với giá hiện tại; dòng phụ ghi mức đó tính từ đâu (số % lấy từ chính các mức trong bảng)
@@ -859,7 +885,8 @@
         }).catch(function () { $('.kb-tom').innerHTML = '<p class="sub">Không tải được dữ liệu giá của ' + esc(ma) + '. Thử tải lại trang hoặc đăng nhập lại.</p>'; });
       }
 
-      box.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cpp]'); if (b) chonMa(tt.ma, b.getAttribute('data-cpp')); });
+      box.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cpp]'); if (b) chonMa(tt.ma, b.getAttribute('data-cpp'));
+        var c = e.target.closest && e.target.closest('.kb-chep'); if (c && kbR) chepTomTat(kbR, c); });
       function chonMa(ma, pp) {
         ma = String(ma || '').trim().toUpperCase(); if (!theo[ma]) return false;
         var doi = ma !== tt.ma; tt.ma = ma; if (pp && DS_PP.indexOf(pp) >= 0 && pp !== tt.pp) { doiPP(tt.pp, pp); tt.pp = pp; veLoc(); } hienThi(doi); return true;
