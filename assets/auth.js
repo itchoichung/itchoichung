@@ -324,6 +324,8 @@
     '.th details{border:1px solid #EEEEEE;border-radius:12px;padding:0 14px}.th details[open]{padding-bottom:12px}.th summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15px}.th summary small{font-weight:500;color:#555555;margin-left:6px}' +
     '.th-tab{position:sticky;top:0;z-index:20;display:flex;gap:4px;background:#FFFFFF;border-bottom:1px solid #E5E5E5;margin-bottom:-12px}.th-tab button{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-size:16px;font-weight:700;color:#555555;cursor:pointer;white-space:nowrap}.th-tab button:hover{color:#111111}.th-tab button[aria-selected="true"]{color:#111111;border-bottom-color:#D71920}.th-tab button:focus-visible{outline:2px solid #D71920;outline-offset:-2px}' +
     '.th-tab b{display:inline-flex;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#F0F0F0;color:#333333;font-size:12px;align-items:center;justify-content:center}.th-tab b.gap{background:#D71920;color:#FFFFFF}.th-p{display:flex;flex-direction:column;gap:36px}.th-p[hidden]{display:none}#th-tt:empty{display:none}' +
+    '.th-cu{background:#FFF4CC;border:1px solid #E0B400;color:#4A3700;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45;margin:0 0 12px}' +
+    '.soi tr.it5 td{color:#888888;background:#F5F5F5}.soi .bt small.ct{display:block;font-size:12px;color:#666666;font-weight:400}.th .soi .bt tr.it5 td.ghi5{font-size:12px;white-space:normal;min-width:0}' +
     '.th-cg-nhan{margin:0;font-size:13px;color:#555555}.th .th-cg details.chon summary{background:#111111;border-color:#111111;color:#FFFFFF}.th .th-cg details.chon summary b{color:#FFFFFF}' +
     '.soi-nhap{gap:12px}.soi-nhap label{font-size:13px}.soi-nhap input{height:44px;font-size:16px;width:150px}.soi-nhap .gv input{width:240px}.soi-nhap button{height:44px;padding:0 26px;font-size:15px}.soi-2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px}@media(min-width:1200px){.soi-2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.soi-2.mot{grid-template-columns:minmax(0,1fr)}}' +
     '@media (max-width:640px){.th-tab button{flex:1 1 0;justify-content:center;padding:0 8px;font-size:15px}.soi-nhap label{flex:1 1 40%}.soi-nhap input,.soi-nhap .gv input{width:100%}.soi-nhap button{flex:1 1 100%}}' +
@@ -335,6 +337,7 @@
     if (!document.getElementById('th-css')) { var st = document.createElement('style'); st.id = 'th-css'; st.textContent = TH_CSS; document.head.appendChild(st); }
     var t = tt.p.access_token, tai = '<p class="sub">Đang tải…</p>';
     box.innerHTML = '<div class="th">' +
+      '<div id="th-cu" class="th-cu" role="alert" hidden></div>' +
       '<div class="th-tab" role="tablist" aria-label="Trang tín hiệu"><button type="button" role="tab" id="tab-hn" data-tab="hom-nay" aria-controls="th-p1">Hôm nay <b id="dem-viec">…</b></button><button type="button" role="tab" id="tab-bd" data-tab="bieu-do" aria-controls="th-p2">Biểu đồ &amp; soi mã</button></div>' +
       '<div class="th-p" id="th-p1" role="tabpanel" aria-labelledby="tab-hn">' +
       '<section id="th-viec" aria-labelledby="h-viec"><div id="th-tt"></div><h2 id="h-viec">Việc hôm nay</h2><p class="sub" id="vh-sub" style="margin:0">Đang tải…</p><div class="vh" id="vh"></div></section>' +
@@ -392,6 +395,13 @@
     ViThe.dl = { vt: null, lenh: null, t: t };
     api('/rest/v1/kich_ban?select=ma,phuong_phap,trang_thai,vt:them->vt,lb:them->lenh_ban,tre:them->tre,cat_loi1,gia,ngay,ngay_tin_hieu&or=(trang_thai.not.like.KHONG*,them->vt.not.is.null)', {}, t).then(function (a) {
       V.kb = a; veV();
+      // độ mới dữ liệu (Hưng duyệt 11/12/2026): phiên đã đóng cửa gần nhất = ngày mới nhất trong nen_ngay (ghi sau 15:00 mỗi phiên, tự bỏ ngày nghỉ)
+      var nk = a.reduce(function (m, r) { return r.ngay > m ? r.ngay : m; }, '');
+      api('/rest/v1/nen_ngay?select=ngay&order=ngay.desc&limit=1', {}, t).then(function (x) {
+        var L = x && x[0] && x[0].ngay, el = document.getElementById('th-cu'); if (!el || !L) return;
+        if (nk < L) { el.innerHTML = '<b>Dữ liệu tín hiệu chưa cập nhật phiên ' + L.slice(8, 10) + '/' + L.slice(5, 7) + ', đừng dùng để tư vấn.</b> Số đang hiện tính đến phiên ' + (nk ? nk.slice(8, 10) + '/' + nk.slice(5, 7) : '—') + '.'; el.hidden = false; }
+        else el.hidden = true;
+      }).catch(function () {});
       ViThe.dl.vt = a.filter(function (r) { return r.vt; }).map(function (r) { return { ma: r.ma, phuong_phap: r.phuong_phap, trang_thai: r.trang_thai, cat_loi1: r.cat_loi1, gia: r.gia, ngay: r.ngay, them: { vt: r.vt, lenh_ban: r.lb } }; }); ViThe.ve();
     }).catch(function () { loi('vh')(); loi('vt-box')(); document.getElementById('vh-sub').textContent = ''; });
     api('/rest/v1/lenh_dong?select=ma,phuong_phap,ngay_mua,ngay_ban,gia_von,gia_ban,lai,ly_do,so_phien,ty_trong,theo_doi&order=ngay_ban.desc&limit=5000', {}, t)
@@ -402,6 +412,7 @@
       document.getElementById('th-bot').innerHTML = th.length ? '<details><summary>Tín hiệu Bot 3 lớp gần đây <small>' + th.length + ' tín hiệu, mới nhất ' + ngayVN(th[0].ngay) + '</small></summary><div class="th-cuon"><table class="rt"><thead><tr><th>Ngày</th><th>Mã</th><th>Tín hiệu</th><th>Lớp</th><th class="r">Giá</th><th>Ghi chú</th></tr></thead><tbody>' +
         th.map(function (s) { return '<tr tabindex="0" data-pp="' + (s.lop === 'SIDE2' ? 'SW' : 'BOT') + '"><td>' + ngayVN(s.ngay) + '</td><td><b>' + s.ma + '</b></td><td>' + (tag[s.hanh_dong] || s.hanh_dong) + '</td><td>' + (lop[s.lop] || s.lop) + '</td><td class="r">' + fmt(s.gia) + '</td><td class="dai">' + esc(s.ghi_chu || '') + '</td></tr>'; }).join('') + '</tbody></table></div></details>' : '';
     }).catch(function () {});
+    api('/rest/v1/backtest_ma?select=phuong_phap,chuoi_thua,so_lenh&ma=eq.TAT_CA', {}, t).then(function (a) { var o = {}; a.forEach(function (r) { o[r.phuong_phap] = r; }); ViThe.dl.ct = o; ViThe.ve(); }).catch(function () {});
     api('/rest/v1/backtest?select=ten,ket_qua', {}, t).then(function (bt) {
       var bo = function (b) { return /không dùng/i.test(b.ten); }, phu = function (b) { return /tham khảo/i.test(b.ten) ? 1 : 0; };
       ViThe.dl.bt = tomBT(bt.filter(function (b) { return !bo(b); })); ViThe.ve();
@@ -432,7 +443,8 @@
     var veLuat = function (d) {
       var pp = d.getAttribute('data-pp'), c = CG.filter(function (x) { return x[0] === pp; })[0], b = (ViThe.dl && ViThe.dl.bt || {})[pp], o = d.querySelector('.luat');
       var ve = function () { o.innerHTML = '<p><b>' + pp + ' · ' + esc(c[1]) + '</b> · ' + (c[2] ? 'đang chạy thử (theo dõi)' : 'phương pháp chính') + '</p>' + (luatCG[pp] ? '<p>' + esc(luatCG[pp]) + '</p>' : '<p class="ghi">Chưa có mô tả luật.</p>') +
-        (b ? '<p class="ghi">Backtest: ' + fmt(b.so_lenh) + ' lệnh, thắng ' + Math.round(b.thang * 100) + '%, lãi TB ' + pct(b.lai_tb) + '/lệnh (sau phí).</p>' : ''); };
+        (b ? '<p class="ghi">Backtest: ' + fmt(b.so_lenh) + ' lệnh, thắng ' + Math.round(b.thang * 100) + '%, lãi TB ' + pct(b.lai_tb) + '/lệnh (sau phí).</p>' : '') + chuoiP(pp); };
+    var chuoiP = function (pp) { var c = ViThe.dl && ViThe.dl.ct && ViThe.dl.ct[pp]; return c && c.chuoi_thua != null ? '<p class="ghi">Thua liên tiếp dài nhất: ' + fmt(c.chuoi_thua) + ' lệnh (gộp ' + fmt(c.so_lenh) + ' lệnh của các mã trong phạm vi từ 2012, xếp theo ngày bán).</p>' : ''; };
       if (pp in luatCG) return ve();
       api('/rest/v1/kich_ban?select=luat:them->>luat&phuong_phap=eq.' + pp + '&them->>luat=not.is.null&limit=1', {}, t).then(function (a) { luatCG[pp] = (a[0] || {}).luat || ''; ve(); }).catch(function () { o.innerHTML = '<p class="ghi">Không tải được luật.</p>'; });
     };
@@ -508,7 +520,7 @@
       var nenJ = fetch('assets/data/' + ma.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
       Promise.all([
         api('/rest/v1/kich_ban?select=phuong_phap,trang_thai,gia,ngay,cat_loi1,chot_loi,ghi_chu,ngay_tin_hieu,vt:them->vt,lb:them->lenh_ban,nen&ma=eq.' + ma, {}, t),
-        api('/rest/v1/backtest_ma?select=phuong_phap,so_lenh,thang,lai_tb,tu,den&ma=eq.' + ma, {}, t).catch(function () { return []; }), nenJ
+        api('/rest/v1/backtest_ma?select=phuong_phap,so_lenh,thang,lai_tb,chuoi_thua,tu,den&ma=eq.' + ma, {}, t).catch(function () { return []; }), nenJ
       ]).then(function (kq) {
         var rows = kq[0], bt = kq[1], nj = kq[2], theo = {}; rows.forEach(function (r) { theo[r.phuong_phap] = r; });
         var bot = theo.BOT || {}, c = nj && nj.bars ? nj.bars.map(function (b) { return b[4]; }) : (bot.nen || []).map(function (b) { return b[4]; });
@@ -538,8 +550,9 @@
           var tu = bt.reduce(function (a, b) { return !a || b.tu < a ? b.tu : a; }, ''), den = bt.reduce(function (a, b) { return b.den > a ? b.den : a; }, '');
           h += '<h4>Phương pháp nào hợp với ' + ma + ' trong quá khứ?</h4><div class="th-cuon"><table class="rt bt"><thead><tr><th>Phương pháp</th><th class="r">Lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB<span class="ten-dai">/lệnh</span></th></tr></thead><tbody>' +
             du.concat(it).map(function (b, i) { var ok = b.so_lenh >= 10, th = CG.filter(function (x) { return x[0] === b.phuong_phap; })[0];
-              return '<tr class="' + (ok && i === 0 && b.lai_tb > 0 ? 'tot' : ok ? '' : 'it') + '"><td><b>' + b.phuong_phap + '</b><span class="ten-dai"> · ' + esc(th[1]) + '</span></td><td class="r">' + fmt(b.so_lenh) + '</td><td class="r">' + Math.round(b.thang * 100) + '%</td><td class="r"' + (ok ? ' style="color:' + (b.lai_tb >= 0 ? '#08602A' : '#A50F15') + '"' : '') + '>' + (ok ? pct(b.lai_tb) : '<span class="ten-dai">ít lệnh, </span>không xếp') + '</td></tr>'; }).join('') +
-            '</tbody></table></div><p class="sub" style="margin:6px 0 0">' + (tu ? tu.slice(0, 4) : '2012') + '–' + (den ? den.slice(0, 4) : '') + ', giá điều chỉnh theo sự kiện quyền, đã trừ phí. Dưới 10 lệnh thì không xếp hạng. Kết quả quá khứ trên một mã có ít lệnh, chỉ để tham khảo. Cập nhật mỗi tuần.</p>';
+              if (b.so_lenh < 5) return '<tr class="it it5"><td><b>' + b.phuong_phap + '</b><span class="ten-dai"> · ' + esc(th[1]) + '</span></td><td class="r">' + fmt(b.so_lenh) + '</td><td class="ghi5" colspan="3">Ít dữ liệu (' + b.so_lenh + ' lệnh), không nên dựa vào</td></tr>';
+              return '<tr class="' + (ok && i === 0 && b.lai_tb > 0 ? 'tot' : ok ? '' : 'it') + '"><td><b>' + b.phuong_phap + '</b><span class="ten-dai"> · ' + esc(th[1]) + '</span>' + (b.chuoi_thua != null ? '<small class="ct">thua liên tiếp tối đa ' + b.chuoi_thua + ' lệnh</small>' : '') + '</td><td class="r">' + fmt(b.so_lenh) + '</td><td class="r">' + Math.round(b.thang * 100) + '%</td><td class="r"' + (ok ? ' style="color:' + (b.lai_tb >= 0 ? '#08602A' : '#A50F15') + '"' : '') + '>' + (ok ? pct(b.lai_tb) : '<span class="ten-dai">ít lệnh, </span>không xếp') + '</td></tr>'; }).join('') +
+            '</tbody></table></div><p class="sub" style="margin:6px 0 0">' + (tu ? tu.slice(0, 4) : '2012') + '–' + (den ? den.slice(0, 4) : '') + ', giá điều chỉnh theo sự kiện quyền, đã trừ phí. Dưới 10 lệnh thì không xếp hạng; dưới 5 lệnh là ít dữ liệu, không nên dựa vào. Thua liên tiếp tối đa: chuỗi lệnh thua liền nhau dài nhất trên mã. Kết quả quá khứ trên một mã có ít lệnh, chỉ để tham khảo. Cập nhật mỗi tuần.</p>';
         } else if (rows.length) h += '<p class="sub" style="margin:10px 0 0">Chưa có kết quả backtest theo mã cho ' + ma + '.</p>';
         if (!bt.length) h = h.replace('class="soi-2"', 'class="soi-2 mot"');   // chưa có backtest theo mã: một cột, khỏi chừa khoảng trống
         h += '</div></div><p class="mien">Thông tin tổng hợp theo quy tắc kỹ thuật, không phải khuyến nghị đầu tư.</p>';
@@ -551,7 +564,7 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=e81b112f']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=aa1da2cd']).then(function () {
       var kbb = document.getElementById('kb-box');
       ITCC_KB.khiDoi = function (ma, pp) { elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
       ITCC_KB(kbb, api, t);
@@ -751,7 +764,7 @@
     },
     veLichSu: function (dong, pp, dsPP) {
       // Hiệu quả: mỗi phương pháp một dòng, backtest cạnh lệnh đã đóng thực tế; bấm dòng mở danh sách lệnh
-      var self = this, bt = this.dl.bt || {}, dx = dong.filter(function (r) { return pp === 'ALL' || r.phuong_phap === pp; });
+      var self = this, bt = this.dl.bt || {}, ct = this.dl.ct || {}, dx = dong.filter(function (r) { return pp === 'ALL' || r.phuong_phap === pp; });
       var ppT = (pp === 'ALL' ? dsPP : [pp]).slice(); Object.keys(bt).forEach(function (k) { if ((pp === 'ALL' || k === pp) && ppT.indexOf(k) < 0) ppT.push(k); });
       var vt_ = function (k) { var i = THU_PP.indexOf(k); return i < 0 ? 99 : i; }; ppT.sort(function (a, b) { return vt_(a) - vt_(b); });
       var mau = function (x) { return x == null ? '' : ' style="color:' + (x >= 0 ? '#08602A' : '#A50F15') + '"'; };
@@ -761,7 +774,7 @@
         '<div class="th-cuon"><table class="rt th-hq"><thead><tr><th rowspan="2">Phương pháp</th><th colspan="3" class="nhom">Backtest</th><th colspan="3" class="nhom">Thực tế (lệnh đã đóng)</th></tr><tr><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB</th><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB</th></tr></thead><tbody>' +
         ppT.map(function (k) {
           var b = bt[k], a = dx.filter(function (r) { return r.phuong_phap === k; }), t = thucTe(a);
-          var dongK = '<tr class="hq-dong" tabindex="0" data-hq="' + k + '" aria-expanded="' + (mo === k) + '"><td><b class="hq-ten">' + (mo === k ? '▾ ' : '▸ ') + tenPP(k) + '</b></td>' + (b ? ba(b.so_lenh, b.thang, b.lai_tb) : ba(0)) + ba(t[0], t[1], t[2]) + '</tr>';
+          var dongK = '<tr class="hq-dong" tabindex="0" data-hq="' + k + '" aria-expanded="' + (mo === k) + '"><td><b class="hq-ten">' + (mo === k ? '▾ ' : '▸ ') + tenPP(k) + '</b>' + (ct[k] && ct[k].chuoi_thua != null ? '<small style="display:block;color:#666666;font-weight:400">Thua liên tiếp dài nhất: ' + ct[k].chuoi_thua + ' lệnh</small>' : '') + '</td>' + (b ? ba(b.so_lenh, b.thang, b.lai_tb) : ba(0)) + ba(t[0], t[1], t[2]) + '</tr>';
           if (mo !== k) return dongK;
           return dongK + '<tr><td colspan="7" style="padding:0"><div class="th-cuon" style="border:0;border-radius:0"><table class="rt"><thead><tr><th>Mã</th><th>Ngày mua</th><th>Ngày bán</th><th class="r">Giá vốn</th><th class="r">Giá bán</th><th class="r">Lãi/lỗ</th><th class="r">Số phiên</th><th>Lý do bán</th></tr></thead><tbody>' +
             (a.length ? a.slice(0, 100).map(function (r) { return '<tr tabindex="0" data-pp="' + r.phuong_phap + '"><td><b>' + r.ma + '</b></td><td>' + ngayVN(r.ngay_mua) + '</td><td>' + ngayVN(r.ngay_ban) + '</td><td class="r">' + fmt(r.gia_von) + '</td><td class="r">' + fmt(r.gia_ban) + '</td><td class="r"' + mau(r.lai) + '>' + pct(r.lai) + '</td><td class="r">' + (r.so_phien != null ? r.so_phien : '') + '</td><td class="dai">' + esc(r.ly_do || '') + '</td></tr>'; }).join('') : '<tr><td colspan="8" class="sub">Chưa có lệnh đã đóng.</td></tr>') +
