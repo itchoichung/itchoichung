@@ -511,8 +511,10 @@
         var md = r.trang_thai === 'BAN' ? 0 : cat != null && cat < 0.03 ? 1 : r.trang_thai === 'BAN_SOM' ? 2 : 3;
         return { pp: r.phuong_phap, md: md, cat: cat, lai: r.vt.lai, gv: r.vt.gia_von, lb: r.lb };
       }).sort(function (a, b) { return a.md - b.md || thuV(a.pp) - thuV(b.pp); });
-      var o = { ma: ma, nhan: nhan, gia: vt[0].gia, md: nhan[0].md };
-      (o.md <= 1 ? ban : giu).push(o);
+      // Cần bán: bán phiên tới hoặc sát cắt lỗ. Đang giữ: MỌI phương pháp còn giữ (kể cả sát cắt lỗ, Hưng 10/12/2026: IDC sát cắt lỗ không thấy trong Đang giữ)
+      var nb = nhan.filter(function (n) { return n.md <= 1; }), ng = nhan.filter(function (n) { return n.md >= 1; });
+      if (nb.length) ban.push({ ma: ma, nhan: nb, gia: vt[0].gia, md: nb[0].md });
+      if (ng.length) giu.push({ ma: ma, nhan: ng, gia: vt[0].gia, md: ng[0].md });
     });
     // Mua mới: buổi tối (đã xác nhận) + trong phiên gần nhất (tạm tính)
     kb.forEach(function (r) { if (MUA_TT.indexOf(r.trang_thai) >= 0 && r.ngay_tin_hieu === ngay) { var o = mua[r.ma] = mua[r.ma] || { ma: r.ma, gia: r.gia, nhan: [] }; o.nhan.push({ pp: r.phuong_phap, xn: true, tt: r.trang_thai }); } });
@@ -532,12 +534,12 @@
       return '<button type="button" class="vh-d" data-ma="' + o.ma + '" data-pp="' + o.nhan[0].pp + '"><span class="m">' + o.ma + '</span><span class="n">' +
         nhanV(o.nhan, function (n) { return '<span class="vh-n ' + (n.md === 0 ? 'do' : n.md === 1 ? 'cam' : '') + '" title="' + esc(n.md === 0 && n.lb && n.lb.cau ? n.lb.ten + ': ' + n.lb.cau : MD[n.md]) + '">' + esc(tenV(n.pp)) + '</span>'; }) +
         '</span><span class="s" title="Giá ' + fmt(o.gia) + '"><span' + mauV(o.nhan[0].lai) + '>' + pct(o.nhan[0].lai) + '</span><small class="' + (o.md === 0 ? 'do' : 'cam') + '">' +
-        (o.md === 0 ? (o.nhan[0].lb && o.nhan[0].lb.ten ? esc(o.nhan[0].lb.ten.toLowerCase()) + ', bán phiên tới' : 'bán phiên tới') : 'cách cắt lỗ ' + (o.nhan[0].cat != null ? pct(o.nhan[0].cat).replace('+', '') : '')) + '</small></span></button>';
+        (o.md === 0 ? (o.nhan[0].lb && o.nhan[0].lb.ten ? esc(o.nhan[0].lb.ten.toLowerCase()) + (/^bán/i.test(o.nhan[0].lb.ten) ? ' phiên tới' : ', bán phiên tới') : 'bán phiên tới') : 'cách cắt lỗ ' + (o.nhan[0].cat != null ? pct(o.nhan[0].cat).replace('+', '') : '')) + '</small></span></button>';
     };
     var dongGiu = function (o) {
       var tb = o.nhan.reduce(function (s, n) { return s + n.lai; }, 0) / o.nhan.length;
       return '<button type="button" class="vh-d" data-ma="' + o.ma + '" data-pp="' + o.nhan[0].pp + '"><span class="m">' + o.ma + '</span><span class="n">' +
-        nhanV(o.nhan, function (n) { return '<span class="vh-n' + (n.md === 2 ? ' cam' : '') + '"' + (n.md === 2 ? ' title="Cảnh báo dưới MA20"' : '') + '>' + esc(tenV(n.pp)) + '</span>'; }) +
+        nhanV(o.nhan, function (n) { return '<span class="vh-n' + (n.md <= 2 ? ' cam' : '') + '"' + (n.md <= 2 ? ' title="' + (n.md === 1 ? 'Sát cắt lỗ: cách ' + pct(n.cat).replace('+', '') : 'Cảnh báo dưới MA20') + '"' : '') + '>' + esc(tenV(n.pp)) + '</span>'; }) +
         '</span><span class="s"' + mauV(tb) + '>' + pct(tb) + '<small>' + fmt(o.gia) + '</small></span></button>';
     };
     var dongMua = function (o) {
@@ -566,7 +568,7 @@
       document.getElementById('vh').innerHTML =
         cot('vh-ban', 'Cần bán', 'Đỏ: bán ở giá mở cửa phiên tới. Cam: giá cách cắt lỗ dưới 3%. Số là lãi/lỗ của vị thế.', ban, dongBan, mo === 'vh-ban') +
         cot('vh-mua', 'Mua mới', 'Xanh: xác nhận khi đóng cửa ' + ngayVN(ngay) + '. Cam: báo trong phiên' + (ngayP && ngayP > ngay ? ' ' + ngayVN(ngayP) : '') + ', tạm tính. Viền đứt: tham khảo.', mua, dongMua, mo === 'vh-mua') +
-        cot('vh-giu', 'Đang giữ', 'Gộp các phương pháp cùng giữ; số là lãi/lỗ trung bình. Cam: giá dưới MA20.', giu, dongGiu, mo === 'vh-giu');
+        cot('vh-giu', 'Đang giữ', 'Mọi vị thế đang giữ, gộp các phương pháp; số là lãi/lỗ trung bình. Cam: giá dưới MA20 hoặc sát cắt lỗ (cũng có ở Cần bán).', giu, dongGiu, mo === 'vh-giu');
       document.querySelectorAll('.vh-d').forEach(function (b) { b.onclick = function () { moMaV(b.getAttribute('data-ma'), b.getAttribute('data-pp')); }; });
       document.querySelectorAll('.vh-them').forEach(function (b) { b.onclick = function () { var c = b.getAttribute('data-het'); ve(c); if (!c) document.getElementById('th-viec').scrollIntoView({ block: 'start' }); }; });
     };
