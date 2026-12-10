@@ -298,7 +298,7 @@
   function pct(x) { return x == null ? '—' : (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1).replace('.', ',') + '%'; }
   // Phương pháp ẩn khỏi chip, bộ chọn, Việc hôm nay, Sắp có (dữ liệu cũ vẫn đọc không lỗi). Ẩn/bỏ một phương pháp: thêm mã vào đây.
   // Mua trong phiên từ 14:00 chỉ áp các phương pháp này; MR, R2 (Hưng 10/12/2026) giữ luật cũ: tin trong phiên luôn tạm tính, xác nhận khi đóng cửa
-  var XN_PP = ['BOT', 'GCMA', 'SW', 'TANG', 'ST', 'GX'];
+  var XN_PP = ['BOT', 'GCMA', 'SW', 'TANG', 'ST', 'GX', 'SEPA'];
   function laXN(pp, gio) { return XN_PP.indexOf(pp) >= 0 && String(gio || '') >= '14:00'; }
   var PP_AN = ['EMA']; window.ITCC_PP_AN = PP_AN;   // EMA đã bỏ 10/12/2026 (gộp vào BOT); còn để lọc lịch sử lệnh EMA cũ trong lenh_dong, xóa các lệnh đó rồi để mảng rỗng
   var thDoiTab = function () {};   // gán trong trangTinHieu
@@ -424,7 +424,8 @@
       ['TANG', 'Tăng trưởng lợi nhuận'],
       ['R2', 'RSI(2) bắt nhịp hồi', 1],
       ['ST', 'Supertrend', 1],
-      ['GX', 'MA50 cắt MA200', 1]
+      ['GX', 'MA50 cắt MA200', 1],
+      ['SEPA', 'SEPA Minervini', 1]
     ].filter(function (c) { return PP_AN.indexOf(c[0]) < 0; }), luatCG = {};
     var elCG = document.getElementById('th-cg');
     elCG.innerHTML = CG.map(function (c) { return '<details data-pp="' + c[0] + '"><summary' + (c[2] ? ' class="thu" title="Đang chạy thử"' : '') + '><b>' + c[0] + '</b>' + esc(c[1]) + '</summary><div class="luat"><p class="ghi">Đang tải luật…</p></div></details>'; }).join('');
@@ -456,10 +457,10 @@
     // Nhóm (Hưng 10/12/2026, TPB): mọi mã thẻ ghi "Sắp có tín hiệu mua" đều hiện, không giới hạn số mã. BOT chia nhóm:
     // 0 Có thể cắt hôm nay (giá trong phiên ≥ giá để EMA9 cắt lên EMA26, tạm tính), 1 Vừa cắt, 2 Sắp cắt · đủ điều kiện, 3 Sắp cắt · còn thiếu điều kiện; phương pháp khác: 4
     // Mua trong phiên từ 14:00 (Hưng 10/12/2026): báo trong phiên đã ghi canh_bao_phien BOT hôm nay lúc ≥ 14:00 thì nhóm -1 "Mua (xác nhận HH:MM)"
-    var NHOM_SAP = ['Có thể cắt hôm nay (tạm tính)', 'Vừa cắt', 'Sắp cắt · đủ điều kiện', 'Sắp cắt · còn thiếu điều kiện', 'Gần đủ điều kiện mua'];
+    var NHOM_SAP = ['Có thể cắt hôm nay (tạm tính)', 'Vừa cắt', 'Sắp cắt · đủ điều kiện', 'Sắp cắt · còn thiếu điều kiện', 'Gần đủ điều kiện mua', 'SEPA · Gần pivot'];
     var tpSap = function (r) { var x = SAP_TP[r.ma]; return x && r.sap.loai === 'sap' && r.sap.gia_cat && x.phien > r.ngay && x.gia >= r.sap.gia_cat ? x : null; };
     var xnSap = function (r) { return r.phuong_phap === 'BOT' && (V.cb || []).filter(function (x) { return x.ma === r.ma && x.phuong_phap === 'BOT' && x.ngay > r.ngay && String(x.gio || '') >= '14:00'; })[0] || null; };
-    var nhomSap = function (r) { return xnSap(r) ? -1 : tpSap(r) ? 0 : r.sap.loai === 'vua' ? 1 : r.sap.loai === 'sap' ? (r.sap.du ? 2 : 3) : 4; };
+    var nhomSap = function (r) { return xnSap(r) ? -1 : tpSap(r) ? 0 : r.sap.loai === 'vua' ? 1 : r.sap.loai === 'sap' ? (r.sap.du ? 2 : 3) : r.sap.loai === 'pivot' ? 5 : 4; };
     var tenNhom = function (r) { return r.nh < 0 ? 'Mua (xác nhận trong phiên từ 14:00)' : NHOM_SAP[r.nh]; };
     var veSap = function () {
       var el = document.getElementById('sap-box'); if (!el) return;
@@ -469,10 +470,10 @@
       ds = ds.map(function (r) { r.nh = nhomSap(r); return r; }).sort(function (a, b) { return a.nh - b.nh || b.sap.gan - a.sap.gan; });
       var nhTruoc = -2, coNhom = ds.some(function (r) { return r.nh < 4; });
       var ngay = SAP.reduce(function (a, r) { return r.ngay > a ? r.ngay : a; }, '');
-      el.innerHTML = '<p class="sub">Mã còn thiếu một bước để đủ điều kiện mua, xếp theo nhóm rồi theo độ gần (thanh đỏ dài = rất gần). Tính lúc đóng cửa ' + ngayVN(ngay) + '; nhóm Có thể cắt hôm nay dùng giá trong phiên, tạm tính; từ 14:00 đủ điều kiện thì là tín hiệu mua chính thức, chuyển sang nhóm Mua (xác nhận giờ), giá mua là giá lúc xác nhận. BOT: Vừa cắt = EMA9 vừa cắt lên EMA26 trong 5 phiên, BOT chưa mua; Sắp cắt chia hai nhóm đủ / còn thiếu điều kiện xu hướng. Bấm mã để mở biểu đồ.</p>' +
+      el.innerHTML = '<p class="sub">Mã còn thiếu một bước để đủ điều kiện mua, xếp theo nhóm rồi theo độ gần (thanh đỏ dài = rất gần). Tính lúc đóng cửa ' + ngayVN(ngay) + '; nhóm Có thể cắt hôm nay dùng giá trong phiên, tạm tính; từ 14:00 đủ điều kiện thì là tín hiệu mua chính thức, chuyển sang nhóm Mua (xác nhận giờ), giá mua là giá lúc xác nhận. BOT: Vừa cắt = EMA9 vừa cắt lên EMA26 trong 5 phiên, BOT chưa mua; Sắp cắt chia hai nhóm đủ / còn thiếu điều kiện xu hướng. SEPA · Gần pivot: đủ 8 điều kiện xu hướng, đang trong nền, giá dưới pivot chưa tới 3%; mua khi đóng cửa vượt pivot với khối lượng ≥ 1,5 lần TB50. Bấm mã để mở biểu đồ.</p>' +
         (pps.length > 1 ? '<div class="loc" role="group" aria-label="Lọc theo phương pháp"><button type="button" data-l="" aria-pressed="' + !sapLoc + '">Tất cả</button>' + pps.map(function (k) { return '<button type="button" data-l="' + k + '" aria-pressed="' + (sapLoc === k) + '">' + k + '</button>'; }).join('') + '</div>' : '') +
         '<div class="th-cuon"><table class="rt"><thead><tr><th>Mã</th><th class="an-hep">Phương pháp</th><th>Còn thiếu</th><th class="r an-hep">Giá</th></tr></thead><tbody>' +
-        ds.map(function (r) { var tp = tpSap(r), xn = r.nh < 0 && xnSap(r), dau = coNhom && r.nh !== nhTruoc ? '<tr class="sap-nh"><th colspan="4">' + tenNhom(r) + ' <b>' + ds.filter(function (x) { return x.nh === r.nh; }).length + '</b></th></tr>' : ''; nhTruoc = r.nh; return dau + '<tr tabindex="0" data-ma="' + esc(r.ma) + '" data-sp="' + esc(r.phuong_phap) + '"><td><b>' + esc(r.ma) + '</b>' + (r.sap.loai === 'vua' && TH_MOI['V:' + r.phuong_phap + ':' + r.ma + ':' + r.sap.ngay_cat] ? '<span class="vh-moi">Mới</span>' : '') + '<small class="chi-hep">' + esc(r.phuong_phap) + '</small></td><td class="an-hep" title="' + esc(tenPP(r.phuong_phap)) + '"><b>' + esc(r.phuong_phap) + '</b><small>' + esc((CG.filter(function (c) { return c[0] === r.phuong_phap; })[0] || [0, ''])[1]) + '</small></td><td class="ghi"><span class="gan-n" aria-hidden="true"><i style="width:' + Math.round(Math.max(0.06, Math.min(1, r.sap.gan)) * 100) + '%"></i></span>' + (xn ? '<span class="tag pos" style="margin-right:6px">Mua (xác nhận ' + esc(String(xn.gio).slice(0, 5)) + ')</span><b>Đã mua giá ' + fmt(xn.gia) + ' lúc ' + esc(String(xn.gio).slice(0, 5)) + ' (đủ điều kiện từ 14:00).</b>' : r.sap.loai ? '<span class="tag ' + (r.sap.loai === 'vua' ? 'pos' : 'mid') + '" style="margin-right:6px">' + (r.sap.loai === 'vua' ? 'Vừa cắt' : 'Sắp cắt') + '</span>' : '') + (tp && !xn ? '<b>Giá ' + fmt(tp.gia) + ' lúc ' + tp.luc + ' ≥ ' + fmt(r.sap.gia_cat) + ': EMA9 tạm tính cắt lên EMA26.</b> ' : '') + (xn ? '' : esc(r.sap.cau.replace(/^(Vừa cắt lên |Sắp cắt: )/, function (m) { return m === 'Vừa cắt lên ' ? 'Cắt lên ' : ''; })) + (r.sap.loai === 'sap' && r.sap.gia_cat && !tp && !xn ? '. Cắt lên khi giá đóng cửa ≥ ' + fmt(r.sap.gia_cat) : '')) + '</td><td class="r an-hep">' + fmt(r.gia) + '</td></tr>'; }).join('') +
+        ds.map(function (r) { var tp = tpSap(r), xn = r.nh < 0 && xnSap(r), dau = coNhom && r.nh !== nhTruoc ? '<tr class="sap-nh"><th colspan="4">' + tenNhom(r) + ' <b>' + ds.filter(function (x) { return x.nh === r.nh; }).length + '</b></th></tr>' : ''; nhTruoc = r.nh; return dau + '<tr tabindex="0" data-ma="' + esc(r.ma) + '" data-sp="' + esc(r.phuong_phap) + '"><td><b>' + esc(r.ma) + '</b>' + (r.sap.loai === 'vua' && TH_MOI['V:' + r.phuong_phap + ':' + r.ma + ':' + r.sap.ngay_cat] ? '<span class="vh-moi">Mới</span>' : '') + '<small class="chi-hep">' + esc(r.phuong_phap) + '</small></td><td class="an-hep" title="' + esc(tenPP(r.phuong_phap)) + '"><b>' + esc(r.phuong_phap) + '</b><small>' + esc((CG.filter(function (c) { return c[0] === r.phuong_phap; })[0] || [0, ''])[1]) + '</small></td><td class="ghi"><span class="gan-n" aria-hidden="true"><i style="width:' + Math.round(Math.max(0.06, Math.min(1, r.sap.gan)) * 100) + '%"></i></span>' + (xn ? '<span class="tag pos" style="margin-right:6px">Mua (xác nhận ' + esc(String(xn.gio).slice(0, 5)) + ')</span><b>Đã mua giá ' + fmt(xn.gia) + ' lúc ' + esc(String(xn.gio).slice(0, 5)) + ' (đủ điều kiện từ 14:00).</b>' : r.sap.loai ? '<span class="tag ' + (r.sap.loai === 'vua' ? 'pos' : 'mid') + '" style="margin-right:6px">' + (r.sap.loai === 'vua' ? 'Vừa cắt' : r.sap.loai === 'pivot' ? 'Gần pivot' : 'Sắp cắt') + '</span>' : '') + (tp && !xn ? '<b>Giá ' + fmt(tp.gia) + ' lúc ' + tp.luc + ' ≥ ' + fmt(r.sap.gia_cat) + ': EMA9 tạm tính cắt lên EMA26.</b> ' : '') + (xn ? '' : esc(r.sap.cau.replace(/^(Vừa cắt lên |Sắp cắt: )/, function (m) { return m === 'Vừa cắt lên ' ? 'Cắt lên ' : ''; })) + (r.sap.loai === 'sap' && r.sap.gia_cat && !tp && !xn ? '. Cắt lên khi giá đóng cửa ≥ ' + fmt(r.sap.gia_cat) : '')) + '</td><td class="r an-hep">' + fmt(r.gia) + '</td></tr>'; }).join('') +
         '</tbody></table></div><p class="sub" style="margin:8px 0 0">Lọc như tín hiệu thật (phạm vi theo dõi; phương pháp có lọc ngành thì lọc ngành). Không gửi Telegram, trừ nhóm Mua (xác nhận từ 14:00) đã báo trong phiên.</p>';
     };
     var elSap = document.getElementById('sap-box');
@@ -550,7 +551,7 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=797f8a21']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=e81b112f']).then(function () {
       var kbb = document.getElementById('kb-box');
       ITCC_KB.khiDoi = function (ma, pp) { elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
       ITCC_KB(kbb, api, t);
@@ -567,8 +568,8 @@
     box.addEventListener('mouseover', function (e) { if (e.target.closest('#kb-box')) return; var tr = e.target.closest('tr[data-pp]'), b = tr && tr.querySelector('b'); if (b && window.ITCC_KB && ITCC_KB.giaoTruoc) ITCC_KB.giaoTruoc(b.textContent.trim()); });
   }
   // Việc hôm nay (Hưng duyệt bố cục 09/12/2026): Cần bán / Mua mới / Đang giữ, mỗi mã một dòng, phương pháp gộp thành nhãn
-  var TEN_V = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · thử', ST: 'Supertrend · thử', GX: 'MA50/200 · thử', MA: 'Hồi về MA', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
-  var THU_V = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'MA', 'NEN', 'FIBO', 'RSI'], THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'], DANG_THU_V = ['R2', 'ST', 'GX'], PHU_V = THAM_KHAO.concat(DANG_THU_V), MUA_TT = ['MUA', 'MUA_SOM', 'MUA_GIA_TANG'];
+  var TEN_V = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · thử', ST: 'Supertrend · thử', GX: 'MA50/200 · thử', SEPA: 'SEPA · thử', MA: 'Hồi về MA', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var THU_V = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'SEPA', 'MA', 'NEN', 'FIBO', 'RSI'], THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'], DANG_THU_V = ['R2', 'ST', 'GX', 'SEPA'], PHU_V = THAM_KHAO.concat(DANG_THU_V), MUA_TT = ['MUA', 'MUA_SOM', 'MUA_GIA_TANG'];
   function tenV(k) { return TEN_V[k] || k; }
   // tối đa 2 nhãn phương pháp mỗi dòng (để mọi dòng cao bằng nhau); phần còn lại gộp "+N", tên đầy đủ ở title
   function nhanV(ds, ve) { var con = ds.slice(2); return ds.slice(0, 2).map(ve).join('') + (con.length ? '<span class="vh-n them" title="' + esc(con.map(function (n) { return tenV(n.pp); }).join(', ')) + '">+' + con.length + '</span>' : ''); }
@@ -672,13 +673,13 @@
     }, Promise.resolve());
   }
   // Vị thế đang giữ của mọi phương pháp (kich_ban.them.vt) và lệnh đã đóng (lenh_dong); bộ lọc lưu trên trình duyệt
-  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · đang thử', ST: 'Supertrend · đang thử', GX: 'MA50/200 · đang thử' };
+  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · đang thử', ST: 'Supertrend · đang thử', GX: 'MA50/200 · đang thử', SEPA: 'SEPA · đang thử' };
   var TEN_TT_VT = { DANG_GIU: 'Đang giữ', MUA_GIA_TANG: 'Mua gia tăng', BAN: 'Bán phiên tới', BAN_SOM: 'Cảnh báo: dưới MA20', BAN_MOT_PHAN: 'Bán bớt' };
-  var THU_PP = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX'];
+  var THU_PP = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'SEPA'];
   function ngayVN(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
   // Backtest → số đang chạy của từng phương pháp (để đặt cạnh lệnh thực tế ở mục Hiệu quả)
   function tomBT(bt) {
-    var o = {}, TEN = [[/^Bot 3 lớp/i, 'BOT'], [/Giao cắt MA/i, 'GCMA'], [/MACD/i, 'MR'], [/^Sideway/i, 'SW'], [/Tăng trưởng/i, 'TANG'], [/RSI\(2\)/i, 'R2'], [/^Supertrend/i, 'ST'], [/^MA50 cắt lên MA200/i, 'GX']], PHU = [[/^Nền/i, 'NEN'], [/^Fibo/i, 'FIBO'], [/^RSI/i, 'RSI']];
+    var o = {}, TEN = [[/^Bot 3 lớp/i, 'BOT'], [/Giao cắt MA/i, 'GCMA'], [/MACD/i, 'MR'], [/^Sideway/i, 'SW'], [/Tăng trưởng/i, 'TANG'], [/RSI\(2\)/i, 'R2'], [/^Supertrend/i, 'ST'], [/^MA50 cắt lên MA200/i, 'GX'], [/^SEPA/i, 'SEPA']], PHU = [[/^Nền/i, 'NEN'], [/^Fibo/i, 'FIBO'], [/^RSI/i, 'RSI']];
     bt.forEach(function (b) {
       var d = (b.ket_qua || {}).dong || [];
       if (/tham khảo/i.test(b.ten)) { d.forEach(function (x) { PHU.forEach(function (m) { if (m[0].test(x.ten)) o[m[1]] = x; }); }); return; }
