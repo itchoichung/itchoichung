@@ -61,15 +61,28 @@
   var MUC = [['chot_loi', 'Chốt lời', MAU.chot, 0], ['gv', 'Giá vốn', '#111111', 1], ['mua1', 'Mua 1', MAU.mua1, 0], ['mua2', 'Mua 2', MAU.mua2, 0], ['cat_loi1', 'Cắt lỗ 1', MAU.cat, 0], ['cat_loi2', 'Cắt lỗ 2', MAU.cat, 2]];
   var TT_VACH = { MUA_SOM: 'Mua sớm', MUA_GIA_TANG: 'Mua thêm', MUA_LAI: 'Mua lại', BAN_SOM: 'Cảnh báo', BAN_MOT_PHAN: 'Bán bớt', CHO_MUA_LAI: 'Đã bán một nửa' };   // chữ ngắn trên nến
   function vtCua(r) { return r && r.them && r.them.vt && r.them.vt.gia_von ? r.them.vt : null; }
+  // Lệnh vừa bán / chờ bán (them.lenh_ban, máy nhà gắn cho dòng BAN): loại bán, giá mua, giá bán, lãi/lỗ, câu giải thích
+  function banCua(r) { return r && r.trang_thai === 'BAN' && r.them && r.them.lenh_ban && r.them.lenh_ban.gia_mua ? r.them.lenh_ban : null; }
+  function ttCua(r) {   // nhãn trạng thái: dòng bán ghi theo lý do (Cắt lỗ / Chốt lời / Bán theo tín hiệu…) thay cho "Tín hiệu bán"
+    var b = banCua(r); if (b && b.ten) return [b.loai === 'chot_loi' ? 'pos' : 'neg', b.ten];
+    return TT[r.trang_thai] || ['xam', r.trang_thai];
+  }
   function soLanMua(v) { var m = v && /^(\d+) lần mua/.exec(v.ty_trong || ''); return m ? +m[1] : 1; }
   // Giá của từng mức cho một dòng kịch bản. Giá vốn chỉ vẽ riêng khi khác Mua 1 (mua nhiều lần, hoặc Mua 1 là điểm mua thêm hôm nay).
   function giaMuc(r, k) {
     if (!r) return null;
     if (k === 'gv') { var v = vtCua(r); return v && !(r.mua1 != null && Math.abs(v.gia_von / r.mua1 - 1) < 0.002) ? +v.gia_von : null; }
+    var b = banCua(r);   // dòng bán: vẽ mức của lệnh vừa bán (giá mua, Đỉnh 1 của Sideway, mức cắt lỗ)
+    if (b && r[k] == null) {
+      if (k === 'mua1') return +b.gia_mua;
+      if (k === 'cat_loi1' && b.cat) return +b.cat;
+      if (k === 'chot_loi' && r.phuong_phap === 'SW' && r.them.sw) return +r.them.sw.dinh1;
+    }
     return r[k] == null ? null : +r[k];
   }
   function tenMuc(r, k) {
     var v = vtCua(r);
+    if (banCua(r) && r[k] == null) { if (k === 'mua1') return 'Giá mua'; if (k === 'chot_loi' && r.phuong_phap === 'SW') return 'Đỉnh 1 (chốt lời)'; }
     if (k === 'mua1' && v) return giaMuc(r, 'gv') == null ? 'Giá mua' : (r.ngay_tin_hieu && r.ngay_tin_hieu > v.ngay_mua && /^MUA/.test(r.trang_thai) ? 'Mua thêm' : 'Mua lần đầu');
     if (k === 'cat_loi1' && r.cat_loi2 == null) return 'Cắt lỗ';
     return (MUC.find(function (m) { return m[0] === k; }) || [0, k])[1];
@@ -166,7 +179,7 @@
     var COT = 'ma,phuong_phap,ngay,xu_huong,trang_thai,lop,ngay_tin_hieu,gia,mua1,mua2,chot_loi,nguon_chot,cat_loi1,cat_loi2,ghi_chu';
     // Tải nhẹ: lúc mở trang chỉ lấy các dòng có tín hiệu (bỏ dòng "Không …") và các số trong them trừ đoạn giải thích luật (lặp ở mọi dòng);
     // dòng còn lại của một mã tải khi chọn mã đó, luật tải khi chọn phương pháp. Thêm số mới vào them mà web cần thì thêm tên vào THEM.
-    var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong', 'tt_tt', 'tt_ten', 'tt_y', 'rong', 'sap'];
+    var THEM = ['vt', 'manh', 'manh_nhan', 'kc_ma', 'ma20', 'ma50', 'doc20', 'doc50', 'da_tang', 'gioi_han', 'diem', 'so_diem', 'rsi', 'macd', 'sig', 'kl_tb10', 'rsi2', 'nganh', 'rs63', 'st', 'st_huong', 'tt_tt', 'tt_ten', 'tt_y', 'rong', 'sap', 'lenh_ban', 'sw', 'vni_duoi_ma50'];
     function gopThem(r) {
       if (r.them !== undefined) return r;
       var t = null; THEM.forEach(function (k) { if (r['t_' + k] != null) (t = t || {})[k] = r['t_' + k]; delete r['t_' + k]; });
@@ -424,7 +437,7 @@
         var coKC = dong.some(function (r) { return r.them && r.them.kc_ma != null; }), coDM = dong.some(function (r) { return r.them && r.them.manh != null; }), coDT = dong.some(function (r) { return r.them && r.them.da_tang != null; });
         var h = '<table><thead><tr><th>Mã</th><th class="tr">Tín hiệu</th><th>Ngày tín hiệu</th><th>Điểm mua / bán</th><th>Giá hiện tại</th><th>So với điểm</th>' + (coDM ? '<th title="MA20 dốc lên, MA50 càng ngang hoặc đi lên, hai đường càng gần thì càng mạnh">Độ mạnh</th>' : '') + (coKC ? '<th>MA20 so MA50</th>' : '') + (coDT ? '<th title="Giá đã tăng từ đáy 60 phiên. Vượt ngưỡng (20% khi xu hướng tăng, 10% khi đi ngang) thì không mua thêm">Từ đáy 60P</th>' : '') + '<th class="tr gc">Ghi chú</th></tr></thead><tbody>';
         dong.forEach(function (r) {
-          var t = TT[r.trang_thai] || ['xam', r.trang_thai], g = giaHienTai(r).gia, d = (r.them && r.them.diem) || r.mua1, x = d ? g / d - 1 : null;
+          var t = ttCua(r), g = giaHienTai(r).gia, d = (r.them && r.them.diem) || r.mua1, x = d ? g / d - 1 : null;
           h += '<tr data-ma="' + r.ma + '" tabindex="0" aria-selected="' + (r.ma === tt.ma) + '"><td><b>' + r.ma + '</b></td><td class="tr"><span class="tag ' + t[0] + '">' + esc(t[1]) + '</span></td>' +
             '<td>' + (r.ngay_tin_hieu ? ngay(r.ngay_tin_hieu).slice(0, 5) : '—') + '</td><td>' + so(d) + '</td><td>' + so(g) + (TP[r.ma] ? ' <small style="color:#0B7A35">●</small>' : '') + '</td>' +
             '<td style="color:' + (x == null ? '#999999' : x >= 0 ? MAU.UP : MAU.DN) + '">' + (x == null ? '—' : pt(x)) + '</td>' +
@@ -438,12 +451,21 @@
 
       function veTom(r) {
         if (!r) { $('.kb-tom').innerHTML = '<div class="kb-dau"><h3>' + tt.ma + '</h3><span class="tag xam">Ngoài phạm vi</span><span class="sub">' + esc(tenPP(tt.pp)) + '</span></div><p class="sub">' + tt.ma + ' không có dòng theo phương pháp này (ngoài phạm vi của phương pháp).</p>'; return; }
-        var g = giaHienTai(r), t = TT[r.trang_thai] || ['xam', r.trang_thai];
+        var g = giaHienTai(r), t = ttCua(r), lb = banCua(r), sw = r.phuong_phap === 'SW' && r.them && r.them.sw;
         var rr = r.mua1 && r.chot_loi && r.cat_loi1 && +r.mua1 > +r.cat_loi1 ? (r.chot_loi - r.mua1) / (r.mua1 - r.cat_loi1) : null;
         var o = '<div class="kb-dau"><h3>' + r.ma + '</h3><span class="tag ' + t[0] + '">' + t[1] + '</span><span class="sub">' + esc(tenPP(r.phuong_phap)) + (r.lop ? ' · ' + (LOP[r.lop] || r.lop) : '') + '</span></div>';
         var o2 = '<div class="kb-the">' +
           '<div><span>Giá hiện tại</span><b>' + so(g.gia) + '</b><small>' + g.nhan + '</small></div>' +
-          '<div><span>Xu hướng</span><b>' + esc(r.xu_huong || '—') + '</b><small>' + (PP_MO[r.phuong_phap] || '') + '</small></div>';
+          (r.phuong_phap === 'SW' ? swO(r) : '<div><span>Xu hướng</span><b>' + esc(r.xu_huong || '—') + '</b><small>' + (PP_MO[r.phuong_phap] || '') + '</small></div>');
+        if (lb) {   // lệnh bán: mua, bán, lãi/lỗ (khớp ở đâu, khi nào)
+          var coVT = !!vtCua(r);   // chờ bán: ô Lãi/lỗ vị thế đã có giá vốn, ngày mua → chỉ thêm ô Bán phiên tới
+          if (!coVT) o2 += '<div><span>Lệnh mua</span><b>' + so(lb.gia_mua) + '</b><small>Mua ' + ngay(lb.ngay_mua) + (r.phuong_phap === 'GCMA' || r.phuong_phap === 'MR' ? ' · giá vốn bình quân' : ' · khớp giá mở cửa') + '</small></div>';
+          o2 +=
+            '<div><span>' + (lb.da_khop ? 'Đã bán' : 'Bán phiên tới') + '</span><b>' + (lb.da_khop ? so(lb.gia_ban) : 'Giá mở cửa') + '</b><small>' +
+              (lb.da_khop ? (lb.ngay_tin_hieu === lb.ngay_ban ? 'Trong phiên ' + ngay(lb.ngay_ban) + ' (chạm mức cắt lỗ)' : 'Mở cửa ' + ngay(lb.ngay_ban) + ' · tín hiệu từ đóng cửa ' + ngay(lb.ngay_tin_hieu)) : 'Tín hiệu từ đóng cửa ' + ngay(lb.ngay_tin_hieu)) + '</small></div>' +
+            (coVT ? '' : '<div><span>Lãi/lỗ</span><b style="color:' + (lb.lai >= 0 ? MAU.UP : MAU.DN) + '">' + pt(lb.lai) + '</b><small>' + (lb.da_khop ? 'Đã trừ phí, thuế 0,4%' : 'Tạm tính theo giá đóng cửa ' + so(lb.gia_tin_hieu)) + '</small></div>');
+          if (lb.cat) o2 += '<div><span>Mức cắt lỗ</span><b style="color:' + MAU.cat + '">' + so(lb.cat) + '</b><small>Thấp hơn giá mua ' + pt(1 - lb.cat / lb.gia_mua).replace('+', '') + ' (tính theo giá đóng cửa)</small></div>';
+        }
         var vt = vtCua(r);
         if (vt) o2 += '<div><span>Lãi/lỗ vị thế</span><b style="color:' + (g.gia >= vt.gia_von ? MAU.UP : MAU.DN) + '">' + pt(g.gia / vt.gia_von - 1) + '</b><small>So với giá vốn ' + so(vt.gia_von) + ' · mua ' + soLanMua(vt) + ' lần' + (vt.so_phien != null ? ' · đã giữ ' + vt.so_phien + ' phiên' : '') + '</small></div>';
         if (r.mua1 && r.phuong_phap === 'GCMA') {
@@ -464,7 +486,7 @@
         if (r.them && r.them.tt_ten) o2 += '<div><span>Thị trường (không Vingroup)</span><b>' + esc(r.them.tt_ten) + '</b><small>' + (r.them.rong != null ? Math.round(r.them.rong * 100) + '% mã trên MA50 · ' : '') + 'luật mua/bán đổi theo trạng thái này</small></div>';
         if (r.them && r.them.kc_ma != null) o2 += '<div><span>MA20 so với MA50</span><b>' + pt(r.them.kc_ma / 100) + '</b><small>MA20 ' + so(r.them.ma20) + ' · MA50 ' + so(r.them.ma50) + (r.them.kc_ma >= 0 ? ' · dương = ngắn hạn còn trên trung hạn' : ' · âm = ngắn hạn dưới trung hạn') + '</small></div>';
         if (r.them && r.them.sap) o2 += '<div><span>Sắp có tín hiệu mua</span><b>' + Math.round(r.them.sap.gan * 100) + '/100</b><small>' + esc(r.them.sap.cau) + '</small></div>';
-        if (r.ngay_tin_hieu) o2 += '<div><span>' + (r.trang_thai === 'BAN_SOM' ? 'Ngày cảnh báo' : r.trang_thai === 'BAN_MOT_PHAN' ? 'Ngày bán bớt' : r.trang_thai === 'BAN' ? 'Ngày tín hiệu bán' : /^MUA/.test(r.trang_thai) ? 'Ngày tín hiệu mua' : 'Ngày tín hiệu') + '</span><b>' + ngay(r.ngay_tin_hieu) + '</b><small>' +
+        if (r.ngay_tin_hieu && !lb) o2 += '<div><span>' + (r.trang_thai === 'BAN_SOM' ? 'Ngày cảnh báo' : r.trang_thai === 'BAN_MOT_PHAN' ? 'Ngày bán bớt' : r.trang_thai === 'BAN' ? 'Ngày tín hiệu bán' : /^MUA/.test(r.trang_thai) ? 'Ngày tín hiệu mua' : 'Ngày tín hiệu') + '</span><b>' + ngay(r.ngay_tin_hieu) + '</b><small>' +
           (r.trang_thai === 'BAN_SOM' ? 'Giá đóng cửa dưới MA20. Theo luật chưa bán' : r.trang_thai === 'BAN' ? 'Bán ở giá mở cửa phiên sau' : /^MUA/.test(r.trang_thai) ? 'Khớp giá mở cửa phiên sau' : '&nbsp;') + '</small></div>';
         o2 += '</div>';
         var k = canhBao(r), bn = k ? '<div class="kb-cb ' + k + '">' + CBAO[k][0] + ' lúc ' + gioTP(TP[r.ma]) + ' · giá ' + so(g.gia) + '</div>' : '';
@@ -472,12 +494,18 @@
         else if (!k && vt && r.cat_loi1 && g.gia <= +r.cat_loi1) bn = '<div class="kb-cb cat">Giá ' + so(g.gia) + ' đã chạm mức cắt lỗ ' + so(r.cat_loi1) + '</div>';
         // các phương pháp đang báo mã này (có tín hiệu hoặc vị thế): bấm để chuyển
         var KHONG = ['KHONG_TIN_HIEU', 'KHONG_XU_HUONG', 'KHONG_DU_BIEN', 'THANH_KHOAN_THAP'], cac = DS_PP.filter(function (k) { var x = theo[r.ma] && theo[r.ma][k]; return x && (k === r.phuong_phap || KHONG.indexOf(x.trang_thai) < 0 || vtCua(x)); });
-        var chip = cac.length > 1 ? '<div class="kb-cac" role="group" aria-label="Phương pháp đang báo ' + r.ma + '">' + cac.map(function (k) { var x = theo[r.ma][k], t2 = TT[x.trang_thai] || ['xam', x.trang_thai];
+        var chip = cac.length > 1 ? '<div class="kb-cac" role="group" aria-label="Phương pháp đang báo ' + r.ma + '">' + cac.map(function (k) { var x = theo[r.ma][k], t2 = ttCua(x);
           return '<button type="button" data-cpp="' + esc(k) + '" aria-pressed="' + (k === r.phuong_phap) + '"><b>' + esc(tenPP(k)) + '</b><span class="tag ' + t2[0] + '">' + esc(t2[1]) + '</span></button>'; }).join('') + '</div>' : '';
-        $('.kb-tom').innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' + o + chip + bn + o2 + (r.ghi_chu ? '<p class="kb-ghi">' + esc(r.ghi_chu) + '</p>' : '') + '</div>';
+        $('.kb-tom').innerHTML = '<div style="display:flex;flex-direction:column;gap:10px">' + o + chip + bn + o2 + (lb && lb.cau ? '<p class="kb-ghi"><b>' + esc(lb.ten) + ':</b> ' + esc(lb.cau) + '</p>' : r.ghi_chu ? '<p class="kb-ghi">' + esc(r.ghi_chu) + '</p>' : '') + '</div>';
       }
 
       // Bảng các mức xếp theo giá: khoảng cách so với giá hiện tại; dòng phụ ghi mức đó tính từ đâu (số % lấy từ chính các mức trong bảng)
+      function swO(r) {   // Sideway: thay "Xu hướng · Theo bộ lọc của bot" bằng cấu trúc giá và điều kiện VN-Index
+        var s2 = r.them && r.them.sw, vn = r.them && r.them.vni_duoi_ma50;
+        var vnC = vn == null ? '' : 'VN-Index ' + (vn ? 'đang dưới' : 'đang trên') + ' MA50' + (vn ? '' : ': Sideway không mua mới');
+        if (!s2) return '<div><span>Đi ngang</span><b>' + esc(r.xu_huong || '—') + '</b><small>' + esc(vnC || 'Chưa có cấu trúc Đáy 1 – Đỉnh 1 – Đáy 2') + '</small></div>';
+        return '<div><span>Đỉnh 1 (chốt lời)</span><b style="color:' + MAU.chot + '">' + so(s2.dinh1) + '</b><small>Đáy 1 ' + so(s2.day1) + ' · Đáy 2 ' + so(s2.day2) + (vnC ? ' · ' + esc(vnC) : '') + '</small></div>';
+      }
       function cachCat(r) {   // dòng giải thích mức cắt lỗ (chữ hiển thị; số do máy nhà tính)
         if (r.phuong_phap === 'GCMA') return catMA50(r) ? 'MA50: thị trường chưa mạnh nên đóng cửa dưới MA50 là bán hết' : 'đáy 20 phiên tính đến lần mua gần nhất, không xa quá 10%';
         if (r.phuong_phap === 'MR') return 'đáy 10 phiên tính đến lần mua gần nhất, không xa quá 8%';
@@ -517,10 +545,11 @@
         MUC.forEach(function (m) { mucS[m[0]].setData([]); });
         batDau = null;
         var v = vtCua(r);
-        if (r && (r.mua1 || v) && bat && bars.length) {
+        var lb = banCua(r);
+        if (r && (r.mua1 || v || lb) && bat && bars.length) {
           var n = bars.length, coNgay = function (d) { return d && bars.some(function (b) { return b.time === d; }); };
           // đang giữ: kẻ từ ngày mua thật; còn lại: từ ngày tín hiệu (hoặc 20 phiên gần nhất)
-          var dau = v && coNgay(v.ngay_mua) && (!r.ngay_tin_hieu || v.ngay_mua < r.ngay_tin_hieu) ? v.ngay_mua : r.ngay_tin_hieu;
+          var dau = lb && coNgay(lb.ngay_mua) ? lb.ngay_mua : v && coNgay(v.ngay_mua) && (!r.ngay_tin_hieu || v.ngay_mua < r.ngay_tin_hieu) ? v.ngay_mua : r.ngay_tin_hieu;
           batDau = r.phuong_phap !== 'MA' && coNgay(dau) ? dau : bars[Math.max(0, n - 20)].time;
           var het = phienSau(bars[n - 1].time, 10).pop();
           MUC.forEach(function (m) { var g = giaMuc(r, m[0]); if (g != null) mucS[m[0]].setData([{ time: batDau, value: g }, { time: het, value: g }]); });
@@ -753,7 +782,16 @@
       function vachNen(r) {
         if (!r) return [];
         var co = {}; bars.forEach(function (b) { co[b.time] = 1; });
-        var o = [], v = vtCua(r);
+        var o = [], v = vtCua(r), lb = banCua(r);
+        if (lb) {
+          if (co[lb.ngay_mua]) o.push({ time: lb.ngay_mua, position: 'belowBar', color: MAU.mua2, shape: 'arrowUp', text: 'Mua ' + so(lb.gia_mua) });
+          var nb = lb.da_khop ? lb.ngay_ban : lb.ngay_tin_hieu;
+          if (co[nb]) o.push({ time: nb, position: 'aboveBar', color: MAU.DN, shape: 'arrowDown', text: lb.da_khop ? 'Bán ' + so(lb.gia_ban) : lb.ten });
+          if (lb.da_khop && lb.ngay_tin_hieu !== lb.ngay_ban && co[lb.ngay_tin_hieu]) o.push({ time: lb.ngay_tin_hieu, position: 'aboveBar', color: MAU.cat, shape: 'circle', text: '' });   // phiên tín hiệu (đóng cửa thủng mức): chỉ chấm, chữ ở thẻ
+          o.sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+          mocNen = o.map(function (m) { return { time: m.time, text: m.text, color: m.color, ban: m.shape === 'arrowDown' }; });
+          return hep() ? o.map(function (m) { return Object.assign({}, m, { text: '' }); }) : o;
+        }
         if (v && co[v.ngay_mua]) o.push({ time: v.ngay_mua, position: 'belowBar', color: MAU.mua2, shape: 'arrowUp', text: soLanMua(v) > 1 ? 'Mua lần 1' : 'Mua ' + so(v.gia_von) });
         if (r.ngay_tin_hieu && co[r.ngay_tin_hieu] && !(v && r.ngay_tin_hieu === v.ngay_mua)) {
           var ban = /^BAN/.test(r.trang_thai);
