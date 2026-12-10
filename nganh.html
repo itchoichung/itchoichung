@@ -63,7 +63,10 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 <!-- Sức mạnh và vòng quay ngành: 3 tab Diễn biến % / Vòng quay (RRG) / Xếp hạng RS, ngành ICB cấp 2 trên HOSE (khớp bản đồ nhiệt trang chủ).
      Gộp với khối "Sức mạnh các ngành" cũ (nganhchart.html, 16 nhóm tự gộp) theo dac-ta/nganh.md, Hưng duyệt 10/12/2026. Giữ id #vong-quay (trang chủ link tới).
      Chuyển từ trang chủ sang 10/12/2026 (Hưng duyệt, dac-ta/trang-chu.md). build.py thay khối "suc-manh-nganh" của canvas trang Các ngành bằng khối này.
-     Số: assets/data/trang-chu.json → mo_rong.nganh[].vong_quay {ngay, tuan: [[sức mạnh, đà], ...]}, rs, rs_truoc, pct{1p,1t,1th,3th}, ty_trong_gt; VN-Index lấy từ assets/data/nganh.json (series.VNINDEX). -->
+     Số: assets/data/trang-chu.json → mo_rong.nganh[].vong_quay {ngay, tuan: [[sức mạnh, đà], ...]}, rs, rs_truoc, pct{1p,1t,1th,3th}, ty_trong_gt; VN-Index lấy từ assets/data/nganh.json (series.VNINDEX).
+     Trong phiên (10/12/2026): gói Supabase trang_chu_goi, khóa du_lieu.nganh_tp (trong_phien.py → nganh_trong_phien, cùng hàm tinh_mo_rong
+     với giá đang khớp; có cả vni_pct). Thành viên gói 'song' hỏi 5 phút/lần, khách gói 'khach' (đổi tối đa 1 lần/giờ). Chỉ dùng khi phiên của gói
+     mới hơn bản tối (bản tối là số chính thức). -->
 <section class="card" id="vong-quay" data-block="suc-manh-vong-quay" style="display:flex;flex-direction:column;gap:14px" hidden>
 <style>
 #vong-quay .vq-dau{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
@@ -156,14 +159,19 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
   var st = {tab:'dien', kd:'1th', k:'tuan', so:'10'};
   try { Object.assign(st, JSON.parse(localStorage.getItem('itcc_vongquay') || '{}')); } catch (e) {}
   var luu = function(){ try { localStorage.setItem('itcc_vongquay', JSON.stringify(st)); } catch (e) {} };
-  var NG = null, TEN = {}, VNI = null;
+  var NG = null, TEN = {}, VNI = null, D0 = null, NG0 = null, TP = null, TV = false, LAN = 0;
+  var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
+  var iso = function(s){ s = String(s || ''); return s.slice(6, 10) + '-' + s.slice(3, 5) + '-' + s.slice(0, 2); };
+  var dm = function(i){ return i.slice(8, 10) + '/' + i.slice(5, 7); };
+  var gioVN = function(){ var v = new Date(Date.now() + 7 * 36e5); return {thu:v.getUTCDay(), ph:v.getUTCHours() * 60 + v.getUTCMinutes()}; };
+  var trongGio = function(){ var g = gioVN(); return g.thu > 0 && g.thu < 6 && g.ph >= 540 && g.ph <= 915; };
   // Ngành ICB cấp 2 có trang ngành con (một trang đại diện mỗi ngành)
   var TRANG = {'8300':'nganh-ngan-hang.html','8600':'nganh-bat-dong-san.html','8700':'nganh-chung-khoan.html','9500':'nganh-cong-nghe.html',
     '3500':'nganh-thuc-pham.html','2700':'nganh-cang-bien.html','1700':'nganh-thep.html','5300':'nganh-ban-le.html','2300':'nganh-xay-dung.html',
     '0500':'nganh-dau-khi.html','1300':'nganh-phan-bon.html','3700':'nganh-thuy-san.html','5700':'nganh-hang-khong.html','7500':'nganh-dien.html','8500':'nganh-bao-hiem.html',
     'CSU':'nganh-cao-su.html'};  // CSU: nhóm Cao su tự gom (không phải mã ICB)
   var ten = function(n){ var u = TRANG[n.ma_nganh]; return u ? '<a class="vq-ln" href="' + u + '">' + n.ten + '</a>' : n.ten; };
-  var vniPct = function(k){ var n = {'1p':1,'1t':5,'1th':21,'3th':63}[k]; if (!VNI || VNI.length <= n) return null; return (VNI[VNI.length - 1][1] / VNI[VNI.length - 1 - n][1] - 1) * 100; };
+  var vniPct = function(k){ if (TP) return TP.vni_pct ? TP.vni_pct[k] : null; var n = {'1p':1,'1t':5,'1th':21,'3th':63}[k]; if (!VNI || VNI.length <= n) return null; return (VNI[VNI.length - 1][1] / VNI[VNI.length - 1 - n][1] - 1) * 100; };
   function seg(id, key, fn){
     var el = $(id);
     [].forEach.call(el.querySelectorAll('button'), function(b){
@@ -231,17 +239,49 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
         + '<td class="' + (p3 > 0 ? 'u' : p3 < 0 ? 'd' : '') + '">' + pctS(p3) + '</td><td class="' + (d > 0 ? 'u' : d < 0 ? 'd' : 'nhat') + '">' + (d == null ? '—' : d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '0') + '</td></tr>';
     }).join('');
   }
+  function nhan(){
+    var el = $('vq-ngay');
+    if (!TP){ el.textContent = 'Số liệu đến phiên ' + (D0.asof || '') + '.'; return; }
+    var d = new Date(TP.cap_nhat), luc = isNaN(d) ? '' : new Date(d.getTime() + 7 * 36e5).toISOString().slice(11, 16);
+    el.textContent = TP.tam_tinh
+      ? 'Tạm tính ' + luc + ' ' + dm(TP.phien) + ' theo giá đang khớp (' + (TV ? 'cập nhật 5 phút/lần' : 'khách cập nhật mỗi giờ, đăng nhập để xem 5 phút/lần') + '). Số chính thức cập nhật buổi tối.'
+      : 'Theo giá đóng cửa ' + dm(TP.phien) + ' (tạm tính, số chính thức cập nhật buổi tối).';
+  }
+  // Gói trong phiên: chỉ dùng khi phiên của gói mới hơn bản tối. Lỗi thì giữ bản tối.
+  function hoiTP(){
+    LAN = Date.now();
+    var sv = document.readyState === 'loading' ? new Promise(function(r){ document.addEventListener('DOMContentLoaded', r); }) : Promise.resolve();
+    return sv.then(function(){
+      var q = window.ITCC_QUYEN ? window.ITCC_QUYEN.catch(function(){ return {}; }) : Promise.resolve({});
+      var p = window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function(){ return null; }) : Promise.resolve(null);
+      return Promise.all([q, p]);
+    }).then(function(x){
+      var tok = x[1] ? x[1].access_token : null; TV = !!(x[0] && x[0].tv && tok);
+      var h = {apikey:SBK}; if (tok) h.Authorization = 'Bearer ' + tok;
+      var hoi = function(k){ return fetch(SB + '/rest/v1/trang_chu_goi?select=khoa,phien,cap_nhat,ng:du_lieu->nganh_tp&khoa=eq.' + k, {headers:h, cache:'no-store'})
+        .then(function(r){ return r.ok ? r.json() : []; }).then(function(a){ return a && a[0] && a[0].ng ? a[0] : null; }); };
+      return (TV ? hoi('song') : Promise.resolve(null)).then(function(g){ return g || hoi('khach'); });
+    }).then(function(g){
+      var moi = g && g.ng && g.ng.nganh && g.ng.nganh.length && g.ng.phien > iso(D0.asof) ? Object.assign({cap_nhat:g.cap_nhat}, g.ng) : null;
+      if (!moi && !TP) return;
+      if (moi && TP && moi.cap_nhat === TP.cap_nhat) return;
+      TP = moi; NG = TP ? TP.nganh : NG0; nhan(); veTab();
+    }).catch(function(){});
+  }
   var lay = function(u){ return fetch(u, {cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); };
   Promise.all([lay('assets/data/trang-chu.json'), lay('assets/data/nganh.json')]).then(function(kq){
     var D = kq[0], NJ = kq[1]; VNI = NJ && NJ.series && NJ.series.VNINDEX || null;
     var MR = D && D.mo_rong; if (!MR || !MR.nganh || !MR.nganh.length) return;
-    NG = MR.nganh; goc.hidden = false;
-    $('vq-ngay').textContent = 'Số liệu đến phiên ' + (D.asof || '') + '.';
+    NG = NG0 = MR.nganh; D0 = D; goc.hidden = false;
+    nhan();
     if (location.hash === '#vong-quay') st.tab = 'rrg';
     seg('vq-tab', 'tab', veTab); seg('vq-kd', 'kd', veDien); seg('vq-khung', 'k', veRrg); seg('vq-so', 'so', veRrg);
     veTab(); theoQuyen(function(){ if (st.tab === 'rrg') veRrg(); });
     var w0 = 0; addEventListener('resize', function(){ var w = $('vq-rrg').clientWidth; if (Math.abs(w - w0) > 30 && st.tab === 'rrg'){ w0 = w; veRrg(); } });
     if (location.hash === '#vong-quay') goc.scrollIntoView();
+    hoiTP();
+    setInterval(function(){ if (!document.hidden && trongGio() && Date.now() - LAN >= (TV ? 5 : 15) * 6e4) hoiTP(); }, 6e4);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden && trongGio() && Date.now() - LAN >= 6e4) hoiTP(); });
   }).catch(function(){});
 })();
 </script>
