@@ -1,100 +1,99 @@
 {
  "muc": {
-  "tom_tat": "Phiên giằng co, thanh khoản thấp hơn 27% so với trung bình 20 phiên. Nhóm trụ VN30 đóng góp 1,1 điểm, nhiều nhất là VIC và VPL. Xu hướng chính: KỲ VỌNG HỒI PHỤC.",
+  "tom_tat": "Phiên giảm điểm, thanh khoản xấp xỉ trung bình 20 phiên. Nhóm trụ VN30 lấy đi 9,8 điểm, nhiều nhất là VCB và GAS. Xu hướng chính: ĐÀ GIẢM MẠNH.",
   "dien_bien": [
-   "Từ 10/11 đến 16/11, thị trường hồi phục. Sau đó, từ 17/11 đến 25/11, thị trường đi ngang yếu, rủi ro giảm điểm. Tiếp theo, từ 26/11 đến 08/12, thị trường giảm mạnh. Gần nhất, từ 09/12 đến 10/12, thị trường hồi phục.",
-   "VNINDEX đóng cửa dưới đường EMA20 (1.681 điểm) và trên EMA9 (1.666 điểm); xu hướng hiện tại: Kỳ vọng hồi phục."
+   "Từ 17/11 đến 25/11, thị trường đi ngang yếu, rủi ro giảm điểm. Sau đó, từ 26/11 đến 08/12, thị trường giảm mạnh. Tiếp theo, từ 09/12 đến 10/12, thị trường hồi phục. Gần nhất, ở phiên 11/12, thị trường giảm mạnh.",
+   "VNINDEX đóng cửa dưới đường EMA20 (1.679 điểm) và dưới EMA9 (1.665 điểm); xu hướng hiện tại: Đà giảm mạnh."
   ],
   "tin_hieu": [
-   "VNINDEX tăng 0,05 điểm (+0,00%), đóng cửa tại 1.672,03 điểm.",
-   "Giá trị giao dịch khoảng 7,0 nghìn tỷ đồng, thấp hơn 27% so với trung bình 20 phiên; khối lượng 341 triệu cổ phiếu.",
-   "Độ rộng: 36 mã tăng, 44 mã giảm, 14 mã đứng giá (trong 94 mã theo dõi).",
-   "Cung cầu cân bằng, thị trường chờ tín hiệu rõ hơn."
+   "VNINDEX giảm 11,93 điểm (-0,71%), đóng cửa tại 1.660,10 điểm.",
+   "Giá trị giao dịch khoảng 7,9 nghìn tỷ đồng, xấp xỉ trung bình 20 phiên; khối lượng 393 triệu cổ phiếu.",
+   "Độ rộng: 17 mã tăng, 67 mã giảm, 10 mã đứng giá (trong 94 mã theo dõi).",
+   "Sắc đỏ bao trùm diện rộng. Thanh khoản ở mức trung bình, áp lực bán chưa có dấu hiệu đột biến."
   ],
   "kich_ban": [
-   "So với kịch bản trước: chỉ số vẫn dao động trong vùng 1.651 – 1.682 điểm, chưa phát sinh tín hiệu mới.",
-   "🔻 Hỗ trợ: 1.651 điểm (đáy 28/07), cách -1,25%; kế tiếp 1.622 điểm (đáy 26/11). Đóng cửa dưới mốc này, rủi ro giảm điểm tăng lên.",
-   "🔺 Kháng cự: 1.681 điểm (EMA20), cách +0,53%; kế tiếp 1.706 điểm (đỉnh 25/11). Đóng cửa vượt mốc này là tín hiệu tích cực.",
-   "Vùng cân bằng 20 phiên: 1.622 – 1.753 điểm."
+   "So với kịch bản trước: chỉ số vẫn dao động trong vùng 1.651 – 1.681 điểm, chưa phát sinh tín hiệu mới.",
+   "🔻 Hỗ trợ: 1.651 điểm (đáy 28/07), cách -0,54%; kế tiếp 1.622 điểm (đáy 26/11). Đóng cửa dưới mốc này, rủi ro giảm điểm tăng lên.",
+   "🔺 Kháng cự: 1.679 điểm (EMA20), cách +1,14%; kế tiếp 1.706 điểm (đỉnh 25/11). Đóng cửa vượt mốc này là tín hiệu tích cực."
   ],
   "nganh": [
-   "🟢 Ngành dẫn dắt đà tăng:",
-   "• Dầu khí +1,61% (+0,6 điểm) – mã khỏe: PVS (+2,61%)",
-   "• Công nghệ +1,92% (+0,4 điểm) – nhờ FPT (+1,90%)",
-   "• Thép, vật liệu +1,31% (+0,3 điểm) – mã khỏe: HSG (+6,70%, KL đột biến)",
-   "🔴 Ngành đi ngược, giảm điểm:",
-   "• Ngân hàng -0,63% (-3,2 điểm) – do LPB (-1,47%), VCB (-1,42%), BID (-1,39%)",
-   "• Thực phẩm, đồ uống -0,65% (-0,9 điểm) – do MCH (-1,58%), HAG (-1,43%), VNM (-1,27%)",
-   "• Chứng khoán -1,18% (-0,4 điểm) – mã yếu: VIX (-2,07%)",
-   "📌 Nhóm trụ VN30 đóng góp 1,1 điểm. Mã kéo giảm mạnh nhất: VCB -1,2, BID -0,6, MCH -0,5; đỡ chỉ số: VIC +4,0, VPL +0,4."
+   "🟢 Ngành đi ngược thị trường, giữ nhịp:",
+   "• Hàng không +0,41% (+0,1 điểm) – nhờ HVN (+0,70%), VJC (+0,23%)",
+   "• Dệt may, thủy sản +0,74%",
+   "• Xây dựng, đầu tư công +0,37% – mã khỏe: HHV (+2,13%, KL đột biến), LCG (+0,34%, KL đột biến)",
+   "🔴 Ngành giảm điểm, kéo lùi thị trường:",
+   "• Ngân hàng -0,79% (-3,7 điểm) – do TPB (-1,60%), LPB (-1,50%), OCB (-1,45%)",
+   "• Dầu khí -3,17% (-1,9 điểm) – mã yếu: PVD (-5,01%), PVT (-4,89%, KL đột biến), PVS (-4,00%)",
+   "• Thực phẩm, đồ uống -0,94% (-0,9 điểm) – mã yếu: MCH (-2,01%)",
+   "📌 Nhóm trụ VN30 lấy đi 9,8 điểm. Mã kéo giảm mạnh nhất: VCB -1,1, GAS -1,0, BSR -0,8; đỡ chỉ số: HDB +0,2, HVN +0,1."
   ],
   "goc_nhin": [
-   "Thị trường đang hồi phục nhưng chưa xác nhận xu hướng tăng. Hạn chế mua đuổi, chờ thị trường xây xong vùng cân bằng và xác nhận xu hướng tăng rồi mới tăng mạnh tỷ trọng.",
-   "Chỉ tăng tỷ trọng khi chỉ số vượt 1.681 điểm; cắt giảm nếu gãy 1.651 điểm."
+   "Thị trường đang trong xu hướng giảm. Không nên giao dịch; ưu tiên giữ tiền, gửi các sản phẩm tiết kiệm Finvest chờ thị trường xác nhận đáy.",
+   "Chỉ xem xét giải ngân lại khi chỉ số vượt 1.679 điểm và đứng vững trên EMA20."
   ],
   "mien_tru": "Nhận định được lập theo bộ quy tắc định lượng cố định, khách quan, không cảm tính. Thông tin tham khảo, không phải khuyến nghị đầu tư."
  },
- "ngay": "2026-12-10",
+ "ngay": "2026-12-11",
  "tru": {
-  "diem": 1.09,
-  "tang": 9,
-  "giam": 18,
+  "diem": -9.79,
+  "tang": 2,
+  "giam": 23,
   "keo": [
    [
     "VCB",
-    -1.21,
-    -1.42
+    -1.12,
+    -1.34
    ],
    [
-    "BID",
-    -0.56,
-    -1.39
+    "GAS",
+    -1.05,
+    -2.94
    ],
    [
-    "MCH",
-    -0.54,
-    -1.58
+    "BSR",
+    -0.83,
+    -3.56
    ],
    [
-    "CTG",
-    -0.32,
-    -0.67
+    "VPL",
+    -0.78,
+    -2.04
    ],
    [
-    "MBB",
-    -0.31,
-    -0.81
+    "HPG",
+    -0.7,
+    -1.98
    ]
   ],
   "do": [
    [
-    "VIC",
-    4.01,
-    1.02
+    "HDB",
+    0.2,
+    0.73
    ],
    [
-    "VPL",
-    0.44,
-    1.18
+    "HVN",
+    0.1,
+    0.7
    ],
    [
-    "BSR",
-    0.41,
-    1.81
+    "VJC",
+    0.05,
+    0.23
    ]
   ]
  },
- "dong_cua": 1672.03,
- "diem": 0.05,
- "pct": 0.0,
- "kl": 341409664.0,
- "kl_so_tb20_pct": -27.4,
- "gtgd_nghin_ty": 7.00585410277878,
- "trang_thai": "HOI_PHUC",
- "ten_trang_thai": "Kỳ vọng hồi phục",
- "e9": 1665.64,
- "e20": 1680.95,
- "adx": 30.8,
+ "dong_cua": 1660.1,
+ "diem": -11.93,
+ "pct": -0.71,
+ "kl": 392617792.0,
+ "kl_so_tb20_pct": -16.6,
+ "gtgd_nghin_ty": 7.925256827345979,
+ "trang_thai": "GIAM_MANH",
+ "ten_trang_thai": "Đà giảm mạnh",
+ "e9": 1664.53,
+ "e20": 1678.97,
+ "adx": 31.4,
  "ho_tro": [
   [
    1651.2,
@@ -107,7 +106,7 @@
  ],
  "khang_cu": [
   [
-   1680.95,
+   1678.97,
    "EMA20"
   ],
   [
@@ -120,12 +119,6 @@
   1753.01
  ],
  "giai_doan": [
-  {
-   "tu": "2026-11-10",
-   "den": "2026-11-16",
-   "trang_thai": "HOI_PHUC",
-   "ten": "Kỳ vọng hồi phục"
-  },
   {
    "tu": "2026-11-17",
    "den": "2026-11-25",
@@ -143,113 +136,63 @@
    "den": "2026-12-10",
    "trang_thai": "HOI_PHUC",
    "ten": "Kỳ vọng hồi phục"
+  },
+  {
+   "tu": "2026-12-11",
+   "den": "2026-12-11",
+   "trang_thai": "GIAM_MANH",
+   "ten": "Đà giảm mạnh"
   }
  ],
  "nganh_dan": [
-  "0500",
-  "9530",
-  "1757"
+  "5751",
+  "3763",
+  "XD"
  ],
  "nganh_keo": [
   "8355",
-  "3577",
-  "8700"
+  "0500",
+  "3577"
  ],
  "nganh": [
   {
-   "code": "9530",
-   "ten": "Công nghệ",
-   "pct": 1.92,
-   "diem": 0.35,
-   "tang": 1,
-   "giam": 0,
-   "khoe": [
-    [
-     "FPT",
-     1.9
-    ]
-   ],
-   "yeu": []
-  },
-  {
-   "code": "0500",
-   "ten": "Dầu khí",
-   "pct": 1.61,
-   "diem": 0.56,
-   "tang": 6,
-   "giam": 0,
-   "khoe": [
-    [
-     "PVS",
-     2.61
-    ]
-   ],
-   "yeu": []
-  },
-  {
-   "code": "1757",
-   "ten": "Thép, vật liệu",
-   "pct": 1.31,
-   "diem": 0.35,
-   "tang": 5,
-   "giam": 0,
-   "khoe": [
-    [
-     "HSG",
-     6.7
-    ]
-   ],
-   "yeu": []
-  },
-  {
    "code": "3763",
    "ten": "Dệt may, thủy sản",
-   "pct": 1.16,
-   "diem": 0,
-   "tang": 4,
-   "giam": 0,
-   "khoe": [
-    [
-     "GIL",
-     5.0
-    ],
-    [
-     "TCM",
-     1.5
-    ]
-   ],
-   "yeu": []
-  },
-  {
-   "code": "2777",
-   "ten": "Cảng biển, logistics",
-   "pct": 0.92,
+   "pct": 0.74,
    "diem": 0,
    "tang": 0,
-   "giam": 2,
+   "giam": 4,
    "khoe": [],
    "yeu": [
     [
-     "HAH",
-     -1.92
+     "ANV",
+     -1.2
     ],
     [
-     "VSC",
-     -1.22
+     "GIL",
+     -1.19
+    ],
+    [
+     "TCM",
+     -0.37
     ]
    ]
   },
   {
-   "code": "1353",
-   "ten": "Phân bón, hóa chất",
-   "pct": 0.27,
-   "diem": 0,
-   "tang": 4,
+   "code": "5751",
+   "ten": "Hàng không",
+   "pct": 0.41,
+   "diem": 0.14,
+   "tang": 2,
    "giam": 0,
    "khoe": [
     [
-     "DGC",
-     2.53
+     "HVN",
+     0.7
+    ],
+    [
+     "VJC",
+     0.23
     ]
    ],
    "yeu": []
@@ -257,94 +200,217 @@
   {
    "code": "XD",
    "ten": "Xây dựng, đầu tư công",
-   "pct": 0.15,
+   "pct": 0.37,
    "diem": 0,
-   "tang": 3,
+   "tang": 4,
    "giam": 1,
    "khoe": [
     [
      "HHV",
-     0.56
+     2.13
     ],
-    [
-     "VCG",
-     0.37
-    ],
-    [
-     "CTD",
-     0.15
-    ]
-   ],
-   "yeu": [
     [
      "LCG",
-     -1.0
-    ]
-   ]
-  },
-  {
-   "code": "7535",
-   "ten": "Điện",
-   "pct": -0.01,
-   "diem": 0,
-   "tang": 1,
-   "giam": 3,
-   "khoe": [
-    [
-     "PC1",
-     1.16
+     0.34
     ]
    ],
    "yeu": [
     [
-     "GEX",
-     -2.12
-    ]
-   ]
-  },
-  {
-   "code": "5370",
-   "ten": "Bán lẻ",
-   "pct": -0.02,
-   "diem": -0.03,
-   "tang": 2,
-   "giam": 1,
-   "khoe": [
-    [
-     "PNJ",
-     1.36
-    ],
-    [
-     "FRT",
-     0.13
-    ]
-   ],
-   "yeu": [
-    [
-     "MWG",
-     -0.14
+     "CTD",
+     -1.32
     ]
    ]
   },
   {
    "code": "3573",
    "ten": "Nông nghiệp",
-   "pct": -0.13,
-   "diem": 0.04,
-   "tang": 2,
-   "giam": 0,
+   "pct": -0.05,
+   "diem": -0.37,
+   "tang": 1,
+   "giam": 2,
    "khoe": [
     [
      "DPR",
-     2.38
+     1.74
     ]
    ],
-   "yeu": []
+   "yeu": [
+    [
+     "PHR",
+     -0.53
+    ]
+   ]
+  },
+  {
+   "code": "7535",
+   "ten": "Điện",
+   "pct": -0.24,
+   "diem": 0,
+   "tang": 1,
+   "giam": 3,
+   "khoe": [
+    [
+     "PC1",
+     2.86
+    ]
+   ],
+   "yeu": [
+    [
+     "POW",
+     -1.17
+    ],
+    [
+     "REE",
+     -0.9
+    ],
+    [
+     "GEE",
+     -0.68
+    ]
+   ]
+  },
+  {
+   "code": "2777",
+   "ten": "Cảng biển, logistics",
+   "pct": -0.46,
+   "diem": 0,
+   "tang": 0,
+   "giam": 2,
+   "khoe": [],
+   "yeu": [
+    [
+     "GMD",
+     -2.04
+    ]
+   ]
+  },
+  {
+   "code": "8355",
+   "ten": "Ngân hàng",
+   "pct": -0.79,
+   "diem": -3.65,
+   "tang": 3,
+   "giam": 12,
+   "khoe": [
+    [
+     "EIB",
+     2.61
+    ]
+   ],
+   "yeu": [
+    [
+     "TPB",
+     -1.6
+    ],
+    [
+     "LPB",
+     -1.5
+    ],
+    [
+     "OCB",
+     -1.45
+    ]
+   ]
+  },
+  {
+   "code": "BDS",
+   "ten": "Bất động sản",
+   "pct": -0.85,
+   "diem": 0,
+   "tang": 3,
+   "giam": 10,
+   "khoe": [
+    [
+     "KBC",
+     1.9
+    ],
+    [
+     "BCM",
+     1.11
+    ],
+    [
+     "IDC",
+     0.83
+    ]
+   ],
+   "yeu": [
+    [
+     "NTL",
+     -3.35
+    ],
+    [
+     "SZC",
+     -3.34
+    ],
+    [
+     "TCH",
+     -2.93
+    ]
+   ]
+  },
+  {
+   "code": "5370",
+   "ten": "Bán lẻ",
+   "pct": -0.85,
+   "diem": -0.43,
+   "tang": 1,
+   "giam": 2,
+   "khoe": [
+    [
+     "PNJ",
+     6.7
+    ]
+   ],
+   "yeu": [
+    [
+     "DGW",
+     -3.5
+    ]
+   ]
+  },
+  {
+   "code": "3577",
+   "ten": "Thực phẩm, đồ uống",
+   "pct": -0.94,
+   "diem": -0.95,
+   "tang": 0,
+   "giam": 4,
+   "khoe": [],
+   "yeu": [
+    [
+     "MCH",
+     -2.01
+    ]
+   ]
+  },
+  {
+   "code": "8700",
+   "ten": "Chứng khoán",
+   "pct": -1.03,
+   "diem": -0.39,
+   "tang": 2,
+   "giam": 9,
+   "khoe": [
+    [
+     "BSI",
+     0.19
+    ]
+   ],
+   "yeu": [
+    [
+     "VCI",
+     -2.23
+    ],
+    [
+     "MBS",
+     -2.01
+    ]
+   ]
   },
   {
    "code": "8500",
    "ten": "Bảo hiểm",
-   "pct": -0.42,
+   "pct": -1.23,
    "diem": 0,
    "tang": 0,
    "giam": 1,
@@ -352,143 +418,92 @@
    "yeu": [
     [
      "BVH",
-     -0.88
+     -1.96
     ]
    ]
   },
   {
-   "code": "BDS",
-   "ten": "Bất động sản",
-   "pct": -0.44,
+   "code": "1353",
+   "ten": "Phân bón, hóa chất",
+   "pct": -1.27,
    "diem": 0,
-   "tang": 2,
-   "giam": 10,
-   "khoe": [
-    [
-     "IDC",
-     1.4
-    ],
-    [
-     "KBC",
-     0.19
-    ]
-   ],
-   "yeu": [
-    [
-     "TCH",
-     -2.05
-    ]
-   ]
-  },
-  {
-   "code": "5751",
-   "ten": "Hàng không",
-   "pct": -0.63,
-   "diem": -0.22,
    "tang": 0,
-   "giam": 2,
+   "giam": 4,
    "khoe": [],
    "yeu": [
     [
-     "HVN",
+     "DGC",
+     -0.87
+    ],
+    [
+     "DPM",
+     -0.87
+    ],
+    [
+     "DCM",
      -0.69
-    ],
-    [
-     "VJC",
-     -0.6
     ]
    ]
   },
   {
-   "code": "8355",
-   "ten": "Ngân hàng",
-   "pct": -0.63,
-   "diem": -3.23,
-   "tang": 4,
-   "giam": 10,
-   "khoe": [
-    [
-     "EIB",
-     2.68
-    ],
-    [
-     "TPB",
-     1.63
-    ],
-    [
-     "HDB",
-     1.23
-    ]
-   ],
+   "code": "9530",
+   "ten": "Công nghệ",
+   "pct": -1.37,
+   "diem": -0.27,
+   "tang": 0,
+   "giam": 1,
+   "khoe": [],
    "yeu": [
     [
-     "LPB",
-     -1.47
-    ],
-    [
-     "VCB",
-     -1.42
-    ],
-    [
-     "BID",
-     -1.39
+     "FPT",
+     -1.45
     ]
    ]
   },
   {
-   "code": "3577",
-   "ten": "Thực phẩm, đồ uống",
-   "pct": -0.65,
-   "diem": -0.85,
-   "tang": 1,
-   "giam": 5,
-   "khoe": [
-    [
-     "MSN",
-     0.15
-    ]
-   ],
+   "code": "1757",
+   "ten": "Thép, vật liệu",
+   "pct": -1.82,
+   "diem": -0.7,
+   "tang": 0,
+   "giam": 6,
+   "khoe": [],
    "yeu": [
     [
-     "MCH",
-     -1.58
-    ],
-    [
-     "HAG",
-     -1.43
-    ],
-    [
-     "VNM",
-     -1.27
+     "HSG",
+     -0.97
     ]
    ]
   },
   {
-   "code": "8700",
-   "ten": "Chứng khoán",
-   "pct": -1.18,
-   "diem": -0.36,
-   "tang": 1,
-   "giam": 9,
-   "khoe": [
-    [
-     "BSI",
-     1.17
-    ]
-   ],
+   "code": "0500",
+   "ten": "Dầu khí",
+   "pct": -3.17,
+   "diem": -1.87,
+   "tang": 0,
+   "giam": 6,
+   "khoe": [],
    "yeu": [
     [
-     "VIX",
-     -2.07
+     "PVD",
+     -5.01
+    ],
+    [
+     "PVT",
+     -4.89
+    ],
+    [
+     "PVS",
+     -4.0
     ]
    ]
   }
  ],
  "do_rong": {
   "tong": 94,
-  "tang": 36,
-  "giam": 44,
-  "dung": 14
+  "tang": 17,
+  "giam": 67,
+  "dung": 10
  },
- "van_ban": "📊 NHẬN ĐỊNH THỊ TRƯỜNG NGÀY 10/12/2026\n\n👉 Tóm tắt: Phiên giằng co, thanh khoản thấp hơn 27% so với trung bình 20 phiên. Nhóm trụ VN30 đóng góp 1,1 điểm, nhiều nhất là VIC và VPL. Xu hướng chính: KỲ VỌNG HỒI PHỤC.\n\n1️⃣ Diễn biến các phiên gần đây\n   Từ 10/11 đến 16/11, thị trường hồi phục. Sau đó, từ 17/11 đến 25/11, thị trường đi ngang yếu, rủi ro giảm điểm. Tiếp theo, từ 26/11 đến 08/12, thị trường giảm mạnh. Gần nhất, từ 09/12 đến 10/12, thị trường hồi phục.\n   VNINDEX đóng cửa dưới đường EMA20 (1.681 điểm) và trên EMA9 (1.666 điểm); xu hướng hiện tại: Kỳ vọng hồi phục.\n\n2️⃣ Tín hiệu trong phiên\n   VNINDEX tăng 0,05 điểm (+0,00%), đóng cửa tại 1.672,03 điểm.\n   Giá trị giao dịch khoảng 7,0 nghìn tỷ đồng, thấp hơn 27% so với trung bình 20 phiên; khối lượng 341 triệu cổ phiếu.\n   Độ rộng: 36 mã tăng, 44 mã giảm, 14 mã đứng giá (trong 94 mã theo dõi).\n   Cung cầu cân bằng, thị trường chờ tín hiệu rõ hơn.\n\n3️⃣ Kịch bản và các mốc cần theo dõi\n   So với kịch bản trước: chỉ số vẫn dao động trong vùng 1.651 – 1.682 điểm, chưa phát sinh tín hiệu mới.\n   🔻 Hỗ trợ: 1.651 điểm (đáy 28/07), cách -1,25%; kế tiếp 1.622 điểm (đáy 26/11). Đóng cửa dưới mốc này, rủi ro giảm điểm tăng lên.\n   🔺 Kháng cự: 1.681 điểm (EMA20), cách +0,53%; kế tiếp 1.706 điểm (đỉnh 25/11). Đóng cửa vượt mốc này là tín hiệu tích cực.\n   Vùng cân bằng 20 phiên: 1.622 – 1.753 điểm.\n\n4️⃣ Nhóm ngành\n   🟢 Ngành dẫn dắt đà tăng:\n   • Dầu khí +1,61% (+0,6 điểm) – mã khỏe: PVS (+2,61%)\n   • Công nghệ +1,92% (+0,4 điểm) – nhờ FPT (+1,90%)\n   • Thép, vật liệu +1,31% (+0,3 điểm) – mã khỏe: HSG (+6,70%, KL đột biến)\n   🔴 Ngành đi ngược, giảm điểm:\n   • Ngân hàng -0,63% (-3,2 điểm) – do LPB (-1,47%), VCB (-1,42%), BID (-1,39%)\n   • Thực phẩm, đồ uống -0,65% (-0,9 điểm) – do MCH (-1,58%), HAG (-1,43%), VNM (-1,27%)\n   • Chứng khoán -1,18% (-0,4 điểm) – mã yếu: VIX (-2,07%)\n   📌 Nhóm trụ VN30 đóng góp 1,1 điểm. Mã kéo giảm mạnh nhất: VCB -1,2, BID -0,6, MCH -0,5; đỡ chỉ số: VIC +4,0, VPL +0,4.\n\n5️⃣ Góc nhìn của Hưng\n   Thị trường đang hồi phục nhưng chưa xác nhận xu hướng tăng. Hạn chế mua đuổi, chờ thị trường xây xong vùng cân bằng và xác nhận xu hướng tăng rồi mới tăng mạnh tỷ trọng.\n   Chỉ tăng tỷ trọng khi chỉ số vượt 1.681 điểm; cắt giảm nếu gãy 1.651 điểm.\n\nNhận định được lập theo bộ quy tắc định lượng cố định, khách quan, không cảm tính. Thông tin tham khảo, không phải khuyến nghị đầu tư."
+ "van_ban": "📊 NHẬN ĐỊNH THỊ TRƯỜNG NGÀY 11/12/2026\n\n👉 Tóm tắt: Phiên giảm điểm, thanh khoản xấp xỉ trung bình 20 phiên. Nhóm trụ VN30 lấy đi 9,8 điểm, nhiều nhất là VCB và GAS. Xu hướng chính: ĐÀ GIẢM MẠNH.\n\n1️⃣ Diễn biến các phiên gần đây\n   Từ 17/11 đến 25/11, thị trường đi ngang yếu, rủi ro giảm điểm. Sau đó, từ 26/11 đến 08/12, thị trường giảm mạnh. Tiếp theo, từ 09/12 đến 10/12, thị trường hồi phục. Gần nhất, ở phiên 11/12, thị trường giảm mạnh.\n   VNINDEX đóng cửa dưới đường EMA20 (1.679 điểm) và dưới EMA9 (1.665 điểm); xu hướng hiện tại: Đà giảm mạnh.\n\n2️⃣ Tín hiệu trong phiên\n   VNINDEX giảm 11,93 điểm (-0,71%), đóng cửa tại 1.660,10 điểm.\n   Giá trị giao dịch khoảng 7,9 nghìn tỷ đồng, xấp xỉ trung bình 20 phiên; khối lượng 393 triệu cổ phiếu.\n   Độ rộng: 17 mã tăng, 67 mã giảm, 10 mã đứng giá (trong 94 mã theo dõi).\n   Sắc đỏ bao trùm diện rộng. Thanh khoản ở mức trung bình, áp lực bán chưa có dấu hiệu đột biến.\n\n3️⃣ Kịch bản và các mốc cần theo dõi\n   So với kịch bản trước: chỉ số vẫn dao động trong vùng 1.651 – 1.681 điểm, chưa phát sinh tín hiệu mới.\n   🔻 Hỗ trợ: 1.651 điểm (đáy 28/07), cách -0,54%; kế tiếp 1.622 điểm (đáy 26/11). Đóng cửa dưới mốc này, rủi ro giảm điểm tăng lên.\n   🔺 Kháng cự: 1.679 điểm (EMA20), cách +1,14%; kế tiếp 1.706 điểm (đỉnh 25/11). Đóng cửa vượt mốc này là tín hiệu tích cực.\n\n4️⃣ Nhóm ngành\n   🟢 Ngành đi ngược thị trường, giữ nhịp:\n   • Hàng không +0,41% (+0,1 điểm) – nhờ HVN (+0,70%), VJC (+0,23%)\n   • Dệt may, thủy sản +0,74%\n   • Xây dựng, đầu tư công +0,37% – mã khỏe: HHV (+2,13%, KL đột biến), LCG (+0,34%, KL đột biến)\n   🔴 Ngành giảm điểm, kéo lùi thị trường:\n   • Ngân hàng -0,79% (-3,7 điểm) – do TPB (-1,60%), LPB (-1,50%), OCB (-1,45%)\n   • Dầu khí -3,17% (-1,9 điểm) – mã yếu: PVD (-5,01%), PVT (-4,89%, KL đột biến), PVS (-4,00%)\n   • Thực phẩm, đồ uống -0,94% (-0,9 điểm) – mã yếu: MCH (-2,01%)\n   📌 Nhóm trụ VN30 lấy đi 9,8 điểm. Mã kéo giảm mạnh nhất: VCB -1,1, GAS -1,0, BSR -0,8; đỡ chỉ số: HDB +0,2, HVN +0,1.\n\n5️⃣ Góc nhìn của Hưng\n   Thị trường đang trong xu hướng giảm. Không nên giao dịch; ưu tiên giữ tiền, gửi các sản phẩm tiết kiệm Finvest chờ thị trường xác nhận đáy.\n   Chỉ xem xét giải ngân lại khi chỉ số vượt 1.679 điểm và đứng vững trên EMA20.\n\nNhận định được lập theo bộ quy tắc định lượng cố định, khách quan, không cảm tính. Thông tin tham khảo, không phải khuyến nghị đầu tư."
 }
