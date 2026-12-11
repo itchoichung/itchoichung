@@ -19,7 +19,7 @@ Kho **công khai**: không commit token, mật khẩu, khóa service_role, thôn
 | --- | --- | --- |
 | `<mã viết thường>.html` | Trang hồ sơ mã (141 mã) | build |
 | `nganh.html`, `nganh-<ten>.html` | Các ngành, trang từng ngành | build |
-| `index.html`, `co-phieu.html`, `vnindex.html`, `vi-mo.html`, `loc-co-phieu.html`, `so-sanh.html`, `bieu-do.html`, `watchlist.html`, `video.html`, `kien-thuc*.html`, `blog.html`, `san-pham.html`, `gioi-thieu.html`, `chinh-sach-ctv.html` | Trang chung | build |
+| `index.html`, `co-phieu.html`, `vnindex.html`, `vi-mo.html`, `loc-co-phieu.html`, `so-sanh.html`, `bieu-do.html`, `watchlist.html`, `video.html`, `tin-tuc.html`, `kien-thuc*.html`, `blog.html`, `san-pham.html`, `gioi-thieu.html`, `chinh-sach-ctv.html` | Trang chung | build |
 | `tin-hieu.html`, `thanh-vien.html`, `dang-nhap.html` | Admin / đăng nhập (noindex) | build |
 | `assets/site.css` | Giao diện chung; khối `:root` do build sinh từ bảng màu, không sửa tay | sửa tay + build |
 | `assets/site.js` | Ô tìm mã: bảng `PAGES` (mã → trang) | sửa tay |
@@ -27,8 +27,8 @@ Kho **công khai**: không commit token, mật khẩu, khóa service_role, thôn
 | `assets/giamoi.js` | Quy đổi giá, vốn hóa, P/E, P/B theo giá mới nhất | sửa tay |
 | `assets/kich-ban.js`, `chi-bao.js` | Biểu đồ trang Tín hiệu (chỉ vẽ; số tính ở máy nhà) | sửa tay |
 | `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `watchlist.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, Danh mục theo dõi, bảng lọc trang Cổ phiếu | sửa tay |
-| `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js` | Vẽ trên biểu đồ, Lọc cổ phiếu, Video | **build chép từ kho công cụ**: sửa ở đó |
-| `assets/data/<mã>.json`, `nganh.json`, `trang-chu.json`, `nhan-dinh.json`, `vi-mo.json`, `loc-co-phieu.json`, `video.json`, `vnindex-khong-vic.json` | Số liệu | **script máy nhà**, không sửa tay |
+| `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js`, `tin-tuc.js` | Vẽ trên biểu đồ, Lọc cổ phiếu, Video, Tin tức | **build chép từ kho công cụ**: sửa ở đó |
+| `assets/data/<mã>.json`, `nganh.json`, `trang-chu.json`, `nhan-dinh.json`, `vi-mo.json`, `loc-co-phieu.json`, `video.json`, `tin-tuc.json` (8:00 sáng), `vnindex-khong-vic.json` | Số liệu | **script máy nhà**, không sửa tay |
 | `assets/data/symbols.txt`, `nganh-codes.txt` | Danh sách mã/chỉ số script giá phải cập nhật | sửa tay |
 | `assets/data/loc-ma.json`, `diem-nhan.json` | Bảng lọc và thẻ trang Cổ phiếu | build |
 | `assets/share/*.png`, `sitemap.xml` | Ảnh chia sẻ 1200×630, sitemap | `tools/chia-se/tao_chia_se.py` (build tự chạy) |
@@ -76,7 +76,7 @@ git diff --stat                      # chỉ commit trang định sửa
 
 - Dựng lại toàn bộ làm đổi `site.js?v=` trên ~230 trang (hash cũ tính trên CRLF), JS/CSS chỉ khác xuống dòng, ảnh share khác nét chữ:
   không commit những thay đổi đó nếu không định sửa.
-- Sửa tay HTML hay `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js` ở đây: lần build sau mất. Sửa ở kho công cụ.
+- Sửa tay HTML hay `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js`, `tin-tuc.js` ở đây: lần build sau mất. Sửa ở kho công cụ.
 - Sửa số P/E, P/B, vốn hóa mà không sửa ngày đi kèm ("Giá (dd/mm)", "P/E, P/B ngày dd/mm/yyyy", `data-base`): `giamoi.js` quy đổi sai.
 - Mã mới không mở được từ ô tìm hoặc không có giá: thiếu trong `site.js` `PAGES` hoặc `symbols.txt`.
 - Push bị từ chối: script máy nhà vừa commit giá; `git pull --rebase` rồi thử lại. Không force-push.
