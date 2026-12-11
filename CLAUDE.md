@@ -1,64 +1,84 @@
-# CLAUDE.md
+# CLAUDE.md — kho web itchoichung (công khai)
 
-Hướng dẫn cho Claude khi làm việc trong repo này. Trả lời bằng tiếng Việt.
+Trả lời bằng tiếng Việt. Web: https://itchoichung.github.io/itchoichung/ (GitHub Pages chạy thẳng từ `main`, không có bước build trên GitHub).
+Kho **công khai**: không commit token, mật khẩu, khóa service_role, thông tin cá nhân, thuật toán tín hiệu hay tên nguồn dữ liệu giá.
 
-## Repo này là gì
+## Quan hệ với kho công cụ
 
-Website phân tích cổ phiếu itchoichung: https://itchoichung.github.io/itchoichung/
-
-- Web tĩnh trên GitHub Pages. File ở nhánh `main` là web đang chạy; không có bước build tự động.
-- Repo **công khai**. Không commit token, mật khẩu hay thông tin cá nhân.
-- Nội dung phải khách quan, dẫn nguồn, và không phải khuyến nghị đầu tư.
-
-## Bộ công cụ nằm ở repo riêng tư
-
-Script dựng trang (`build/`, `canvas/`), script cập nhật giá (`itchoichung-capnhat/`) và ghi chú nghiên cứu nằm ở repo **riêng tư** `itchoichung/itchoichung-congcu`, không nằm ở đây. Lý do: repo web này công khai, mà bản gốc canvas chứa nội dung dành cho thành viên (khối 2–7).
-
-- Không chép `canvas/`, `build/data/` hay ghi chú nghiên cứu vào repo này.
-- Nội dung khối 2–7 chỉ nằm trên Supabase (bảng `noi_dung_ma`), trang HTML chỉ chứa khung `data-khoa`.
+- HTML ở đây phần lớn **được sinh ra**, không phải bản gốc. Bản gốc (canvas `*.dc.html`, script `build/build.py`, số liệu,
+  đặc tả, SQL) nằm ở kho riêng tư `itchoichung/itchoichung-congcu`; kho web được clone bên trong nó ở thư mục `itchoichung/`.
+- Sửa chữ/số/bố cục một trang: sửa ở kho công cụ rồi chạy `build.py`, đừng sửa tay HTML (lần dựng sau sẽ ghi đè).
+  Ngoại lệ sửa thẳng ở đây: file trong `assets/` không do build chép sang (xem bảng dưới) và `tools/`.
+- Nội dung khóa của trang mã (khối 2–6) **không nằm trong HTML**: trang chỉ có khung `data-khoa`, nội dung ở Supabase `noi_dung_ma`.
+- Script trên máy nhà commit thẳng vào `main` mỗi tối (khoảng 18:00–21:00, GitHub API): giá và JSON số liệu.
+  Luôn `git pull --rebase` trước khi làm và trước khi merge. Không force-push `main`.
 
 ## Cấu trúc
 
-| Đường dẫn | Nội dung |
-| --- | --- |
-| `*.html` | Các trang web. Trang mã là `<mã viết thường>.html` |
-| `assets/site.css`, `assets/site.js` | Giao diện chung; ô tìm mã (bảng `PAGES`) |
-| `assets/giamoi.js` | Tự cập nhật giá, vốn hóa, P/E, P/B, % so với giá mục tiêu |
-| `assets/data/<mã>.json`, `nganh.json` | Giá và chỉ số ngành (nguồn dữ liệu cuối ngày, script cập nhật giá ghi) |
-| `assets/data/symbols.txt`, `nganh-codes.txt` | Danh sách mã và chỉ số cần cập nhật |
-| `docs/KE-HOACH.md` | Kế hoạch phát triển |
-| `assets/auth.js` | Đăng nhập Supabase, mở khóa khối 2–7, trang Tín hiệu và Thành viên (admin) |
-| `assets/share/` | Ảnh chia sẻ 1200x630; tạo bằng `python3 tools/chia-se/tao_chia_se.py` |
-| `assets/loc-ma.js`, `assets/data/loc-ma.json` | Bảng lọc mã ở `co-phieu.html`; dữ liệu tạo bằng `tools/loc-ma/tao_loc_ma.py` từ phần đầu công khai của từng trang mã |
-| `assets/kich-ban.js`, `assets/chi-bao.js` | Biểu đồ trang Tín hiệu: vẽ kịch bản từ bảng `kich_ban` và các chỉ báo kỹ thuật (MA, EMA, Bollinger, Fibonacci, hỗ trợ/kháng cự, RSI, MACD, Stochastic, ADX, OBV, MFI). `chi-bao.js` chỉ chứa công thức chuẩn; khung phụ là biểu đồ riêng đồng bộ theo chỉ số logic nên mọi khung phải có cùng mốc thời gian |
-| `tools/kiem-tra/kiem_tra.js` | Kiểm tra toàn web; GitHub Action `.github/workflows/kiem-tra.yml` chạy khi có PR và commit lên main |
-
-## Supabase (project `itchoichung website`)
-
-- Bảng: `members` (role: cho_duyet, thanh_vien, admin, khoa), `danh_sach_duyet` (email được duyệt; trigger `dong_bo_quyen` đồng bộ role sang `members`), `noi_dung_ma` (khối 2–7 theo mã), `tin_hieu`, `vi_the`, `backtest`, `chi_so_khong_vic`.
-- Mọi bảng bật RLS. Khóa `sb_publishable_...` trong `auth.js` là khóa công khai, được phép nằm trong repo.
-- `theo_doi` (user_id, ma): danh mục theo dõi, chỉ chính chủ đọc/thêm/xóa, tối đa 100 mã. Nút sao trên trang mã và lọc "Đang theo dõi" ở bảng lọc mã (`auth.js` mục 8, `loc-ma.js`). SQL lưu ở repo công cụ `supabase/`.
-- `kich_ban` (ma, phuong_phap BOT/GCMA/MR/SW/MA/NEN/FIBO/RSI, mã mới bất kỳ 2–12 ký tự; các phương pháp ngoài BOT không có cột nến — nến lấy ở dòng BOT; cột `them` jsonb chứa số riêng của phương pháp). Trang Tín hiệu: dropdown phương pháp + bảng lọc mã có tín hiệu theo nhóm (Mua sớm, Mua gia tăng, Chờ giao cắt, Bán sớm, Bán với GCMA); phương pháp mới tự hiện, tên/nhóm/giải thích khai báo ở `PP`, `NHOM_PP`, `MO_PP`, `TT` đầu `kich-ban.js`. Bảng có mọi mã HOSE (bảng lọc ẩn mã giá dưới 10.000 đ, `GIA_MIN`); chọn phương pháp trong `CB_GON` thì chỉ bật đường của phương pháp đó: kịch bản Mua 1, Mua 2, Chốt lời, Cắt lỗ và ~250 nến gần nhất; chỉ admin đọc. Script trên máy nhà tính và ghi mỗi tối; `assets/kich-ban.js` chỉ vẽ (trang Tín hiệu). Thuật toán không nằm ở repo này.
-- Vị thế đang giữ (trang Tín hiệu, `auth.js` đối tượng `ViThe`, 09/12/2026): đọc các dòng `kich_ban` có `them.vt` (giá vốn bình quân, tỷ trọng, ngày mua, số phiên, lãi/lỗ, `td` = thuộc 99 mã theo dõi) của mọi phương pháp (BOT, GCMA, MR, SW = Sideway tách khỏi BOT từ 10/12/2026); khối "Cần xử lý hôm nay" (tín hiệu bán, cảnh báo dưới MA20, cách cắt lỗ < 3%), cột Đồng thuận, lọc theo phương pháp và "Chỉ 99 mã theo dõi" (lưu `localStorage` `itcc_vithe`). Lệnh đã đóng ở bảng `lenh_dong` (chỉ admin đọc), hiện theo tháng để so với backtest. Bảng `vi_the` cũ (chỉ BOT) vẫn được ghi nhưng trang không còn đọc.
-- Duyệt thành viên = ghi vào `danh_sach_duyet`; khóa = xóa khỏi đó (và đặt role `khoa`).
-
-## Dữ liệu giá
-
-- Script cập nhật giá chạy trên máy chủ repo (Windows), lịch 18:00–21:00 mỗi ngày, và commit thẳng vào `main`. Vì vậy luôn `git fetch` trước khi làm, và không force-push `main` (ngoại lệ duy nhất: 10/12/2026 Hưng cho viết lại lịch sử để xóa `tools/`, `docs/notes/` và tên nguồn dữ liệu; mọi bản clone cũ phải clone lại).
-- Bản đang chạy nằm trên máy đó; mã nguồn ở repo riêng tư `itchoichung-congcu`.
-- Không sửa tay file JSON giá.
-- `giamoi.js` nhân số trong HTML theo tỷ lệ giá mới / giá ngày gốc. Nó đọc ngày gốc từ chữ trên trang (ví dụ `Giá (dd/mm)`, `P/E, P/B ngày dd/mm/yyyy`) hoặc `data-base`. Khi sửa số phụ thuộc giá, phải sửa cả ngày đi kèm.
-
-## Thêm một mã mới
-
-1. Tạo `<mã>.html`, dựa trên một trang mã cùng ngành.
-2. Thêm mã vào `PAGES` trong `assets/site.js`.
-3. Thêm mã vào `assets/data/symbols.txt` để script cập nhật giá.
-4. Thêm liên kết ở `co-phieu.html` và trang ngành liên quan.
-5. Chạy `python3 tools/chia-se/tao_chia_se.py` (ảnh chia sẻ, thẻ meta, sitemap), `python3 tools/loc-ma/tao_loc_ma.py` (bảng lọc mã) rồi `node tools/kiem-tra/kiem_tra.js`. Nếu dựng bằng `build.py` của repo công cụ thì hai script đầu tự chạy.
+| Đường dẫn | Nội dung | Nguồn |
+| --- | --- | --- |
+| `<mã viết thường>.html` | Trang hồ sơ mã (141 mã) | build |
+| `nganh.html`, `nganh-<ten>.html` | Các ngành, trang từng ngành | build |
+| `index.html`, `co-phieu.html`, `vnindex.html`, `vi-mo.html`, `loc-co-phieu.html`, `so-sanh.html`, `bieu-do.html`, `watchlist.html`, `video.html`, `kien-thuc*.html`, `blog.html`, `san-pham.html`, `gioi-thieu.html`, `chinh-sach-ctv.html` | Trang chung | build |
+| `tin-hieu.html`, `thanh-vien.html`, `dang-nhap.html` | Admin / đăng nhập (noindex) | build |
+| `assets/site.css` | Giao diện chung; khối `:root` do build sinh từ bảng màu, không sửa tay | sửa tay + build |
+| `assets/site.js` | Ô tìm mã: bảng `PAGES` (mã → trang) | sửa tay |
+| `assets/auth.js` | Supabase: đăng nhập (mục 1–2, 5), menu (3), mở khóa nội dung (4, 4b–4d), trang Tín hiệu (6), Thành viên (7), theo dõi (8, 8b) | sửa tay |
+| `assets/giamoi.js` | Quy đổi giá, vốn hóa, P/E, P/B theo giá mới nhất | sửa tay |
+| `assets/kich-ban.js`, `chi-bao.js` | Biểu đồ trang Tín hiệu (chỉ vẽ; số tính ở máy nhà) | sửa tay |
+| `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `watchlist.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, Danh mục theo dõi, bảng lọc trang Cổ phiếu | sửa tay |
+| `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js` | Vẽ trên biểu đồ, Lọc cổ phiếu, Video | **build chép từ kho công cụ**: sửa ở đó |
+| `assets/data/<mã>.json`, `nganh.json`, `trang-chu.json`, `nhan-dinh.json`, `vi-mo.json`, `loc-co-phieu.json`, `video.json`, `vnindex-khong-vic.json` | Số liệu | **script máy nhà**, không sửa tay |
+| `assets/data/symbols.txt`, `nganh-codes.txt` | Danh sách mã/chỉ số script giá phải cập nhật | sửa tay |
+| `assets/data/loc-ma.json`, `diem-nhan.json` | Bảng lọc và thẻ trang Cổ phiếu | build |
+| `assets/share/*.png`, `sitemap.xml` | Ảnh chia sẻ 1200×630, sitemap | `tools/chia-se/tao_chia_se.py` (build tự chạy) |
+| `assets/fonts/`, `vendor/`, `img/` | Font Be Vietnam Pro tự host, thư viện biểu đồ, ảnh | tĩnh |
+| `tools/kiem-tra/kiem_tra.js` | Kiểm toàn web: link hỏng, lỗi JS, tràn ngang, mã thiếu trong ô tìm / symbols | — |
+| `tools/loc-ma/tao_loc_ma.py` | Sinh `loc-ma.json` từ phần công khai các trang mã (build tự chạy) | — |
+| `.github/workflows/kiem-tra.yml` | Chạy `kiem_tra.js` mỗi PR và mỗi commit lên `main` | — |
+| `docs/KE-HOACH.md` | Kế hoạch cũ (04/12/2026). Kế hoạch hiện hành ở kho công cụ | — |
 
 ## Quy ước
 
-- Commit message viết tiếng Việt. Làm trên nhánh riêng, chủ repo duyệt rồi mới đưa vào `main`.
-- Số kiểu Việt Nam: `1.234,5`. Ngày: `dd/mm/yyyy`. File UTF-8.
-- Quy tắc chi tiết cho trang mã ở tài liệu "quy-tac-trang-ho-so-ma" trong Project Claude (không có trong repo).
+- Tên trang mã: mã viết thường + `.html` (`hpg.html`). Trang ngành: `nganh-<ten-khong-dau>.html`. Kiến thức: `kien-thuc-<ten-bai>.html`.
+- `<body data-ma="HPG">` trên trang mã; khung khóa `<section class="card khoa" data-khoa="b2|b37">`.
+- Script/CSS dùng chung gắn `?v=<8 ký tự md5>`: sửa `site.js`/`auth.js` mà không đổi `?v=` thì trình duyệt giữ bản cũ.
+  Sửa `kich-ban.js` thì đổi `kich-ban.js?v=` nằm trong `auth.js`.
+- `localStorage` dùng tiền tố `itcc_`.
+- Số `1.234,5`, ngày `dd/mm/yyyy`, UTF-8. Nội dung khách quan, có câu "không phải khuyến nghị đầu tư".
+- Commit tiếng Việt, nhánh riêng → PR → squash merge (chủ kho cho Claude tự merge sau khi kiểm).
+
+## Supabase
+
+Project `jbsvjwcjbeoeqzdzrlbt`. Trình duyệt gọi REST bằng khóa `sb_publishable_…` trong `auth.js` (được phép công khai); mọi bảng bật RLS,
+quyền anon/authenticated đã thu hẹp tới mức web dùng. SQL và khóa ghi nằm ở kho công cụ / máy nhà.
+
+- Khách đọc được: `gia_khach`, `trang_chu_goi` (gói `khach`), `chi_so_khong_vic`.
+- Thành viên: `noi_dung_ma`, `trang_chu_goi` (gói `song`, Realtime kênh `trang-chu-song`), `gia_hien_tai`, `nen_ngay`, `loc_co_phieu`.
+- Chính chủ: `theo_doi`, `bo_cuc_trang_chu` (hàm `luu_bo_cuc`), `bo_loc_da_luu`, `hinh_ve` (chỉ admin lưu hình).
+- Admin: `members`, `danh_sach_duyet` (duyệt thành viên; trigger `dong_bo_quyen` đổi role), `kich_ban`, `lenh_dong`,
+  `backtest`, `backtest_ma`, `canh_bao_phien`, `tin_hieu`.
+
+## Thêm một mã mới (làm từ kho công cụ)
+
+Dựng trang bằng `build.py` (từ `build/data/dotN.py`), rồi ở kho này: thêm mã vào `PAGES` trong `assets/site.js` và vào
+`assets/data/symbols.txt`; đẩy nội dung khóa lên `noi_dung_ma`; chạy `kiem_tra.js`. Ảnh chia sẻ, sitemap, `loc-ma.json` do build tự làm.
+
+## Kiểm tra trước khi merge
+
+```
+git pull --rebase origin main
+node tools/kiem-tra/kiem_tra.js      # cần Playwright (NODE_PATH trỏ node_modules có playwright)
+git diff --stat                      # chỉ commit trang định sửa
+```
+
+## Lỗi hay gặp
+
+- Dựng lại toàn bộ làm đổi `site.js?v=` trên ~230 trang (hash cũ tính trên CRLF), JS/CSS chỉ khác xuống dòng, ảnh share khác nét chữ:
+  không commit những thay đổi đó nếu không định sửa.
+- Sửa tay HTML hay `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js` ở đây: lần build sau mất. Sửa ở kho công cụ.
+- Sửa số P/E, P/B, vốn hóa mà không sửa ngày đi kèm ("Giá (dd/mm)", "P/E, P/B ngày dd/mm/yyyy", `data-base`): `giamoi.js` quy đổi sai.
+- Mã mới không mở được từ ô tìm hoặc không có giá: thiếu trong `site.js` `PAGES` hoặc `symbols.txt`.
+- Push bị từ chối: script máy nhà vừa commit giá; `git pull --rebase` rồi thử lại. Không force-push.
+- Clone làm trước 10/12/2026 (trước khi viết lại lịch sử kho): không push từ đó, clone lại.
+- Tên nguồn dữ liệu hay link ra trang tổng hợp lọt vào HTML: build lọc bằng `an_nguon.py`; sửa tay thì tự kiểm.
