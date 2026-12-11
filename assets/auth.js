@@ -298,9 +298,9 @@
   function pct(x) { return x == null ? '—' : (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(1).replace('.', ',') + '%'; }
   // Phương pháp ẩn khỏi chip, bộ chọn, Việc hôm nay, Sắp có (dữ liệu cũ vẫn đọc không lỗi). Ẩn/bỏ một phương pháp: thêm mã vào đây.
   // Mua trong phiên từ 14:00 chỉ áp các phương pháp này; MR, R2 (Hưng 10/12/2026) giữ luật cũ: tin trong phiên luôn tạm tính, xác nhận khi đóng cửa
-  var XN_PP = ['BOT', 'GCMA', 'SW', 'TANG', 'ST', 'GX', 'SEPA'];
+  var XN_PP = ['BOT', 'GCMA', 'SW', 'TANG', 'ST', 'GX', 'SEPA', 'EMA'];
   function laXN(pp, gio) { return XN_PP.indexOf(pp) >= 0 && String(gio || '') >= '14:00'; }
-  var PP_AN = ['EMA']; window.ITCC_PP_AN = PP_AN;   // EMA đã bỏ 10/12/2026 (gộp vào BOT); còn để lọc lịch sử lệnh EMA cũ trong lenh_dong, xóa các lệnh đó rồi để mảng rỗng
+  var PP_AN = []; window.ITCC_PP_AN = PP_AN;   // phương pháp ẩn tạm (dữ liệu cũ vẫn đọc). 11/12/2026: EMA tách lại thành phương pháp riêng (Hưng), bỏ ẩn
   var thDoiTab = function () {};   // gán trong trangTinHieu
   var TH_CSS = '.th-cg{display:flex;flex-wrap:wrap;gap:6px;margin-top:-8px}.th .th-cg details,.th .th-cg details[open]{position:relative;border:0;padding:0}.th .th-cg summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;font-weight:500;border:1px solid #D4D4D4;border-radius:999px;background:#FFFFFF;font-size:13px;color:#333333;cursor:pointer;white-space:nowrap}.th-cg summary::-webkit-details-marker{display:none}.th-cg summary b{font-weight:800;color:#111111}.th-cg summary.thu{border-style:dashed;border-color:#999999}.th-cg details[open] summary{border-color:#111111;background:#F5F5F5}' +
     '.th-cg .luat{position:absolute;z-index:45;top:calc(100% + 6px);left:0;width:340px;max-width:calc(100vw - 32px);background:#FFFFFF;border:1px solid #DDDDDD;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:12px 14px;font-size:13px;line-height:1.55;white-space:normal;max-height:min(60vh,420px);overflow:auto}.th-cg .luat p{margin:0 0 6px}.th-cg .luat p:last-child{margin:0}.th-cg .luat .ghi{color:#555555;font-size:12px}' +
@@ -433,6 +433,7 @@
     var CG = [   // chip chú giải kiêm bộ chọn phương pháp, Soi mã, nút lọc Sắp có. Bỏ một phương pháp: xóa dòng của nó (ẩn tạm: thêm vào PP_AN)
       ['GCMA', 'Giao cắt MA20/50'],
       ['BOT', 'Xu hướng tăng'],
+      ['EMA', 'EMA9 cắt EMA26: vào sớm', 1],
       ['MR', 'MACD + RSI'],
       ['SW', 'Đi ngang: mua đáy 2'],
       ['TANG', 'Tăng trưởng lợi nhuận'],
@@ -474,7 +475,7 @@
     // Mua trong phiên từ 14:00 (Hưng 10/12/2026): báo trong phiên đã ghi canh_bao_phien BOT hôm nay lúc ≥ 14:00 thì nhóm -1 "Mua (xác nhận HH:MM)"
     var NHOM_SAP = ['Có thể cắt hôm nay (tạm tính)', 'Vừa cắt', 'Sắp cắt · đủ điều kiện', 'Sắp cắt · còn thiếu điều kiện', 'Gần đủ điều kiện mua', 'SEPA · Gần pivot'];
     var tpSap = function (r) { var x = SAP_TP[r.ma]; return x && r.sap.loai === 'sap' && r.sap.gia_cat && x.phien > r.ngay && x.gia >= r.sap.gia_cat ? x : null; };
-    var xnSap = function (r) { return r.phuong_phap === 'BOT' && (V.cb || []).filter(function (x) { return x.ma === r.ma && x.phuong_phap === 'BOT' && x.ngay > r.ngay && String(x.gio || '') >= '14:00'; })[0] || null; };
+    var xnSap = function (r) { return XN_PP.indexOf(r.phuong_phap) >= 0 && (V.cb || []).filter(function (x) { return x.ma === r.ma && x.phuong_phap === r.phuong_phap && x.ngay > r.ngay && String(x.gio || '') >= '14:00'; })[0] || null; };
     var nhomSap = function (r) { return xnSap(r) ? -1 : tpSap(r) ? 0 : r.sap.loai === 'vua' ? 1 : r.sap.loai === 'sap' ? (r.sap.du ? 2 : 3) : r.sap.loai === 'pivot' ? 5 : 4; };
     var tenNhom = function (r) { return r.nh < 0 ? 'Mua (xác nhận trong phiên từ 14:00)' : NHOM_SAP[r.nh]; };
     var veSap = function () {
@@ -567,7 +568,7 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=23b31198']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=821a09b4']).then(function () {
       var kbb = document.getElementById('kb-box');
       ITCC_KB.khiDoi = function (ma, pp) { elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
       ITCC_KB(kbb, api, t);
@@ -584,8 +585,8 @@
     box.addEventListener('mouseover', function (e) { if (e.target.closest('#kb-box')) return; var tr = e.target.closest('tr[data-pp]'), b = tr && tr.querySelector('b'); if (b && window.ITCC_KB && ITCC_KB.giaoTruoc) ITCC_KB.giaoTruoc(b.textContent.trim()); });
   }
   // Việc hôm nay (Hưng duyệt bố cục 09/12/2026): Cần bán / Mua mới / Đang giữ, mỗi mã một dòng, phương pháp gộp thành nhãn
-  var TEN_V = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · thử', ST: 'Supertrend · thử', GX: 'MA50/200 · thử', SEPA: 'SEPA · thử', MA: 'Hồi về MA', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
-  var THU_V = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'SEPA', 'MA', 'NEN', 'FIBO', 'RSI'], THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'], DANG_THU_V = ['R2', 'ST', 'GX', 'SEPA'], PHU_V = THAM_KHAO.concat(DANG_THU_V), MUA_TT = ['MUA', 'MUA_SOM', 'MUA_GIA_TANG'];
+  var TEN_V = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · thử', ST: 'Supertrend · thử', GX: 'MA50/200 · thử', SEPA: 'SEPA · thử', EMA: 'EMA9/26 · thử', MA: 'Hồi về MA', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var THU_V = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'SEPA', 'EMA', 'MA', 'NEN', 'FIBO', 'RSI'], THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'], DANG_THU_V = ['R2', 'ST', 'GX', 'SEPA', 'EMA'], PHU_V = THAM_KHAO.concat(DANG_THU_V), MUA_TT = ['MUA', 'MUA_SOM', 'MUA_GIA_TANG'];
   function tenV(k) { return TEN_V[k] || k; }
   // tối đa 2 nhãn phương pháp mỗi dòng (để mọi dòng cao bằng nhau); phần còn lại gộp "+N", tên đầy đủ ở title
   function nhanV(ds, ve) { var con = ds.slice(2); return ds.slice(0, 2).map(ve).join('') + (con.length ? '<span class="vh-n them" title="' + esc(con.map(function (n) { return tenV(n.pp); }).join(', ')) + '">+' + con.length + '</span>' : ''); }
@@ -712,15 +713,16 @@
     }, Promise.resolve());
   }
   // Vị thế đang giữ của mọi phương pháp (kich_ban.them.vt) và lệnh đã đóng (lenh_dong); bộ lọc lưu trên trình duyệt
-  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · đang thử', ST: 'Supertrend · đang thử', GX: 'MA50/200 · đang thử', SEPA: 'SEPA · đang thử' };
+  var TEN_PP_VT = { BOT: 'BOT 3 lớp', GCMA: 'Giao cắt MA', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) · đang thử', ST: 'Supertrend · đang thử', GX: 'MA50/200 · đang thử', SEPA: 'SEPA · đang thử', EMA: 'EMA9/26 · đang thử', MA: 'Hồi về MA20/50 · tham khảo' };
   var TEN_TT_VT = { DANG_GIU: 'Đang giữ', MUA_GIA_TANG: 'Mua gia tăng', BAN: 'Bán phiên tới', BAN_SOM: 'Cảnh báo: dưới MA20', BAN_MOT_PHAN: 'Bán bớt' };
-  var THU_PP = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'SEPA'];
+  var THU_PP = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'SEPA', 'EMA', 'MA'];
   function ngayVN(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
   // Backtest → số đang chạy của từng phương pháp (để đặt cạnh lệnh thực tế ở mục Hiệu quả)
   function tomBT(bt) {
-    var o = {}, TEN = [[/^Bot 3 lớp/i, 'BOT'], [/Giao cắt MA/i, 'GCMA'], [/MACD/i, 'MR'], [/^Sideway/i, 'SW'], [/Tăng trưởng/i, 'TANG'], [/RSI\(2\)/i, 'R2'], [/^Supertrend/i, 'ST'], [/^MA50 cắt lên MA200/i, 'GX'], [/^SEPA/i, 'SEPA']], PHU = [[/^Nền/i, 'NEN'], [/^Fibo/i, 'FIBO'], [/^RSI/i, 'RSI']];
+    var o = {}, TEN = [[/^Bot 3 lớp/i, 'BOT'], [/Giao cắt MA/i, 'GCMA'], [/MACD/i, 'MR'], [/^Sideway/i, 'SW'], [/Tăng trưởng/i, 'TANG'], [/RSI\(2\)/i, 'R2'], [/^Supertrend/i, 'ST'], [/^MA50 cắt lên MA200/i, 'GX'], [/^SEPA/i, 'SEPA'], [/^EMA9 cắt EMA26/i, 'EMA']], PHU = [[/^Nền/i, 'NEN'], [/^Fibo/i, 'FIBO'], [/^RSI/i, 'RSI']];
     bt.forEach(function (b) {
       var d = (b.ket_qua || {}).dong || [];
+      if (/^Hồi về MA/i.test(b.ten)) { o.MA = d.filter(function (x) { return /đang dùng/i.test(x.ten); })[0] || d[d.length - 1]; return; }   // kịch bản tham khảo MA: không có lệnh thực tế
       if (/tham khảo/i.test(b.ten)) { d.forEach(function (x) { PHU.forEach(function (m) { if (m[0].test(x.ten)) o[m[1]] = x; }); }); return; }
       var k = TEN.filter(function (m) { return m[0].test(b.ten); })[0]; if (!k) return;
       o[k[1]] = d.filter(function (x) { return /đang chạy/i.test(x.ten); })[0] || d[d.length - 1];
