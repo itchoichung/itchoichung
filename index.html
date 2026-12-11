@@ -99,7 +99,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="ttc-dau">
         <div><h2>Bản đồ nhiệt</h2><span class="ttc-duong" id="ttc-duong"></span></div>
         <div class="ttc-cc">
-          <a class="ttc-lk" href="nganh.html#vong-quay">Vòng quay ngành →</a>
           <label class="ttc-chon"><small>Khung</small><select id="ttc-hmKhung"><option value="1p">1 phiên</option><option value="1t">1 tuần</option><option value="1th">1 tháng</option><option value="3th">3 tháng</option></select></label>
           <label class="ttc-chon" id="ttc-hmToO"><small>Tô màu</small><select id="ttc-hmTo"><option value="gia">% giá</option><option value="kn">Khối ngoại ròng</option></select></label>
           <label class="ttc-chon"><small>Ô to theo</small><select id="ttc-hmKt"><option value="vh">Vốn hóa</option><option value="gt">Giá trị GD</option></select></label>
@@ -289,6 +288,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-bo{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,24vw,420px);gap:18px;margin-top:14px;align-items:start}
 .ttc-bo.thu{grid-template-columns:minmax(0,1fr) 46px}
 .ttc-trai{display:contents}
+.ttc-chon select:focus,.ttc-chon select:focus-visible{outline:none}.ttc-chon:focus-within{outline:none;border-color:#9A9A9A;box-shadow:0 0 0 2px rgba(0,0,0,.08)}
 .ttc-trai>[data-khoi]{grid-column:1/-1}
 .ttc-trai>[data-khoi].canh{grid-column:1;grid-row:var(--hang,1);align-self:stretch;display:flex;flex-direction:column}
 .ttc-trai>[data-khoi].canh>.ttc-than{flex:1;display:flex;flex-direction:column}
