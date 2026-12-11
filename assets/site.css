@@ -166,3 +166,18 @@ td a::after,th a::after,.src a::after{content:"";position:absolute;left:-4px;rig
 /* Luồng 4 – rà soát đợt 3: ô liên hệ không cắt số điện thoại, tên trang ở màn hẹp */
 .btn{text-align:center}
 @media (max-width:420px){.lh-luoi .lh-nut{padding:9px 9px;gap:8px}.lh-luoi .lh-nut small{font-size:var(--co-11,11px);white-space:normal;overflow-wrap:anywhere}}
+
+/* Đăng nhập: giao diện fintech */
+section:has(#dang-nhap){background:radial-gradient(600px 320px at 50% 0%,rgba(215,25,32,.22),transparent 70%),linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/32px 32px,#0E0F12!important}
+#dang-nhap.card{border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:32px;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(215,25,32,.12)}
+#dang-nhap .eyebrow{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;background:rgba(215,25,32,.08);font-size:var(--co-12,12px)}
+#dang-nhap .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.2)}
+#dang-nhap .dn-tab{border:0;background:var(--nen,#F4F4F4);border-radius:12px;padding:4px;gap:4px}
+#dang-nhap .dn-tab button{border:0;border-radius:9px;margin:0;padding:9px 10px;transition:background .15s,color .15s}
+#dang-nhap .dn-tab button[aria-selected="true"]{background:var(--trang,#FFFFFF);color:var(--chu,#111111);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#dang-nhap input{background:var(--nen-2,#F7F7F7);transition:border-color .15s,box-shadow .15s,background .15s}
+#dang-nhap input:focus{outline:none;background:var(--trang,#FFFFFF);border-color:var(--do,#D71920);box-shadow:0 0 0 4px rgba(215,25,32,.12)}
+#dang-nhap .btn-red{margin-top:6px;background:linear-gradient(180deg,#E8262D,#C1141A);box-shadow:0 8px 20px rgba(215,25,32,.28);transition:transform .1s,box-shadow .15s}
+#dang-nhap .btn-red:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(215,25,32,.35)}
+#dang-nhap::after{content:"🔒 Kết nối mã hoá  ·  Tài khoản duyệt thủ công";white-space:pre;text-align:center;font-size:var(--co-12,12px);color:var(--chu-phu,#555555);border-top:1px solid var(--vien,#E5E5E5);padding-top:14px}
+@media (max-width:480px){#dang-nhap.card{padding:24px 18px}}
