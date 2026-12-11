@@ -101,7 +101,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <div class="ttc-cc">
           <label class="ttc-chon"><small>Khung</small><select id="ttc-hmKhung"><option value="1p">1 phiên</option><option value="1t">1 tuần</option><option value="1th">1 tháng</option><option value="3th">3 tháng</option></select></label>
           <label class="ttc-chon" id="ttc-hmToO"><small>Tô màu</small><select id="ttc-hmTo"><option value="gia">% giá</option><option value="kn">Khối ngoại ròng</option></select></label>
-          <label class="ttc-chon"><small>Ô to theo</small><select id="ttc-hmKt"><option value="vh">Vốn hóa</option><option value="gt">Giá trị GD</option></select></label>
+          <label class="ttc-chon"><small>Ô to theo</small><select id="ttc-hmKt"><option value="vh">Vốn hóa</option><option value="gt">Giá trị GD</option><option value="kn">Giá trị ròng ngoại</option></select></label>
           <label class="ttc-chon"><small>Phạm vi</small><select id="ttc-hmPv"><option value="all">Toàn sàn</option><option value="vn30">Rổ VN30</option><option value="td">Danh mục theo dõi</option></select></label>
           <button type="button" class="ttc-ic" id="ttc-phongTo" title="Toàn màn hình (Esc để thoát)">⛶</button>
           <button type="button" class="ttc-ic" data-menu title="Tùy chọn khối">⋯</button>
@@ -920,8 +920,14 @@ function ve_trang(D, ND, VK, SYMS){
     var t = Math.min(1, Math.abs(v) / s), a = v > 0 ? [40,70,48] : [70,40,42], b = v > 0 ? [8,128,56] : [225,30,38];
     return 'rgb(' + a.map(function(x,i){ return Math.round(x + (b[i]-x) * (0.25 + 0.75*t)); }).join(',') + ')';
   }
+  // Tô theo khối ngoại thì ô to theo độ lớn giá trị ròng (mã bị mua/bán mạnh nhất to nhất); lựa chọn này chỉ có khi tô theo khối ngoại
+  var dongKt = function(){ var o = Q('#ttc-hmKt option[value=kn]')[0]; if (o) o.hidden = o.disabled = HM.to !== 'kn';
+    if (HM.to !== 'kn' && HM.kt === 'kn') HM.kt = 'vh'; };
+  if (HM.kt === 'kn' && (!coKnHm || HM.to !== 'kn')) HM.kt = 'vh';
+  dongKt();
   $('hmKhung').value = HM.k; $('hmKt').value = HM.kt; $('hmPv').value = HM.pv; if (coKnHm) $('hmTo').value = HM.to;
-  ['hmKhung', 'hmKt', 'hmPv', 'hmTo'].forEach(function(id, i){ if (!$(id)) return; $(id).onchange = function(){ HM[['k','kt','pv','to'][i]] = this.value; CH.hm = HM; luu(); nganhChon = null; veHm(); }; });
+  ['hmKhung', 'hmKt', 'hmPv', 'hmTo'].forEach(function(id, i){ if (!$(id)) return; $(id).onchange = function(){ HM[['k','kt','pv','to'][i]] = this.value;
+    if (id === 'hmTo'){ HM.kt = HM.to === 'kn' ? 'kn' : HM.kt; dongKt(); $('hmKt').value = HM.kt; } CH.hm = HM; luu(); nganhChon = null; veHm(); }; });
   var nganhChon = null, hm = $('hm');
   // Rổ VN30 thật (danh-sach-hose.json, cập nhật mỗi kỳ review); bản cũ chưa có rổ thì lấy 30 mã vốn hóa lớn nhất
   var VN30 = D.vn30 && D.vn30.ma && D.vn30.ma.length ? D.vn30.ma.slice() : rows.slice().sort(function(a,b){ return (b.vh || 0) - (a.vh || 0); }).slice(0, 30).map(function(r){ return r.ma; });
@@ -929,7 +935,8 @@ function ve_trang(D, ND, VK, SYMS){
   function vaoNganh(k){ nganhChon = k; tip.style.display = 'none'; history.pushState({ttcNganh:k}, ''); veHm(); }
   function veToanSan(){ if (!nganhChon) return; if (history.state && history.state.ttcNganh) history.back(); else { nganhChon = null; veHm(); } }
   addEventListener('popstate', function(e){ var k = e.state && e.state.ttcNganh || null; if (k !== nganhChon){ nganhChon = k; veHm(); } });
-  var giaTri = function(r){ return HM.kt === 'vh' ? (r.vh || 0) : (r.gt || 0); };
+  var KM = null; // bảng khối ngoại ròng của khung đang xem (chỉ khi ô to theo giá trị ròng)
+  var giaTri = function(r){ return HM.kt === 'kn' && KM ? Math.abs(KM[r.ma] || 0) : HM.kt === 'vh' ? (r.vh || 0) : (r.gt || 0); };
   function veHm(){
     if (!hm.offsetParent) return;
     hm.innerHTML = '';
@@ -939,7 +946,8 @@ function ve_trang(D, ND, VK, SYMS){
       if (!TD || !TD.san_sang){ $('duong').textContent = ''; return trong('Đang tải danh mục theo dõi…'); }
       if (!TD.dang_nhap){ $('duong').textContent = ''; return trong('<a href="dang-nhap.html?ve=index.html">Đăng nhập</a> để xem bản đồ nhiệt của danh mục theo dõi.'); }
     }
-    var ds = rows.filter(function(r){ return giaTri(r) > 0 && (!nganhChon || r.ng === nganhChon)
+    KM = HM.kt === 'kn' && HM.to === 'kn' && coKnHm ? knHmMap().m : null;
+    var ds = rows.filter(function(r){ return giaTri(r) > (KM ? 0.049 : 0) && (!nganhChon || r.ng === nganhChon)
       && (HM.pv !== 'vn30' || VN30[r.ma]) && (HM.pv !== 'td' || TD.co(r.ma)); })
       .map(function(r){ return Object.assign({}, r, {pk: pctKhung(r.ma, HM.k)}); }).filter(function(r){ return r.pk != null; });
     if (!ds.length){ $('duong').textContent = ''; return trong(HM.pv === 'td' ? 'Danh mục theo dõi chưa có mã HOSE nào. Vào trang hồ sơ mã và bấm ☆ Theo dõi để thêm.' : 'Không có dữ liệu.'); }
@@ -959,7 +967,8 @@ function ve_trang(D, ND, VK, SYMS){
         var nho = Math.min(r.w, r.h);
         if (nho > 26 && r.w > 36){
           var fs = Math.max(12, Math.min(26, Math.sqrt(r.w*r.h)/5));
-          d.innerHTML = '<b style="font-size:' + fs + 'px">' + r.ma + '</b>' + (nho > 40 ? '<span style="font-size:' + Math.max(12, fs*.62) + 'px">' + (KNH ? (Math.abs(r.kn) >= 0.05 ? soS(r.kn, 1) + ' tỷ' : '') : pctS(r.pk)) + '</span>' : '');
+          d.innerHTML = '<b style="font-size:' + fs + 'px">' + r.ma + '</b>' + (nho > 40 ? '<span style="font-size:' + Math.max(12, fs*.62) + 'px">' + (KNH ? (Math.abs(r.kn) >= 0.05 ? soS(r.kn, 1) + ' tỷ' : '') : pctS(r.pk)) + '</span>'
+            + (KNH && nho > 62 ? '<span style="font-size:' + Math.max(12, fs*.55) + 'px;opacity:.85">' + pctS(r.pk) + '</span>' : '') : '');
         }
         d.onmousemove = function(e){ hien(e, r); }; d.onmouseleave = function(){ tip.style.display = 'none'; };
         var u = link(r.ma); if (u) d.onclick = function(){ location.href = u; }; else d.style.cursor = 'default';
@@ -1241,7 +1250,7 @@ function ve_trang(D, ND, VK, SYMS){
       var nutKnHm = $('knHm');
       if (nutKnHm) nutKnHm.onclick = function(e){
         e.preventDefault(); if (!coKnHm || !the('hm') || the('hm').hidden) return;
-        HM.to = 'kn'; HM.pv = 'all'; $('hmTo').value = 'kn'; $('hmPv').value = 'all'; CH.hm = HM; luu(); nganhChon = null; veHm();
+        HM.to = 'kn'; HM.kt = 'kn'; dongKt(); $('hmKt').value = 'kn'; HM.pv = 'all'; $('hmTo').value = 'kn'; $('hmPv').value = 'all'; CH.hm = HM; luu(); nganhChon = null; veHm();
         the('hm').scrollIntoView({behavior:'smooth', block:'start'});
       };
     } else {
