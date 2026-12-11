@@ -100,8 +100,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
         <div><h2>Bản đồ nhiệt</h2><span class="ttc-duong" id="ttc-duong"></span></div>
         <div class="ttc-cc">
           <label class="ttc-chon"><small>Khung</small><select id="ttc-hmKhung"><option value="1p">1 phiên</option><option value="1t">1 tuần</option><option value="1th">1 tháng</option><option value="3th">3 tháng</option></select></label>
-          <label class="ttc-chon" id="ttc-hmToO"><small>Tô màu</small><select id="ttc-hmTo"><option value="gia">% giá</option><option value="kn">Khối ngoại ròng</option></select></label>
-          <label class="ttc-chon"><small>Ô to theo</small><select id="ttc-hmKt"><option value="vh">Vốn hóa</option><option value="gt">Giá trị GD</option><option value="kn">Giá trị ròng ngoại</option></select></label>
+          <div class="ttc-seg ttc-hmche" id="ttc-hmChe" role="group" aria-label="Bản đồ theo"><button type="button" data-v="vh">Vốn hóa</button><button type="button" data-v="gt">GTGD</button><button type="button" data-v="kn">Nước ngoài</button></div>
           <label class="ttc-chon"><small>Phạm vi</small><select id="ttc-hmPv"><option value="all">Toàn sàn</option><option value="vn30">Rổ VN30</option><option value="td">Danh mục theo dõi</option></select></label>
           <button type="button" class="ttc-ic" id="ttc-phongTo" title="Toàn màn hình (Esc để thoát)">⛶</button>
           <button type="button" class="ttc-ic" data-menu title="Tùy chọn khối">⋯</button>
@@ -275,6 +274,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-seg{display:inline-flex;gap:3px;background:#F4F4F4;border-radius:9px;padding:3px}
 .ttc-seg button{border:0;background:none;font:inherit;font-size:var(--co-13,13px);padding:5px 11px;border-radius:7px;color:#555;cursor:pointer;white-space:nowrap}
 .ttc-seg button.on{background:#111;color:#fff;font-weight:600}
+.ttc-hmche button{padding:4px 10px}
 .ttc-seg.nho button{font-size:var(--co-12,12px);padding:3px 9px}
 .ttc-nut{border:1px solid #E5E5E5;background:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-size:var(--co-13,13px);cursor:pointer;color:#111}
 .ttc-nut:hover{border-color:#111}
@@ -471,6 +471,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   #ttc-hm,.ttc-trai>[data-khoi].canh #ttc-hm{height:420px;min-height:420px}.ttc-so{margin-left:0;row-gap:14px}.ttc-so>div:first-child{flex-basis:100%}.ttc-dai h1{font-size:19px}.ttc-gt .nut{margin-left:0}
   .ttc-xh{grid-template-columns:1fr}.ttc-the{padding:14px}.ttc-dau h2{font-size:17px}
   .ttc-dau>.ttc-cc{margin-left:auto}.ttc-cc:has(.ttc-chon){width:100%}.ttc-chon{flex:1 1 auto}
+  .ttc-hmche{flex:1 1 100%}.ttc-hmche button{flex:1}
 }
 .ttc-tg{margin-top:12px;width:100%;min-width:0;max-width:100%;border-top:1px solid #2C2C2C;padding-top:9px}
 .ttc-tg-ray{width:100%;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;font-size:var(--co-12,12px);line-height:1.5;white-space:nowrap;min-height:1.5em}
@@ -912,7 +913,7 @@ function ve_trang(D, ND, VK, SYMS){
   if (!PK) Q('#ttc-hmKhung option').forEach(function(o){ if (o.value !== '1p') o.remove(); });
   // Tô theo khối ngoại ròng: KN.theo_ma (1 phiên), KN.tich_luy[5|20].ma (tuần/tháng, khi đủ phiên lưu theo mã)
   var coKnHm = !!(KN && KN.theo_ma && Object.keys(KN.theo_ma).length);
-  if (!coKnHm){ $('hmToO').remove(); HM.to = 'gia'; }
+  if (!coKnHm){ Q('#ttc-hmChe [data-v=kn]').forEach(function(b){ b.remove(); }); HM.to = 'gia'; }
   var knHmMap = function(){ var t = KN.tich_luy || {}, n = {'1t':'5', '1th':'20'}[HM.k];
     return n && t[n] && t[n].ma ? {m:t[n].ma, k:HM.k} : {m:KN.theo_ma, k:'1p'}; };
   function mauKn(v, s){
@@ -920,14 +921,14 @@ function ve_trang(D, ND, VK, SYMS){
     var t = Math.min(1, Math.abs(v) / s), a = v > 0 ? [40,70,48] : [70,40,42], b = v > 0 ? [8,128,56] : [225,30,38];
     return 'rgb(' + a.map(function(x,i){ return Math.round(x + (b[i]-x) * (0.25 + 0.75*t)); }).join(',') + ')';
   }
-  // Tô theo khối ngoại thì ô to theo độ lớn giá trị ròng (mã bị mua/bán mạnh nhất to nhất); lựa chọn này chỉ có khi tô theo khối ngoại
-  var dongKt = function(){ var o = Q('#ttc-hmKt option[value=kn]')[0]; if (o) o.hidden = o.disabled = HM.to !== 'kn';
-    if (HM.to !== 'kn' && HM.kt === 'kn') HM.kt = 'vh'; };
-  if (HM.kt === 'kn' && (!coKnHm || HM.to !== 'kn')) HM.kt = 'vh';
-  dongKt();
-  $('hmKhung').value = HM.k; $('hmKt').value = HM.kt; $('hmPv').value = HM.pv; if (coKnHm) $('hmTo').value = HM.to;
-  ['hmKhung', 'hmKt', 'hmPv', 'hmTo'].forEach(function(id, i){ if (!$(id)) return; $(id).onchange = function(){ HM[['k','kt','pv','to'][i]] = this.value;
-    if (id === 'hmTo'){ HM.kt = HM.to === 'kn' ? 'kn' : HM.kt; dongKt(); $('hmKt').value = HM.kt; } CH.hm = HM; luu(); nganhChon = null; veHm(); }; });
+  // Một nút chọn thay cho "Tô màu" + "Ô to theo" (Hưng 12/12/2026, cách FireAnt): Vốn hóa / GTGD = tô % giá, ô theo vốn hóa / GTGD;
+  // Nước ngoài = tô khối ngoại ròng, ô to theo độ lớn giá trị ròng (mã bị mua/bán mạnh nhất to nhất)
+  var datChe = function(v){ if (v === 'kn' && coKnHm){ HM.to = 'kn'; HM.kt = 'kn'; } else { HM.to = 'gia'; HM.kt = v === 'gt' ? 'gt' : 'vh'; }
+    Q('#ttc-hmChe button').forEach(function(b){ var on = b.dataset.v === (HM.to === 'kn' ? 'kn' : HM.kt); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
+  datChe(HM.to === 'kn' ? 'kn' : HM.kt);
+  $('hmKhung').value = HM.k; $('hmPv').value = HM.pv;
+  ['hmKhung', 'hmPv'].forEach(function(id, i){ $(id).onchange = function(){ HM[['k','pv'][i]] = this.value; CH.hm = HM; luu(); nganhChon = null; veHm(); }; });
+  Q('#ttc-hmChe button').forEach(function(b){ b.onclick = function(){ datChe(b.dataset.v); CH.hm = HM; luu(); nganhChon = null; veHm(); }; });
   var nganhChon = null, hm = $('hm');
   // Rổ VN30 thật (danh-sach-hose.json, cập nhật mỗi kỳ review); bản cũ chưa có rổ thì lấy 30 mã vốn hóa lớn nhất
   var VN30 = D.vn30 && D.vn30.ma && D.vn30.ma.length ? D.vn30.ma.slice() : rows.slice().sort(function(a,b){ return (b.vh || 0) - (a.vh || 0); }).slice(0, 30).map(function(r){ return r.ma; });
@@ -1250,7 +1251,7 @@ function ve_trang(D, ND, VK, SYMS){
       var nutKnHm = $('knHm');
       if (nutKnHm) nutKnHm.onclick = function(e){
         e.preventDefault(); if (!coKnHm || !the('hm') || the('hm').hidden) return;
-        HM.to = 'kn'; HM.kt = 'kn'; dongKt(); $('hmKt').value = 'kn'; HM.pv = 'all'; $('hmTo').value = 'kn'; $('hmPv').value = 'all'; CH.hm = HM; luu(); nganhChon = null; veHm();
+        datChe('kn'); HM.pv = 'all'; $('hmPv').value = 'all'; CH.hm = HM; luu(); nganhChon = null; veHm();
         the('hm').scrollIntoView({behavior:'smooth', block:'start'});
       };
     } else {
