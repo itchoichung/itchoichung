@@ -80,106 +80,73 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 </header>
 <link rel="preload" as="script" href="assets/vendor/lightweight-charts-4.1.3.js">
 
-<section class="card" data-block="bieu-do-gia" style="display: flex; flex-direction: column; gap: 12px">
+<!-- Khối Biểu đồ giá trang mã, có công cụ vẽ ngay tại chỗ (dac-ta/ho-so-ma.md, dac-ta/bieu-do-ve.md; Hưng 11/12/2026).
+     build.py chèn mã, thanh công cụ (build/bieu_do_ve_thanh.html) và phiên bản JS. JS: build/bieu_do_ve.js. -->
+<section class="card bd-tm" id="bd-goc" data-nhung="1" data-ma="ctd" data-block="bieu-do-gia" style="display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
 <p class="sub" style="font-weight: 600; letter-spacing: 0.5px">BIỂU ĐỒ GIÁ</p>
 <div id="lw-range" style="display: flex; gap: 4px; flex-wrap: wrap">
-<button data-m="1">1T</button><button data-m="3">3T</button><button data-m="6" class="on">6T</button><button data-m="12">1N</button>
+<button type="button" data-m="1">1T</button><button type="button" data-m="3">3T</button><button type="button" data-m="6" class="on">6T</button><button type="button" data-m="12">1N</button>
 <span style="width: 10px"></span>
-<button data-ma="20" class="on">MA20</button><button data-ma="50">MA50</button>
-<span style="width: 10px"></span>
-<a class="lw-ve" href="bieu-do.html?ma=ctd" title="Mở biểu đồ lớn để vẽ đường xu hướng, Fibonacci, ghi chú">✎ Vẽ</a>
+<button type="button" data-ma="20" class="on" aria-pressed="true">MA20</button><button type="button" data-ma="50" aria-pressed="false">MA50</button>
+<button type="button" class="lw-ve" id="bd-bat" aria-expanded="false" aria-controls="bd-thanh" title="Vẽ đường xu hướng, đường ngang, Fibonacci, ghi chú ngay trên biểu đồ">✎ Vẽ</button>
 </div>
 </div>
-<div id="lw-legend" style="font-size: 13px; color: #333333; min-height: 18px; font-variant-numeric: tabular-nums"></div>
-<div id="lw-chart" style="position: relative; width: 100%; height: 380px"></div>
+<div id="bd-chu-thich"></div>
+<!-- Thanh công cụ vẽ + CSS dùng chung: trang Vẽ trên biểu đồ (build/bieu_do_ve.html) và khối Biểu đồ giá trang mã (build/chartblock.html). build.py chèn vào chỗ đánh dấu. -->
+<style>
+.bd-nut{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);color:var(--chu,#111111);font:inherit;font-size:var(--co-14,14px);font-weight:600;cursor:pointer;box-sizing:border-box}
+.bd-nut:hover:not(:disabled){border-color:var(--chu,#111111)}
+.bd-nut:disabled{opacity:.45;cursor:default}
+.bd-nut[aria-pressed="true"]{background:var(--chu,#111111);border-color:var(--chu,#111111);color:var(--trang,#FFFFFF)}
+.bd-nut svg{flex:0 0 auto}
+.bd-thanh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid var(--vien,#E5E5E5);border-radius:12px 12px 0 0;border-bottom:0;background:var(--nen-2,#F7F7F7)}
+.bd-nhom{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bd-ngan{width:1px;align-self:stretch;background:var(--vien,#E5E5E5);margin:0 4px}
+#bd-mau button{width:28px;height:28px;min-width:28px;border-radius:50%;border:2px solid var(--trang,#FFFFFF);box-shadow:0 0 0 1px var(--xam,#D4D4D4);cursor:pointer;padding:0}
+#bd-mau button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chu,#111111)}
+.bd-vung{position:relative;border:1px solid var(--vien,#E5E5E5);border-radius:0 0 12px 12px;overflow:hidden}
+#bd-ve{position:absolute;left:0;top:0;z-index:3;touch-action:none}
+.bd-trang-thai{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:var(--co-14,14px);background:var(--nen-2,#F7F7F7)}
+.bd-trang-thai:empty{display:none}
+.bd-trang-thai.tot{background:#E8F5EC;color:#08602A}
+.bd-trang-thai.canh{background:#FFF8E6;color:#7A4E0C}
+.bd-trang-thai.loi{background:#FDECEC;color:#A50F15}
+@media (max-width:600px){.bd-nut .bd-chu{display:none}.bd-ngan{display:none}.bd-thanh{padding:8px;gap:6px}}
+</style>
+<div class="bd-thanh" id="bd-thanh" hidden role="toolbar" aria-label="Công cụ vẽ">
+<div class="bd-nhom" id="bd-cong-cu"><button type="button" class="bd-nut" data-cc="tro" aria-pressed="false" title="Con trỏ: chọn hình, kéo biểu đồ" aria-label="Con trỏ: chọn hình, kéo biểu đồ"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l11 6-5 1.5L8 16z"/></svg><span class="bd-chu">Con trỏ</span></button><button type="button" class="bd-nut" data-cc="xu_huong" aria-pressed="false" title="Đường xu hướng" aria-label="Đường xu hướng"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16L17 4"/><circle cx="3.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="4.5" r="1.6" fill="currentColor"/></svg><span class="bd-chu">Xu hướng</span></button><button type="button" class="bd-nut" data-cc="ngang" aria-pressed="false" title="Đường ngang" aria-label="Đường ngang"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h16"/></svg><span class="bd-chu">Đường ngang</span></button><button type="button" class="bd-nut" data-cc="tia" aria-pressed="false" title="Tia" aria-label="Tia"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l14-9"/><circle cx="3.5" cy="14.7" r="1.6" fill="currentColor"/><path d="M14 4.5l3 1.5-1.5 3"/></svg><span class="bd-chu">Tia</span></button><button type="button" class="bd-nut" data-cc="chu_nhat" aria-pressed="false" title="Hình chữ nhật" aria-label="Hình chữ nhật"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="1"/></svg><span class="bd-chu">Chữ nhật</span></button><button type="button" class="bd-nut" data-cc="fibo" aria-pressed="false" title="Fibonacci thoái lui" aria-label="Fibonacci thoái lui"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14M3 8h14M3 11.5h14M3 16h14"/></svg><span class="bd-chu">Fibonacci</span></button><button type="button" class="bd-nut" data-cc="chu" aria-pressed="false" title="Chữ ghi chú" aria-label="Chữ ghi chú"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12M10 5v11"/></svg><span class="bd-chu">Ghi chú</span></button></div>
+<span class="bd-ngan" aria-hidden="true"></span>
+<div class="bd-nhom" id="bd-mau" role="group" aria-label="Màu"><button type="button" data-m="#D71920" aria-pressed="false" aria-label="Màu đỏ"></button><button type="button" data-m="#1565C0" aria-pressed="false" aria-label="Màu xanh dương"></button><button type="button" data-m="#0B7A35" aria-pressed="false" aria-label="Màu xanh lá"></button><button type="button" data-m="#E08A00" aria-pressed="false" aria-label="Màu cam"></button><button type="button" data-m="#7B1FA2" aria-pressed="false" aria-label="Màu tím"></button><button type="button" data-m="#111111" aria-pressed="false" aria-label="Màu đen"></button></div>
+<span class="bd-ngan" aria-hidden="true"></span>
+<div class="bd-nhom">
+<button type="button" class="bd-nut" id="bd-hoan-tac" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg><span class="bd-chu">Hoàn tác</span></button>
+<button type="button" class="bd-nut" id="bd-xoa" title="Xóa hình đang chọn (Delete)" aria-label="Xóa hình đang chọn"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg><span class="bd-chu">Xóa hình</span></button>
+<button type="button" class="bd-nut" id="bd-xoa-het" title="Xóa hết hình trên mã này">Xóa hết</button>
+</div>
+</div>
+<div class="bd-vung" id="bd-vung"><div id="bd-khung"></div><svg id="bd-ve" aria-hidden="true"></svg></div>
+<p class="bd-phu-tm"><span id="bd-dem">Chưa có hình</span> · <span id="bd-goi-y"></span> <a href="bieu-do.html?ma=ctd">Mở biểu đồ lớn →</a></p>
+<p class="bd-trang-thai" id="bd-trang-thai" role="status" aria-live="polite"></p>
 <p class="src" style="margin: 0; font-size: 12px; color: #6B6B6B">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span><span id="lw-tam"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
 </section>
 <style>
 #lw-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 10px;border:1px solid #E5E5E5;background:#FFFFFF;color:#333333;border-radius:6px;cursor:pointer}
-#lw-range .lw-ve{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 10px;border:1px solid #D71920;color:#D71920;border-radius:6px;text-decoration:none}#lw-range .lw-ve:hover{background:#FDECEC}
 #lw-range button.on{background:#111111;border-color:#111111;color:#FFFFFF}
 #lw-range button[data-ma].on{background:#FDECEC;border-color:#D71920;color:#A50F15}
+#lw-range button.lw-ve{margin-left:10px;border-color:#D71920;color:#D71920}#lw-range button.lw-ve:hover{background:#FDECEC}
+#lw-range button.lw-ve[aria-expanded="true"]{background:#D71920;border-color:#D71920;color:#FFFFFF}
+.bd-tm #bd-khung{height:380px}
+.bd-tm .bd-vung{border:0;border-radius:0}
+.bd-tm .bd-thanh{border-radius:12px;border-bottom:1px solid var(--vien,#E5E5E5)}
+.bd-tm .bd-thanh[hidden]{display:none}
+.bd-tm #bd-chu-thich{font-size:13px;color:#333333;min-height:18px;font-variant-numeric:tabular-nums}
+.bd-tm .bd-trang-thai{margin:0}
+.bd-phu-tm{margin:0;font-size:13px;color:#555555;line-height:1.6}
+.bd-tm:not(.bd-mo-ve) .bd-phu-tm,.bd-tm:not(.bd-mo-ve) .bd-trang-thai:not(.loi){display:none}
 </style>
 <script src="assets/trong-phien.js"></script>
-<script>
-(function(){
-  var SYM = 'ctd', UP = '#0B7A35', DN = '#D71920';
-  var el = document.getElementById('lw-chart'), lg = document.getElementById('lw-legend');
-  var nf = new Intl.NumberFormat('vi-VN');
-  // Thư viện biểu đồ (~160 KB) nạp bất đồng bộ: tải song song với số liệu, không chặn dựng phần còn lại của trang
-  var napLW = window.LightweightCharts ? Promise.resolve() : new Promise(function(ok, loi){
-    var s = document.createElement('script'); s.src = 'assets/vendor/lightweight-charts-4.1.3.js'; s.onload = ok; s.onerror = loi; document.head.appendChild(s); });
-  var duLieu = fetch('assets/data/' + SYM + '.json').then(function(r){ return r.json(); });
-  Promise.all([duLieu, napLW]).then(function(x){ var d = x[0];
-    document.getElementById('lw-asof').textContent = d.asof; 
-    var bars = d.bars.map(function(b){ return {time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], vol: b[5]}; });
-    var chart = LightweightCharts.createChart(el, {
-      autoSize: true,
-      layout: {background: {color: '#FFFFFF'}, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"},
-      grid: {vertLines: {color: '#F2F2F2'}, horzLines: {color: '#F2F2F2'}},
-      rightPriceScale: {borderColor: '#E5E5E5'},
-      timeScale: {borderColor: '#E5E5E5', rightOffset: 2, tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); }},
-      crosshair: {mode: 0},
-      localization: {locale: 'vi-VN', priceFormatter: function(p){ return nf.format(Math.round(p)); }},
-      handleScroll: {vertTouchDrag: false}
-    });
-    var candle = chart.addCandlestickSeries({upColor: UP, downColor: DN, borderUpColor: UP, borderDownColor: DN, wickUpColor: UP, wickDownColor: DN, priceLineVisible: true});
-    var vol = chart.addHistogramSeries({priceScaleId: '', priceFormat: {type: 'volume'}, lastValueVisible: false, priceLineVisible: false});
-    vol.priceScale().applyOptions({scaleMargins: {top: 0.8, bottom: 0}});
-    function ma(n){ var out = [], s = 0; bars.forEach(function(b, i){ s += b.close; if (i >= n) s -= bars[i-n].close; if (i >= n-1) out.push({time: b.time, value: s/n}); }); return out; }
-    var maS = {
-      20: chart.addLineSeries({color: '#E5585E', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false}),
-      50: chart.addLineSeries({color: '#4D4D4D', lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false})
-    };
-    // Nến hôm nay trong phiên (tam = true) vẽ nhạt hơn cho tới khi có số chốt phiên buổi tối
-    var UP_T = '#7CC49A', DN_T = '#EE8A8E';
-    function veLai(){
-      candle.setData(bars.map(function(b){ if (!b.tam) return b; var c = b.close >= b.open ? UP_T : DN_T;
-        return {time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, color: c, borderColor: c, wickColor: c}; }));
-      vol.setData(bars.map(function(b){ return {time: b.time, value: b.vol, color: b.close >= b.open ? 'rgba(11,122,53,' + (b.tam ? .18 : .35) + ')' : 'rgba(215,25,32,' + (b.tam ? .18 : .35) + ')'}; }));
-      maS[20].setData(ma(20)); maS[50].setData(ma(50));
-    }
-    veLai();
-    function show(b){
-      if (!b) return;
-      var prev = bars[bars.indexOf(b) - 1], ch = prev ? (b.close / prev.close - 1) * 100 : 0;
-      var c = ch >= 0 ? UP : DN;
-      lg.innerHTML = '<b>' + b.time.split('-').reverse().join('/') + '</b> &nbsp; Mở ' + nf.format(b.open) + ' · Cao ' + nf.format(b.high) + ' · Thấp ' + nf.format(b.low) + ' · Đóng <b style="color:' + c + '">' + nf.format(b.close) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%)</b> · KL ' + nf.format(b.vol) + (b.tam ? ' · <span style="color:#6B6B6B">tạm tính lúc ' + b.tam + '</span>' : '');
-    }
-    var byTime = {}; bars.forEach(function(b){ byTime[b.time] = b; });
-    show(bars[bars.length - 1]);
-    chart.subscribeCrosshairMove(function(p){ show(p && p.time ? byTime[p.time] : bars[bars.length - 1]); });
-    function setRange(m){
-      var last = bars[bars.length - 1].time, dt = new Date(last); dt.setMonth(dt.getMonth() - m);
-      // chừa khoảng trống bên phải ~22 px để cột giá không che nhãn ngày cuối trục (rà soát UI đợt 3, L2)
-      var from = dt.toISOString().slice(0, 10), i0 = 0; while (i0 < bars.length - 1 && bars[i0].time < from) i0++;
-      chart.timeScale().setVisibleLogicalRange({from: i0, to: bars.length - 1 + Math.max(2, Math.ceil((bars.length - i0) * 22 / Math.max(el.clientWidth - 60, 100)))});
-    }
-    setRange(6);
-    document.querySelectorAll('#lw-range button').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        if (btn.dataset.m) {
-          document.querySelectorAll('#lw-range button[data-m]').forEach(function(x){ x.classList.remove('on'); });
-          btn.classList.add('on'); setRange(+btn.dataset.m);
-        } else {
-          var on = btn.classList.toggle('on'); maS[btn.dataset.ma].applyOptions({visible: on});
-        }
-      });
-    });
-    // Giá trong phiên (Supabase): thêm/thay nến hôm nay, MA tính lại theo giá tạm
-    if (window.ITCC_TP) ITCC_TP.theoDoi(SYM, function(d, tv){
-      var t = d.phien, last = bars[bars.length - 1];
-      if (!t || !d.gia || t < last.time || (t === last.time && !last.tam)) return;   // file ngày đã có số chốt phiên
-      var luc = new Date(Date.parse(d.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16);
-      var b = {time: t, open: +d.mo || +d.gia, high: +d.cao || +d.gia, low: +d.thap || +d.gia, close: +d.gia, vol: +d.kl || 0, tam: luc};
-      if (t === last.time) bars[bars.length - 1] = b; else bars.push(b);
-      byTime[t] = b; veLai(); show(b);
-      document.getElementById('lw-tam').textContent = ' · Nến ' + t.slice(8) + '/' + t.slice(5, 7) + ' tạm tính lúc ' + luc + (tv ? ' (5 phút/lần)' : ' (mỗi giờ; đăng nhập để xem 5 phút/lần)');
-    });
-  }).catch(function(){ var sec = el.closest('section'); if (sec) sec.style.display = 'none'; });
-})();
-</script>
+<script src="assets/bieu-do-ve.js?v=851476a5"></script>
 <section class="card" id="su-kien" style="display:flex;flex-direction:column;gap:8px"><p class="sub" style="font-weight:600;letter-spacing:0.5px;color:var(--do,#D71920);margin:0">SỰ KIỆN SẮP TỚI</p><ul style="margin:0;padding:0;list-style:none"><li data-ngay="2027-01-30" style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--vien-nhat,#EEEEEE)"><span style="flex:0 0 58px;text-align:center;background:var(--nen,#F4F4F4);border-radius:8px;padding:4px 0;line-height:1.2"><b style="display:block;font-size:var(--co-16,16px);color:var(--chu,#111111)">30/01</b><small style="font-size:var(--co-11,11px);color:var(--chu-mo,#666666)">2027</small></span><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:var(--co-12,12px);font-weight:600;color:var(--do,#D71920)">KQKD</span><span style="font-size:var(--co-15,15px);color:var(--chu-2,#222222);line-height:1.45">Dự kiến công bố kết quả kinh doanh quý 4/2026</span><span style="font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.45">Ước theo ngày công bố quý 4/2022 (30/01/2023), doanh nghiệp có thể công bố sớm hoặc muộn hơn</span></span></li></ul><p class="src" style="margin:0">Lịch cổ tức, đại hội cổ đông theo công bố của doanh nghiệp; ngày công bố KQKD ước theo các năm trước · Lấy ngày 09/12/2026 · Chỉ hiện sự kiện trong 60 ngày tới. Thông tin tham khảo, không phải khuyến nghị đầu tư.</p></section><script>(function(){var s=document.getElementById('su-kien');if(!s)return;var t=new Date();t.setHours(0,0,0,0);var h=new Date(t.getTime()+60*864e5),n=0;s.querySelectorAll('li[data-ngay]').forEach(function(l){var d=new Date(l.getAttribute('data-ngay')+'T00:00:00');if(d<t||d>h)l.style.display='none';else n++;});if(!n)s.style.display='none';})();</script>
 
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
