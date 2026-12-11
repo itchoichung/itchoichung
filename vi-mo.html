@@ -53,6 +53,10 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 .vm-gt{font-size:var(--co-22,22px);font-weight:700;letter-spacing:-0.3px}
 .vm-gt small{font-size:var(--co-12,12px);font-weight:500;color:var(--chu-phu,#555555);margin-left:4px}
 .vm-td{font-size:var(--co-12,12px);color:var(--chu-phu,#555555)}
+.vm-td a,#vm-chi-so ~ section .src a{text-decoration:underline;text-underline-offset:2px}
+@media (min-width:701px){#vm-cs-than{min-height:1180px}}
+@media (min-width:1024px){#vm-cs-than{min-height:870px}}
+@media (min-width:1280px){#vm-cs-than{min-height:630px}}
 .vm-xh{display:block;width:100%;height:34px}
 .vm-ng{font-size:var(--co-12,12px);color:var(--chu-phu,#555555);display:flex;flex-wrap:wrap;gap:2px 6px}
 .vm-gc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -95,7 +99,7 @@ h2.sub{font-size:var(--co-13,13px) !important;line-height:1.4}
 <h1 style="margin: 0; font-size: var(--co-34,34px); font-weight: 700; letter-spacing: -0.5px">Vĩ mô và chính sách nóng</h1>
 <p style="margin: 6px 0 0; font-size: var(--co-15,15px); color: var(--chu-3,#333333)">Số liệu vĩ mô chính, chính sách đang tác động mạnh tới thị trường và ảnh hưởng tới từng nhóm ngành. Bấm vào từng ô để xem chi tiết, nguồn và mã chịu tác động.</p>
 </div>
-<span class="tag" style="background: var(--nen,#F4F4F4); color: var(--chu-3,#333333)">Cập nhật 09/12/2026</span>
+<span class="tag" id="vm-cap-nhat" style="background: var(--nen,#F4F4F4); color: var(--chu-3,#333333)">Cập nhật 11/12/2026</span>
 </header>
 
 <section class="card" id="vm-chi-so" style="display: flex; flex-direction: column; gap: 10px">
@@ -450,6 +454,7 @@ links: [
   }
   fetch("assets/data/vi-mo.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
     veChiSo(d); veMoi(d); veLich(d);
+    var cn = document.getElementById("vm-cap-nhat"); if (cn && d.cap_nhat) cn.textContent = "Cập nhật " + d.cap_nhat;
   }).catch(function () {
     ["vm-cs-than", "vm-moi-than", "vm-lich-than"].forEach(function (id) {
       document.getElementById(id).innerHTML = '<p class="src" style="margin: 0">Chưa tải được số liệu, thử tải lại trang.</p>';
