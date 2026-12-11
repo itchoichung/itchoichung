@@ -99,6 +99,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="ttc-dau">
         <div><h2>Bản đồ nhiệt</h2><span class="ttc-duong" id="ttc-duong"></span></div>
         <div class="ttc-cc">
+          <a class="ttc-lk" href="nganh.html#vong-quay">Vòng quay ngành →</a>
           <label class="ttc-chon"><small>Khung</small><select id="ttc-hmKhung"><option value="1p">1 phiên</option><option value="1t">1 tuần</option><option value="1th">1 tháng</option><option value="3th">3 tháng</option></select></label>
           <label class="ttc-chon" id="ttc-hmToO"><small>Tô màu</small><select id="ttc-hmTo"><option value="gia">% giá</option><option value="kn">Khối ngoại ròng</option></select></label>
           <label class="ttc-chon"><small>Ô to theo</small><select id="ttc-hmKt"><option value="vh">Vốn hóa</option><option value="gt">Giá trị GD</option></select></label>
@@ -156,25 +157,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
           <label class="ttc-chon"><small>Khung</small><select id="ttc-ahKhung"><option value="1p">1 phiên</option><option value="1t">1 tuần</option><option value="1th">1 tháng</option></select></label></div>
         <div class="ttc-g2 ttc-ah" id="ttc-ah"></div>
       </div>
-      </div>
-    </section>
-
-    <section class="ttc-the" data-khoi="ng" data-can-mr>
-      <div class="ttc-sx"><span>⠿ Kéo để đổi chỗ</span><span><button type="button" data-sx="len" title="Lên">⌃</button><button type="button" data-sx="xuong" title="Xuống">⌄</button><button type="button" data-sx="an">👁 Ẩn</button></span></div>
-      <div class="ttc-dau"><h2>Ngành</h2><div class="ttc-cc"><a class="ttc-lk" href="nganh.html#vong-quay">Vòng quay và sức mạnh ngành →</a><button type="button" class="ttc-ic" data-menu title="Tùy chọn khối">⋯</button></div></div>
-      <div class="ttc-than">
-      <div class="ttc-tabs" data-nhom="ng" role="tablist">
-        <button type="button" data-p="hs">Hiệu suất</button><button type="button" data-p="dt">Dòng tiền</button><button type="button" data-p="vn30">Rổ VN30</button>
-      </div>
-      <div class="ttc-pane" data-p="vn30">
-        <div class="ttc-hang ttc-wrap"><div class="ttc-chiso" id="ttc-v3So"></div>
-          <div class="ttc-seg nho" id="ttc-v3Xep"><button type="button" data-v="tt">Tỷ trọng</button><button type="button" data-v="dg">Đóng góp</button><button type="button" data-v="pct">% hôm nay</button></div></div>
-        <div class="ttc-cuon"><table class="ttc-bang" id="ttc-v3"></table></div>
-        <p class="ttc-chu" id="ttc-v3Chu"></p>
-      </div>
-      <div class="ttc-pane" data-p="hs"><p class="ttc-phu2">% thay đổi chỉ số ngành tự tính (bình quân theo vốn hóa, ngành từ 3 mã). Bấm tiêu đề cột để xếp, bấm tên ngành để xem trên bản đồ nhiệt. <b id="ttc-ngNgay"></b></p>
-        <div class="ttc-seg nho ttc-dt-chi" id="ttc-ngKhung" role="group" aria-label="Khung thời gian"><button type="button" data-v="1p">1 phiên</button><button type="button" data-v="1t">1 tuần</button><button type="button" data-v="1th">1 tháng</button><button type="button" data-v="3th">3 tháng</button></div><div class="ttc-cuon"><table class="ttc-bang" id="ttc-ngHs"></table></div></div>
-      <div class="ttc-pane" data-p="dt"><p class="ttc-phu2">Tỷ trọng giá trị giao dịch của từng ngành trong phiên và mức thay đổi so với trung bình 20 phiên của chính ngành đó. <b id="ttc-ngDtNgay"></b></p><div class="ttc-cuon"><table class="ttc-bang" id="ttc-ngDt"></table></div></div>
       </div>
     </section>
 
@@ -504,8 +486,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 @media (max-width:480px){
   .ttc-cs .ten .dai{display:none}.ttc-cs .ten .ngan{display:inline}
   #ttc-cp .an-dt{display:none}
-  .ttc-dt-chi{display:inline-flex}#ttc-ngHs .kc:not(.on){display:none}
-  #ttc-ngHs td:first-child,#ttc-ngDt td:first-child{white-space:normal}
+  .ttc-dt-chi{display:inline-flex}
+  .ttc-ngdt{display:none}
   .ttc-cs .ten{flex-wrap:wrap}.ttc-cs .ten small.lech{flex-basis:100%}
 }
 .khoa-o-tv{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0;padding:12px 14px;border:1px dashed #CFCFCF;border-radius:10px;background:#FAFAFA;font-size:var(--co-14,14px);color:#333}
@@ -725,6 +707,8 @@ function ve_trang(D, ND, VK, SYMS){
   var C = {}; D.cot.forEach(function(k, i){ C[k] = i; });
   var rows = D.ma.map(function(r){ return {ma:r[C.ma], ng:r[C.nganh], gia:r[C.gia], pct:r[C.pct], gt:r[C.gt], vh:r[C.vh]}; });
   var theoMa = {}; rows.forEach(function(r){ theoMa[r.ma] = r; });
+  // Số ngành (hiệu suất 1 tuần–3 tháng, dòng tiền) cho tiêu đề ngành trên bản đồ nhiệt; trước ở khối Ngành (bỏ 12/12/2026)
+  var NGB = {}; ((MR && MR.nganh) || []).forEach(function(n){ NGB[n.ma_nganh] = n; });
   var PK = MR && MR.pct_khung, PKi = {};
   if (PK) PK.cot.forEach(function(k, i){ PKi[k] = i; });
   var pctKhung = function(ma, k){ if (k === '1p') return theoMa[ma] ? theoMa[ma].pct : null; var a = PK && PK.ma[ma]; return a ? a[PKi[k]] : null; };
@@ -732,8 +716,8 @@ function ve_trang(D, ND, VK, SYMS){
 
   // ---- Lưu bố cục: trình duyệt + tài khoản (taiBoCucTaiKhoan, guiBoCuc ở trên) ----
   var LS = LS_BC;
-  var KHOI = ['hm', 'tt', 'ng', 'kn', 'cp'], TEN_KHOI = {hm:'Bản đồ nhiệt', tt:'Diễn biến thị trường', ng:'Ngành', kn:'Khối ngoại', cp:'Cổ phiếu'};
-  var BC_GON = {thu_tu:['hm', 'cp', 'tt', 'ng', 'kn'], an:['tt', 'ng', 'kn']};
+  var KHOI = ['hm', 'tt', 'kn', 'cp'], TEN_KHOI = {hm:'Bản đồ nhiệt', tt:'Diễn biến thị trường', kn:'Khối ngoại', cp:'Cổ phiếu'};
+  var BC_GON = {thu_tu:['hm', 'cp', 'tt', 'kn'], an:['tt', 'kn']};
   var CH = (function(){ try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } })();
   CH.bc = CH.bc || 'du'; CH.tab = CH.tab || {}; CH.toi = CH.toi || {thu_tu:KHOI.slice(), an:[], gon:[]};
   var luu = function(){ try { localStorage.setItem(LS, JSON.stringify(CH)); } catch (e) {} guiBoCuc(); };
@@ -985,8 +969,11 @@ function ve_trang(D, ND, VK, SYMS){
         var g = document.createElement('div'); g.className = 'ttc-ng';
         Object.assign(g.style, {left:n.x+'px', top:n.y+'px', width:n.w+'px', height:n.h+'px'});
         var tb = KNH ? nhom[n.k].reduce(function(s,r){ return s + r.kn; }, 0) : nhom[n.k].reduce(function(s,r){ return s + r.pk*giaTri(r); }, 0) / n.v;
-        g.innerHTML = '<span title="Phóng to ngành">' + D.nganh[n.k] + ' <span style="color:' + (tb >= 0 ? '#7CE0A3' : '#FF8A8D') + '">' + (KNH ? soS(tb, 1) + ' tỷ' : pctS(tb)) + '</span></span>';
-        g.firstChild.onclick = function(){ vaoNganh(n.k); };
+        var nb = NGB[n.k], dtc = nb && nb.gt_so_tb20_pct;
+        g.innerHTML = '<span>' + D.nganh[n.k] + ' <span style="color:' + (tb >= 0 ? '#7CE0A3' : '#FF8A8D') + '">' + (KNH ? soS(tb, 1) + ' tỷ' : pctS(tb)) + '</span>'
+          + (dtc != null && !KNH && n.w > 230 ? ' <span class="ttc-ngdt" style="color:' + (dtc >= 0 ? '#7CE0A3' : '#FF8A8D') + '">· GT ' + (dtc >= 0 ? '↑' : '↓') + fmt(Math.abs(dtc), 0) + '%</span>' : '') + '</span>';
+        (function(k, t, so){ g.firstChild.onclick = function(){ vaoNganh(k); };
+          g.firstChild.onmousemove = function(e){ hienNg(e, k, t, so); }; g.firstChild.onmouseleave = function(){ tip.style.display = 'none'; }; })(n.k, tb, nhom[n.k].length);
         hm.appendChild(g);
       }
     });
@@ -998,6 +985,18 @@ function ve_trang(D, ND, VK, SYMS){
       lui.textContent = '← ' + pv; lui.title = 'Quay lại (Esc)'; lui.onclick = veToanSan;
       hm.appendChild(lui);
     }
+  }
+  // Bảng nhỏ khi rê chuột lên tiêu đề ngành: hiệu suất 4 khung + dòng tiền phiên gần nhất (thay khối Ngành cũ)
+  function hienNg(e, k, tb, so){
+    var nb = NGB[k], mau = function(v){ return v == null ? '—' : '<span style="color:' + (v > 0 ? '#7CE0A3' : v < 0 ? '#FF8A8D' : '#F2D58A') + '">' + pctS(v) + '</span>'; };
+    var cap = [['Số mã trên bản đồ', so]];
+    ['1p','1t','1th','3th'].forEach(function(kk){ cap.push([TEN_KHUNG[kk], mau(kk === HM.k && HM.to !== 'kn' ? tb : nb && nb.pct ? nb.pct[kk] : null)]); });
+    if (nb){
+      cap.push(['Tỷ trọng GTGD sàn', fmt(nb.ty_trong_gt, 1) + '%'], ['TB 5 phiên', fmt(nb.gt_tb5_ty_trong, 1) + '%']);
+      if (nb.gt_so_tb20_pct != null) cap.push(['GTGD so TB 20 phiên', mau(nb.gt_so_tb20_pct)]);
+    }
+    tip.innerHTML = '<b>' + D.nganh[k] + '</b>' + (nb ? ' · dòng tiền phiên ' + (MR.phien || D.asof) : '') + dongTip(cap) + '<div style="opacity:.7;margin-top:4px">Bấm để phóng to ngành</div>';
+    tip.style.display = 'block'; datTip(e);
   }
   function hien(e, r){
     var cap = [['Giá', fmt(r.gia)], ['Phiên gần nhất', '<span style="color:' + (r.pct > 0 ? '#7CE0A3' : r.pct < 0 ? '#FF8A8D' : '#F2D58A') + '">' + pctS(r.pct) + '</span>']];
@@ -1196,64 +1195,6 @@ function ve_trang(D, ND, VK, SYMS){
     gan_tab('tt', 'ah');
   }
 
-  // ================= NGÀNH =================
-  var veNg = {};
-  if (MR && MR.nganh && MR.nganh.length){
-    var NG = MR.nganh.map(function(n){ if (!TP1) return n; var p = Object.assign({}, n.pct, {'1p': TP1.ng(n.ma_nganh)}); return Object.assign({}, n, {pct:p}); }), hsK = CH.hsK || '1p';
-    var tenNg = function(n){ return '<span class="ten-ng" data-ng="' + n.ma_nganh + '" title="Xem ngành trên bản đồ nhiệt">' + n.ten + '</span>'; };
-    function moNganhHm(ma){ if (!D.nganh[ma]) return; if (the('hm').hidden) return; HM.pv = 'all'; $('hmPv').value = 'all'; vaoNganh(ma); the('hm').scrollIntoView({behavior:'smooth', block:'start'}); }
-    var ganNg = function(el){ Q('[data-ng]', el).forEach(function(s){ s.onclick = function(){ moNganhHm(s.dataset.ng); }; }); };
-    veNg.hs = function(){
-      var ds = NG.slice().sort(function(a, b){ return (b.pct[hsK] == null ? -1e9 : b.pct[hsK]) - (a.pct[hsK] == null ? -1e9 : a.pct[hsK]); });
-      var el = $('ngHs'), kc = function(k){ return 'kc' + (k === hsK ? ' on' : ''); };
-      $('ngNgay').textContent = '1 phiên: phiên ' + ngayPhien('1p') + (TP1 && D.trong_phien ? ' (trong phiên)' : '') + (TP1 ? ' · 1 tuần–3 tháng: đến phiên ' + MR.phien : '') + '.';
-      el.innerHTML = '<tr><th>Ngành</th><th>Số mã</th>' + ['1p','1t','1th','3th'].map(function(k){ return '<th data-s="' + k + '" class="' + kc(k) + '">' + TEN_KHUNG[k] + (k === hsK ? ' ▾' : '') + '</th>'; }).join('') + '</tr>'
-        + ds.map(function(n){ return '<tr><td>' + tenNg(n) + '</td><td class="nhat">' + n.so_ma + '</td>' + ['1p','1t','1th','3th'].map(function(k){ return '<td class="' + kc(k) + '">' + oMau(n.pct[k], k) + '</td>'; }).join('') + '</tr>'; }).join('');
-      Q('th[data-s]', el).forEach(function(th){ th.onclick = function(){ hsK = th.dataset.s; CH.hsK = hsK; luu(); veNg.hs(); }; });
-      Q('button', $('ngKhung')).forEach(function(b){ b.classList.toggle('on', b.dataset.v === hsK); b.setAttribute('aria-pressed', b.dataset.v === hsK); });
-      ganNg(el);
-    };
-    $('ngKhung').onclick = function(e){ var b = e.target.closest('button[data-v]'); if (!b) return; hsK = b.dataset.v; CH.hsK = hsK; luu(); veNg.hs(); };
-    veNg.dt = function(){
-      var ds = NG.slice().sort(function(a, b){ return (b.ty_trong_gt || 0) - (a.ty_trong_gt || 0); }), mx = Math.max.apply(null, ds.map(function(n){ return n.ty_trong_gt || 0; }).concat([1]));
-      var el = $('ngDt');
-      $('ngDtNgay').textContent = 'Phiên ' + (MR.phien || D.asof) + (TP1 ? ' (số cuối ngày, cập nhật buổi tối)' : '') + '.';
-      el.innerHTML = '<tr><th>Ngành</th><th class="trai">Tỷ trọng GTGD phiên</th><th>TB 5 phiên</th><th>So TB 20 phiên của ngành</th></tr>'
-        + ds.map(function(n){ var c = n.gt_so_tb20_pct;
-          return '<tr><td>' + tenNg(n) + '</td><td class="trai"><span class="ttc-thanh2"><i style="width:' + ((n.ty_trong_gt || 0) / mx * 100).toFixed(1) + '%;background:#111"></i></span>' + fmt(n.ty_trong_gt, 1) + '%</td>'
-            + '<td class="nhat">' + fmt(n.gt_tb5_ty_trong, 1) + '%</td><td class="' + (c > 0 ? 'u' : c < 0 ? 'd' : '') + '"><b>' + pctS(c, 0) + '</b></td></tr>'; }).join('');
-      ganNg(el);
-    };
-    // Rổ VN30: tỷ trọng HOSE công bố ở kỳ review, đóng góp điểm ước = điểm VN30 phiên trước × tỷ trọng × % thay đổi
-    var V3 = D.vn30 && D.vn30.ty_trong && Object.keys(D.vn30.ty_trong).length ? D.vn30 : null;
-    if (!V3) Q('[data-p="vn30"]').forEach(function(x){ x.remove(); });
-    else {
-      var cs30 = (D.chi_so || []).filter(function(c){ return c.ma === 'VN30'; })[0];
-      var v3Xep = CH.v3Xep || 'tt';
-      var dau = function(x){ return x > 0 ? 'u' : x < 0 ? 'd' : ''; };
-      veNg.vn30 = function(){
-        var ds = V3.ma.filter(function(m){ return theoMa[m]; }).map(function(m){ var r = theoMa[m], w = V3.ty_trong[m] || 0;
-          return {ma:m, ng:r.ng, gia:r.gia, pct:r.pct, w:w, dg:cs30 ? cs30.tham_chieu * w / 100 * (r.pct || 0) / 100 : null}; });
-        var tang = ds.filter(function(x){ return x.pct > 0; }).length, giam = ds.filter(function(x){ return x.pct < 0; }).length;
-        var dgT = ds.reduce(function(s, x){ return s + (x.dg || 0); }, 0);
-        $('v3So').innerHTML = (cs30 ? '<div><small>VN30</small><b class="' + dau(cs30.diem - cs30.tham_chieu) + '">' + fmt(cs30.diem, 2) + ' (' + soS(cs30.diem - cs30.tham_chieu) + ')</b></div>' : '')
-          + '<div><small>Độ rộng rổ</small><b><span class="u">' + tang + ' tăng</span> · <span class="d">' + giam + ' giảm</span> · ' + (ds.length - tang - giam) + ' đứng</b></div>'
-          + (cs30 ? '<div><small>Tổng đóng góp ước</small><b class="' + dau(dgT) + '">' + soS(dgT) + ' điểm</b></div>' : '');
-        ds.sort(function(a, b){ return v3Xep === 'dg' ? Math.abs(b.dg || 0) - Math.abs(a.dg || 0) : v3Xep === 'pct' ? (b.pct || 0) - (a.pct || 0) : b.w - a.w; });
-        var mxW = Math.max.apply(null, ds.map(function(x){ return x.w; }).concat([1]));
-        $('v3').innerHTML = '<tr><th class="trai">Mã</th><th class="trai">Ngành</th><th>Giá</th><th>% hôm nay</th><th class="trai">Tỷ trọng</th><th>Đóng góp (điểm)</th></tr>' + ds.map(function(x){
-          return '<tr><td class="trai">' + maO(x.ma) + '</td><td class="trai nhat">' + (D.nganh[x.ng] || '') + '</td><td>' + fmt(x.gia) + '</td><td>' + oMau(x.pct, '1p') + '</td>'
-            + '<td class="trai"><span class="ttc-thanh2" style="width:70px"><i style="width:' + (x.w / mxW * 100).toFixed(1) + '%;background:#555"></i></span>' + fmt(x.w, 2) + '%</td>'
-            + '<td class="' + dau(x.dg || 0) + '">' + (x.dg == null ? '—' : soS(x.dg)) + '</td></tr>';
-        }).join('');
-        $('v3Chu').textContent = 'Rổ VN30 ' + (V3.ky || '') + (V3.hieu_luc ? ', hiệu lực từ ' + V3.hieu_luc : '') + '. Tỷ trọng theo công bố của HOSE ở kỳ xét rổ; đóng góp điểm là ước tính (điểm VN30 phiên trước × tỷ trọng × % thay đổi), có thể lệch so với số của Sở.';
-      };
-      seg('v3Xep', v3Xep, function(v){ v3Xep = v; CH.v3Xep = v; luu(); veNg.vn30(); });
-    }
-    VE_TAB.ng = function(p){ if (veNg[p]) veNg[p](); };
-    gan_tab('ng', 'hs');
-  }
-
   // ================= KHỐI NGOẠI =================
   var veKn = {};
   if (KN){
@@ -1411,7 +1352,6 @@ function ve_trang(D, ND, VK, SYMS){
   function veLai(){
     veHm();
     if (CH.tab.tt && veTt[CH.tab.tt]) veTt[CH.tab.tt]();
-    if (CH.tab.ng && veNg[CH.tab.ng]) veNg[CH.tab.ng]();
     if (CH.tab.kn && veKn[CH.tab.kn]) veKn[CH.tab.kn]();
     if (CH.ray === 'tl' && veTlLs) veTlLs();
   }
