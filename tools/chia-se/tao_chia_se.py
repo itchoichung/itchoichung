@@ -20,7 +20,6 @@ W, H = 1200, 630
 # Không ghi số dễ cũ (lãi suất, số mã) để khỏi phải sửa lại.
 MO_TA = {
     'tin-tuc.html': 'Tin chứng khoán và vĩ mô Việt Nam trong 36 giờ gần nhất, tổng hợp từ các báo kinh tế, tự cập nhật lúc 8:00 mỗi sáng. Không phải khuyến nghị đầu tư.',
-    'bieu-do.html': 'Biểu đồ nến ngày có công cụ vẽ đường xu hướng, đường ngang, Fibonacci, ghi chú; lưu hình vẽ theo tài khoản. Không phải khuyến nghị đầu tư.',
     'so-sanh.html': 'So sánh 2–4 cổ phiếu cạnh nhau: P/E, P/B, ROE ước tính, vốn hóa, hiệu suất giá 1 tháng, 3 tháng, 1 năm và biểu đồ chồng từ cùng một mốc.',
     'index.html': 'Thị trường chứng khoán Việt Nam hôm nay: bản đồ nhiệt HOSE, độ rộng, dòng tiền theo ngành, tâm lý '
                   'và nhận định VN-Index hằng ngày. Không phải khuyến nghị đầu tư.',

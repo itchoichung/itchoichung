@@ -1,10 +1,8 @@
-/* itchoichung — Vẽ trên biểu đồ, đặc tả dac-ta/bieu-do-ve.md (Hưng duyệt 11/12/2026).
-   Hai chỗ dùng chung file này:
-   - Trang riêng bieu-do.html?ma=XXX (biểu đồ lớn, thanh công cụ luôn mở).
-   - Khối Biểu đồ giá của trang hồ sơ mã (build/chartblock.html, #bd-goc[data-nhung]): biểu đồ như cũ (1T/3T/6T/1N, MA20/MA50,
-     nến trong phiên), nút "Vẽ" mở thanh công cụ ngay tại chỗ; hình đã lưu luôn hiện (Hưng 11/12/2026).
+/* itchoichung — Khối Biểu đồ giá trang hồ sơ mã (build/chartblock.html, #bd-goc[data-nhung]): nến D/W/M, chỉ báo Fx,
+   công cụ vẽ cột dọc, gõ mã đổi trang. Đặc tả: dac-ta/ho-so-ma.md mục 7b, 7c; dac-ta/bieu-do-ve.md (phần lưu hình).
+   Trang riêng bieu-do.html đã bỏ 13/12/2026 (Hưng), nên file này chỉ chạy trên trang mã.
    Nến ngày từ assets/data/<mã>.json. Hình vẽ neo theo (ngày, giá) nên đổi khung nhìn vẫn đúng chỗ.
-   Lưu theo tài khoản ở bảng Supabase hinh_ve (RLS: chỉ chính chủ). Phiên đăng nhập lấy qua window.ITCC_PHIEN của auth.js. */
+   Lưu theo tài khoản ở bảng Supabase hinh_ve (chỉ admin). Phiên đăng nhập lấy qua window.ITCC_PHIEN của auth.js. */
 (function () {
   'use strict';
   if (!window.LightweightCharts) { // trang mã nạp thư viện biểu đồ bất đồng bộ (không chặn dựng phần còn lại của trang)
@@ -35,18 +33,14 @@
 
   var vung = $('bd-vung'), khung = $('bd-khung'), svg = $('bd-ve'), trangThai = $('bd-trang-thai');
   if (!vung || !window.LightweightCharts) return;
-  var goc = $('bd-goc'), NHUNG = !!(goc && goc.dataset.nhung); // NHUNG: khối biểu đồ trên trang hồ sơ mã
+  var goc = $('bd-goc'), NHUNG = !!(goc && goc.dataset.nhung); // chỉ chạy trong khối biểu đồ trang hồ sơ mã
+  if (!NHUNG) return;
   if (NHUNG) { delete CONG_CU.ngang; delete CONG_CU.tia; MAU = ['#F23645', '#FF9800', '#FFD600', '#22AB94', '#2962FF', '#9C27B0', '#787B86', '#FFFFFF']; } // trang mã: bỏ Đường ngang, Tia (Hưng 13/12/2026)
   var nf2 = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
   function toi() { return !!(window.itccToi && itccToi()); }
   var moVe = true;                                             // thanh công cụ luôn hiện (Hưng 11/12/2026, cả trên trang mã)
 
-  var Q = new URLSearchParams(location.search), nho = '';
-  try { nho = localStorage.getItem('itcc-bd-ma') || ''; } catch (e) {}
-  // auth.js chỉ giữ chữ, số, '.', '-' ở ?ve= nên sau khi đăng nhập trang riêng mở lại không có ?ma=: lấy mã vừa xem
-  var MA = ((NHUNG ? goc.dataset.ma : Q.get('ma')) || nho || 'HPG').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'HPG';
-  if (!NHUNG) try { localStorage.setItem('itcc-bd-ma', MA); } catch (e) {}
-  var VE_LAI = NHUNG ? MA.toLowerCase() + '.html' : 'bieu-do.html'; // trang quay về sau khi đăng nhập
+  var MA = (goc.dataset.ma || 'HPG').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'HPG';
 
   var S = { cc: 'tro', mau: MAU[0], w: 2, hinh: [], chon: -1, tam: null, hoan_tac: [], dn: null, luu_hen: 0, da_tai: false };
   var bars = [], idx = {}, chart, nen, kl, duongMA = {};
@@ -546,17 +540,7 @@
   }
 
   // ---------- khởi động ----------
-  if (!NHUNG) {
-    document.title = 'Vẽ trên biểu đồ ' + MA + ' | itchoichung';
-    $('bd-ma').textContent = MA;
-    var oMa = $('bd-o-ma'); oMa.value = MA;
-    $('bd-mo').addEventListener('submit', function (ev) {
-      ev.preventDefault(); var m = oMa.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (m && m !== MA) location.href = 'bieu-do.html?ma=' + m;
-    });
-    // nút về hồ sơ mã: chỉ hiện khi mã có trang
-    fetch(MA.toLowerCase() + '.html', { method: 'HEAD' }).then(function (r) { if (r.ok) { var a = $('bd-ho-so'); a.href = MA.toLowerCase() + '.html'; a.hidden = false; } }).catch(function () {});
-  } else {
+  {
     document.querySelectorAll('#bd-khung-tg button').forEach(function (b) {
       b.addEventListener('click', function () {
         if (!bars.length || b.dataset.k === KHUNG) return;
@@ -696,16 +680,12 @@
     if (!ngay.length) throw 0;
     napBars();
     if (NHUNG) document.querySelectorAll('#bd-khung-tg button').forEach(function (b) { b.hidden = (b.dataset.k === 'W' && ngay.length < 40) || (b.dataset.k === 'M' && ngay.length < 120); });
-    if (NHUNG) { var a = $('lw-asof'); if (a) a.textContent = d.asof || ''; }
-    else $('bd-ngay').textContent = 'Giá đóng cửa đến ' + (d.asof || bars[bars.length - 1].time.split('-').reverse().join('/')) + ', đã điều chỉnh theo sự kiện quyền.';
+    var a = $('lw-asof'); if (a) a.textContent = d.asof || '';
     taoBieuDo();
     taiHinh();
     trongPhien();
   }).catch(function () {
-    if (NHUNG) { goc.style.display = 'none'; return; } // trang mã: không có file giá thì ẩn cả khối như trước
-    vung.classList.add('bd-loi');
-    $('bd-chu-thich').textContent = 'Chưa có dữ liệu giá cho mã ' + MA + '. Thử mã khác, ví dụ HPG, FPT, VCB.';
-    bao('', '');
+    goc.style.display = 'none'; // không có file giá thì ẩn cả khối
   });
   }
 })();
