@@ -62,20 +62,28 @@ label:focus-within{outline:3px solid var(--do,#D71920);outline-offset:2px}
 .dn-loi-ich{margin:0;font-size:var(--co-14,14px);line-height:1.6;color:var(--chu-3,#333333)}
 .dn-tab button{flex:1 1 auto;white-space:nowrap}
 @media (max-width:400px){.dn-tab{gap:0}.dn-tab button{padding:10px 6px;font-size:var(--co-14,14px)}}@media (max-width:350px){.dn-tab button{padding:10px 3px;font-size:var(--co-13,13px)}}
-/* menu thả xuống Sản phẩm */
+/* menu thả xuống (dac-ta/menu.md): Phân tích, Công cụ, Học, Thêm, Tài khoản */
 .nav-dd{position:relative;display:inline-flex}
 .nav-dd-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:var(--co-15,15px);font-weight:500;color:var(--chu-3,#333333);background:none;border:0;padding:10px 4px;cursor:pointer}
 .nav-dd-btn:hover,.nav-dd-btn.is-active{color:var(--do,#D71920)}.nav-dd-btn.is-active{font-weight:700}
 .nav-dd-btn svg{transition:transform .15s}.nav-dd.open .nav-dd-btn svg{transform:rotate(180deg)}
-.nav-dd-menu{display:none;position:absolute;top:100%;left:-12px;z-index:50;min-width:280px;flex-direction:column;padding:8px;background:var(--trang,#FFFFFF);border:1px solid var(--vien,#E5E5E5);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.nav-dd-menu{display:none;position:absolute;top:100%;left:-12px;z-index:50;min-width:200px;flex-direction:column;padding:8px;background:var(--trang,#FFFFFF);border:1px solid var(--vien,#E5E5E5);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12)}
 .nav-dd.open .nav-dd-menu{display:flex}
 @media (hover:hover){.nav-dd:hover .nav-dd-menu{display:flex}}
-.nav .nav-dd-menu a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;color:var(--chu,#111111)}
+.nav-dd.open .nav-dd-menu.hai-cot{display:grid}@media (hover:hover){.nav-dd:hover .nav-dd-menu.hai-cot{display:grid}}
+.nav-dd-menu.hai-cot{grid-template-columns:1fr 1fr;gap:2px 4px;min-width:320px}
+.nav .nav-dd-menu a{display:flex;align-items:center;padding:10px 12px;border-radius:8px;color:var(--chu,#111111);font-weight:600;white-space:nowrap}
 .nav .nav-dd-menu a:hover{background:var(--do-nen,#FDF3F3);text-decoration:none}
-.nav .nav-dd-menu a[aria-current="page"] b{color:var(--do,#D71920)}
+.nav .nav-dd-menu a[aria-current="page"]{color:var(--do,#D71920);font-weight:700}
 .nav-dd-menu b{font-size:var(--co-15,15px);font-weight:700}.nav-dd-menu small{font-size:var(--co-13,13px);color:var(--chu-mo,#666666);font-weight:400}
+/* nút Tài khoản (auth.js, khi đã đăng nhập): khung mở về bên phải */
+.nav-tk .nav-dd-btn{border:1px solid var(--xam,#D4D4D4);border-radius:8px;padding:7px 12px;font-weight:600}
+.nav .nav-tk .nav-dd-menu{left:auto;right:0;min-width:220px}
+.nav-tk-email{display:block;padding:8px 12px 10px;margin-bottom:4px;border-bottom:1px solid var(--vien-nhat,#EEEEEE);font-size:var(--co-13,13px);color:var(--chu-mo,#666666);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.nav .nav-tk .nav-dd-menu button{display:flex;width:100%;padding:10px 12px;border:0;border-radius:8px;background:none;font:inherit;font-size:var(--co-15,15px);font-weight:600;color:var(--chu,#111111);cursor:pointer;text-align:left}
+.nav .nav-tk .nav-dd-menu button:hover{background:var(--do-nen,#FDF3F3)}
 .tl label:focus-within{outline:none!important;box-shadow:none!important}
-@media (max-width:700px){.nav{position:relative}.nav-dd{position:static}.nav-dd-menu{left:0;right:0;min-width:0}}
+@media (max-width:700px){.nav{position:relative}.nav-dd{position:static}.nav-dd-menu{left:0;right:0;min-width:0}.nav-dd-menu.hai-cot{min-width:0}}
 
 /* Bề ngang nội dung: màn hình rộng hơn 1440px thì lề hai bên bằng một nửa phần dư (08/12/2026: lề giảm một nửa so với khung 1440px cố định) */
 .wrap,[style*="max-width: 1120px"],[style*="max-width:1120px"]{max-width:calc(50vw + 720px)!important;margin-left:auto!important;margin-right:auto!important}
@@ -92,18 +100,21 @@ label:focus-within{outline:3px solid var(--do,#D71920);outline-offset:2px}
   .nav-mo{display:inline-flex;order:2;align-items:center;gap:6px;height:40px;padding:0 10px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;background:var(--trang,#FFFFFF);color:var(--chu,#111111);font:inherit;font-size:var(--co-14,14px);font-weight:600;cursor:pointer}
   .nav-mo[aria-expanded="true"]{border-color:var(--chu,#111111)}
   nav.nav{order:1;margin-left:auto;gap:0!important}
-  nav.nav:not(.mo) > :not(.nut-dang-nhap){display:none!important}
+  nav.nav:not(.mo) > :not(.nut-dang-nhap):not(.nav-tk){display:none!important}
   nav.nav.mo{order:4;flex:1 1 100%;margin:0;flex-direction:column;align-items:stretch!important;border-top:1px solid var(--vien,#E5E5E5)}
   nav.nav.mo > a,nav.nav.mo .nav-dd-btn{display:flex;width:100%;padding:12px 4px;border-bottom:1px solid var(--vien-nhat,#EEEEEE);font-size:var(--co-16,16px)}
   nav.nav.mo .nav-dd{display:flex;flex-direction:column}
   nav.nav.mo .nav-dd-btn{justify-content:space-between}
   nav.nav.mo .nav-dd-menu{position:static;box-shadow:none;border:0;padding:4px 0 8px 12px}
+  nav.nav:not(.mo) .nav-tk{position:static}nav.nav:not(.mo) .nav-tk .nav-dd-btn{padding:8px 10px;font-size:var(--co-14,14px)}
+  nav.nav:not(.mo) .nav-tk .nav-dd-menu{position:absolute;top:100%;right:0;left:auto;min-width:220px}
+  nav.nav.mo .nav-tk{margin-top:12px}nav.nav.mo .nav-tk .nav-dd-btn{justify-content:center;border:1px solid var(--xam,#D4D4D4)}
   nav.nav a.nut-dang-nhap{padding:9px 12px;white-space:nowrap;font-size:var(--co-14,14px)}
   .nav-mo{width:40px;justify-content:center;padding:0}.nav-mo-chu{display:none}
   nav.nav.mo a.nut-dang-nhap{justify-content:center;margin-top:12px;border-bottom:0}
   div:has(> nav.nav) > label{order:3;flex:1 1 100%;height:42px!important}
 }
-@media (max-width:350px){nav.nav:not(.mo) > .nut-dang-nhap{display:none!important}}
+@media (max-width:350px){nav.nav:not(.mo) > .nut-dang-nhap,nav.nav:not(.mo) > .nav-tk{display:none!important}}
 @media (max-width:360px){div:has(> nav.nav) > a:first-child > span{font-size:var(--co-17,17px)!important}div:has(> nav.nav) > a:first-child{gap:6px!important}nav.nav a.nut-dang-nhap{padding:8px 10px}}
 
 /* Blog: ảnh bìa phủ hết bề ngang thẻ (img{max-width:100%} ở trên làm ảnh hụt 40px) */

@@ -18,8 +18,9 @@
     });
   });
 })();
-/* menu thả xuống Sản phẩm: bấm để mở/đóng (điện thoại), bấm ra ngoài hoặc Esc để đóng */
-(function(){document.querySelectorAll('.nav-dd').forEach(function(d){var b=d.querySelector('.nav-dd-btn');if(!b)return;
-b.addEventListener('click',function(e){e.stopPropagation();var o=d.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false')})});
-function dong(){document.querySelectorAll('.nav-dd.open').forEach(function(d){d.classList.remove('open');var b=d.querySelector('.nav-dd-btn');if(b)b.setAttribute('aria-expanded','false')})}
-document.addEventListener('click',function(e){if(!e.target.closest('.nav-dd'))dong()});document.addEventListener('keydown',function(e){if(e.key==='Escape')dong()})})();
+/* menu thả xuống (dac-ta/menu.md): bấm tên nhóm để mở/đóng, mở nhóm này thì đóng nhóm khác; bấm ra ngoài hoặc Esc để đóng.
+   Bắt sự kiện chung trên document để cả khung Tài khoản (auth.js chèn sau khi tải) cũng chạy. */
+(function(){function dong(tru){document.querySelectorAll('.nav-dd.open').forEach(function(d){if(d===tru)return;d.classList.remove('open');var b=d.querySelector('.nav-dd-btn');if(b)b.setAttribute('aria-expanded','false')})}
+document.addEventListener('click',function(e){var b=e.target.closest('.nav-dd-btn');
+if(b){var d=b.closest('.nav-dd');dong(d);var o=d.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');return}
+if(!e.target.closest('.nav-dd'))dong()});document.addEventListener('keydown',function(e){if(e.key==='Escape')dong()})})();
