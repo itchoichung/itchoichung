@@ -250,6 +250,11 @@ section:has(#dang-nhap){background:#07080A url(nen-dang-nhap.svg) center/cover n
 .nut-che-do:hover{border-color:var(--chu,#111111)}
 .nut-che-do .cdt-mt,:root[data-theme="dark"] .nut-che-do .cdt-tr{display:none}
 :root[data-theme="dark"] .nut-che-do .cdt-mt{display:block}
+/* Logo nền đen (thuong-hieu/logo-nen-den.png): ô trắng, chữ it đen, tam giác đỏ; chữ choichung trắng */
+:root[data-theme="dark"] [role="banner"] svg[viewBox="0 0 120 120"] > rect{fill:#FFFFFF}
+:root[data-theme="dark"] [role="banner"] svg[viewBox="0 0 120 120"] g > rect{fill:#111111}
+:root[data-theme="dark"] [role="banner"] svg[viewBox="0 0 120 120"] g > path{stroke:#111111}
+:root[data-theme="dark"] [role="banner"] svg[viewBox="0 0 120 120"] + span > span:last-child{color:#FFFFFF!important}
 @media (max-width:900px){.nut-che-do{width:40px;height:40px}nav.nav:not(.mo) > .nut-che-do{margin-right:6px}}
 @media (max-width:420px){nav.nav:not(.mo) > .nut-che-do{width:34px;height:34px;border-color:transparent;margin-right:2px}div:has(> nav.nav) > a:first-child > span{font-size:var(--co-18,18px)!important}div:has(> nav.nav) > a:first-child{gap:8px!important}nav.nav a.nut-dang-nhap{padding:8px 10px}}
 :root[data-theme="dark"] .khoa-msg{background:rgba(15,15,16,.6)}
