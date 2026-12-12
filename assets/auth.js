@@ -113,21 +113,29 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden && (trang ? TH_DEM : true)) lan(false); });
   }
 
-  // 3) Nút trên menu
+  // 3) Nút trên menu (dac-ta/menu.md): Tín hiệu (admin) đứng trước nhóm Học; nút Đăng nhập hoặc khung Tài khoản ở cuối
   function gan_menu(tt) {
     var nav = document.querySelector('nav.nav'); if (!nav) return;
-    if (tt && tt.role === 'admin' && !nav.querySelector('[data-tin-hieu]')) {
+    var admin = tt && tt.role === 'admin', o = function (re) { return re.test(location.pathname); };
+    if (admin && !nav.querySelector('[data-tin-hieu]')) {
       var a = document.createElement('a'); a.href = 'tin-hieu.html'; a.textContent = 'Tín hiệu'; a.setAttribute('data-tin-hieu', '');
-      if (/tin-hieu\.html$/.test(location.pathname)) { a.style.color = '#D71920'; a.style.fontWeight = '700'; }
-      nav.appendChild(a);
-      var a2 = document.createElement('a'); a2.href = 'thanh-vien.html'; a2.textContent = 'Thành viên'; a2.setAttribute('data-tin-hieu', '');
-      if (/thanh-vien\.html$/.test(location.pathname)) { a2.style.color = '#D71920'; a2.style.fontWeight = '700'; }
-      nav.appendChild(a2);
+      if (o(/tin-hieu\.html$/)) { a.style.color = '#D71920'; a.style.fontWeight = '700'; a.setAttribute('aria-current', 'page'); }
+      nav.insertBefore(a, nav.querySelector('.nav-dd[data-nhom="hoc"]'));
     }
-    var b = document.createElement('a');
-    if (tt) { b.href = '#'; b.textContent = 'Đăng xuất'; b.title = tt.u.email; b.addEventListener('click', function (e) { e.preventDefault(); dangXuat(); }); }
-    else { b.href = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html'); b.textContent = 'Đăng nhập'; }
-    b.className = 'nut-dang-nhap'; nav.appendChild(b);
+    if (!tt) {
+      var b = document.createElement('a'); b.className = 'nut-dang-nhap'; b.textContent = 'Đăng nhập';
+      b.href = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html');
+      nav.appendChild(b); return;
+    }
+    var d = document.createElement('div'); d.className = 'nav-dd nav-tk'; d.setAttribute('data-nhom', 'tk');
+    var e = String(tt.u.email || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+    d.innerHTML = '<button type="button" class="nav-dd-btn' + (o(/thanh-vien\.html$/) ? ' is-active' : '') + '" aria-expanded="false" title="' + e + '">Tài khoản ' +
+      '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<div class="nav-dd-menu"><span class="nav-tk-email">' + e + '</span>' +
+      (admin ? '<a href="thanh-vien.html"' + (o(/thanh-vien\.html$/) ? ' aria-current="page"' : '') + '>Thành viên</a>' : '') +
+      '<button type="button" data-dang-xuat>Đăng xuất</button></div>';
+    d.querySelector('[data-dang-xuat]').addEventListener('click', function (ev) { ev.preventDefault(); dangXuat(); });
+    nav.appendChild(d);
   }
 
   // 4) Mở khóa nội dung trang mã
