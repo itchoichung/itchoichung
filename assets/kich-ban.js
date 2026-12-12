@@ -291,6 +291,7 @@
         localization: { locale: 'vi-VN', priceFormatter: function (p) { return nf.format(Math.round(p)); }, timeFormatter: function (t) { return ngay(tStr(t)); } },
         handleScroll: { vertTouchDrag: false }
       });
+      if (window.itccBD) itccBD(chart);   // chế độ tối
       var nen = chart.addCandlestickSeries({ upColor: MAU.UP, downColor: MAU.DN, borderUpColor: MAU.UP, borderDownColor: MAU.DN, wickUpColor: MAU.UP, wickDownColor: MAU.DN,
         lastValueVisible: false, priceLineVisible: false,
         // khung giá giãn để thấy các mức, trừ mức xa giá hiện tại trên 25% để nến không bị dẹt
@@ -692,6 +693,7 @@
           localization: { locale: 'vi-VN', priceFormatter: dn.dang, timeFormatter: function (t) { return ngay(tStr(t)); } },
           handleScroll: { vertTouchDrag: false }
         });
+        if (window.itccBD) itccBD(ch);
         var p = { k: k, el: el, cg: el.querySelector('.kb-cg'), chart: ch, ss: {}, gt: [], moc: ch.addLineSeries({ visible: false, lastValueVisible: false, priceLineVisible: false }) };
         var tuyChon = { priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false };
         if (dn.mien) tuyChon.autoscaleInfoProvider = function () { return { priceRange: { minValue: dn.mien[0], maxValue: dn.mien[1] } }; };

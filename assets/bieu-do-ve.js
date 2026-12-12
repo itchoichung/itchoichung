@@ -353,6 +353,8 @@
     DS_MA.forEach(function (x) {
       duongMA[x[0]] = chart.addLineSeries({ color: x[1], lineWidth: NHUNG ? 2 : 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: x[2] });
     });
+    // chế độ tối (dac-ta/che-do-toi.md): nền, lưới, chữ trục theo chế độ; đường MA50 xám đậm đổi sang xám sáng
+    if (window.itccBD) itccBD(chart, function (t) { if (NHUNG && duongMA[50]) duongMA[50].applyOptions({ color: t ? '#BDBDBD' : '#4D4D4D' }); });
     datDuLieu();
     var n = bars.length;
     if (NHUNG) khoang(6); else chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - (hep ? 90 : 160)), to: n - 1 + (hep ? 6 : 10) });
