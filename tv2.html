@@ -81,72 +81,78 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 </header>
 <link rel="preload" as="script" href="assets/vendor/lightweight-charts-4.1.3.js">
 
-<!-- Khối Biểu đồ giá trang mã, có công cụ vẽ ngay tại chỗ (dac-ta/ho-so-ma.md, dac-ta/bieu-do-ve.md; Hưng 11/12/2026).
-     build.py chèn mã, thanh công cụ (build/bieu_do_ve_thanh.html) và phiên bản JS. JS: build/bieu_do_ve.js. -->
-<section class="card bd-tm" id="bd-goc" data-nhung="1" data-ma="tv2" data-block="bieu-do-gia" style="display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px">
-<p class="sub" style="font-weight: 600; letter-spacing: 0.5px">BIỂU ĐỒ GIÁ</p>
-<div id="lw-range" style="display: flex; gap: 4px; flex-wrap: wrap">
-<button type="button" data-m="1">1T</button><button type="button" data-m="3">3T</button><button type="button" data-m="6" class="on">6T</button><button type="button" data-m="12">1N</button>
-<span style="width: 10px"></span>
-<button type="button" data-ma="20" class="on" aria-pressed="true">MA20</button><button type="button" data-ma="50" aria-pressed="false">MA50</button>
-</div>
-</div>
+<!-- Khối Biểu đồ giá trang mã, có công cụ vẽ ngay tại chỗ (dac-ta/ho-so-ma.md, dac-ta/bieu-do-ve.md; Hưng 11/12/2026; bố cục mới 13/12/2026: cột công cụ dọc, Fx, 1D/1W/1M).
+     build.py chèn mã và phiên bản JS; thanh công cụ riêng của trang mã nằm ngay trong file này. JS: build/bieu_do_ve.js. -->
+<section class="card bd-tm" id="bd-goc" data-nhung="1" data-ma="tv2" data-block="bieu-do-gia" style="display: flex; flex-direction: column; gap: 10px">
+<div class="bd-dau">
 <div id="bd-chu-thich"></div>
-<!-- Thanh công cụ vẽ + CSS dùng chung: trang Vẽ trên biểu đồ (build/bieu_do_ve.html) và khối Biểu đồ giá trang mã (build/chartblock.html). build.py chèn vào chỗ đánh dấu. -->
-<style>
-.bd-nut{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);color:var(--chu,#111111);font:inherit;font-size:var(--co-14,14px);font-weight:600;cursor:pointer;box-sizing:border-box}
-.bd-nut:hover:not(:disabled){border-color:var(--chu,#111111)}
-.bd-nut:disabled{opacity:.45;cursor:default}
-.bd-nut[aria-pressed="true"]{background:var(--chu,#111111);border-color:var(--chu,#111111);color:#FFFFFF}
-.bd-nut svg{flex:0 0 auto}
-.bd-thanh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid var(--vien,#E5E5E5);border-radius:12px 12px 0 0;border-bottom:0;background:var(--nen-2,#F7F7F7)}
-.bd-nhom{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.bd-ngan{width:1px;align-self:stretch;background:var(--vien,#E5E5E5);margin:0 4px}
-#bd-mau button{width:28px;height:28px;min-width:28px;border-radius:50%;border:2px solid var(--trang,#FFFFFF);box-shadow:0 0 0 1px var(--xam,#D4D4D4);cursor:pointer;padding:0}
-#bd-mau button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chu,#111111)}
-.bd-vung{position:relative;border:1px solid var(--vien,#E5E5E5);border-radius:0 0 12px 12px;overflow:hidden}
-#bd-ve{position:absolute;left:0;top:0;z-index:3;touch-action:none}
-.bd-trang-thai{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:var(--co-14,14px);background:var(--nen-2,#F7F7F7)}
-.bd-trang-thai:empty{display:none}
-.bd-trang-thai.tot{background:var(--xanh-nen,#E8F5EC);color:var(--xanh-dam,#08602A)}
-.bd-trang-thai.canh{background:var(--vang-nen,#FFF8E6);color:var(--tu-7a4e0c,#7A4E0C)}
-.bd-trang-thai.loi{background:var(--do-nen-2,#FDECEC);color:var(--do-dam,#A50F15)}
-@media (max-width:600px){.bd-nut .bd-chu{display:none}.bd-ngan{display:none}.bd-thanh{padding:8px;gap:6px}}
-/*cdt-gm*/:root[data-theme="dark"] :is(.bd-nut[aria-pressed="true"]){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#111111;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#555555;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E5E5E5;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F4F4F4;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD;--tu-6b6b6b:#6B6B6B;--tu-7a4e0c:#7A4E0C}:where(:root[data-theme="dark"] :is(.bd-nut[aria-pressed="true"]):not(:is(.bd-nut[aria-pressed="true"]) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/</style>
-<div class="bd-thanh" id="bd-thanh" role="toolbar" aria-label="Công cụ vẽ">
-<div class="bd-nhom" id="bd-cong-cu"><button type="button" class="bd-nut" data-cc="tro" aria-pressed="false" title="Con trỏ: chọn hình, kéo biểu đồ" aria-label="Con trỏ: chọn hình, kéo biểu đồ"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l11 6-5 1.5L8 16z"/></svg><span class="bd-chu">Con trỏ</span></button><button type="button" class="bd-nut" data-cc="xu_huong" aria-pressed="false" title="Đường xu hướng" aria-label="Đường xu hướng"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16L17 4"/><circle cx="3.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="4.5" r="1.6" fill="currentColor"/></svg><span class="bd-chu">Xu hướng</span></button><button type="button" class="bd-nut" data-cc="ngang" aria-pressed="false" title="Đường ngang" aria-label="Đường ngang"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h16"/></svg><span class="bd-chu">Đường ngang</span></button><button type="button" class="bd-nut" data-cc="tia" aria-pressed="false" title="Tia" aria-label="Tia"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l14-9"/><circle cx="3.5" cy="14.7" r="1.6" fill="currentColor"/><path d="M14 4.5l3 1.5-1.5 3"/></svg><span class="bd-chu">Tia</span></button><button type="button" class="bd-nut" data-cc="chu_nhat" aria-pressed="false" title="Hình chữ nhật" aria-label="Hình chữ nhật"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="1"/></svg><span class="bd-chu">Chữ nhật</span></button><button type="button" class="bd-nut" data-cc="fibo" aria-pressed="false" title="Fibonacci thoái lui" aria-label="Fibonacci thoái lui"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14M3 8h14M3 11.5h14M3 16h14"/></svg><span class="bd-chu">Fibonacci</span></button><button type="button" class="bd-nut" data-cc="do" aria-pressed="false" title="Đo %: chạm giá đầu rồi giá cuối" aria-label="Đo phần trăm giữa hai mức giá"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v14M6.5 6.5L10 3l3.5 3.5M6.5 13.5L10 17l3.5-3.5"/></svg><span class="bd-chu">Đo %</span></button><button type="button" class="bd-nut" data-cc="chu" aria-pressed="false" title="Chữ ghi chú" aria-label="Chữ ghi chú"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12M10 5v11"/></svg><span class="bd-chu">Ghi chú</span></button></div>
-<span class="bd-ngan" aria-hidden="true"></span>
-<div class="bd-nhom" id="bd-mau" role="group" aria-label="Màu"><button type="button" data-m="#D71920" aria-pressed="false" aria-label="Màu đỏ"></button><button type="button" data-m="#1565C0" aria-pressed="false" aria-label="Màu xanh dương"></button><button type="button" data-m="#0B7A35" aria-pressed="false" aria-label="Màu xanh lá"></button><button type="button" data-m="#E08A00" aria-pressed="false" aria-label="Màu cam"></button><button type="button" data-m="#7B1FA2" aria-pressed="false" aria-label="Màu tím"></button><button type="button" data-m="#111111" aria-pressed="false" aria-label="Màu đen"></button></div>
-<span class="bd-ngan" aria-hidden="true"></span>
-<div class="bd-nhom">
-<button type="button" class="bd-nut" id="bd-hoan-tac" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg><span class="bd-chu">Hoàn tác</span></button>
-<button type="button" class="bd-nut" id="bd-sua-chu" title="Sửa chữ của ghi chú đang chọn (hoặc bấm đúp vào ghi chú)" aria-label="Sửa chữ ghi chú"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z"/></svg><span class="bd-chu">Sửa chữ</span></button>
-<button type="button" class="bd-nut" id="bd-xoa" title="Xóa hình đang chọn (Delete)" aria-label="Xóa hình đang chọn"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg><span class="bd-chu">Xóa hình</span></button>
-<button type="button" class="bd-nut" id="bd-xoa-het" title="Xóa hết hình trên mã này">Xóa hết</button>
+<div class="bd-dau-phai">
+<div id="bd-khung-tg" role="group" aria-label="Khung thời gian"><button type="button" data-k="D" aria-pressed="true" title="Nến ngày">1D</button><button type="button" data-k="W" aria-pressed="false" title="Nến tuần">1W</button><button type="button" data-k="M" aria-pressed="false" title="Nến tháng">1M</button></div>
+<button type="button" id="bd-fx" aria-expanded="false" aria-haspopup="true" title="Chỉ báo">Fx<span></span></button>
+<div id="bd-fx-bang" class="bd-fx-bang" hidden></div>
 </div>
 </div>
-<div class="bd-vung" id="bd-vung"><div id="bd-khung"></div><svg id="bd-ve" aria-hidden="true"></svg></div>
+<div class="bd-than">
+<div class="bd-cot" id="bd-cong-cu" role="toolbar" aria-orientation="vertical" aria-label="Công cụ vẽ"><button type="button" class="bd-nut" data-cc="tro" aria-pressed="false" title="Con trỏ: chọn hình, kéo biểu đồ" aria-label="Con trỏ: chọn hình, kéo biểu đồ"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l11 6-5 1.5L8 16z"/></svg></button><button type="button" class="bd-nut" data-cc="xu_huong" aria-pressed="false" title="Đường xu hướng" aria-label="Đường xu hướng"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16L17 4"/><circle cx="3.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="4.5" r="1.6" fill="currentColor"/></svg></button><button type="button" class="bd-nut" data-cc="chu_nhat" aria-pressed="false" title="Hình chữ nhật" aria-label="Hình chữ nhật"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="1"/></svg></button><button type="button" class="bd-nut" data-cc="tron" aria-pressed="false" title="Vòng tròn" aria-label="Vòng tròn"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="1.2" fill="currentColor"/></svg></button><button type="button" class="bd-nut" data-cc="duong_dan" aria-pressed="false" title="Đường dẫn (bấm đúp hoặc Enter để kết thúc)" aria-label="Đường dẫn (bấm đúp hoặc Enter để kết thúc)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16l4-6 4 3 5-8"/><path d="M12.5 5H16v3.5"/></svg></button><button type="button" class="bd-nut" data-cc="fibo" aria-pressed="false" title="Fibonacci thoái lui" aria-label="Fibonacci thoái lui"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h14M3 8h14M3 11.5h14M3 16h14"/></svg></button><button type="button" class="bd-nut" data-cc="do" aria-pressed="false" title="Đo khoảng giá" aria-label="Đo khoảng giá"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.5h12M4 16.5h12M10 16.5V4M7 7l3-3 3 3"/></svg></button><button type="button" class="bd-nut" data-cc="chu" aria-pressed="false" title="Chữ ghi chú" aria-label="Chữ ghi chú"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12M10 5v11"/></svg></button><span class="bd-ngang"></span><button type="button" class="bd-nut" id="bd-hoan-tac" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 010 10h-2"/></svg></button><button type="button" class="bd-nut" id="bd-xoa-het" title="Xóa hết hình trên mã này" aria-label="Xóa hết hình"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11M9 9v5M11 9v5"/></svg></button></div>
+<div class="bd-vung" id="bd-vung"><div id="bd-khung"></div><svg id="bd-ve" aria-hidden="true"></svg><div class="bd-sua" id="bd-sua" hidden></div></div>
+</div>
 <p class="bd-phu-tm"><span id="bd-dem">Chưa có hình</span> · <span id="bd-goi-y"></span> <a href="bieu-do.html?ma=tv2">Mở biểu đồ lớn →</a></p>
 <p class="bd-trang-thai" id="bd-trang-thai" role="status" aria-live="polite"></p>
 <p class="src" style="margin: 0; font-size: var(--co-12,12px); color: var(--tu-6b6b6b,#6B6B6B)">Giá ngày, cập nhật cuối phiên <span id="lw-asof"></span><span id="lw-tam"></span> · Biểu đồ: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></p>
 </section>
 <style>
-#lw-range button{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 10px;border:1px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);color:var(--chu-3,#333333);border-radius:6px;cursor:pointer}
-#lw-range button.on{background:var(--chu,#111111);border-color:var(--chu,#111111);color:#FFFFFF}
-#lw-range button[data-ma].on{background:var(--do-nen-2,#FDECEC);border-color:var(--do,#D71920);color:var(--do-dam,#A50F15)}
-.bd-tm #bd-khung{height:570px}@media (max-width:600px){.bd-tm #bd-khung{height:380px}}
-.bd-tm .bd-vung{border:0;border-radius:0}
-.bd-tm .bd-thanh{border-radius:12px;border-bottom:1px solid var(--vien,#E5E5E5)}
+.bd-tm .bd-dau{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.bd-tm .bd-dau-phai{position:relative;display:flex;gap:8px;align-items:center}
+.bd-tm #bd-khung-tg{display:flex;gap:2px}
+.bd-tm #bd-khung-tg button,.bd-tm #bd-fx{font:600 12px 'Be Vietnam Pro',system-ui,sans-serif;padding:5px 9px;border:1px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);color:var(--chu-3,#333333);border-radius:6px;cursor:pointer}
+.bd-tm #bd-khung-tg button[aria-pressed="true"]{background:var(--chu,#111111);border-color:var(--chu,#111111);color:#FFFFFF}
+.bd-tm #bd-fx{font-style:italic;font-family:Georgia,serif;font-size:var(--co-14,14px);padding:3px 10px}
+.bd-tm #bd-fx span{font:600 10px 'Be Vietnam Pro',system-ui,sans-serif;font-style:normal;margin-left:3px;vertical-align:super}
+.bd-tm .bd-fx-bang{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:300px;padding:10px 12px;border:1px solid var(--vien,#E5E5E5);border-radius:10px;background:var(--trang,#FFFFFF);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.bd-tm .bd-fx-tieu{margin:0 0 6px;font-size:var(--co-12,12px);font-weight:600;color:var(--chu-mo,#666666)}
+.bd-tm .bd-fx-dong{display:grid;grid-template-columns:1fr 56px 34px 64px;gap:8px;align-items:center;padding:4px 0;font-size:var(--co-13,13px)}
+.bd-tm .bd-fx-dong label{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.bd-tm .bd-fx-dong input[type=number],.bd-tm .bd-fx-dong select{font:inherit;font-size:var(--co-12,12px);padding:2px 4px;border:1px solid var(--vien,#E5E5E5);border-radius:6px;background:var(--trang,#FFFFFF);color:var(--chu,#111111);width:100%;box-sizing:border-box}
+.bd-tm .bd-fx-dong input[type=color]{width:30px;height:24px;padding:0;border:1px solid var(--vien,#E5E5E5);border-radius:6px;background:none;cursor:pointer}
 .bd-tm #bd-chu-thich{font-size:var(--co-13,13px);color:var(--chu-3,#333333);min-height:18px;font-variant-numeric:tabular-nums}
-.bd-tm .bd-trang-thai{margin:0}
-.bd-tm .bd-go-goi-y{position:absolute;top:6px;right:72px;z-index:5;font-size:var(--co-11,11px);color:var(--chu-mo-3,#8A8A8A);background:rgba(255,255,255,.85);padding:1px 4px;border-radius:4px;pointer-events:none}
+.bd-tm .bd-ct{white-space:nowrap}
+.bd-tm #bd-chu-thich b{font-weight:600;margin-right:6px}
+.bd-tm .bd-than{display:flex;border:1px solid var(--vien,#E5E5E5);border-radius:12px;overflow:hidden}
+.bd-tm .bd-cot{display:flex;flex-direction:column;gap:2px;padding:6px 4px;border-right:1px solid var(--vien,#E5E5E5);background:var(--nen-2,#F7F7F7)}
+.bd-tm .bd-nut{display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;color:var(--chu-3,#333333);cursor:pointer}
+.bd-tm .bd-nut:hover:not(:disabled){background:var(--vien,#E5E5E5)}
+.bd-tm .bd-nut:disabled{opacity:.35;cursor:default}
+.bd-tm .bd-nut[aria-pressed="true"]{background:var(--chu,#111111);color:#FFFFFF}
+.bd-tm .bd-ngang{height:1px;background:var(--vien,#E5E5E5);margin:4px 4px}
+.bd-tm .bd-vung{position:relative;flex:1;min-width:0;overflow:hidden}
+.bd-tm #bd-khung{height:570px}@media (max-width:600px){.bd-tm #bd-khung{height:380px}.bd-tm .bd-nut{width:32px;height:32px}.bd-tm .bd-fx-bang{min-width:280px}}
+.bd-tm #bd-mat{position:absolute;inset:0;pointer-events:none;z-index:2}
+.bd-tm .bd-mat-cot{position:absolute;right:0}
+.bd-tm .bd-mat-vach{position:absolute;left:0;border-top:1px solid var(--vien,#E5E5E5)}
+.bd-tm .bd-mat-ten{position:absolute;left:6px;font-size:var(--co-11,11px);font-weight:600;color:var(--chu-mo-3,#8A8A8A)}
+.bd-tm #bd-ve{position:absolute;left:0;top:0;z-index:3;touch-action:none}
+.bd-tm .bd-sua{position:absolute;z-index:8;display:flex;align-items:center;gap:4px;padding:5px 6px;border:1px solid var(--vien,#E5E5E5);border-radius:10px;background:var(--trang,#FFFFFF);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.bd-tm .bd-sua[hidden]{display:none}
+.bd-tm .bd-sm{width:20px;height:20px;border-radius:50%;border:2px solid var(--trang,#FFFFFF);box-shadow:0 0 0 1px var(--xam,#D4D4D4);padding:0;cursor:pointer}
+.bd-tm .bd-sm[aria-pressed="true"]{box-shadow:0 0 0 2px var(--chu,#111111)}
+.bd-tm .bd-sn{width:1px;height:20px;background:var(--vien,#E5E5E5);margin:0 2px}
+.bd-tm .bd-sd,.bd-tm .bd-sx{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:none;color:var(--chu-3,#333333);cursor:pointer}
+.bd-tm .bd-sd i{display:block;width:16px;background:currentColor;border-radius:2px}
+.bd-tm .bd-sd[aria-pressed="true"],.bd-tm .bd-sd:hover,.bd-tm .bd-sx:hover{background:var(--vien,#E5E5E5)}
+.bd-tm .bd-sx[data-xoa]{color:var(--do,#D71920)}
+.bd-tm .bd-sx[hidden]{display:none}
+.bd-trang-thai{margin:0;padding:10px 12px;border-radius:10px;font-size:var(--co-14,14px);background:var(--nen-2,#F7F7F7)}
+.bd-trang-thai:empty{display:none}
+.bd-trang-thai.tot{background:var(--xanh-nen,#E8F5EC);color:var(--xanh-dam,#08602A)}
+.bd-trang-thai.canh{background:var(--vang-nen,#FFF8E6);color:var(--tu-7a4e0c,#7A4E0C)}
+.bd-trang-thai.loi{background:var(--do-nen-2,#FDECEC);color:var(--do-dam,#A50F15)}
+.bd-tm .bd-go-goi-y{position:absolute;top:6px;right:72px;z-index:5;font-size:var(--co-11,11px);color:var(--chu-mo-3,#8A8A8A);background:var(--trang,#FFFFFF);opacity:.9;padding:1px 4px;border-radius:4px;pointer-events:none}
 .bd-tm .bd-go-o{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:6;font:700 34px 'Be Vietnam Pro',system-ui,sans-serif;letter-spacing:2px;color:var(--chu,#111111);background:rgba(255,255,255,.95);border:1px solid var(--vien,#E5E5E5);border-radius:12px;padding:10px 26px;box-shadow:0 6px 24px rgba(0,0,0,.12);pointer-events:none}
 .bd-tm .bd-go-o.loi{color:var(--do,#D71920);border-color:var(--do,#D71920);font-size:var(--co-20,20px);letter-spacing:0}
 .bd-phu-tm{margin:0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.6}
-/*cdt-gm*/:root[data-theme="dark"] :is(#lw-range button.on){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#111111;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#555555;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E5E5E5;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F4F4F4;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD;--tu-6b6b6b:#6B6B6B;--tu-7a4e0c:#7A4E0C}:where(:root[data-theme="dark"] :is(#lw-range button.on):not(:is(#lw-range button.on) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/</style>
+/*cdt-gm*/:root[data-theme="dark"] :is(.bd-tm #bd-khung-tg button[aria-pressed="true"],.bd-tm .bd-nut[aria-pressed="true"]){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#111111;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#555555;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E5E5E5;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F4F4F4;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD;--tu-6b6b6b:#6B6B6B;--tu-7a4e0c:#7A4E0C}:where(:root[data-theme="dark"] :is(.bd-tm #bd-khung-tg button[aria-pressed="true"],.bd-tm .bd-nut[aria-pressed="true"]):not(:is(.bd-tm #bd-khung-tg button[aria-pressed="true"],.bd-tm .bd-nut[aria-pressed="true"]) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/</style>
 <script src="assets/trong-phien.js"></script>
-<script src="assets/bieu-do-ve.js?v=b1dd0016"></script>
+<script src="assets/bieu-do-ve.js?v=2214e8bd"></script>
 
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
 <section class="card" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
