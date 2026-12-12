@@ -419,6 +419,56 @@
     else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && S.hoan_tac.length) { ev.preventDefault(); hoanTac(); }
   });
   datCongCu('tro'); datMau(MAU[0]); nutTrangThai();
+  // ---------- Đổi mã nhanh trên trang mã (dac-ta/ho-so-ma.md, Hưng duyệt 12/12/2026) ----------
+  // Chỉ máy tính: bấm vào biểu đồ để chọn, gõ mã (3 ký tự tự mở, dài hơn thì Enter) -> chuyển sang <mã>.html.
+  if (NHUNG && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) (function () {
+    var chon = false, go = '', hen = 0, henLoi = 0;
+    var goiY = document.createElement('div'); goiY.className = 'bd-go-goi-y'; goiY.textContent = 'Gõ mã để đổi'; goiY.hidden = true;
+    var o = document.createElement('div'); o.className = 'bd-go-o'; o.hidden = true; o.setAttribute('role', 'status'); o.setAttribute('aria-live', 'polite');
+    vung.appendChild(goiY); vung.appendChild(o);
+    function datChon(c) { chon = c; goiY.hidden = !c; if (!c) xoaGo(); }
+    function xoaGo() { go = ''; clearTimeout(hen); if (!henLoi) o.hidden = true; }
+    function hienGo() {
+      clearTimeout(henLoi); henLoi = 0; o.classList.remove('loi');
+      o.textContent = go + (go.length < 3 ? '_' : ''); o.hidden = false;
+      clearTimeout(hen); hen = setTimeout(xoaGo, 3000);
+    }
+    function trang(m) { var P = window.ITCC_PAGES || {}; return P[m] || ''; }
+    function loi(m) {
+      go = ''; clearTimeout(hen); o.classList.add('loi'); o.textContent = 'Chưa có trang mã ' + m; o.hidden = false;
+      clearTimeout(henLoi); henLoi = setTimeout(function () { henLoi = 0; o.hidden = true; o.classList.remove('loi'); }, 1500);
+    }
+    function mo(m) {
+      if (m === MA) { xoaGo(); return; }
+      var p = trang(m); if (!p) { loi(m); return; }
+      try { sessionStorage.setItem('itcc_go_ma', '1'); } catch (e) {}
+      location.href = p;
+    }
+    try { if (sessionStorage.getItem('itcc_go_ma')) { sessionStorage.removeItem('itcc_go_ma'); datChon(true); } } catch (e) {}
+    document.addEventListener('pointerdown', function (ev) {
+      if (vung.contains(ev.target)) datChon(true);
+      else if (!goc.contains(ev.target)) datChon(false); // bấm thanh công cụ, nút khung giờ trong khối: giữ chọn
+    }, true);
+    window.addEventListener('keydown', function (ev) {
+      if (!chon || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      var t = ev.target || {};
+      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName || '') || t.isContentEditable) return;
+      var k = ev.key || '';
+      if (/^[a-zA-Z0-9]$/.test(k)) {
+        if (go.length >= 8) return;
+        go += k.toUpperCase(); hienGo();
+        if (go.length === 3) {
+          var dai = Object.keys(window.ITCC_PAGES || {}).some(function (x) { return x.length > 3 && x.indexOf(go) === 0; });
+          if (trang(go) || !dai) mo(go);
+        }
+      } else if (!go) return;            // chưa gõ gì: Esc, Delete, Backspace để công cụ vẽ xử lý như cũ
+      else if (k === 'Backspace') { go = go.slice(0, -1); if (go) hienGo(); else xoaGo(); }
+      else if (k === 'Escape') xoaGo();
+      else if (k === 'Enter') mo(go);
+      else return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+    }, true);
+  })();
 
   fetch('assets/data/' + MA.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
     bars = (d.bars || []).map(function (r) { return { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4], vol: r[5] }; });
