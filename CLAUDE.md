@@ -27,6 +27,7 @@ Kho **công khai**: không commit token, mật khẩu, khóa service_role, thôn
 | `assets/giamoi.js` | Quy đổi giá, vốn hóa, P/E, P/B theo giá mới nhất | sửa tay |
 | `assets/kich-ban.js`, `chi-bao.js` | Biểu đồ trang Tín hiệu (chỉ vẽ; số tính ở máy nhà) | sửa tay |
 | `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `watchlist.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, Danh mục theo dõi, bảng lọc trang Cổ phiếu | sửa tay |
+| `assets/thanh-ben.js`, `thanh-ben.css` | Thanh bên phải Watchlist + Nhật ký nhận định (chỉ admin); `build/web_extra.py` gắn vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc, VN-Index, ngành, Vĩ mô | sửa tay |
 | `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js`, `tin-tuc.js` | Vẽ trên biểu đồ, Lọc cổ phiếu, Video, Tin tức | **build chép từ kho công cụ**: sửa ở đó |
 | `assets/data/<mã>.json`, `nganh.json`, `trang-chu.json`, `nhan-dinh.json`, `vi-mo.json`, `loc-co-phieu.json`, `video.json`, `tin-tuc.json` (8:00 sáng), `vnindex-khong-vic.json` | Số liệu | **script máy nhà**, không sửa tay |
 | `assets/data/symbols.txt`, `nganh-codes.txt` | Danh sách mã/chỉ số script giá phải cập nhật | sửa tay |
@@ -56,7 +57,7 @@ quyền anon/authenticated đã thu hẹp tới mức web dùng. SQL và khóa g
 - Khách đọc được: `gia_khach`, `trang_chu_goi` (gói `khach`), `chi_so_khong_vic`.
 - Thành viên: `noi_dung_ma`, `trang_chu_goi` (gói `song`, Realtime kênh `trang-chu-song`), `gia_hien_tai`, `nen_ngay`, `loc_co_phieu`.
 - Chính chủ: `theo_doi`, `bo_cuc_trang_chu` (hàm `luu_bo_cuc`), `bo_loc_da_luu`, `hinh_ve` (chỉ admin lưu hình).
-- Admin: `members`, `danh_sach_duyet` (duyệt thành viên; trigger `dong_bo_quyen` đổi role), `kich_ban`, `lenh_dong`,
+- Admin: `nhan_dinh` (nhật ký nhận định, sửa/xóa ≤ 24 giờ), `members`, `danh_sach_duyet` (duyệt thành viên; trigger `dong_bo_quyen` đổi role), `kich_ban`, `lenh_dong`,
   `backtest`, `backtest_ma`, `canh_bao_phien`, `tin_hieu`.
 
 ## Thêm một mã mới (làm từ kho công cụ)
