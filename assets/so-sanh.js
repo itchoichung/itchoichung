@@ -1,11 +1,18 @@
 /* Trang So sánh cổ phiếu (so-sanh.html): chọn 2–4 mã, bảng định giá + hiệu suất, biểu đồ % chồng từ cùng một mốc.
    Dữ liệu công khai: assets/data/loc-ma.json (tên, ngành, P/E, P/B, vốn hóa tại ngày gốc) + assets/data/<mã>.json (giá ngày).
-   Không đọc nội dung khóa (khối 2–7). Địa chỉ giữ lựa chọn: so-sanh.html?ma=FPT,CMG */
+   Không đọc nội dung khóa (khối 2–7). Địa chỉ giữ lựa chọn: so-sanh.html?ma=FPT,CMG
+   Nhóm Kỹ thuật (dac-ta/so-sanh-ky-thuat.md, chỉ thành viên): MA20/50/200, cách đỉnh 250 phiên, GTGD TB20 tính từ file giá;
+   Sức mạnh giá 0–100 đọc Supabase loc_co_phieu (khoa tv, như Lọc cổ phiếu). Trong giờ giao dịch đọc gia_hien_tai 5 phút/lần
+   và tính lại giá, MA, cách đỉnh bằng giá đang khớp. Khách: ô "Thành viên xem", không có số kỹ thuật. */
 (function () {
   var box = document.getElementById('so-sanh'); if (!box) return;
   var MAU = ['#D71920', '#111111', '#0B5FA5', '#7A3EB1'], TOI_DA = 4;
   var KY = [['3T', 63], ['6T', 126], ['1N', 252], ['2N', 504]], ky = 252;
   var LM = null, chon = [], gia = {}, theoMa = {};
+  var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
+  var kt, TOKEN = null, song = {}, songGio = '';   // kt: undefined chưa biết; null khách; {asof, cot, ma: {MÃ: [...]}} thành viên
+  var gioVN = function () { var v = new Date(Date.now() + 7 * 36e5); return { thu: v.getUTCDay(), ph: v.getUTCHours() * 60 + v.getUTCMinutes() }; };
+  var trongGio = function () { var g = gioVN(); return g.thu > 0 && g.thu < 6 && g.ph >= 540 && g.ph <= 915; };
   function bo_dau(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
   function so(x, d) { return x == null || !isFinite(x) ? '—' : x.toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function pt(x) { return x == null || !isFinite(x) ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1).replace('.', ',') + '%'; }
@@ -16,7 +23,8 @@
     '<input id="ss-o" type="text" autocomplete="off" placeholder="Thêm mã hoặc tên công ty…" role="combobox" aria-expanded="false" aria-controls="ss-goi-y" aria-autocomplete="list">' +
     '<ul id="ss-goi-y" class="ss-goi-y" role="listbox" hidden></ul></label></div>' +
     '<p class="ss-nhac" id="ss-nhac" role="status"></p>' +
-    '<div class="card ss-bang-hop"><div class="ss-cuon"><table class="ss-bang" id="ss-bang"></table></div></div>' +
+    '<div class="card ss-bang-hop"><div class="ss-cuon"><table class="ss-bang" id="ss-bang"></table></div>' +
+    '<p class="ss-ghi ss-ghi-kt">MA: trung bình giá đóng cửa N phiên. 52 tuần = 250 phiên. Sức mạnh giá: xếp hạng 0–100 so các mã HOSE thanh khoản ≥ 10 tỷ, nặng nhất 3 tháng gần đây (như Lọc cổ phiếu). Số tham khảo, không phải khuyến nghị đầu tư.</p></div>' +
     '<div class="card ss-bd-hop"><div class="ss-bd-dau"><div><p class="ss-bd-t">Diễn biến giá từ cùng một mốc</p><p class="sub" id="ss-bd-phu"></p></div>' +
     '<div class="ss-ky" role="group" aria-label="Khoảng thời gian">' + KY.map(function (k) { return '<button type="button" data-ky="' + k[1] + '"' + (k[1] === ky ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + k[0] + '</button>'; }).join('') + '</div></div>' +
     '<div class="ss-chu-giai" id="ss-chu-giai"></div><div class="ss-bd" id="ss-bd"></div></div>';
@@ -38,12 +46,23 @@
   function bo(m) { chon = chon.filter(function (x) { return x !== m; }); luuUrl(); ve(); }
 
   function chiSo(m) {
-    var o = theoMa[m], b = gia[m] || [], n = b.length, c = n ? b[n - 1][4] : null;
-    var lui = function (k) { return n > k ? (c / b[n - 1 - k][4] - 1) * 100 : null; };
+    var o = theoMa[m], b = gia[m] || [], n = b.length, s = n ? song[m] : null;
+    // Thành viên trong giờ giao dịch: giá đang khớp là phiên cuối của chuỗi (cl: đóng cửa, hi: cao nhất)
+    var cl = b.map(function (x) { return x[4]; }), hi = b.map(function (x) { return x[2]; });
+    if (s) { cl.push(s.gia); hi.push(s.gia); }
+    var N = cl.length, c = N ? cl[N - 1] : null;
+    var lui = function (k) { return N > k ? (c / cl[N - 1 - k] - 1) * 100 : null; };
+    var tb = function (k) { if (N < k) return null; var t = 0; for (var i = N - k; i < N; i++) t += cl[i]; return t / k; };
+    var soMa = function (k) { var v = tb(k); return v ? (c / v - 1) * 100 : null; };
+    var dinh = n >= 120 ? Math.max.apply(null, hi.slice(-250)) : null;
+    var gt = 0, b20 = b.slice(-20); b20.forEach(function (x) { gt += x[4] * x[5]; });
+    var iRs = kt && kt.cot ? kt.cot.indexOf('rs') : -1, rk = kt && kt.ma ? kt.ma[m] : null;
     var tl = o.gia && c ? c / o.gia : 1;   // quy đổi P/E, P/B, vốn hóa từ ngày gốc theo giá mới nhất (như giamoi.js)
     var pe = o.pe ? o.pe * tl : null, pb = o.pb ? o.pb * tl : null;
-    return { gia: c || o.gia, ngay: n ? b[n - 1][0] : o.ngay_goc, hom_nay: n > 1 ? (c / b[n - 2][4] - 1) * 100 : null,
-      vh: o.vh ? o.vh * tl : null, pe: pe, pb: pb, roe: pe > 0 && pb ? pb / pe * 100 : null, t1: lui(21), t3: lui(63), n1: lui(252) };
+    return { gia: c || o.gia, ngay: s ? s.phien : n ? b[n - 1][0] : o.ngay_goc, hom_nay: lui(1),
+      vh: o.vh ? o.vh * tl : null, pe: pe, pb: pb, roe: pe > 0 && pb ? pb / pe * 100 : null, t1: lui(21), t3: lui(63), n1: lui(252),
+      ma20: soMa(20), ma50: soMa(50), ma200: soMa(200), dinh: dinh, cach_dinh: dinh ? (c / dinh - 1) * 100 : null,
+      gt20: b20.length ? gt / b20.length / 1e9 : null, rs: rk && iRs >= 0 ? rk[iRs] : null };
   }
   function ve() {
     $('ss-chips').innerHTML = chon.map(function (m, i) {
@@ -52,15 +71,45 @@
     }).join('') || '<span class="sub">Chưa chọn mã nào.</span>';
     var o = $('ss-o'); o.disabled = chon.length >= TOI_DA; o.placeholder = chon.length >= TOI_DA ? 'Đã đủ ' + TOI_DA + ' mã' : 'Thêm mã hoặc tên công ty…';
     if (chon.length < 2) $('ss-nhac').textContent = $('ss-nhac').textContent || 'Chọn ít nhất 2 mã để so sánh.';
-    Promise.all(chon.map(taiGia)).then(function () { bang(); bieuDo(); });
+    Promise.all(chon.map(taiGia)).then(function () { bang(); bieuDo(); giaSong(); });
   }
   var gmt;   // undefined: chưa biết; null: không phải thành viên; {MÃ: [giá, số CTCK]}
   function layGmt() {
     if (layGmt.da || !window.ITCC_GMT) return; layGmt.da = 1;
     ITCC_GMT.then(function (g) { gmt = g || null; if (chon.length) bang(); });
   }
+  // Quyền thành viên + Sức mạnh giá (loc_co_phieu). Thành viên mà không đọc được bảng: vẫn có MA, đỉnh, thanh khoản; Sức mạnh "—".
+  function layKt() {
+    if (layKt.da || !window.ITCC_QUYEN) return; layKt.da = 1;
+    var p = window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function () { return null; }) : Promise.resolve(null);
+    Promise.all([ITCC_QUYEN, p]).then(function (x) {
+      TOKEN = x[1] && x[1].access_token || null;
+      if (!x[0] || !x[0].tv || !TOKEN) return null;
+      return fetch(SB + '/rest/v1/loc_co_phieu?select=asof,du_lieu&khoa=eq.tv', { headers: { apikey: SBK, Authorization: 'Bearer ' + TOKEN }, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { return a && a[0] && a[0].du_lieu || { cot: [], ma: {} }; })
+        .catch(function () { return { cot: [], ma: {} }; });
+    }).catch(function () { return null; }).then(function (d) { kt = d || null; if (chon.length) bang(); giaSong(); });
+  }
+  // Giá đang khớp (gia_hien_tai, chỉ thành viên), 5 phút/lần trong giờ giao dịch; chỉ nhận phiên mới hơn phiên cuối của file giá.
+  function giaSong() {
+    clearTimeout(giaSong.t);
+    if (!kt || !TOKEN || !chon.length) return;
+    var hen = function () { giaSong.t = setTimeout(giaSong, 5 * 60 * 1000); };
+    if (!trongGio() || document.hidden) return hen();
+    fetch(SB + '/rest/v1/gia_hien_tai?select=ma,phien,gia,cap_nhat&ma=in.(' + chon.join(',') + ')', { headers: { apikey: SBK, Authorization: 'Bearer ' + TOKEN }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
+        var moi = '';
+        (a || []).forEach(function (x) { var b = gia[x.ma] || []; if (!+x.gia || !b.length || !(x.phien > b[b.length - 1][0])) return; song[x.ma] = { gia: +x.gia, phien: x.phien }; if (x.cap_nhat > moi) moi = x.cap_nhat; });
+        if (moi) { var t = new Date(new Date(moi).getTime() + 7 * 36e5); songGio = isNaN(t) ? '' : ('0' + t.getUTCHours()).slice(-2) + ':' + ('0' + t.getUTCMinutes()).slice(-2); bang(); }
+      }).catch(function () {}).then(hen);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && kt) giaSong(); });
+  function oMa(x, k) {
+    if (x == null) return k ? '<span title="chưa đủ ' + k + ' phiên">—</span><small class="ss-phu">chưa đủ ' + k + ' phiên</small>' : '—';
+    return '<span class="' + lop(x) + '">' + pt(x) + '<span class="ss-tu"> ' + (x > 0 ? 'trên' : x < 0 ? 'dưới' : 'bằng') + '</span></span>';
+  }
   function bang() {
-    layGmt();
+    layGmt(); layKt();
     if (!chon.length) { $('ss-bang').innerHTML = ''; return; }
     var cs = chon.map(chiSo), ng = cs.map(function (x) { return x.ngay; }).sort().pop();
     var dong = [
@@ -82,12 +131,23 @@
         return '<a class="ss-khoa" href="dang-nhap.html?ve=so-sanh.html">Thành viên xem</a>';
       }]
     ];
+    var nC = chon.length, nhom = '<tr class="ss-nhom"><th scope="rowgroup" colspan="' + (nC + 1) + '"><span>Kỹ thuật · phiên ' + ngay(ng) + (songGio && chon.some(function (m) { return song[m]; }) ? ' · giá khớp ' + songGio : '') + '</span></th></tr>';
+    var ktDong = kt ? [
+      ['Giá so MA20', function (m, x) { return oMa(x.ma20, 20); }],
+      ['Giá so MA50', function (m, x) { return oMa(x.ma50, 50); }],
+      ['Giá so MA200', function (m, x) { return oMa(x.ma200, 200); }],
+      ['Cách đỉnh 52 tuần', function (m, x) { return x.cach_dinh == null ? '—' : pt(x.cach_dinh) + '<small class="ss-phu">đỉnh ' + so(x.dinh) + '</small>'; }],
+      ['Sức mạnh giá (0–100)', function (m, x) { return x.rs == null ? '<span title="Ngoài phạm vi xếp hạng (thanh khoản TB20 dưới 10 tỷ đồng)">—</span>' : '<span class="' + (x.rs >= 70 ? 'ss-tang' : x.rs <= 30 ? 'ss-giam' : '') + '">' + x.rs + '/100</span>'; }],
+      ['Thanh khoản TB 20 phiên (tỷ đồng/phiên)', function (m, x) { return so(x.gt20, 1); }]
+    ] : null;
+    var ktHtml = nhom + (ktDong ? ktDong.map(function (d) { return '<tr><th scope="row">' + d[0] + '</th>' + chon.map(function (m, i) { return '<td>' + d[1](m, cs[i]) + '</td>'; }).join('') + '</tr>'; }).join('')
+      : '<tr><th scope="row">Giá so MA, đỉnh 52 tuần, sức mạnh giá, thanh khoản</th><td colspan="' + nC + '">' + (kt === undefined && localStorage.getItem('itcc_phien') ? '<span class="sub">…</span>' : '<a class="ss-khoa" href="dang-nhap.html?ve=so-sanh.html">Thành viên xem</a>') + '</td></tr>');
     $('ss-bang').innerHTML = '<caption class="ss-an">Bảng so sánh ' + chon.join(', ') + '</caption><thead><tr><th scope="col">Chỉ tiêu</th>' +
       chon.map(function (m, i) { return '<th scope="col"><a href="' + theoMa[m].trang + '" style="--mau:' + MAU[i] + '"><i aria-hidden="true"></i>' + m + '</a></th>'; }).join('') + '</tr></thead><tbody>' +
-      dong.map(function (d) { return '<tr><th scope="row">' + d[0] + '</th>' + chon.map(function (m, i) { return '<td>' + d[1](m, cs[i]) + '</td>'; }).join('') + '</tr>'; }).join('') +
+      dong.map(function (d) { return (d[0] === 'Giá mục tiêu CTCK (trung vị)' ? ktHtml + '<tr class="ss-sau-kt">' : '<tr>') + '<th scope="row">' + d[0] + '</th>' + chon.map(function (m, i) { return '<td>' + d[1](m, cs[i]) + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody>';
     $('ss-bang').setAttribute('data-ngay', ng);
-    document.querySelectorAll('[data-ss-ngay]').forEach(function (e) { e.textContent = ng ? ', phiên gần nhất ' + ngay(ng) : ''; });
+    document.querySelectorAll('[data-ss-ngay]').forEach(function (e) { e.textContent = ng ? ', phiên gần nhất ' + ngay(ng) + (songGio && chon.some(function (m) { return song[m]; }) ? ' (thành viên: giá trong phiên cập nhật ' + songGio + ')' : '') : ''; });
   }
   function lop(x) { return x == null ? '' : x > 0 ? 'ss-tang' : x < 0 ? 'ss-giam' : ''; }
 
