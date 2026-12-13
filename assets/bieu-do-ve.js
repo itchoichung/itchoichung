@@ -179,10 +179,12 @@
   var chuKy = '';
   function veLai() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    svg.setAttribute('width', rong()); svg.setAttribute('height', cao()); svg.style.width = rong() + 'px'; svg.style.height = cao() + 'px';
+    var W0 = Math.max(0, rong()), H0 = Math.max(0, cao()); // khung tạm co lại (đổi cỡ cửa sổ, chụp trang) có thể cho số âm
+    svg.setAttribute('width', W0); svg.setAttribute('height', H0); svg.style.width = W0 + 'px'; svg.style.height = H0 + 'px';
     S.hinh.forEach(function (h, i) { veHinh(h, i === S.chon, false); });
     if (S.tam) veHinh(S.tam, false, true);
     viTriPop(); veMat();
+    if (window.ITCC_BD && ITCC_BD.ve) ITCC_BD.ve();               // dấu sự kiện (assets/su-kien.js) vẽ lại theo khung nhìn
   }
   function theoDoiKhung() { // vẽ lại khi khung nhìn hoặc thang giá đổi (kéo trục giá không có sự kiện riêng)
     if (bars.length) {
@@ -682,6 +684,18 @@
     if (NHUNG) document.querySelectorAll('#bd-khung-tg button').forEach(function (b) { b.hidden = (b.dataset.k === 'W' && ngay.length < 40) || (b.dataset.k === 'M' && ngay.length < 120); });
     var a = $('lw-asof'); if (a) a.textContent = d.asof || '';
     taoBieuDo();
+    // Điểm nối cho khối Sự kiện và tin (dac-ta/su-kien-va-tin.md): ngày -> tọa độ x của nến chứa ngày đó (null nếu sau phiên cuối
+    // hoặc ngoài khung nhìn), đáy vùng nến (trên trục thời gian), công cụ đang chọn. Dấu đặt ở #bd-vung, không đụng hình vẽ.
+    window.ITCC_BD = window.ITCC_BD || {};
+    ITCC_BD.vung = vung;
+    ITCC_BD.xNgay = function (d) {
+      if (!bars.length || d > bars[bars.length - 1].time || d < bars[0].time) return null;
+      var x = chart.timeScale().logicalToCoordinate(ngayRaL(d));
+      return x === null || x < 0 || x > rong() ? null : x;
+    };
+    ITCC_BD.day = function () { return cao() - chart.timeScale().height(); };
+    ITCC_BD.congCu = function () { return S.cc; };
+    try { document.dispatchEvent(new CustomEvent('itcc-bd')); } catch (e) {}
     taiHinh();
     trongPhien();
   }).catch(function () {
