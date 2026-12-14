@@ -254,7 +254,7 @@
         '<div class="kb-co" aria-label="Cảnh báo trong phiên"></div>' +
         '<div class="kb-loc"><div class="kb-loc-dau"><label class="kb-loc-pp"><span>Phương pháp</span><select class="kb-ppc" aria-label="Phương pháp của bảng lọc">' + ppOpts + '</select></label><div class="kb-tab" role="group" aria-label="Lọc theo tín hiệu"></div></div><details class="mo"><summary>Luật của phương pháp</summary><p></p></details><div class="kb-bang"></div></div><p class="kb-song" role="status"></p>' +
         '<div class="kb-khung"><div class="kb-trai">' +
-        '<div class="kb-bd"><div class="kb-cg"></div><div class="kb-nm"></div><div class="kb-nhan" aria-hidden="true"></div><div class="kb-vung"></div><button type="button" class="kb-ve">Về giá hiện tại →</button></div>' +
+        '<div class="kb-vethanh"></div><div class="kb-bd"><div class="kb-cg"></div><div class="kb-nm"></div><div class="kb-nhan" aria-hidden="true"></div><div class="kb-vung"></div><button type="button" class="kb-ve">Về giá hiện tại →</button></div>' +
         '<div class="kb-phu"></div></div>' +
         '<aside class="kb-phai" aria-label="Thông tin kịch bản"><div class="kb-tom"></div><div class="kb-thang"></div></aside></div>' +
         '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Giao cắt MA đổi luật theo trạng thái thị trường không Vingroup (đo bằng tỷ lệ mã có giá trên MA50, không tính VIC, VHM, VRE, VPL). Nhóm Đang chạy thử (Bắt nhịp hồi RSI(2), Supertrend + ngành, MA50 cắt MA200 + ngành) chạy trên giấy 2–3 tháng trước khi dùng thật; MA50 cắt MA200 là xu hướng dài, phần lớn lệnh lỗ nhỏ, lãi dồn vào vài lệnh lớn. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; so backtest với lệnh thực tế ở mục Hiệu quả bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
@@ -307,6 +307,9 @@
       var kl = chart.addHistogramSeries({ priceScaleId: 'kl', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
       chart.priceScale('kl').applyOptions({ scaleMargins: { top: 0.88, bottom: 0 }, visible: false });
       var tuongLai = chart.addLineSeries({ visible: false, lastValueVisible: false, priceLineVisible: false });
+      // Công cụ vẽ như trang mã (Hưng 15/12/2026), hình lưu chung bảng hinh_ve với trang mã: assets/ve-lop.js
+      var ve = window.ITCC_VE_LOP ? ITCC_VE_LOP({ chart: chart, nen: nen, vung: elBD, thanh: $('.kb-vethanh'), ma: tt.ma, bars: function () { return bars; } }) : null;
+      if (!ve) $('.kb-vethanh').remove();
       var nhe = { lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
       var mucS = {};
       MUC.forEach(function (m) { mucS[m[0]] = chart.addLineSeries({ color: m[2], lineWidth: 2, lineStyle: m[3], priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }); });
@@ -819,6 +822,7 @@
         kl.setData(bars.map(function (b) { return { time: b.time, value: b.value, color: b.close >= b.open ? 'rgba(11,122,53,.22)' : 'rgba(215,25,32,.22)' }; }));
         tuongLai.setData(bars.length ? phienSau(bars[bars.length - 1].time, 10).map(function (t) { return { time: t }; }) : []);
         if (bars.length) dongHT = nen.createPriceLine({ price: bars[bars.length - 1].close, color: '#111111', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' });
+        if (ve) ve.napLai();
       }
       // Đưa khung nhìn về phiên mới nhất và để trục giá tự co giãn theo giá hiện tại
       function veGiaHienTai() {
@@ -882,7 +886,7 @@
         lay.then(function () {
           if (ma !== tt.ma) return;   // đã chọn mã khác trong lúc tải
           hien = (theo[ma] || {})[tt.pp] || null;
-          if (doiMa) datNen();
+          if (doiMa) { if (ve) ve.doiMa(ma); datNen(); }
           veChiBao();
           var r = hien;
           nen.setMarkers(vachNen(r));
@@ -900,6 +904,41 @@
       elTim.addEventListener('change', function () { if (!chonMa(elTim.value)) elTim.value = tt.ma; });
       elTim.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!chonMa(elTim.value)) elTim.value = tt.ma; elTim.blur(); } });
       elTim.addEventListener('focus', function () { elTim.select(); });
+      // Gõ mã trên biểu đồ để đổi nhanh (như trang mã, Hưng 15/12/2026): bấm vào biểu đồ rồi gõ mã; đủ 3 ký tự là tự đổi,
+      // mã dài hơn thì gõ tiếp rồi Enter. Chỉ máy tính có chuột; đang gõ trong ô nhập thì bỏ qua.
+      (function () {
+        if (!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+        if (!document.getElementById('kb-go-css')) { var st = document.createElement('style'); st.id = 'kb-go-css';
+          st.textContent = '.kb-go-gy{position:absolute;top:6px;right:86px;z-index:5;font-size:11px;color:#8A8A8A;background:rgba(255,255,255,.9);padding:1px 4px;border-radius:4px;pointer-events:none}' +
+            '.kb-go-o{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:6;font:700 34px \'Be Vietnam Pro\',system-ui,sans-serif;letter-spacing:2px;color:#111111;background:rgba(255,255,255,.95);border:1px solid #E5E5E5;border-radius:12px;padding:10px 26px;box-shadow:0 6px 24px rgba(0,0,0,.15);pointer-events:none}' +
+            '.kb-go-o.loi{color:#D71920;border-color:#D71920;font-size:18px;letter-spacing:0}.kb-go-o[hidden],.kb-go-gy[hidden]{display:none}';
+          document.head.appendChild(st); }
+        var chonBD = false, go = '', hen = 0;
+        var o = document.createElement('div'); o.className = 'kb-go-o'; o.hidden = true; o.setAttribute('role', 'status'); o.setAttribute('aria-live', 'polite');
+        var gy = document.createElement('div'); gy.className = 'kb-go-gy'; gy.textContent = 'Gõ mã để đổi'; gy.hidden = true;
+        elBD.appendChild(gy); elBD.appendChild(o);
+        function hienGo(chu, loi) { o.textContent = chu; o.classList.toggle('loi', !!loi); o.hidden = false; clearTimeout(hen); hen = setTimeout(function () { go = ''; o.hidden = true; }, loi ? 1500 : 3000); }
+        function moGo(m) { go = ''; if (m === tt.ma || chonMa(m)) { clearTimeout(hen); o.hidden = true; } else hienGo('Không có ' + m + ' trong danh sách tín hiệu', true); }
+        document.addEventListener('pointerdown', function (e) {
+          chonBD = elBD.contains(e.target) || !!(e.target.closest && e.target.closest('.kb-vethanh'));
+          gy.hidden = !chonBD; if (!chonBD) { go = ''; o.hidden = true; }
+        }, true);
+        window.addEventListener('keydown', function (e) {
+          if (!chonBD || e.ctrlKey || e.altKey || e.metaKey) return;
+          var t = e.target || {}; if (/INPUT|TEXTAREA|SELECT/.test(t.tagName || '') || t.isContentEditable) return;
+          var k = e.key || '';
+          if (/^[a-zA-Z0-9]$/.test(k)) {
+            if (go.length >= 8) return;
+            go += k.toUpperCase(); hienGo(go + (go.length < 3 ? '_' : ''));
+            if (go.length === 3) { var dai = mas.some(function (x) { return x.length > 3 && x.indexOf(go) === 0; }); if (theo[go] || !dai) moGo(go); }
+          } else if (!go) return;             // chưa gõ gì: Esc, Delete… để công cụ vẽ xử lý
+          else if (k === 'Backspace') { go = go.slice(0, -1); if (go) hienGo(go); else { clearTimeout(hen); o.hidden = true; } }
+          else if (k === 'Escape') { go = ''; o.hidden = true; }
+          else if (k === 'Enter') moGo(go);
+          else return;
+          e.preventDefault(); e.stopImmediatePropagation();
+        }, true);
+      })();
       function chonPP(v) {
         if (!v || v === tt.pp || DS_PP.indexOf(v) < 0) return;
         doiPP(tt.pp, v); tt.pp = v; nhomChon = ''; veLoc();
