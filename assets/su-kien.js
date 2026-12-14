@@ -32,6 +32,11 @@
     '.sk-ngay small{font-size:var(--co-11,11px);color:var(--chu-mo,#666666)}' +
     '.sk-than{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}' +
     '.sk-nhan{font-size:var(--co-12,12px);font-weight:600}' +
+    '.sk-nhan-dong{display:flex;flex-wrap:wrap;align-items:center;gap:6px}' +
+    '.sk-dg{display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:18px}' +
+    '.sk-dg-tt{background:var(--nen,#F4F4F4);color:var(--chu-mo,#666666)}' +
+    '.sk-dg-tot{background:var(--xanh-nen,#E8F5EC);color:var(--xanh-dam,#08602A)}' +
+    '.sk-dg-xau{background:var(--do-nen-2,#FDECEC);color:var(--do-dam,#A50F15)}' +
     '.sk-td{font-size:var(--co-14,14px);color:var(--chu-2,#222222);line-height:1.45;font-weight:500;overflow-wrap:anywhere}' +
     'a.sk-td{text-decoration:none}a.sk-td:hover{text-decoration:underline}' +
     '.sk-phu{font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.45}' +
@@ -74,8 +79,14 @@
   }
   function chiTiet(x) {
     if (x.l === 'tin') return '<span class="sk-phu">' + esc(x.bao) + (x.gio ? ' · ' + esc(x.gio) : '') + '</span>';
-    if (x.l === 'lich') return x.p ? '<span class="sk-phu">' + esc(x.p) + '</span>' : '';
+    if (x.l === 'lich' || !(x.d && x.d.length)) return x.p ? '<span class="sk-phu">' + esc(x.p) + '</span>' : '';   // nội bộ mua/bán: một dòng phụ (Hưng 14/12/2026)
     return ba(x);
+  }
+  // nhãn đánh giá giao dịch nội bộ (build/su_kien.py, ngưỡng NGUONG_NOI_BO % cổ phiếu lưu hành)
+  var DG = { tot: 'Tốt', xau: 'Xấu', tt: 'Trung tính' };
+  function nhanDong(x, them) {
+    return '<span class="sk-nhan-dong"><span class="sk-nhan sk-' + x.l + '-chu">' + esc(nhan(x)) + (them || '') + '</span>' +
+      (x.dg && DG[x.dg] ? '<span class="sk-dg sk-dg-' + x.dg + '">' + DG[x.dg] + '</span>' : '') + '</span>';
   }
   function tieuDe(x) {
     return x.l === 'tin' ? '<a class="sk-td" href="' + esc(x.u) + '" target="_blank" rel="noopener nofollow">' + esc(x.t) + '</a>'
@@ -90,7 +101,7 @@
     var m = gon && mo[x.id];
     return '<li class="sk-muc" data-id="' + x.id + '"' + (gon ? ' data-mo tabindex="0" role="button" aria-expanded="' + (m ? 'true' : 'false') + '"' : '') + '>' +
       '<span class="sk-ngay"><b>' + x.n.slice(8, 10) + '/' + x.n.slice(5, 7) + '</b><small>' + x.n.slice(0, 4) + '</small></span>' +
-      '<span class="sk-than"><span class="sk-nhan sk-' + x.l + '-chu">' + esc(nhan(x)) + '</span>' + tieuDe(x) +
+      '<span class="sk-than">' + nhanDong(x) + tieuDe(x) +
       (gon ? (m ? ba(x) : '<span class="sk-mo-chu">▸ Là gì, thường tác động, cần xem</span>') : chiTiet(x)) + '</span></li>';
   }
   function veDs() {
@@ -189,7 +200,7 @@
     var g = NHOM[+d.dataset.i]; if (!g) return;
     var a = g.ds.slice().sort(function (p, q) { return p.n < q.n ? 1 : -1; }), them = a.length - 3;
     goi.innerHTML = a.slice(0, 3).map(function (x) {
-      return '<div class="sk-goi-muc"><span class="sk-nhan sk-' + x.l + '-chu">' + esc(nhan(x)) + ' · ' + ngayVN(x.n) + '</span>' +
+      return '<div class="sk-goi-muc">' + nhanDong(x, ' · ' + ngayVN(x.n)) +
         '<b class="sk-goi-td">' + esc(x.t) + '</b>' + (x.l === 'tin' ? '<span class="sk-phu">' + esc(x.bao) + '</span>' : chiTiet(x)) + '</div>';
     }).join('') + '<p class="sk-goi-them">' + (them > 0 ? 'và ' + them + ' mục khác · ' : '') + 'bấm để xem trong ngăn Sự kiện và tin</p>';
     goi.hidden = false;
