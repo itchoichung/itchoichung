@@ -135,7 +135,8 @@
     '.kb-thang>div{display:grid;grid-template-columns:minmax(0,1fr) auto 88px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #F0F0F0;font-variant-numeric:tabular-nums}' +
     '.kb-thang>div:first-child{border-top:0}.kb-thang .gia-ht{background:#F7F7F7}' +
     '.kb-thang .ten{display:flex;align-items:center;gap:8px;min-width:0}.kb-thang .ten small{display:block;font-size:12px;color:#666666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.kb-thang .gia{font-weight:700;text-align:right}.kb-thang .kc{text-align:right;font-weight:600}' +
+    '.kb-thang .gia{font-weight:700;text-align:right}.kb-thang .kc{text-align:right;font-weight:600;color:#555555}.kb-thang .kc small{display:block;font-size:11px;font-weight:600}' +
+    '.kb-thang>div.kb-th-dau{background:#FAFAFA;padding-top:6px;padding-bottom:6px;font-size:11px;font-weight:700;color:#666666;line-height:1.25}.kb-th-dau span:not(:first-child){text-align:right}' +
     '.kb-vach{width:14px;height:3px;border-radius:2px;flex:none}' +
     '.tag.xam{background:#F0F0F0;color:#555555}' +
     '.kb-ve{position:absolute;right:76px;bottom:36px;z-index:4;display:none;height:32px;padding:0 12px;border:1px solid #111111;border-radius:999px;background:#111111;color:#FFFFFF;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}' +
@@ -574,14 +575,16 @@
         if (CAN_MOI && CAN_MOI[1]) can.mua2 = CAN_MOI[1];
         if (r.phuong_phap === 'GCMA' && r.cat_loi1) can.cat_loi1 = catMA50(r) ? 'MA50: thị trường chưa mạnh, đóng cửa dưới đây là bán hết' : 'Đáy 20 phiên tính đến lần mua gần nhất, không xa quá 10%';
         if (r.phuong_phap === 'MR' && r.cat_loi1) can.cat_loi1 = 'Đáy 10 phiên tính đến lần mua gần nhất, không xa quá 8%';
+        if (r.chot_loi && +r.chot_loi <= g) can.chot_loi += (can.chot_loi ? '; ' : '') + 'giá hiện tại đã vượt mức này';
         if (r.cat_loi1 && v && +r.cat_loi1 >= +v.gia_von) can.cat_loi1 += (can.cat_loi1 ? '; ' : '') + 'đã cao hơn giá vốn (giữ lãi)';
         var dong = MUC.filter(function (m) { return giaMuc(r, m[0]) != null; }).map(function (m) {
-          var x = giaMuc(r, m[0]);
-          return { gia: x, html: '<div><span class="ten"><span class="kb-vach" style="background:' + m[2] + '"></span><span>' + esc(tenMuc(r, m[0])) + '<small>' + esc(can[m[0]] || '') + '</small></span></span><span class="gia">' + so(x) + '</span><span class="kc" style="color:' + (x >= g ? MAU.UP : MAU.DN) + '">' + pt(x / g - 1) + '</span></div>' };
+          var x = giaMuc(r, m[0]), von = v && (m[0] === 'gv' || (m[0] === 'mua1' && giaMuc(r, 'gv') == null));   // dòng giá vốn: ghi lãi/lỗ vị thế, không ghi khoảng cách
+          return { gia: x, html: '<div><span class="ten"><span class="kb-vach" style="background:' + m[2] + '"></span><span>' + esc(tenMuc(r, m[0])) + '<small>' + esc(can[m[0]] || '') + '</small></span></span><span class="gia">' + so(x) + '</span>' + (von ? '<span class="kc" title="Lãi/lỗ của vị thế: giá hiện tại so với giá vốn" style="color:' + (g >= x ? MAU.UP : MAU.DN) + '">' + pt(g / x - 1) + '<small>' + (g >= x ? 'đang lãi' : 'đang lỗ') + '</small></span>' :
+            '<span class="kc" title="' + so(x) + (x >= g ? ' cao hơn' : ' thấp hơn') + ' giá hiện tại ' + pt(x / g - 1).replace(/^[+−-]/, '') + '">' + pt(x / g - 1) + '</span>') + '</div>' };   // Hưng 14/12/2026: số đỏ ở đây làm tưởng đang lỗ → màu trung tính, có tiêu đề cột
         });
-        if (r.phuong_phap === 'GCMA' && r.them && r.them.ma50 && !catMA50(r)) dong.push({ gia: +r.them.ma50, html: '<div><span class="ten"><span class="kb-vach" style="background:#4D4D4D"></span><span>MA50 · mức theo dõi<small>Đóng cửa dưới đây là xu hướng trung hạn yếu đi, không phải lệnh bán</small></span></span><span class="gia">' + so(r.them.ma50) + '</span><span class="kc" style="color:' + (+r.them.ma50 >= g ? MAU.UP : MAU.DN) + '">' + pt(r.them.ma50 / g - 1) + '</span></div>' });
+        if (r.phuong_phap === 'GCMA' && r.them && r.them.ma50 && !catMA50(r)) dong.push({ gia: +r.them.ma50, html: '<div><span class="ten"><span class="kb-vach" style="background:#4D4D4D"></span><span>MA50 · mức theo dõi<small>Đóng cửa dưới đây là xu hướng trung hạn yếu đi, không phải lệnh bán</small></span></span><span class="gia">' + so(r.them.ma50) + '</span><span class="kc">' + pt(r.them.ma50 / g - 1) + '</span></div>' });
         dong.push({ gia: g, html: '<div class="gia-ht"><span class="ten"><span class="kb-vach" style="background:#888888"></span><span><b>Giá hiện tại</b><small>' + esc(giaHienTai(r).nhan || '') + '</small></span></span><span class="gia">' + so(g) + '</span><span class="kc">—</span></div>' });
-        el.innerHTML = dong.sort(function (a, b) { return b.gia - a.gia; }).map(function (d) { return d.html; }).join('');
+        el.innerHTML = '<div class="kb-th-dau"><span>Mức</span><span>Giá</span><span>So với giá hiện tại</span></div>' + dong.sort(function (a, b) { return b.gia - a.gia; }).map(function (d) { return d.html; }).join('');
       }
 
       function veMuc() {
