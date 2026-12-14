@@ -183,7 +183,7 @@
     '.kb-the{grid-template-columns:1fr 1fr}.kb-the>div:last-child:nth-child(odd){grid-column:1/-1}.kb-cg{max-width:calc(100% - 70px)}.kb-bd{height:360px}.kb-dau h3{font-size:22px}.kb-the b{font-size:16px}.kb-thang>div{grid-template-columns:minmax(0,1fr) auto 70px;padding:10px 12px}}';
 
   window.ITCC_KB = function (box, api, token) {
-    if (!document.getElementById('kb-css')) { var st = document.createElement('style'); st.id = 'kb-css'; st.textContent = CSS; document.head.appendChild(st); }
+    if (!document.getElementById('kb-css')) { var st = document.createElement('style'); st.id = 'kb-css'; st.textContent = window.itccCss ? itccCss(CSS) : CSS; document.head.appendChild(st); }
     var COT = 'ma,phuong_phap,ngay,xu_huong,trang_thai,lop,ngay_tin_hieu,gia,mua1,mua2,chot_loi,nguon_chot,cat_loi1,cat_loi2,ghi_chu,cap_nhat';
     // Tải nhẹ: lúc mở trang chỉ lấy các dòng có tín hiệu (bỏ dòng "Không …") và các số trong them trừ đoạn giải thích luật (lặp ở mọi dòng);
     // dòng còn lại của một mã tải khi chọn mã đó, luật tải khi chọn phương pháp. Thêm số mới vào them mà web cần thì thêm tên vào THEM.
