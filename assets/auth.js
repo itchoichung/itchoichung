@@ -337,7 +337,7 @@
     '.th-tab b{display:inline-flex;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#F0F0F0;color:#333333;font-size:12px;align-items:center;justify-content:center}.th-tab b.gap{background:#D71920;color:#FFFFFF}.th-p{display:flex;flex-direction:column;gap:36px}.th-p[hidden]{display:none}#th-tt:empty{display:none}' +
     '.th-cu{background:#FFF4CC;border:1px solid #E0B400;color:#4A3700;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.45;margin:0 0 12px}' +
     '.soi tr.it5 td{color:#888888;background:#F5F5F5}.soi .bt small.ct{display:block;font-size:12px;color:#666666;font-weight:400}.th .soi .bt tr.it5 td.ghi5{font-size:12px;white-space:normal;min-width:0}' +
-    '.th-cg-nhan{margin:0;font-size:13px;color:#555555}.th .th-cg details.chon summary{background:#111111;border-color:#111111;color:#FFFFFF}.th .th-cg details.chon summary b{color:#FFFFFF}' +
+    '.th-cg-nhan{margin:0;font-size:13px;color:#555555}.th .th-cg details.chon summary{background:#111111;border-color:#111111;color:#FFFFFF}.th .th-cg details.chon summary b{color:inherit}' +
     '.soi-nhap{gap:12px}.soi-nhap label{font-size:13px}.soi-nhap input{height:44px;font-size:16px;width:150px}.soi-nhap .gv input{width:240px}.soi-nhap button{height:44px;padding:0 26px;font-size:15px}.soi-2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px}@media(min-width:1200px){.soi-2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.soi-2.mot{grid-template-columns:minmax(0,1fr)}}' +
     '@media (max-width:640px){.th-tab button{flex:1 1 0;justify-content:center;padding:0 8px;font-size:15px}.soi-nhap label{flex:1 1 40%}.soi-nhap input,.soi-nhap .gv input{width:100%}.soi-nhap button{flex:1 1 100%}}' +
     '.th details .th-cuon{border:0}.th .kb-phai{top:64px}.th .sub{font-size:13px}' +
@@ -576,7 +576,7 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=ebacf064']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-4.1.3.js', 'assets/chi-bao.js', 'assets/kich-ban.js?v=4c54ee2a']).then(function () {
       var kbb = document.getElementById('kb-box');
       ITCC_KB.khiDoi = function (ma, pp) { elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
       ITCC_KB(kbb, api, t);
