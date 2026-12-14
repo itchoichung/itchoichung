@@ -130,7 +130,13 @@
       o.so_nganh = o.pe_ng && o.pe != null && o.pe > 0 ? o.pe / o.pe_ng : null;
     });
   }
-  function ve_tat() { ve_diem_nhan(); ve_bang(); }
+  function ve_tat() { ve_diem_nhan(); ve_bang(); phat_gia(); }
+  // Giá cột Giá cho khối khác trên trang (co-tuc.js: tỷ suất cổ tức theo giá hôm nay); gọi lại sau mỗi lần giá trong phiên đổi
+  function phat_gia() {
+    var g = {}; DS.forEach(function (o) { g[o.ma] = { gia: o.gia, ten: o.ten, trang: o.trang }; });
+    window.ITCC_GIA_CP = g;
+    try { document.dispatchEvent(new CustomEvent('itcc-gia-cp')); } catch (e) { }
+  }
 
   // ---------------- Điểm nhấn ----------------
   function the1(o) { return o.dn && o.dn.t && o.dn.t[0] ? o.dn.t[0][1] : (o.dn ? o.dn.y : ''); }
