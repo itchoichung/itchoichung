@@ -33,7 +33,7 @@
   // ---- Khách: mời đăng nhập
   function moiDangNhap() {
     box.innerHTML = '<div class="wl-moi"><p class="wl-moi-t">Đăng nhập để lưu danh mục theo dõi</p>' +
-      '<p>Danh mục gắn với tài khoản: lưu mã từ trang hồ sơ (nút ☆ Theo dõi) hoặc ngay tại đây, mở trên máy nào cũng thấy, kèm ghi chú riêng cho từng mã.</p>' +
+      '<p>Danh mục gắn với tài khoản: thêm mã ngay tại đây, mở trên máy nào cũng thấy, kèm ghi chú riêng cho từng mã.</p>' +
       '<a class="btn btn-red" href="dang-nhap.html?ve=watchlist.html">Đăng nhập</a></div>';
   }
 
@@ -125,7 +125,7 @@
       (ds.length ? '<div class="wl-dau"><span>' + ds.length + ' mã</span>' + (soMoi ? '<span><i class="wl-cham"></i>' + soMoi + ' mã có tín hiệu mới phiên ' + dmy(S.ngayKB) + '</span>' : '') +
         '<span>' + esc(S.nhanGia) + '</span></div>' +
         '<ul class="wl-ds' + (S.admin ? ' co-th' : '') + '">' + ds.map(veDong).join('') + '</ul>'
-        : '<div class="wl-rong"><p><b>Danh mục đang trống.</b></p><p>Thêm mã ở ô trên, hoặc bấm ☆ Theo dõi trên trang hồ sơ của mã.</p></div>');
+        : '<div class="wl-rong"><p><b>Danh mục đang trống.</b></p><p>Thêm mã ở ô trên.</p></div>');
   }
 
   // ---- Thao tác
