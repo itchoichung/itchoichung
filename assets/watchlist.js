@@ -59,7 +59,9 @@
     });
   }
   function napDS() {
-    return api('/rest/v1/theo_doi?select=ma,ghi_chu,them_luc&order=them_luc.desc').then(function (a) { S.ds = a || []; });
+    // danh sách mặc định "Theo dõi" (bảng watchlist; các danh sách khác chỉ có ở thanh bên)
+    var id = S.dsId ? Promise.resolve(S.dsId) : api('/rest/v1/rpc/watchlist_mac_dinh', { method: 'POST', body: '{}' }).then(function (v) { S.dsId = v; return v; });
+    return id.then(function (v) { return api('/rest/v1/theo_doi?select=ma,ghi_chu,them_luc&ds_id=eq.' + v + '&order=them_luc.desc'); }).then(function (a) { S.ds = a || []; });
   }
   function napKB() {
     S.kb = {}; S.ngayKB = '';
@@ -128,7 +130,7 @@
 
   // ---- Thao tác
   function them(ma, ghi) {
-    var body = { ma: ma }; if (ghi) body.ghi_chu = ghi;
+    var body = { ma: ma, ds_id: S.dsId }; if (ghi) body.ghi_chu = ghi;
     return api('/rest/v1/theo_doi', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify(body) });
   }
   function lamMoi(bao) { return napDS().then(napKB).then(function () { ve(bao); }); }
@@ -146,7 +148,7 @@
     if (bo) {
       var li = bo.closest('.wl-dong'), ma = li.getAttribute('data-ma'), x = S.ds.filter(function (d) { return d.ma === ma; })[0] || {};
       bo.disabled = true;
-      api('/rest/v1/theo_doi?ma=eq.' + ma, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).then(function () {
+      api('/rest/v1/theo_doi?ma=eq.' + ma + '&ds_id=eq.' + S.dsId, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).then(function () {
         S.huy = { ma: ma, ghi: x.ghi_chu || '' };
         S.ds = S.ds.filter(function (d) { return d.ma !== ma; });
         ve('Đã bỏ ' + ma + '. <button type="button" class="wl-hoan">Hoàn tác</button>');
@@ -160,7 +162,7 @@
     var li = o.closest('.wl-dong'), ma = li.getAttribute('data-ma'), v = o.value.trim().slice(0, 500), x = S.ds.filter(function (d) { return d.ma === ma; })[0];
     if (!x || (x.ghi_chu || '') === v) return;
     var st = li.querySelector('.wl-gc small'); st.textContent = 'Đang lưu…';
-    api('/rest/v1/theo_doi?ma=eq.' + ma, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ghi_chu: v || null }) })
+    api('/rest/v1/theo_doi?ma=eq.' + ma + '&ds_id=eq.' + S.dsId, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ghi_chu: v || null }) })
       .then(function () { x.ghi_chu = v; st.textContent = 'Đã lưu'; setTimeout(function () { if (st.textContent === 'Đã lưu') st.textContent = ''; }, 2000); })
       .catch(function () { st.textContent = 'Chưa lưu được'; });
   }
