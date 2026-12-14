@@ -28,8 +28,8 @@ Kho **công khai**: không commit token, mật khẩu, khóa service_role, thôn
 | `assets/kich-ban.js`, `chi-bao.js` | Biểu đồ trang Tín hiệu (chỉ vẽ; số tính ở máy nhà) | sửa tay |
 | `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `watchlist.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, Danh mục theo dõi, bảng lọc trang Cổ phiếu | sửa tay |
 | `assets/thanh-ben.js`, `thanh-ben.css` | Thanh bên phải Watchlist + Nhật ký nhận định (chỉ admin); `build/web_extra.py` gắn vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc, VN-Index, ngành, Vĩ mô | sửa tay |
-| `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js`, `tin-tuc.js` | Vẽ trên biểu đồ, Lọc cổ phiếu, Video, Tin tức | **build chép từ kho công cụ**: sửa ở đó |
-| `assets/data/<mã>.json`, `nganh.json`, `trang-chu.json`, `nhan-dinh.json`, `vi-mo.json`, `loc-co-phieu.json`, `video.json`, `tin-tuc.json` (8:00 sáng), `vnindex-khong-vic.json` | Số liệu | **script máy nhà**, không sửa tay |
+| `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js`, `tin-tuc.js`, `co-tuc.js` | Vẽ trên biểu đồ, Lọc cổ phiếu, Video, Tin tức, khối Sắp chốt cổ tức | **build chép từ kho công cụ**: sửa ở đó |
+| `assets/data/<mã>.json`, `nganh.json`, `trang-chu.json`, `nhan-dinh.json`, `vi-mo.json`, `loc-co-phieu.json`, `video.json`, `tin-tuc.json`, `tin-ma.json`, `co-tuc.json` (8:00 sáng), `vnindex-khong-vic.json` | Số liệu | **script máy nhà**, không sửa tay |
 | `assets/data/symbols.txt`, `nganh-codes.txt` | Danh sách mã/chỉ số script giá phải cập nhật | sửa tay |
 | `assets/data/loc-ma.json`, `diem-nhan.json` | Bảng lọc và thẻ trang Cổ phiếu | build |
 | `assets/share/*.png`, `sitemap.xml` | Ảnh chia sẻ 1200×630, sitemap | `tools/chia-se/tao_chia_se.py` (build tự chạy) |
