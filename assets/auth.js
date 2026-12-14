@@ -935,10 +935,10 @@
   }
 
   // 8) Danh mục theo dõi (bảng theo_doi, mỗi tài khoản chỉ thấy của mình).
-  //    window.ITCC_THEO_DOI = { dang_nhap, co(ma), bat(ma) }; phát sự kiện 'itcc-theo-doi' mỗi khi danh mục đổi
+  //    window.ITCC_THEO_DOI = { dang_nhap, co(ma), bat(ma), ds_id }; phát sự kiện 'itcc-theo-doi' mỗi khi danh mục đổi
   //    để bảng lọc mã (loc-ma.js) cập nhật.
   function theoDoi(tt) {
-    var ds = {}, t = tt && tt.p.access_token;
+    var ds = {}, t = tt && tt.p.access_token, dsId = null;   // dsId: danh sách mặc định "Theo dõi" (bảng watchlist, hàm watchlist_mac_dinh)
     function bao() { try { document.dispatchEvent(new CustomEvent('itcc-theo-doi')); } catch (e) {} }
     var TD = window.ITCC_THEO_DOI = {
       dang_nhap: !!tt, san_sang: false,
@@ -948,12 +948,20 @@
         if (!tt) { location.href = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html'); return Promise.reject('chua_dang_nhap'); }
         var dang = !!ds[ma];
         var p = dang
-          ? api('/rest/v1/theo_doi?ma=eq.' + encodeURIComponent(ma), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }, t)
-          : api('/rest/v1/theo_doi', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ ma: ma }) }, t);
+          ? api('/rest/v1/theo_doi?ma=eq.' + encodeURIComponent(ma) + '&ds_id=eq.' + dsId, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }, t)
+          : api('/rest/v1/theo_doi', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify(dsId ? { ma: ma, ds_id: dsId } : { ma: ma }) }, t);
         return p.then(function () { if (dang) delete ds[ma]; else ds[ma] = 1; bao(); return !dang; });
       }
     };
-    var xong = tt ? api('/rest/v1/theo_doi?select=ma', {}, t).then(function (r) { (r || []).forEach(function (x) { ds[x.ma] = 1; }); }).catch(function () {}) : Promise.resolve();
+    function nap() {
+      return api(dsId ? '/rest/v1/theo_doi?select=ma&ds_id=eq.' + dsId : '/rest/v1/rpc/watchlist_mac_dinh', dsId ? {} : { method: 'POST', body: '{}' }, t).then(function (r) {
+        if (!dsId) { TD.ds_id = dsId = r; return nap(); }
+        ds = {}; (r || []).forEach(function (x) { ds[x.ma] = 1; });
+      });
+    }
+    // thanh bên sửa danh sách "Theo dõi" thì gọi lai() để nút ☆, bảng lọc cập nhật
+    TD.lai = function () { return tt ? nap().then(bao) : Promise.resolve(); };
+    var xong = tt ? nap().catch(function () {}) : Promise.resolve();
     xong.then(function () { TD.san_sang = true; bao(); nutSao(TD); });
     saoNho(TD);
   }
@@ -994,6 +1002,7 @@
         .then(function () { b.disabled = false; });
     });
     ve();
+    document.addEventListener('itcc-theo-doi', ve);   // danh sách "Theo dõi" đổi từ thanh bên
     h1.parentNode.appendChild(b);
   }
 
