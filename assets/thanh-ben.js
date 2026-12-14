@@ -1,8 +1,9 @@
 /* Thanh bên phải: Watchlist + Nhật ký nhận định (đặc tả dac-ta/nhat-ky-nhan-dinh.md trong repo công cụ, Hưng duyệt 13/12/2026).
    build/web_extra.py gắn file này (và thanh-ben.css) vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc cổ phiếu, VN-Index, trang ngành, Vĩ mô.
-   - Máy tính ≥ 1280 px: cột 44 px sát mép phải, ngăn 340 px phủ lên nội dung (không đẩy trang); nhớ mở/đóng + ngăn trong localStorage.itcc_thanh_ben.
-   - Dưới 1280 px: nút nổi tròn 44 px ngay trên nút Zalo, ngăn kéo từ dưới lên; tải trang luôn đóng, chỉ nhớ tab.
-     Trên trang mã: đang chọn công cụ vẽ (khác Con trỏ) thì nút mờ, không nhận chạm; nút tự dời khi đè khung biểu đồ.
+   - Hưng 14/12/2026: bố trí theo kiểu watchlist FireAnt. Cột biểu tượng dính mép phải, hết chiều cao màn hình (40 px; điện thoại 34 px),
+     trang luôn chừa lề phải bằng cột (html.tb-co). Bấm biểu tượng: ngăn 300 px cạnh cột, ĐẨY nội dung sang trái (html.tb-dang-mo);
+     điện thoại (≤ 767 px) ngăn chiếm hết phần còn lại. Bấm lại biểu tượng hoặc ✕ để đóng.
+     Nhớ mở/đóng + ngăn đang chọn trong localStorage.itcc_thanh_ben trên mọi màn hình. Biểu đồ trang mã (autoSize) tự co theo bề ngang mới.
    - Watchlist: bảng theo_doi (chính chủ), giá + % hôm nay; không có tín hiệu (thanh dùng khi chia sẻ màn hình).
    - Nhật ký: bảng nhan_dinh, chỉ admin (RLS la_admin); sửa/xóa trong 24 giờ. % và Đúng/Sai tự tính từ assets/data/<mã>.json
      (giá đã điều chỉnh), chấm sau 20 phiên; không lưu kết quả vào bảng. */
@@ -14,7 +15,6 @@
   var goc = document.getElementById('bd-goc');
   var MA = (document.body.getAttribute('data-ma') || (goc && goc.getAttribute('data-ma')) || '').toUpperCase();
   if (!/^[A-Z0-9]{3,5}$/.test(MA)) MA = '';
-  var mqMay = window.matchMedia('(min-width:1280px)');
   var S = { tok: null, dn: false, admin: false, ngan: 'wl', mo: false, giaNap: null, tc: null, song: {}, bars: {}, nk: null, chiMa: !!MA, sua: null, form: false, tai: { wl: false, nk: false } };
 
   // ---------- tiện ích ----------
@@ -27,11 +27,7 @@
   function trongGio() { var v = new Date(Date.now() + 7 * 36e5), ph = v.getUTCHours() * 60 + v.getUTCMinutes(); return v.getUTCDay() > 0 && v.getUTCDay() < 6 && ph >= 540 && ph <= 915; }
   function trang(ma) { var P = window.ITCC_PAGES || {}; return P[ma] || ''; }
   function doc() { try { var o = JSON.parse(localStorage.getItem(LS) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
-  function luu() {
-    var o = doc(); o.ngan = S.ngan;
-    if (mqMay.matches) o.mo = S.mo;          // điện thoại không nhớ trạng thái mở
-    try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {}
-  }
+  function luu() { try { localStorage.setItem(LS, JSON.stringify({ mo: S.mo, ngan: S.ngan })); } catch (e) {} }
   function api(path, opt) {
     opt = opt || {};
     var h = Object.assign({ apikey: SBK, 'Content-Type': 'application/json' }, opt.headers || {});
@@ -45,7 +41,9 @@
   // ---------- khung ----------
   var SAO = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6 6.7 19.5l1.1-5.9L3.4 9.5l6-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   var SO = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 016.5 3H19v15H6.5A1.5 1.5 0 005 19.5z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg>';
+  var NGUOI = '<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="currentColor" opacity=".35"/><circle cx="36" cy="28" r="12" fill="currentColor"/><path d="M14 60c3-11 12-17 22-17s19 6 22 17" fill="currentColor"/></svg>';
   var TEN = { wl: 'Watchlist', nk: 'Nhật ký nhận định' };
+  var html = document.documentElement;
   var tb = document.createElement('div');
   tb.className = 'tb';
   tb.innerHTML =
@@ -53,106 +51,47 @@
       '<button type="button" class="tb-ic" data-ngan="wl" aria-pressed="false" aria-controls="tb-ngan" data-tip="Watchlist" aria-label="Watchlist">' + SAO + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="nk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Nhật ký nhận định" aria-label="Nhật ký nhận định" hidden>' + SO + '</button>' +
     '</nav>' +
-    '<button type="button" class="tb-noi" aria-controls="tb-ngan" aria-expanded="false" aria-label="Mở Watchlist">' + SAO + '</button>' +
-    '<div class="tb-nen" hidden></div>' +
-    '<section class="tb-ngan" id="tb-ngan" role="dialog" aria-label="Watchlist" hidden>' +
-      '<div class="tb-dau"><span class="tb-keo" aria-hidden="true"></span>' +
-        '<div class="tb-tab" role="tablist" aria-label="Ngăn"></div>' +
-        '<button type="button" class="tb-dong" aria-label="Thu ngăn">»</button></div>' +
-      '<div class="tb-than" data-than="wl" role="tabpanel" aria-label="Watchlist"></div>' +
-      '<div class="tb-than" data-than="nk" role="tabpanel" aria-label="Nhật ký nhận định" hidden></div>' +
+    '<section class="tb-ngan" id="tb-ngan" aria-labelledby="tb-tieu" hidden>' +
+      '<div class="tb-dau"><h2 class="tb-tieu" id="tb-tieu">Watchlist</h2><button type="button" class="tb-dong" aria-label="Đóng ngăn" title="Đóng">✕</button></div>' +
+      '<div class="tb-than" data-than="wl"><p class="tb-mo-chu">Đang tải…</p></div>' +
+      '<div class="tb-than" data-than="nk" hidden><p class="tb-mo-chu">Đang tải…</p></div>' +
     '</section>';
   document.body.appendChild(tb);
-  var cot = tb.querySelector('.tb-cot'), noi = tb.querySelector('.tb-noi'), nen = tb.querySelector('.tb-nen'), ngan = tb.querySelector('.tb-ngan');
-  var tab = tb.querySelector('.tb-tab'), dong = tb.querySelector('.tb-dong');
+  html.classList.add('tb-co');
+  var cot = tb.querySelector('.tb-cot'), ngan = tb.querySelector('.tb-ngan'), dong = tb.querySelector('.tb-dong'), tieu = tb.querySelector('.tb-tieu');
   var thanWL = tb.querySelector('[data-than="wl"]'), thanNK = tb.querySelector('[data-than="nk"]');
-  var truoc = null;   // nút đã mở ngăn (trả tiêu điểm khi đóng)
 
   function veDau() {
-    tab.innerHTML = S.admin
-      ? ['wl', 'nk'].map(function (k) { return '<button type="button" role="tab" data-ngan="' + k + '" aria-selected="' + (S.ngan === k) + '">' + (k === 'wl' ? 'Watchlist' : 'Nhật ký') + '</button>'; }).join('')
-      : '<span class="tb-tieu">Watchlist</span>';
-    dong.textContent = mqMay.matches ? '»' : '✕';
-    dong.setAttribute('aria-label', mqMay.matches ? 'Thu ngăn' : 'Đóng');
-    ngan.setAttribute('aria-label', TEN[S.ngan]);
+    tieu.textContent = TEN[S.ngan];
     thanWL.hidden = S.ngan !== 'wl'; thanNK.hidden = S.ngan !== 'nk';
     cot.querySelectorAll('.tb-ic').forEach(function (b) { b.setAttribute('aria-pressed', S.mo && b.getAttribute('data-ngan') === S.ngan ? 'true' : 'false'); });
     cot.querySelector('[data-ngan="nk"]').hidden = !S.admin;
-    noi.innerHTML = S.admin ? SO : SAO;
-    noi.setAttribute('aria-label', S.admin ? 'Mở Watchlist và Nhật ký nhận định' : 'Mở Watchlist');
-    noi.setAttribute('aria-expanded', S.mo ? 'true' : 'false');
-    tb.classList.toggle('tb-dang-mo', S.mo);
+    ngan.hidden = !S.mo;
+    var doi = html.classList.contains('tb-dang-mo') !== S.mo;
+    html.classList.toggle('tb-dang-mo', S.mo);
+    // bề ngang trang đổi: báo cho các khối chỉ nghe window resize (biểu đồ trang mã tự co nhờ autoSize)
+    if (doi) setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 0);
   }
-  function khoa() { var h = document.documentElement; h.classList.toggle('tb-khoa', S.mo && !mqMay.matches); h.classList.toggle('tb-dang-mo', S.mo); }
-  function mo(k, nhanh) {
+  function mo(k, tuTay) {
     if (k) S.ngan = k;
     if (S.ngan === 'nk' && !S.admin) S.ngan = 'wl';
-    var dangDong = !S.mo; S.mo = true;
-    if (dangDong) {
-      truoc = document.activeElement;
-      ngan.hidden = false; nen.hidden = mqMay.matches;
-      if (!nhanh) void ngan.offsetWidth;   // để ngăn trượt ra
-      ngan.classList.add('tb-mo'); ngan.style.transform = '';
-    }
-    veDau(); khoa(); luu(); napNgan();
-    if (dangDong && !nhanh) setTimeout(function () { var f = ngan.querySelector('.tb-tab [aria-selected="true"]') || dong; try { f.focus({ preventScroll: true }); } catch (e) {} }, 30);
+    S.mo = true;
+    veDau(); luu(); napNgan();
+    if (tuTay) try { dong.focus({ preventScroll: true }); } catch (e) {}
   }
   function dongNgan() {
     if (!S.mo) return;
-    S.mo = false; ngan.classList.remove('tb-mo'); ngan.style.transform = ''; nen.hidden = true;
-    var xong = function () { if (!S.mo) ngan.hidden = true; };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) xong(); else setTimeout(xong, 240);
-    veDau(); khoa(); luu();
-    if (truoc && truoc.focus && document.contains(truoc)) { try { truoc.focus({ preventScroll: true }); } catch (e) {} }
-    truoc = null;
+    var trongNgan = ngan.contains(document.activeElement);
+    S.mo = false; veDau(); luu();
+    if (trongNgan) { var b = cot.querySelector('[data-ngan="' + S.ngan + '"]'); try { b.focus({ preventScroll: true }); } catch (e) {} }
   }
   cot.addEventListener('click', function (e) {
     var b = e.target.closest('.tb-ic'); if (!b) return;
     var k = b.getAttribute('data-ngan');
-    if (S.mo && S.ngan === k) dongNgan(); else mo(k);
+    if (S.mo && S.ngan === k) dongNgan(); else mo(k, true);
   });
-  noi.addEventListener('click', function () { mo(); });
-  nen.addEventListener('click', dongNgan);
   dong.addEventListener('click', dongNgan);
-  tab.addEventListener('click', function (e) { var b = e.target.closest('[data-ngan]'); if (b) mo(b.getAttribute('data-ngan')); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.mo && !e.defaultPrevented) dongNgan(); });
-  // vuốt xuống ở đầu ngăn để đóng (điện thoại)
-  (function () {
-    var dau = ngan.querySelector('.tb-dau'), y0 = null, dy = 0;
-    dau.addEventListener('pointerdown', function (e) { if (mqMay.matches || e.target.closest('button')) return; y0 = e.clientY; dy = 0; ngan.style.transition = 'none'; try { dau.setPointerCapture(e.pointerId); } catch (x) {} });
-    dau.addEventListener('pointermove', function (e) { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); ngan.style.transform = 'translateY(' + dy + 'px)'; });
-    function het() { if (y0 == null) return; y0 = null; ngan.style.transition = ''; if (dy > 80) dongNgan(); else ngan.style.transform = ''; }
-    dau.addEventListener('pointerup', het); dau.addEventListener('pointercancel', het);
-  })();
-  (mqMay.addEventListener ? mqMay.addEventListener.bind(mqMay, 'change') : mqMay.addListener.bind(mqMay))(function () { nen.hidden = !S.mo || mqMay.matches; veDau(); khoa(); viTriNoi(); });
-
-  // ---------- nút nổi trên trang mã: mờ khi đang vẽ, tránh khung biểu đồ ----------
-  var cotVe = document.getElementById('bd-cong-cu');
-  function dangVe() { var b = cotVe && cotVe.querySelector('[data-cc][aria-pressed="true"]'); return !!b && b.getAttribute('data-cc') !== 'tro'; }
-  function viTriNoi() {
-    noi.classList.toggle('tb-ve', dangVe());
-    noi.style.transform = ''; noi.classList.remove('tb-an');
-    var than = goc && (goc.querySelector('.bd-than') || goc);
-    if (mqMay.matches || !than || goc.style.display === 'none') return;
-    var r = than.getBoundingClientRect(), n = noi.getBoundingClientRect(), h = window.innerHeight;
-    if (!r.height || r.bottom <= n.top || r.top >= n.bottom || r.right <= n.left || r.left >= n.right) return;
-    var z = document.querySelector('.zalo-noi'), day = h - 8;
-    if (z) { var zs = getComputedStyle(z), zr = z.getBoundingClientRect(); if (zs.visibility !== 'hidden' && +zs.opacity > 0.1 && zr.height) day = Math.min(day, zr.top - 12); }
-    if (r.bottom + 8 + n.height <= day) noi.style.transform = 'translateY(' + Math.round(r.bottom + 8 - n.top) + 'px)';
-    else if (r.top - 8 - n.height >= 8) noi.style.transform = 'translateY(' + Math.round(r.top - 8 - n.height - n.top) + 'px)';
-    else noi.classList.add('tb-an');   // biểu đồ phủ gần hết màn hình: tạm ẩn, cuộn tiếp sẽ hiện lại
-  }
-  if (goc) {
-    var hen = 0;
-    // rAF cho mượt khi cuộn; setTimeout dự phòng khi trình duyệt hoãn rAF (tab nền)
-    var lich = function () { if (hen) return; var xong = function () { if (!hen) return; hen = 0; viTriNoi(); }; hen = 1; requestAnimationFrame(xong); setTimeout(xong, 60); };
-    window.addEventListener('scroll', lich, { passive: true });
-    window.addEventListener('resize', lich);
-    document.addEventListener('itcc-bd', lich);
-    if (cotVe && window.MutationObserver) new MutationObserver(function () { noi.classList.toggle('tb-ve', dangVe()); lich(); }).observe(cotVe, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
-    if (window.ResizeObserver) new ResizeObserver(lich).observe(goc);
-    lich();
-  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.mo && tb.contains(document.activeElement) && !e.defaultPrevented) dongNgan(); });
 
   // ---------- giá ----------
   function napGia() {
@@ -205,12 +144,11 @@
   function napWL(lai) {
     if (!S.dn) {
       var ve = location.pathname.split('/').pop() || 'index.html';
-      thanWL.innerHTML = '<p>Đăng nhập để xem danh mục mã bạn đang theo dõi và mở nhanh trang mã.</p><a class="tb-nut tb-chinh" href="dang-nhap.html?ve=' + encodeURIComponent(ve) + '">Đăng nhập</a>';
+      thanWL.innerHTML = '<div class="tb-khach">' + NGUOI + '<h3>Đăng nhập</h3><p>Đăng nhập để lưu danh sách mã bạn theo dõi.</p><a class="tb-nut tb-chinh" href="dang-nhap.html?ve=' + encodeURIComponent(ve) + '">Đăng nhập</a></div>';
       return;
     }
     if (S.tai.wl && !lai) return;
     S.tai.wl = true;
-    if (!thanWL.innerHTML) thanWL.innerHTML = '<p class="tb-mo-chu">Đang tải…</p>';
     Promise.all([api('/rest/v1/theo_doi?select=ma&order=them_luc.desc'), napGia()]).then(function (r) {
       var ds = (r[0] || []).map(function (x) { return x.ma; });
       S.wlDs = ds; S.wlGia = {};
@@ -373,6 +311,7 @@
   // ---------- khởi động ----------
   var luuCu = doc();
   S.ngan = luuCu.ngan === 'nk' ? 'nk' : 'wl';
+  S.mo = !!luuCu.mo;   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
   veDau();
   function batDau(p) {
     S.tok = p && p.access_token; S.dn = !!S.tok;
@@ -381,7 +320,7 @@
       S.admin = a;
       if (S.ngan === 'nk' && !a) S.ngan = 'wl';
       veDau();
-      if (mqMay.matches && luuCu.mo) mo(null, true); else if (S.mo) napNgan();
+      if (S.mo) mo();
     });
   }
   function chay() {
