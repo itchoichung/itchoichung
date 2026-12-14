@@ -229,7 +229,7 @@
     document.querySelectorAll('#bd-cong-cu [data-cc]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cc === cc ? 'true' : 'false'); });
     svg.style.pointerEvents = cc === 'tro' ? 'none' : 'auto';
     svg.style.cursor = cc === 'tro' ? '' : 'crosshair';
-    $('bd-goi-y').textContent = cc === 'tro' ? 'Chạm vào một hình để chọn; kéo chấm tròn để sửa điểm, kéo thân hình để dời; đổi màu hoặc xóa.'
+    if ($('bd-goi-y')) $('bd-goi-y').textContent = cc === 'tro' ? 'Chạm vào một hình để chọn; kéo chấm tròn để sửa điểm, kéo thân hình để dời; đổi màu hoặc xóa.'
       : CONG_CU[cc].diem === -1 ? CONG_CU[cc].ten + ': chạm từng điểm, bấm đúp hoặc Enter để kết thúc.' : CONG_CU[cc].diem === 2 ? CONG_CU[cc].ten + ': chạm điểm đầu, rồi chạm điểm cuối.' : CONG_CU[cc].ten + ': chạm vào vị trí cần đặt.';
     veLai();
   }
@@ -320,7 +320,7 @@
   function nutTrangThai() {
     var sc = $('bd-sua-chu'); if (sc) sc.disabled = !(S.chon >= 0 && S.hinh[S.chon].k === 'chu');
     [['bd-xoa', S.chon < 0], ['bd-xoa-het', !S.hinh.length], ['bd-hoan-tac', !S.hoan_tac.length]].forEach(function (x) { if ($(x[0])) $(x[0]).disabled = x[1]; });
-    $('bd-dem').textContent = S.hinh.length ? S.hinh.length + ' hình' : 'Chưa có hình';
+    if ($('bd-dem')) $('bd-dem').textContent = S.hinh.length ? S.hinh.length + ' hình' : 'Chưa có hình';
   }
   function datMau(m) {
     S.mau = m;
@@ -337,7 +337,7 @@
     });
   }
   function phien() { return typeof window.ITCC_PHIEN === 'function' ? window.ITCC_PHIEN() : Promise.resolve(null); }
-  function bao(s, loai) { trangThai.innerHTML = s; trangThai.className = 'bd-trang-thai' + (loai ? ' ' + loai : ''); }
+  function bao(s, loai) { if (!trangThai) return; trangThai.innerHTML = s; trangThai.className = 'bd-trang-thai' + (loai ? ' ' + loai : ''); }
   function moiDangNhap() { bao('Hình vẽ chỉ hiện tạm trên trang này, tải lại trang sẽ mất.', 'canh'); }
   function henLuu() { // chỉ tài khoản quản trị viên được lưu hình (Hưng 11/12/2026)
     if (!S.da_tai) return;
