@@ -292,7 +292,7 @@
       var tv = tt.role === 'thanh_vien' || tt.role === 'admin', bi_khoa = tt.role === 'khoa';
       var h = dau + '<h1 class="dn-h1">' + (tv ? 'Bạn là thành viên' : bi_khoa ? 'Tài khoản đang tạm khóa' : 'Tài khoản đang chờ duyệt') + '</h1>';
       h += '<p class="dn-loi-ich">Đăng nhập bằng <b>' + tt.u.email.replace(/</g, '&lt;') + '</b>.</p>';
-      if (tv) h += '<ul class="tk-ds"><li>Hồ sơ đầy đủ mọi trang mã: kết quả kinh doanh, luận điểm, rủi ro, định giá, so sánh ngành.</li><li>Giá mục tiêu CTCK trong hồ sơ mã và bảng trang ngành.</li><li>Giá trong phiên cập nhật 5 phút/lần trên trang chủ và biểu đồ.</li><li>Bấm ☆ Theo dõi trên trang mã để lưu danh mục, lọc lại ở trang <a href="co-phieu.html">Cổ phiếu</a>.</li></ul><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>';
+      if (tv) h += '<ul class="tk-ds"><li>Hồ sơ đầy đủ mọi trang mã: kết quả kinh doanh, luận điểm, rủi ro, định giá, so sánh ngành.</li><li>Giá mục tiêu CTCK trong hồ sơ mã và bảng trang ngành.</li><li>Giá trong phiên cập nhật 5 phút/lần trên trang chủ và biểu đồ.</li><li>Lưu mã vào <a href="watchlist.html">danh mục theo dõi</a>, lọc lại ở trang <a href="co-phieu.html">Cổ phiếu</a>.</li></ul><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>';
       else if (bi_khoa) h += '<p class="dn-loi-ich">Nội dung chi tiết tạm thời không mở cho tài khoản này. Nhắn ' + ZALO + ' nếu cần hỗ trợ.</p><a class="btn btn-red" href="https://zalo.me/0775591708">Nhắn Zalo</a>';
       else h += '<ol class="tk-ds"><li><b>Đã nhận đăng ký.</b> Hưng được báo ngay khi bạn tạo tài khoản.</li><li><b>Hưng liên hệ</b> qua số điện thoại bạn để lại để hỗ trợ mở tài khoản chứng khoán.</li><li><b>Được duyệt:</b> tải lại trang mã là thấy đủ 7 khối, không cần đăng nhập lại.</li></ol><p class="dn-loi-ich">Trong lúc chờ, phần công khai vẫn xem được: giá, biểu đồ, <a href="co-phieu.html">bảng lọc mã</a>, <a href="so-sanh.html">So sánh cổ phiếu</a>.</p><a class="btn btn-red" href="https://zalo.me/0775591708">Nhắn Zalo để duyệt nhanh</a><a class="tk-phu" href="' + ve + '">Tiếp tục xem trang →</a>';
       box.innerHTML = h; return;
@@ -959,10 +959,10 @@
         ds = {}; (r || []).forEach(function (x) { ds[x.ma] = 1; });
       });
     }
-    // thanh bên sửa danh sách "Theo dõi" thì gọi lai() để nút ☆, bảng lọc cập nhật
+    // thanh bên sửa danh sách "Theo dõi" thì gọi lai() để nút ☆ nhỏ, bảng lọc cập nhật
     TD.lai = function () { return tt ? nap().then(bao) : Promise.resolve(); };
     var xong = tt ? nap().catch(function () {}) : Promise.resolve();
-    xong.then(function () { TD.san_sang = true; bao(); nutSao(TD); });
+    xong.then(function () { TD.san_sang = true; bao(); });
     saoNho(TD);
   }
   // 8b) Nút ☆ nhỏ trong trang (thẻ mã ở Biểu đồ & soi mã trang Tín hiệu, Soi mã): window.ITCC_SAO(ma) trả HTML nút data-td;
@@ -981,29 +981,6 @@
       e.preventDefault(); e.stopPropagation(); b.disabled = true;
       TD.bat(b.getAttribute('data-td')).catch(function () {}).then(function () { b.disabled = false; capNhat(); });
     }, true);
-  }
-  function nutSao(TD) {
-    var ma = document.body.getAttribute('data-ma'), h1 = document.querySelector('header h1');
-    if (!ma || !h1 || document.querySelector('.td-nut')) return;
-    var st = document.createElement('style');
-    st.textContent = '.td-nut{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);font:inherit;font-size:var(--co-14,14px);font-weight:600;color:var(--chu-3,#333333);cursor:pointer;align-self:center}' +
-      '.td-nut:hover{border-color:var(--chu,#111111)}.td-nut[aria-pressed="true"]{border-color:var(--vang-dam-2,#9A6700);color:var(--vang-dam,#7A4E0C);background:var(--vang-nen,#FFF8E6)}.td-nut .sao{font-size:18px;line-height:1}.td-nut:disabled{opacity:.6;cursor:wait}';
-    document.head.appendChild(st);
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'td-nut';
-    function ve() {
-      var on = TD.co(ma);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.innerHTML = '<span class="sao" aria-hidden="true">' + (on ? '★' : '☆') + '</span>' + (on ? 'Đang theo dõi' : 'Theo dõi');
-      b.title = TD.dang_nhap ? (on ? 'Bỏ ' + ma + ' khỏi danh mục theo dõi' : 'Thêm ' + ma + ' vào danh mục theo dõi') : 'Đăng nhập để lưu mã vào danh mục theo dõi';
-    }
-    b.addEventListener('click', function () {
-      b.disabled = true;
-      TD.bat(ma).then(ve, function (e) { if (e !== 'chua_dang_nhap') { b.title = 'Chưa lưu được, thử lại.'; } })
-        .then(function () { b.disabled = false; });
-    });
-    ve();
-    document.addEventListener('itcc-theo-doi', ve);   // danh sách "Theo dõi" đổi từ thanh bên
-    h1.parentNode.appendChild(b);
   }
 
   // 4c) Quyền xem các khối khóa mức 1 trên trang công khai (dac-ta/khach-thanh-vien.md): {tv: thành viên/admin, dn: đã đăng nhập}.

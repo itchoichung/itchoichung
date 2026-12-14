@@ -215,7 +215,7 @@
     var a = W.ma[d.id] || [];
     var cuon = ul.scrollTop;
     ul.innerHTML = a.length ? xep(a, d.sap_xep).map(dongMa).join('')
-      : '<li class="tb-wl-rong">Danh sách đang trống. Bấm <b>+ Thêm mã CK</b> bên dưới' + (laMacDinh(d) ? ' hoặc ☆ Theo dõi trên trang mã' : '') + '.</li>';
+      : '<li class="tb-wl-rong">Danh sách đang trống. Bấm <b>+ Thêm mã CK</b> bên dưới' + '' + '.</li>';
     ul.scrollTop = cuon;
     var x = thanWL.querySelector('[data-tb-xep]'); if (x) x.textContent = 'Sắp xếp: ' + TEN_KIEU[d.sap_xep || 'them'];
   }
