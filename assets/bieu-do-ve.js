@@ -58,12 +58,20 @@
     if (!goc.offsetParent) return;
     try { sessionStorage.setItem('itcc_bd_vt', JSON.stringify({ t: Date.now(), m: MA, y: Math.round(goc.getBoundingClientRect().top), s: window.scrollY })); } catch (e) {}
   });
-  (function () {
+  (function () {   // mở trang (cả khi đổi mã): cuộn vừa đủ để cả khối biểu đồ, kể cả khối lượng, nằm trọn trên màn hình (Hưng 16/12/2026)
     var v; try { v = JSON.parse(sessionStorage.getItem('itcc_bd_vt') || 'null'); sessionStorage.removeItem('itcc_bd_vt'); } catch (e) {}
-    if (!v || v.m === MA || Date.now() - v.t > 20000 || !v.s) return;
+    if (v && (v.m === MA || Date.now() - v.t > 20000)) v = null;
     var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-    if (nv && nv.type !== 'navigate') return;                   // quay lại/tải lại: để trình duyệt tự giữ chỗ
-    function dat() { if (goc.offsetParent) { coKhung(); window.scrollTo(0, Math.max(0, goc.getBoundingClientRect().top + window.scrollY - v.y)); } }
+    if (nv && nv.type === 'back_forward') return;               // quay lại: để trình duyệt tự giữ chỗ
+    if (window.innerWidth <= 600) return;                        // điện thoại: không tự cuộn
+    function dat() {
+      if (!goc.offsetParent) return;
+      coKhung();
+      if (v) window.scrollTo(0, Math.max(0, goc.getBoundingClientRect().top + window.scrollY - v.y));   // đổi mã: giữ chỗ cũ
+      var r = goc.getBoundingClientRect(), d = dauDinh();
+      if (r.bottom > window.innerHeight) window.scrollBy(0, Math.min(r.bottom - window.innerHeight + 4, r.top - d - 4));
+      else if (r.top < d) window.scrollBy(0, r.top - d - 4);
+    }
     dat(); requestAnimationFrame(dat);
     if (document.readyState !== 'complete') window.addEventListener('load', function () { requestAnimationFrame(dat); });
     if (window.ResizeObserver) {                                // thanh bên, tab, ảnh nạp sau làm trang xô lệch: giữ chỗ thêm 3 giây
