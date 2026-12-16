@@ -1231,8 +1231,13 @@ function ve_trang(D, ND, VK, SYMS){
       var W = el.clientWidth || 600, nM = Math.max(3, Math.min(8, Math.floor((W - 8) / 68 - 0.2)));   // mỗi cột tối thiểu ~34 px để chữ 12 px không dính
       var tang = x.keo_tang.slice(0, nM), giam = x.keo_giam.slice(0, nM).reverse(), ds = tang.concat(giam);
       if (!ds.length){ el.innerHTML = '<p class="ttc-mo">Không có mã nào.</p>'; return; }
-      var than = el.closest('.ttc-than'), conCho = than ? than.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 24 : 0;   // khối cao theo cột phải: biểu đồ cao lên lấp chỗ trống
-      var H = W < 560 ? 230 : Math.round(Math.max(260, Math.min(400, conCho))), T = 22, B = 30, khe = tang.length && giam.length ? 0.8 : 0, n = ds.length + khe, bw = (W - 8) / n;
+      // Khối cao theo cột phải: biểu đồ cao lên lấp chỗ trống. Đo khi đã gỡ biểu đồ cũ (không thì chỗ trống tính cả biểu đồ cũ),
+      // vẽ lại khi cột phải đổi chiều cao (tải xong Tâm lý, đổi tab) để không còn khoảng trắng dưới biểu đồ.
+      var than = el.closest('.ttc-than'); el.innerHTML = '';
+      var conCho = than ? than.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 24 - 20 : 0;
+      if (than && window.ResizeObserver && !veTt.ahRo){ var ray = goc.querySelector('.ttc-ray'), cao0 = 0;
+        if (ray){ veTt.ahRo = new ResizeObserver(function(){ var c = Math.round(ray.getBoundingClientRect().height); if (Math.abs(c - cao0) > 8){ cao0 = c; clearTimeout(veTt.ahT); veTt.ahT = setTimeout(function(){ if ($('ah').offsetParent) veTt.ah(); }, 120); } }); veTt.ahRo.observe(ray); } }
+      var H = W < 560 ? 230 : Math.round(Math.max(260, Math.min(620, conCho))), T = 22, B = 30, khe = tang.length && giam.length ? 0.8 : 0, n = ds.length + khe, bw = (W - 8) / n;
       var mxT = Math.max.apply(null, tang.map(function(a){ return a[1]; }).concat([0])), mxG = Math.max.apply(null, giam.map(function(a){ return -a[1]; }).concat([0]));
       var k = (H - T - B - 18) / ((mxT + mxG) || 1), y0 = T + mxT * k, co = 12;
       var h = '<line x1="0" x2="' + W + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="#CCCCCC"/>';
@@ -1268,9 +1273,14 @@ function ve_trang(D, ND, VK, SYMS){
     var TK = MR && MR.thanh_khoan && MR.thanh_khoan.gt && MR.thanh_khoan.gt.length >= 30 ? MR.thanh_khoan : null;
     var tb15 = TK ? TK.gt.map(function(v, i){ if (i < 14) return null; var s = 0; for (var j = i - 14; j <= i; j++) s += TK.gt[j]; return s / 15; }) : [];
     if (TK){
-      var c = TK.gt.length - 1, so15 = tb15[c - 1] ? (TK.gt[c] / tb15[c - 1] - 1) * 100 : null;
-      $('tkSo').innerHTML = '<div><small>Giá trị GD phiên ' + TK.ngay[c] + '</small><b>' + fmt(TK.gt[c]) + ' tỷ</b></div>'
-        + '<div><small>TB 15 phiên</small><b>' + fmt(tb15[c]) + ' tỷ</b></div>'
+      // Gói trong phiên có GTGD toàn sàn hôm nay (xh_tp.gt_san) thì ô đầu dùng số đó; TB 15 phiên vẫn tính đến phiên EOD gần nhất
+      var c = TK.gt.length - 1, gtNay = XTP && XTP.gt_san && TK.ngay[c] !== D.asof.slice(0, 5) ? XTP.gt_san : null;
+      var so15 = gtNay != null ? (D.trong_phien ? null : (tb15[c] ? (gtNay / tb15[c] - 1) * 100 : null)) : (tb15[c - 1] ? (TK.gt[c] / tb15[c - 1] - 1) * 100 : null);
+      $('tkSo').innerHTML = (gtNay != null
+          ? '<div><small>Giá trị GD phiên ' + D.asof.slice(0, 5) + (D.trong_phien ? ' (đến ' + String(D.cap_nhat || '').slice(0, 5) + ')' : '') + '</small><b>' + fmt(gtNay) + ' tỷ</b></div>'
+            + '<div><small>TB 15 phiên đến ' + TK.ngay[c] + '</small><b>' + fmt(tb15[c]) + ' tỷ</b></div>'
+          : '<div><small>Giá trị GD phiên ' + TK.ngay[c] + '</small><b>' + fmt(TK.gt[c]) + ' tỷ</b></div>'
+            + '<div><small>TB 15 phiên</small><b>' + fmt(tb15[c]) + ' tỷ</b></div>')
         + (so15 != null ? '<div><small>So TB 15 phiên trước</small><b class="' + (so15 >= 0 ? 'u' : 'd') + '">' + pctS(so15, 1) + '</b></div>' : '');
       $('tkChu').innerHTML = '<i class="ttc-vuong" style="background:#0B9A43"></i>phiên VN-Index tăng <i class="ttc-vuong" style="background:#E0262C"></i>phiên giảm <i class="ttc-gach" style="background:#D9A21B"></i>trung bình 15 phiên · tỷ đồng, khớp lệnh.';
     } else $('tkHop').hidden = true;
@@ -1292,16 +1302,20 @@ function ve_trang(D, ND, VK, SYMS){
   }
 
   // ================= CỔ PHIẾU =================
-  var NB = D.noi_bat || {}, XHG = (MR && MR.xep_hang) || {}, ng = D.nguong || {};
+  // Giảm mạnh, Vốn hóa lớn: gói trong phiên mang xh_tp (giá đang khớp); không có thì lấy mo_rong (bản EOD) và ghi rõ phiên
+  var NB = D.noi_bat || {}, ng = D.nguong || {};
+  var XTP = D.xh_tp && iso(D.asof) === D.xh_tp.phien ? D.xh_tp : null;
+  var XHG = XTP || (MR && MR.xep_hang) || {}, phienXH = !XTP && MR && MR.phien && MR.phien !== D.asof ? MR.phien : '';
+  var ghiXH = phienXH ? ' Số liệu phiên ' + phienXH + ' (chưa có số phiên ' + D.asof.slice(0, 5) + ').' : '';
   var CP = [
     {k:'tang_manh', ten:'Tăng mạnh', ds:NB.tang_manh, mo:'Mã tăng mạnh nhất phiên, lọc mã có GTGD TB 20 phiên từ ' + fmt(ng.gt_tb20_toi_thieu_ty || 5) + ' tỷ · nền tím = tăng trần.'},
-    {k:'giam_manh', ten:'Giảm mạnh', ds:XHG.giam_manh, mo:'Mã giảm mạnh nhất phiên, cùng ngưỡng thanh khoản như bảng tăng mạnh.'},
+    {k:'giam_manh', ten:'Giảm mạnh', ds:XHG.giam_manh, cu:phienXH, mo:'Mã giảm mạnh nhất phiên, cùng ngưỡng thanh khoản như bảng tăng mạnh.' + ghiXH},
     {k:'gt_lon', ten:'GTGD lớn', ds:NB.gt_lon, mo:'Mã có giá trị giao dịch lớn nhất phiên.'},
     {k:'kl_dot_bien', ten:'KL đột biến', ds:NB.kl_dot_bien, mo:'Khối lượng từ ' + fmt(ng.kl_dot_bien_lan || 2) + ' lần trung bình 20 phiên trở lên.', them:['× TB20', function(x){ return '×' + fmt(x.x_kl, 1); }]},
-    {k:'von_hoa_lon', ten:'Vốn hóa lớn', ds:XHG.von_hoa_lon, mo:'Mã có vốn hóa lớn nhất HOSE.'},
+    {k:'von_hoa_lon', ten:'Vốn hóa lớn', ds:XHG.von_hoa_lon, cu:phienXH, mo:'Mã có vốn hóa lớn nhất HOSE.' + ghiXH},
     {k:'dinh_52t', ten:'Đỉnh 52 tuần', ds:NB.dinh_52t, mo:'Giá đóng cửa vượt đỉnh ' + (ng.dinh_52t_so_phien || 250) + ' phiên trước.', them:['Đỉnh cũ', function(x){ return fmt(x.dinh_cu); }]}
   ].filter(function(c){ return c.ds; });
-  $('cpTabs').innerHTML = CP.map(function(c){ return '<button type="button" data-p="' + c.k + '">' + c.ten + '</button>'; }).join('');
+  $('cpTabs').innerHTML = CP.map(function(c){ return '<button type="button" data-p="' + c.k + '">' + c.ten + (c.cu ? ' <small class="nhat">(phiên ' + c.cu.slice(0, 5) + ')</small>' : '') + '</button>'; }).join('');
   var cpCot = CH.cpCot || 'tq'; if (!PK && cpCot === 'hs') cpCot = 'tq';
   if (!PK) Q('#ttc-cpCot option[value="hs"]').forEach(function(o){ o.remove(); });
   $('cpCot').value = cpCot; $('cpCot').onchange = function(){ cpCot = this.value; CH.cpCot = cpCot; luu(); veCp(CH.tab.cp); };

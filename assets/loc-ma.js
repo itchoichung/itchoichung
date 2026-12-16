@@ -73,33 +73,34 @@
     { k: 'pe10', t: 'P/E dưới 10', f: function (r) { return r.pe != null && r.pe > 0 && r.pe < 10; } },
     { k: 'pb1', t: 'P/B dưới 1', f: function (r) { return r.pb != null && r.pb > 0 && r.pb < 1; } },
     { k: 're', t: 'Rẻ hơn ngành', f: function (r) { return r.so_nganh != null && r.so_nganh < 1; } },
-    { k: 'tang', t: 'Tăng hôm nay', f: function (r) { return r.pct != null && r.pct > 0; } }
+    { k: 'tang', t: 'Tăng phiên này', f: function (r) { return r.pct != null && r.pct > 0; } }
   ];
   function TD() { return window.ITCC_THEO_DOI; }
   var COT = [
-    { k: 'ma', t: 'Mã' }, { k: 'gia', t: 'Giá (đ)' }, { k: 'pct', t: 'Hôm nay' },
+    { k: 'ma', t: 'Mã' }, { k: 'gia', t: 'Giá (đ)' }, { k: 'pct', t: '% phiên' },
     { k: 'pe', t: 'P/E' }, { k: 'pb', t: 'P/B' }, { k: 'vh', t: 'Vốn hóa (tỷ)' }, { k: 'dn', t: 'Điểm nhấn' }
   ];
   var tt = { q: '', nhom: '', loc: {}, sx: 'vh', tang: false, het: false };
-  var DS = [], NHOM = [], DNM = {}, NG = null, NGAY = '', SAN = [], TEN_NG = {}, GT_MIN = 5;
+  var DS = [], NHOM = [], DNM = {}, NG = null, NGAY = '', SAN = [], TEN_NG = {}, GT_MIN = 5, DUOI = {};
 
   Promise.all([lay('assets/data/loc-ma.json'), lay('assets/data/trang-chu.json'), lay('assets/data/diem-nhan.json'), lay('assets/data/nganh.json')]).then(function (r) {
     var lm = r[0], tc = r[1], dnj = r[2] || {};
     NG = r[3];
     if (!lm || !lm.ma) { goc.innerHTML = '<p class="lm-chu">Chưa tải được bảng mã. Thử tải lại trang.</p>'; if (dn) dn.innerHTML = ''; return; }
-    DNM = dnj.ma || {};
+    DNM = dnj.ma || {}; DUOI = lm.duoi_nguong || {};
     NHOM = (dnj.nganh || []).map(function (a) { return { ten: a[0], bc: a[1], lop: a[2], cau: a[3], ma: a[4], ma_cs: a[5] }; });
     var cua = {}; NHOM.forEach(function (n) { n.ma.forEach(function (m) { cua[m] = n.ten; }); });
     var gia = {};
     if (tc && tc.ma) tc.ma.forEach(function (x) { gia[x[0]] = { gia: x[2], pct: x[3], vh: x[5] }; SAN.push({ ma: x[0], ng: x[1], gia: x[2], pct: x[3], gt: x[4] }); });
     TEN_NG = tc && tc.nganh || {}; if (tc && tc.nguong && tc.nguong.gt_tb20_toi_thieu_ty) GT_MIN = tc.nguong.gt_tb20_toi_thieu_ty;
-    NGAY = tc && tc.asof || '';
+    NGAY = tc && tc.asof || ''; nhan_phien();
     var cho = [];
     DS = lm.ma.map(function (a) {
       var o = {}; lm.cot.forEach(function (k, i) { o[k] = a[i]; });
       o.gia0 = o.gia; o.vh0 = o.vh; o.pe0 = o.pe; o.pb0 = o.pb; o.pct = null;
       o.nhom = cua[o.ma] || o.nganh; o.dn = DNM[o.ma] || null;
-      if (gia[o.ma]) ap(o, gia[o.ma].gia, gia[o.ma].pct, gia[o.ma].vh);
+      // Mã HOSE: vốn hóa theo số cổ phiếu toàn sàn (cùng nguồn trang chủ, Lọc cổ phiếu, So sánh); giá trong phiên quy đổi từ đó
+      if (gia[o.ma]) { o.vhTc = gia[o.ma].vh; o.giaTc = gia[o.ma].gia; ap(o, gia[o.ma].gia, gia[o.ma].pct, gia[o.ma].vh); }
       else cho.push(lay('assets/data/' + o.ma.toLowerCase() + '.json').then(function (d) {
         var b = d && d.bars; if (!b || b.length < 2) return;
         var c = b[b.length - 1], p = b[b.length - 2];
@@ -117,7 +118,7 @@
     if (!g || !o.gia0) return;
     var r = g / o.gia0;
     o.gia = g; o.pct = p;
-    o.vh = vh != null ? vh : (o.vh0 != null ? o.vh0 * r : null);
+    o.vh = vh != null ? vh : o.vhTc != null && o.giaTc ? o.vhTc * g / o.giaTc : (o.vh0 != null ? o.vh0 * r : null);
     o.pe = o.pe0 != null ? o.pe0 * r : null;
     o.pb = o.pb0 != null ? o.pb0 * r : null;
   }
@@ -140,7 +141,7 @@
 
   // ---------------- Điểm nhấn ----------------
   function the1(o) { return o.dn && o.dn.t && o.dn.t[0] ? o.dn.t[0][1] : (o.dn ? o.dn.y : ''); }
-  function ly(o) { return o.dn ? (o.dn.y || the1(o)) : o.ten_ng ? o.ten_ng + ' · chưa có hồ sơ' : ''; }
+  function ly(o) { return o.dn ? (o.dn.y || the1(o)) : o.ten_ng ? o.ten_ng + (o.duoi ? ' · dưới ngưỡng theo dõi' : ' · chưa có hồ sơ') : ''; }
   function dong_ma(o, so, lop) {
     return '<li>' + (o.trang ? '<a class="dn-ma" href="' + esc(o.trang) + '">' + esc(o.ma) + '</a>' : '<span class="dn-ma kho">' + esc(o.ma) + '</span>') + '<span class="dn-ly" title="' + esc(ly(o)) + '">' + esc(ly(o)) + '</span><span class="dn-so ' + (lop || '') + '">' + so + '</span></li>';
   }
@@ -166,19 +167,19 @@
     // Xét toàn bộ mã HOSE (bỏ mã thanh khoản dưới ngưỡng), không chỉ mã đã có hồ sơ
     var hs = {}; DS.forEach(function (o) { hs[o.ma] = o; });
     var co = SAN.filter(function (x) { return x.pct != null && (hs[x.ma] || x.gt >= GT_MIN); }).map(function (x) {
-      return hs[x.ma] || { ma: x.ma, pct: x.pct, trang: '', dn: null, ten_ng: TEN_NG[x.ng] || '' };
+      return hs[x.ma] || { ma: x.ma, pct: x.pct, trang: DUOI[x.ma] || '', duoi: !!DUOI[x.ma], dn: null, ten_ng: TEN_NG[x.ng] || '' };
     });
     if (!co.length) co = DS.filter(function (o) { return o.pct != null; });
     var tang = co.filter(function (o) { return o.pct > 0; }).sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3);
     var giam = co.filter(function (o) { return o.pct < 0; }).sort(function (a, b) { return a.pct - b.pct; }).slice(0, 3);
-    if (tang.length || giam.length) html += '<div class="dn-the"><h3>Biến động mạnh ' + (TP ? 'trong phiên ' + esc(TP.slice(-5)) : NGAY ? 'phiên ' + esc(NGAY.slice(0, 5)) : 'phiên gần nhất') + '</h3><p class="dn-mo">Kèm điểm nhấn trong hồ sơ để biết mã đang có câu chuyện gì.</p><ul class="dn-ds">' +
+    if (tang.length || giam.length) html += '<div class="dn-the"><h3>Biến động mạnh ' + (TP && trong_gio() ? 'trong phiên ' + esc(TP.slice(-5)) : PH || NGAY ? 'phiên ' + esc((PH || NGAY).slice(0, 5)) : NGAY ? 'phiên ' + esc(NGAY.slice(0, 5)) : 'phiên gần nhất') + '</h3><p class="dn-mo">Kèm điểm nhấn trong hồ sơ để biết mã đang có câu chuyện gì.</p><ul class="dn-ds">' +
       (tang.length ? '<li class="dn-nhom" style="display:block">TĂNG MẠNH</li>' + tang.map(function (o) { return dong_ma(o, pct(o.pct), 'lm-tang'); }).join('') : '') +
       (giam.length ? '<li class="dn-nhom" style="display:block">GIẢM MẠNH</li>' + giam.map(function (o) { return dong_ma(o, pct(o.pct), 'lm-giam'); }).join('') : '') + '</ul></div>';
     dn.innerHTML = html || '<p class="sub">Chưa đủ dữ liệu để tính điểm nhấn.</p>';
     dn.querySelectorAll('[data-nhom]').forEach(function (b) {
       b.addEventListener('click', function () { chon_nhom(b.getAttribute('data-nhom')); document.getElementById('ma').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     });
-    var ng = document.getElementById('dn-ngay'); if (ng && (TP || NGAY)) ng.textContent = TP ? 'Tính theo giá trong phiên, cập nhật ' + TP + ' (5 phút/lần với thành viên)' : 'Tính theo giá phiên ' + NGAY + ', tự cập nhật sau mỗi phiên';
+    var ng = document.getElementById('dn-ngay'); if (ng && (TP || NGAY)) ng.textContent = TP && trong_gio() ? 'Tính theo giá trong phiên, cập nhật ' + TP + ' (5 phút/lần với thành viên)' : TP && PH ? 'Tính theo giá đóng cửa phiên ' + PH + ', tự cập nhật sau mỗi phiên' : 'Tính theo giá phiên ' + NGAY + ', tự cập nhật sau mỗi phiên';
   }
 
   // ---------------- Bảng ----------------
@@ -272,16 +273,23 @@
     var them = goc.querySelector('.lm-them');
     them.hidden = hien.length >= ds.length; them.textContent = 'Xem tất cả ' + ds.length + ' mã';
     goc.querySelector('.lm-chu').textContent = 'Đang hiện ' + hien.length + '/' + DS.length + ' mã. ' +
-      (NGAY ? 'Giá ' + (TP ? 'trong phiên, cập nhật ' + TP : 'cuối phiên ' + NGAY) + '. ' : '') +
+      (NGAY ? 'Giá ' + (TP && trong_gio() ? 'trong phiên, cập nhật ' + TP : 'cuối phiên ' + (TP && PH ? PH : NGAY)) + '. ' : '') +
       'P/E, P/B, vốn hóa quy đổi theo giá mới nhất; P/E màu xanh: thấp hơn trung vị P/E cùng ngành. Không phải khuyến nghị đầu tư.';
   }
 
   // ---------------- Giá trong phiên (Supabase) ----------------
-  var TP = '';
+  var TP = '', PH = '';   // PH: ngày phiên của giá Supabase (dd/mm/yyyy)
+  // Nhãn cột % theo đúng ngày phiên của giá đang hiện (không ghi "Hôm nay" khi số là của phiên trước)
+  function nhan_phien() { var d = PH || NGAY; COT[2].t = d ? '% phiên ' + d.slice(0, 5) : '% phiên'; }
   function gio_vn() { var v = new Date(Date.now() + 7 * 36e5); return { thu: v.getUTCDay(), ph: v.getUTCHours() * 60 + v.getUTCMinutes() }; }
   function trong_gio() { var g = gio_vn(); return g.thu > 0 && g.thu < 6 && g.ph >= 540 && g.ph <= 915; }
+  // Trong giờ: 5 phút/lần. Ngoài giờ (kể cả sau 15:15): đọc một lần khi mở trang, nhận giá đóng cửa trên Supabase
+  // nếu phiên của nó mới hơn bản cuối ngày (bản cuối ngày chưa đẩy lên); nhãn cột ghi đúng ngày phiên.
+  function iso(d) { return d ? d.slice(6, 10) + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) : ''; }
+  var lan_dau = true;
   function trong_phien() {
-    if (!trong_gio() || document.hidden) return hen();
+    if (document.hidden || (!lan_dau && !trong_gio())) return hen();
+    lan_dau = false;
     var p = window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function () { return null; }) : Promise.resolve(null);
     p.then(function (ph) {
       var tok = ph && ph.access_token;
@@ -293,18 +301,20 @@
       return (tok ? doc('gia_hien_tai') : Promise.resolve([])).then(function (a) { return a && a.length ? a : doc('gia_khach'); });
     }).then(function (a) {
       if (!a || !a.length) return;
-      var m = {}, moi = '';
-      a.forEach(function (x) { m[x.ma] = x; if (x.cap_nhat > moi) moi = x.cap_nhat; });
+      var m = {}, moi = '', ph = '', mocEod = iso(NGAY);
+      a.forEach(function (x) { if (x.phien && mocEod && (x.phien < mocEod || (x.phien === mocEod && !trong_gio()))) return; m[x.ma] = x; if (x.cap_nhat > moi) moi = x.cap_nhat; if (x.phien > ph) ph = x.phien; });
+      if (!moi) return;
       var doi = false;
       DS.forEach(function (o) { var x = m[o.ma]; if (x && x.gia) { ap(o, x.gia, x.pct, null); doi = true; } });
       SAN.forEach(function (o) { var x = m[o.ma]; if (x && x.gia) { o.gia = x.gia; o.pct = x.pct; } });
       if (!doi) return;
       var t = new Date(moi); TP = isNaN(t) ? '' : ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + ' ' + ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2);
-      NGAY = NGAY || dmy(moi.slice(0, 10));
+      if (ph) PH = dmy(ph); NGAY = NGAY || PH;
+      nhan_phien();
       tinh(); ve_tat();
     }).then(hen, hen);
   }
   var hen_id = 0;
-  function hen() { clearTimeout(hen_id); hen_id = setTimeout(trong_phien, 5 * 60 * 1000); }
+  function hen() { clearTimeout(hen_id); if (trong_gio()) hen_id = setTimeout(trong_phien, 5 * 60 * 1000); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && trong_gio()) trong_phien(); });
 })();
