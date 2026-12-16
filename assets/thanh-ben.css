@@ -153,3 +153,19 @@ html.tb-co .zalo-noi{right:calc(var(--tb-cot) + 12px)}
 .tb-ql-md{flex:none;font-size:12px;color:var(--chu-mo,#666666);padding:0 4px}
 /* Sự kiện và tin trong ngăn (nội dung do assets/su-kien.js vẽ) */
 .tb-than[data-than="sk"] .sk-khoi{gap:6px}
+/* Ghi chú + tín hiệu (Hưng 17/12/2026, dac-ta/watchlist-gop-ngan.md) */
+.tb-r-t b{display:flex;align-items:center;gap:5px}
+.tb-gc{flex:none;color:var(--chu-mo,#666666)}
+.tb-cham{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--do,#D71920)}
+.tb-th{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:0 12px 7px 15px;margin-top:-3px}
+.tb-th-n{display:inline-block;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.5;white-space:nowrap;background:var(--nen,#F4F4F4);color:var(--chu-3,#333333)}
+.tb-th-n.pos{background:var(--xanh-nen,#E8F5EC);color:var(--xanh-dam,#08602A)}.tb-th-n.neg{background:var(--do-nen,#FDF3F3);color:var(--do-dam,#A50F15)}.tb-th-n.mid{background:var(--vang-nen,#FFF8E6);color:var(--vang-dam,#8A5A00)}
+.tb-th-n.moi{box-shadow:inset 0 0 0 1.5px currentColor}
+.tb-th-cat{font-size:12px;color:var(--chu-3,#333333);white-space:nowrap}.tb-th-cat.sat{color:var(--do-dam,#A50F15);font-weight:700}
+.tb-th .tb-mo-chu{font-size:12px}
+.tb-th-nut{flex:none;min-height:30px;padding:0 10px;border:1.5px solid var(--vien,#E5E5E5);border-radius:999px;background:var(--trang,#FFFFFF);color:var(--chu-3,#333333);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.tb-th-nut:hover{border-color:var(--chu,#111111)}
+.tb-th-nut[aria-pressed="true"]{background:var(--chu,#111111);border-color:var(--chu,#111111);color:var(--trang,#FFFFFF)}
+.tb-gc-o{min-height:120px;resize:vertical;line-height:1.5}
+.tb-gc-dem{margin:-4px 0 0!important;font-size:12px}
+.tb-gc-nut{display:flex;justify-content:flex-end;gap:8px}
