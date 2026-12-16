@@ -230,7 +230,8 @@ td a::after,th a::after,.src a::after{content:"";position:absolute;left:-4px;rig
 @media (pointer:coarse){.card a:not([class]),.ss-chip a,#vong-quay a.vq-ln,a[href^="tel:"],a[href^="https://zalo.me/0"]:not([class]){position:relative}.card a:not([class])::after,.ss-chip a::after,#vong-quay a.vq-ln::after,a[href^="tel:"]::after,a[href^="https://zalo.me/0"]:not([class])::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:32px;transform:translateY(-50%)}}
 /* Luồng 4 – rà soát đợt 3: ô liên hệ không cắt số điện thoại, tên trang ở màn hẹp */
 .btn{text-align:center}
-@media (max-width:420px){.lh-luoi .lh-nut{padding:9px 9px;gap:8px}.lh-luoi .lh-nut small{font-size:var(--co-11,11px);white-space:normal;overflow-wrap:anywhere}}
+/* 16/12/2026: màn hẹp xếp nút theo bề rộng chữ (flex-wrap), chữ liên hệ không xuống dòng giữa cụm, không cắt */
+@media (max-width:420px){div.lh-luoi{display:flex;flex-wrap:wrap;width:100%}.lh-luoi .lh-nut{flex:1 1 110px;padding:9px 9px;gap:8px}.lh-luoi .lh-nut span{min-width:auto}.lh-luoi .lh-nut b{white-space:nowrap}.lh-luoi .lh-nut small{font-size:var(--co-11,11px);white-space:nowrap;overflow:visible;text-overflow:clip}section.lh-ma{padding:20px 16px}}
 
 /* Đăng nhập: giao diện fintech */
 section:has(#dang-nhap){background:#07080A url(nen-dang-nhap.svg) center/cover no-repeat!important}

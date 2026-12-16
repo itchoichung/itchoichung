@@ -89,6 +89,37 @@ const sv = http.createServer((req, res) => {
     }
     await ctx.close();
   }
+  // 3) Chế độ tối bài Kiến thức (gộp từ cong-cu-moi/kiem-tra/toi_kien_thuc.js kho công cụ, 16/12/2026):
+  //    chữ trong hình SVG phải đủ tương phản (≥ 3:1) với hình nền ngay dưới nó.
+  const ctxToi = await b.newContext({ viewport: { width: 375, height: 812 } });
+  await ctxToi.route(u => !u.hostname.endsWith('localhost'), r => r.abort());
+  await ctxToi.addInitScript(() => localStorage.setItem('itcc_che_do', 'dark'));
+  for (const t of trang.filter(f => /^kien-thuc-.+\.html$/.test(f))) {
+    const pg = await ctxToi.newPage();
+    try { await pg.goto(goc + t, { waitUntil: 'load', timeout: 20000 }); await pg.waitForTimeout(300); }
+    catch (e) { await pg.close(); continue; }
+    const r = await pg.evaluate(() => {
+      const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+      const L = c => { const g = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * g(c[0]) + .7152 * g(c[1]) + .0722 * g(c[2]); };
+      const cr = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+      const out = [];
+      document.querySelectorAll('figure svg').forEach((s, i) => {
+        const nen = s.querySelector('rect'), bg = nen ? rgb(getComputedStyle(nen).fill) : [255, 255, 255];
+        s.querySelectorAll('text').forEach(t => {
+          const bb = t.getBBox(), x = bb.x + bb.width / 2, y = bb.y + bb.height / 2;
+          // nền = hình vẽ trước chữ, chứa điểm giữa chữ (gần nhất)
+          const rs = [...s.querySelectorAll('rect,circle,ellipse,polygon')].filter(e => { const q = e.getBBox();
+            return x >= q.x && x <= q.x + q.width && y >= q.y && y <= q.y + q.height && (e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); });
+          const k = cr(rgb(getComputedStyle(t).fill), rs.length ? rgb(getComputedStyle(rs[rs.length - 1]).fill) : bg);
+          if (k < 3) out.push(`hình ${i + 1} "${t.textContent.slice(0, 30)}" tương phản ${k.toFixed(2)}`);
+        });
+      });
+      return out;
+    });
+    for (const x of r.slice(0, 5)) loi.push(`${t} (chế độ tối): chữ trong ${x}`);
+    await pg.close();
+  }
+  await ctxToi.close();
   await b.close(); sv.close();
   const u = a => [...new Set(a)];
   console.log(`Đã kiểm tra ${trang.length} trang, ${ma.length} mã.`);
