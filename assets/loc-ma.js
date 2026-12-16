@@ -82,6 +82,9 @@
   ];
   var tt = { q: '', nhom: '', loc: {}, sx: 'vh', tang: false, het: false };
   var DS = [], NHOM = [], DNM = {}, NG = null, NGAY = '', SAN = [], TEN_NG = {}, GT_MIN = 5, DUOI = {};
+  // Luật penny chung cả web (Hưng 16/12/2026): danh sách thị trường bỏ mã giá dưới 9.000 đ, trừ vốn hóa trên 5.000 tỷ
+  var LPY = { gia_duoi: 9000, tru_von_hoa_tren_ty: 5000 };
+  function la_penny(x) { return x.gia > 0 && x.gia < LPY.gia_duoi && !(x.vh > LPY.tru_von_hoa_tren_ty); }
 
   Promise.all([lay('assets/data/loc-ma.json'), lay('assets/data/trang-chu.json'), lay('assets/data/diem-nhan.json'), lay('assets/data/nganh.json')]).then(function (r) {
     var lm = r[0], tc = r[1], dnj = r[2] || {};
@@ -91,7 +94,8 @@
     NHOM = (dnj.nganh || []).map(function (a) { return { ten: a[0], bc: a[1], lop: a[2], cau: a[3], ma: a[4], ma_cs: a[5] }; });
     var cua = {}; NHOM.forEach(function (n) { n.ma.forEach(function (m) { cua[m] = n.ten; }); });
     var gia = {};
-    if (tc && tc.ma) tc.ma.forEach(function (x) { gia[x[0]] = { gia: x[2], pct: x[3], vh: x[5] }; SAN.push({ ma: x[0], ng: x[1], gia: x[2], pct: x[3], gt: x[4] }); });
+    if (tc && tc.ma) tc.ma.forEach(function (x) { gia[x[0]] = { gia: x[2], pct: x[3], vh: x[5] }; SAN.push({ ma: x[0], ng: x[1], gia: x[2], pct: x[3], gt: x[4], vh: x[5] }); });
+    if (tc && tc.luat_penny) LPY = tc.luat_penny;
     TEN_NG = tc && tc.nganh || {}; if (tc && tc.nguong && tc.nguong.gt_tb20_toi_thieu_ty) GT_MIN = tc.nguong.gt_tb20_toi_thieu_ty;
     NGAY = tc && tc.asof || ''; nhan_phien();
     var cho = [];
@@ -166,10 +170,10 @@
     // 3. Biến động mạnh phiên gần nhất
     // Xét toàn bộ mã HOSE (bỏ mã thanh khoản dưới ngưỡng), không chỉ mã đã có hồ sơ
     var hs = {}; DS.forEach(function (o) { hs[o.ma] = o; });
-    var co = SAN.filter(function (x) { return x.pct != null && (hs[x.ma] || x.gt >= GT_MIN); }).map(function (x) {
+    var co = SAN.filter(function (x) { return x.pct != null && (hs[x.ma] || x.gt >= GT_MIN) && !DUOI[x.ma] && !la_penny(x); }).map(function (x) {
       return hs[x.ma] || { ma: x.ma, pct: x.pct, trang: DUOI[x.ma] || '', duoi: !!DUOI[x.ma], dn: null, ten_ng: TEN_NG[x.ng] || '' };
     });
-    if (!co.length) co = DS.filter(function (o) { return o.pct != null; });
+    if (!co.length) co = DS.filter(function (o) { return o.pct != null && !la_penny(o); });
     var tang = co.filter(function (o) { return o.pct > 0; }).sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3);
     var giam = co.filter(function (o) { return o.pct < 0; }).sort(function (a, b) { return a.pct - b.pct; }).slice(0, 3);
     if (tang.length || giam.length) html += '<div class="dn-the"><h3>Biến động mạnh ' + (TP && trong_gio() ? 'trong phiên ' + esc(TP.slice(-5)) : PH || NGAY ? 'phiên ' + esc((PH || NGAY).slice(0, 5)) : NGAY ? 'phiên ' + esc(NGAY.slice(0, 5)) : 'phiên gần nhất') + '</h3><p class="dn-mo">Kèm điểm nhấn trong hồ sơ để biết mã đang có câu chuyện gì.</p><ul class="dn-ds">' +
@@ -306,7 +310,7 @@
       if (!moi) return;
       var doi = false;
       DS.forEach(function (o) { var x = m[o.ma]; if (x && x.gia) { ap(o, x.gia, x.pct, null); doi = true; } });
-      SAN.forEach(function (o) { var x = m[o.ma]; if (x && x.gia) { o.gia = x.gia; o.pct = x.pct; } });
+      SAN.forEach(function (o) { var x = m[o.ma]; if (x && x.gia) { if (o.vh && o.gia) o.vh = o.vh * x.gia / o.gia; o.gia = x.gia; o.pct = x.pct; } });
       if (!doi) return;
       var t = new Date(moi); TP = isNaN(t) ? '' : ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + ' ' + ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2);
       if (ph) PH = dmy(ph); NGAY = NGAY || PH;

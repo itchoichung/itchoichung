@@ -191,11 +191,14 @@
     svg.addEventListener('pointermove', di); svg.addEventListener('pointerleave', function () { vach.setAttribute('visibility', 'hidden'); chuGiai(n - 1); });
   }
 
+  // Luật penny chung cả web (Hưng 16/12/2026): gợi ý và mã tự thêm bỏ mã giá dưới 9.000 đ, trừ vốn hóa trên 5.000 tỷ.
+  // Giá, vốn hóa mới nhất từ loc-co-phieu.json (VH); chưa có thì theo số đầu trang mã (loc-ma.json).
+  function laPenny(m) { var v = VH[m], o = theoMa[m] || {}, g = v ? v[1] : o.gia, h = v ? v[0] : o.vh; return g > 0 && g < 9000 && !(h > 5000); }
   // Gợi ý thêm mã
   var o = $('ss-o'), gy = $('ss-goi-y'), kq = [], cs = -1;
   function goiY() {
     var q = bo_dau(o.value).trim(); if (!q || !LM) { gy.hidden = true; o.setAttribute('aria-expanded', 'false'); return; }
-    kq = Object.keys(theoMa).filter(function (m) { var x = theoMa[m]; return chon.indexOf(m) < 0 && (m.toLowerCase().indexOf(q) === 0 || bo_dau(x.ten).indexOf(q) >= 0 || bo_dau(x.nganh).indexOf(q) >= 0); })
+    kq = Object.keys(theoMa).filter(function (m) { var x = theoMa[m]; return chon.indexOf(m) < 0 && !laPenny(m) && (m.toLowerCase().indexOf(q) === 0 || bo_dau(x.ten).indexOf(q) >= 0 || bo_dau(x.nganh).indexOf(q) >= 0); })
       .sort(function (a, b) { return (b.toLowerCase().indexOf(q) === 0) - (a.toLowerCase().indexOf(q) === 0) || a.localeCompare(b); }).slice(0, 8);
     cs = kq.length ? 0 : -1;
     gy.innerHTML = kq.length ? kq.map(function (m, i) { return '<li role="option" id="ss-gy-' + i + '" aria-selected="' + (i === cs) + '" data-ma="' + m + '"><b>' + m + '</b> <span>' + esc(theoMa[m].ten) + '</span></li>'; }).join('') : '<li class="sub">Không thấy mã nào khớp.</li>';
@@ -228,7 +231,7 @@
     q = q.filter(function (m, i) { return q.indexOf(m) === i; }).slice(0, TOI_DA);
     if (q.length === 1) {   // một mã: tự thêm 2 mã cùng ngành vốn hóa lớn nhất
       var ng = theoMa[q[0]].nganh;
-      Object.keys(theoMa).filter(function (m) { return m !== q[0] && theoMa[m].nganh === ng; })
+      Object.keys(theoMa).filter(function (m) { return m !== q[0] && theoMa[m].nganh === ng && !laPenny(m); })
         .sort(function (a, b) { return (theoMa[b].vh || 0) - (theoMa[a].vh || 0); }).slice(0, 2).forEach(function (m) { q.push(m); });
     }
     chon = q.length ? q : ['VCB', 'BID', 'CTG'].filter(function (m) { return theoMa[m]; });

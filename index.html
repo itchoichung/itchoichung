@@ -731,6 +731,11 @@ function ve_trang(D, ND, VK, SYMS){
   var C = {}; D.cot.forEach(function(k, i){ C[k] = i; });
   var rows = D.ma.map(function(r){ return {ma:r[C.ma], ng:r[C.nganh], gia:r[C.gia], pct:r[C.pct], gt:r[C.gt], vh:r[C.vh]}; });
   var theoMa = {}; rows.forEach(function(r){ theoMa[r.ma] = r; });
+  // Luật penny chung cả web (dac-ta/ho-so-ma.md mục 3, Hưng 16/12/2026): bỏ mã giá dưới 9.000 đ, trừ vốn hóa trên 5.000 tỷ,
+  // khỏi bản đồ nhiệt (trừ chế độ Danh mục theo dõi của người dùng) và mọi danh sách mã; tổng sàn, độ rộng vẫn tính đủ. Script đã lọc ở nguồn; lọc lại ở đây cho file cũ / gói trong phiên giá đã đổi.
+  var LPY = D.luat_penny || {gia_duoi:9000, tru_von_hoa_tren_ty:5000};
+  var PENNY = {}; rows.forEach(function(r){ if (r.gia > 0 && r.gia < LPY.gia_duoi && !(r.vh > LPY.tru_von_hoa_tren_ty)) PENNY[r.ma] = 1; });
+  var boPn = function(a){ return (a || []).filter(function(x){ return !PENNY[x.ma || x[0]]; }); };
   // Số ngành (hiệu suất 1 tuần–3 tháng, dòng tiền) cho tiêu đề ngành trên bản đồ nhiệt; trước ở khối Ngành (bỏ 12/12/2026)
   var NGB = {}; ((MR && MR.nganh) || []).forEach(function(n){ NGB[n.ma_nganh] = n; });
   var PK = MR && MR.pct_khung, PKi = {};
@@ -972,7 +977,7 @@ function ve_trang(D, ND, VK, SYMS){
     }
     KM = HM.kt === 'kn' && HM.to === 'kn' && coKnHm ? knHmMap().m : null;
     var ds = rows.filter(function(r){ return giaTri(r) > (KM ? 0.049 : 0) && (!nganhChon || r.ng === nganhChon)
-      && (HM.pv !== 'vn30' || VN30[r.ma]) && (HM.pv !== 'td' || TD.co(r.ma)); })
+      && (HM.pv !== 'vn30' || VN30[r.ma]) && (HM.pv !== 'td' || TD.co(r.ma)) && (HM.pv === 'td' || !PENNY[r.ma]); })
       .map(function(r){ return Object.assign({}, r, {pk: pctKhung(r.ma, HM.k)}); }).filter(function(r){ return r.pk != null; });
     if (!ds.length){ $('duong').textContent = ''; return trong(HM.pv === 'td' ? 'Danh mục theo dõi chưa có mã HOSE nào. Thêm mã ở trang Danh mục theo dõi.' : 'Không có dữ liệu.'); }
     var th = THANG[HM.k], nhom = {}, KNH = HM.to === 'kn' && coKnHm ? knHmMap() : null, knS = 1;
@@ -1122,7 +1127,7 @@ function ve_trang(D, ND, VK, SYMS){
         coS.forEach(function(r){ dm[r.ma] = (r.vh - vhTc(r)) / tongTc * vniC.tham_chieu; });
         var thuc = vniC.diem - vniC.tham_chieu, tTho = 0; for (var m0 in dm) tTho += dm[m0];
         var hs0 = Math.abs(tTho) > 1e-9 && thuc / tTho > 0 ? thuc / tTho : 1;
-        var ahDs = Object.keys(dm).map(function(m){ return [m, Math.round(dm[m] * hs0 * 100) / 100]; });
+        var ahDs = Object.keys(dm).filter(function(m){ return !PENNY[m]; }).map(function(m){ return [m, Math.round(dm[m] * hs0 * 100) / 100]; });
         var nAh = (MR.anh_huong['1p'] && MR.anh_huong['1p'].keo_tang.length) || 8;
         var ngTp = {};
         coS.forEach(function(r){ var a = ngTp[r.ng] = ngTp[r.ng] || [0, 0]; a[0] += r.vh; a[1] += vhTc(r); });
@@ -1197,7 +1202,7 @@ function ve_trang(D, ND, VK, SYMS){
         + '<div><small>Chênh lệch TB 10 phiên</small><b class="' + (dd10[ddN - 1] >= 0 ? 'u' : 'd') + '">' + soS(dd10[ddN - 1], 1) + '</b></div>';
       var dsMa = function(tieu, a){ return '<div><h3>' + tieu + '</h3>' + (a.length ? '<div class="ds">' + a.map(function(x){
         return '<span>' + maO(x[0]) + '<small class="' + lop(x[1]) + '">' + pctS(x[1]) + '</small></span>'; }).join('') + '</div>' : '<p class="ttc-mo">Không có mã nào.</p>') + '</div>'; };
-      $('ddMa').innerHTML = dsMa('Lập đỉnh phiên ' + DD.ngay[ddN - 1], DD.ma_dinh) + dsMa('Lập đáy phiên ' + DD.ngay[ddN - 1], DD.ma_day);
+      $('ddMa').innerHTML = dsMa('Lập đỉnh phiên ' + DD.ngay[ddN - 1], boPn(DD.ma_dinh)) + dsMa('Lập đáy phiên ' + DD.ngay[ddN - 1], boPn(DD.ma_day));
       // Khung xem 3 tháng / 6 tháng / 1 năm (số EOD có tối đa 250 phiên; bản cũ 60 phiên thì bỏ nút dài hơn số có)
       var ddK = +(CH.ddK || 120);
       Q('#ttc-ddKhung button').forEach(function(b){ if (+b.dataset.v > ddN && b.dataset.v !== '60') b.remove(); });
@@ -1229,7 +1234,7 @@ function ve_trang(D, ND, VK, SYMS){
       // Cột dọc (Hưng 15/12/2026): kéo tăng bên trái (lớn → nhỏ), kéo giảm bên phải (nhỏ → lớn), tên mã một hàng ngang dưới đáy
       var el = $('ah'); if (!el.offsetParent) return;
       var W = el.clientWidth || 600, nM = Math.max(3, Math.min(8, Math.floor((W - 8) / 68 - 0.2)));   // mỗi cột tối thiểu ~34 px để chữ 12 px không dính
-      var tang = x.keo_tang.slice(0, nM), giam = x.keo_giam.slice(0, nM).reverse(), ds = tang.concat(giam);
+      var tang = boPn(x.keo_tang).slice(0, nM), giam = boPn(x.keo_giam).slice(0, nM).reverse(), ds = tang.concat(giam);
       if (!ds.length){ el.innerHTML = '<p class="ttc-mo">Không có mã nào.</p>'; return; }
       // Khối cao theo cột phải: biểu đồ cao lên lấp chỗ trống. Đo khi đã gỡ biểu đồ cũ (không thì chỗ trống tính cả biểu đồ cũ),
       // vẽ lại khi cột phải đổi chiều cao (tải xong Tâm lý, đổi tab) để không còn khoảng trắng dưới biểu đồ.
@@ -1315,13 +1320,14 @@ function ve_trang(D, ND, VK, SYMS){
     {k:'von_hoa_lon', ten:'Vốn hóa lớn', ds:XHG.von_hoa_lon, cu:phienXH, mo:'Mã có vốn hóa lớn nhất HOSE.' + ghiXH},
     {k:'dinh_52t', ten:'Đỉnh 52 tuần', ds:NB.dinh_52t, mo:'Giá đóng cửa vượt đỉnh ' + (ng.dinh_52t_so_phien || 250) + ' phiên trước.', them:['Đỉnh cũ', function(x){ return fmt(x.dinh_cu); }]}
   ].filter(function(c){ return c.ds; });
+  CP.forEach(function(c){ c.ds = boPn(c.ds); });
   $('cpTabs').innerHTML = CP.map(function(c){ return '<button type="button" data-p="' + c.k + '">' + c.ten + (c.cu ? ' <small class="nhat">(phiên ' + c.cu.slice(0, 5) + ')</small>' : '') + '</button>'; }).join('');
   var cpCot = CH.cpCot || 'tq'; if (!PK && cpCot === 'hs') cpCot = 'tq';
   if (!PK) Q('#ttc-cpCot option[value="hs"]').forEach(function(o){ o.remove(); });
   $('cpCot').value = cpCot; $('cpCot').onchange = function(){ cpCot = this.value; CH.cpCot = cpCot; luu(); veCp(CH.tab.cp); };
   function veCp(k){
     var c = CP.filter(function(x){ return x.k === k; })[0] || CP[0]; if (!c) return;
-    $('cpMo').textContent = c.mo;
+    $('cpMo').textContent = c.mo + ' Không gồm mã giá dưới ' + fmt(LPY.gia_duoi) + ' đ (trừ vốn hóa trên ' + fmt(LPY.tru_von_hoa_tren_ty) + ' tỷ).';
     var cot = [['Mã', function(x){ return maO(x.ma); }], ['Ngành', function(x){ var r = theoMa[x.ma]; return '<span class="nhat">' + (r ? D.nganh[r.ng] || '' : '') + '</span>'; }, 'trai an-dt'],
       ['Giá', function(x){ return fmt(x.gia); }], ['% phiên', function(x){ return oMau(x.pct, '1p'); }]];
     if (cpCot === 'tq'){ cot.push(['GTGD', function(x){ return fmt(x.gt, 1) + ' tỷ'; }]); if (c.them) cot.push(c.them); }
