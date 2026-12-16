@@ -42,6 +42,37 @@
 
   var MA = (goc.dataset.ma || 'HPG').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'HPG';
 
+  // Hưng 16/12/2026 (khung livestream): biểu đồ cao vừa màn hình dưới đầu trang dính (tm-dau), cả khối hiện trọn kể cả khối lượng;
+  // đổi mã (watchlist, gõ mã) thì trang mới giữ khối biểu đồ đúng chỗ cũ trên màn hình thay vì cuộn về đầu.
+  function dauDinh() { var d = document.querySelector('.tm-dau'); return d && getComputedStyle(d).position === 'sticky' ? d.offsetHeight : 0; }
+  function coKhung() {
+    if (window.innerWidth <= 600) { khung.style.height = ''; return; }
+    var vo = goc.offsetHeight - khung.offsetHeight;             // đệm, dòng nguồn, viền của khối
+    khung.style.height = Math.max(420, Math.min(1100, window.innerHeight - dauDinh() - vo - 8)) + 'px';
+  }
+  coKhung();
+  var henCo = 0;
+  window.addEventListener('resize', function () { clearTimeout(henCo); henCo = setTimeout(coKhung, 120); });
+  if (window.ResizeObserver && document.querySelector('.tm-dau')) new ResizeObserver(function () { clearTimeout(henCo); henCo = setTimeout(coKhung, 120); }).observe(document.querySelector('.tm-dau'));
+  window.addEventListener('pagehide', function () {
+    if (!goc.offsetParent) return;
+    try { sessionStorage.setItem('itcc_bd_vt', JSON.stringify({ t: Date.now(), m: MA, y: Math.round(goc.getBoundingClientRect().top), s: window.scrollY })); } catch (e) {}
+  });
+  (function () {
+    var v; try { v = JSON.parse(sessionStorage.getItem('itcc_bd_vt') || 'null'); sessionStorage.removeItem('itcc_bd_vt'); } catch (e) {}
+    if (!v || v.m === MA || Date.now() - v.t > 20000 || !v.s) return;
+    var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nv && nv.type !== 'navigate') return;                   // quay lại/tải lại: để trình duyệt tự giữ chỗ
+    function dat() { if (goc.offsetParent) { coKhung(); window.scrollTo(0, Math.max(0, goc.getBoundingClientRect().top + window.scrollY - v.y)); } }
+    dat(); requestAnimationFrame(dat);
+    if (document.readyState !== 'complete') window.addEventListener('load', function () { requestAnimationFrame(dat); });
+    if (window.ResizeObserver) {                                // thanh bên, tab, ảnh nạp sau làm trang xô lệch: giữ chỗ thêm 3 giây
+      var ro = new ResizeObserver(function () { requestAnimationFrame(dat); }), thoi = function () { ro.disconnect(); };
+      ro.observe(document.body); setTimeout(thoi, 3000);
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (e) { window.addEventListener(e, thoi, { once: true, passive: true }); });
+    }
+  })();
+
   var S = { cc: 'tro', mau: '#FFD600', w: 2, hinh: [], chon: -1, tam: null, hoan_tac: [], dn: null, luu_hen: 0, da_tai: false };
   var bars = [], idx = {}, chart, nen, kl, duongMA = {};
   var ngay = [], KHUNG = 'D';                                   // ngay: nến ngày gốc; bars: nến theo khung đang xem (D/W/M)
@@ -490,7 +521,7 @@
       autoSize: true,
       layout: { background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 12 },
       grid: { vertLines: { color: '#F1F1F1' }, horzLines: { color: '#F1F1F1' } },
-      rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: 0.08, bottom: 0.22 } },
+      rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: 0.1, bottom: 0.22 } },
       timeScale: { borderColor: '#E5E5E5', rightOffset: NHUNG ? 2 : hep ? 6 : 10,
         tickMarkFormatter: function (t, k) { var s = typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } },
       crosshair: { mode: 0 },
