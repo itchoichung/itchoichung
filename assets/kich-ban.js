@@ -248,7 +248,7 @@
             return '<label title="' + esc(c.mo) + '"><input type="checkbox" value="' + c.k + '">' + (c.mau ? '<span class="v" style="background:' + c.mau + '"></span>' : '') + '<span>' + c.ten + (c.loai === 'tb' ? '' : '<small>' + esc(c.mo) + '</small>') + '</span></label>';
           }).join('') + '</div></div>';
         }).join('') +
-        '<p>Lựa chọn được lưu trên máy này. Chỉ báo là công cụ tham khảo, không phải khuyến nghị đầu tư.</p>' +
+        '<p>Lựa chọn được lưu trên máy này.</p>' +
         '<div class="cuoi"><button type="button" data-act="pp">Theo phương pháp</button><button type="button" data-act="xoa">Bỏ hết</button><button type="button" data-act="dong">Xong</button></div></div>' +
         '<p class="kb-ttt" role="note"></p>' +
         '<div class="kb-co" aria-label="Cảnh báo trong phiên"></div>' +
@@ -257,7 +257,7 @@
         '<div class="kb-vethanh"></div><div class="kb-bd"><div class="kb-cg"></div><div class="kb-nm"></div><div class="kb-nhan" aria-hidden="true"></div><div class="kb-vung"></div><button type="button" class="kb-ve">Về giá hiện tại →</button></div>' +
         '<div class="kb-phu"></div></div>' +
         '<aside class="kb-phai" aria-label="Thông tin kịch bản"><div class="kb-tom"></div><div class="kb-thang"></div></aside></div>' +
-        '<p class="kb-ghi">Các mức tính lại mỗi tối sau phiên. Kịch bản đang giữ cố định theo ngày tín hiệu. Đường kẻ mức bắt đầu từ ngày mua (vị thế đang giữ), ngày tín hiệu hoặc 20 phiên gần nhất; nhãn mức gần nhau được dời cho khỏi chồng, giá đúng ghi ở bảng bên cạnh. Giao cắt MA đổi luật theo trạng thái thị trường không Vingroup (đo bằng tỷ lệ mã có giá trên MA50, không tính VIC, VHM, VRE, VPL). Nhóm Đang chạy thử (Bắt nhịp hồi RSI(2), Supertrend + ngành, MA50 cắt MA200 + ngành) chạy trên giấy 2–3 tháng trước khi dùng thật; MA50 cắt MA200 là xu hướng dài, phần lớn lệnh lỗ nhỏ, lãi dồn vào vài lệnh lớn. Nhóm Tham khảo (Hồi về MA20 / MA50, Nền giá, Fibonacci, RSI hồi) có backtest lãi thấp, chỉ để tham khảo; so backtest với lệnh thực tế ở mục Hiệu quả bên dưới. Không phải khuyến nghị đầu tư.</p></div>';
+        '</div>';
 
       var $ = function (s) { return box.querySelector(s); };
       // trạng thái thị trường (Giao cắt MA bản 5): lấy từ một dòng GCMA bất kỳ của phiên cuối
@@ -498,7 +498,6 @@
         var rr = r.mua1 && r.chot_loi && r.cat_loi1 && +r.mua1 > +r.cat_loi1 ? (r.chot_loi - r.mua1) / (r.mua1 - r.cat_loi1) : null;
         var o = '<div class="kb-dau"><h3>' + r.ma + '</h3><span class="tag ' + t[0] + '">' + t[1] + '</span><span class="sub">' + esc(tenPP(r.phuong_phap)) + (r.lop ? ' · ' + (LOP[r.lop] || r.lop) : '') + '</span>' + (window.ITCC_SAO ? window.ITCC_SAO(r.ma) : '') + '</div>';
         var o2 = '<div class="kb-the">' +
-          '<div><span>Giá hiện tại</span><b>' + so(g.gia) + '</b><small>' + g.nhan + '</small></div>' +
           (r.phuong_phap === 'SW' ? swO(r) : '<div><span>Xu hướng</span><b>' + esc(r.xu_huong || '—') + '</b><small>' + (PP_MO[r.phuong_phap] || '') + '</small></div>');
         if (lb) {   // lệnh bán: mua, bán, lãi/lỗ (khớp ở đâu, khi nào)
           var coVT = !!vtCua(r);   // chờ bán: ô Lãi/lỗ vị thế đã có giá vốn, ngày mua → chỉ thêm ô Bán phiên tới
@@ -511,10 +510,8 @@
         }
         var vt = vtCua(r);
         if (vt) o2 += '<div><span>Lãi/lỗ vị thế</span><b style="color:' + (g.gia >= vt.gia_von ? MAU.UP : MAU.DN) + '">' + pt(g.gia / vt.gia_von - 1) + '</b><small>So với giá vốn ' + so(vt.gia_von) + ' · mua ' + soLanMua(vt) + ' lần' + (vt.so_phien != null ? ' · đã giữ ' + vt.so_phien + ' phiên' : '') + '</small></div>';
-        if (r.mua1 && r.phuong_phap === 'GCMA') {
-          o2 += '<div><span>Còn tới mức chốt lời</span><b style="color:' + MAU.chot + '">' + (r.chot_loi ? pt(r.chot_loi / g.gia - 1) : '—') + '</b><small>' + (r.chot_loi ? so(r.chot_loi) + ' = ' + esc(r.nguon_chot || 'mức tham khảo') + '. Chỉ tham khảo, không bán ở đây' : 'Chưa có mức: bán theo tín hiệu') + '</small></div>' +
-            '<div><span>Còn tới cắt lỗ</span><b style="color:' + MAU.cat + '">' + (r.cat_loi1 ? pt(r.cat_loi1 / g.gia - 1) : '—') + '</b><small>' + (r.cat_loi1 ? so(r.cat_loi1) + ' = ' + esc(cachCat(r)) : 'Chưa có mức cắt lỗ') + '</small></div>';
-        } else if (r.mua1 && !r.chot_loi && r.cat_loi1) o2 += '<div><span>Còn tới cắt lỗ</span><b style="color:' + MAU.cat + '">' + pt(r.cat_loi1 / g.gia - 1) + '</b><small>' + so(r.cat_loi1) + ' = ' + esc(cachCat(r)) + '. Bán theo tín hiệu, không đặt chốt lời</small></div>';
+        if (r.mua1 && r.phuong_phap === 'GCMA') {}
+        else if (r.mua1 && !r.chot_loi && r.cat_loi1) {}
         else if (r.mua1 && !r.chot_loi && !r.cat_loi1 && vt) o2 += '<div><span>Cắt lỗ</span><b>Không có</b><small>Phương pháp không cắt lỗ cứng: bán khi có tín hiệu bán</small></div>';
         else if (r.mua1) {
           o2 += '<div><span>Lãi tới chốt lời</span><b style="color:' + MAU.chot + '">' + (r.chot_loi ? pt(r.chot_loi / r.mua1 - 1) : '—') + '</b><small>tính từ Mua 1</small></div>' +
