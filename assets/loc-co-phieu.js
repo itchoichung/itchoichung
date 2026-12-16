@@ -143,6 +143,9 @@
   function loc(dk) { return ROWS.filter(function (r) { for (var i = 0; i < dk.length; i++) if (!datDk(r, dk[i])) return false; return true; }); }
 
   // ---------- Ghép dữ liệu ----------
+  // Luật penny chung cả web (dac-ta/ho-so-ma.md mục 3, Hưng 16/12/2026): bảng lọc không gồm mã giá dưới 9.000 đ, trừ vốn hóa trên 5.000 tỷ.
+  // Script đã bỏ ở nguồn (loc_co_phieu.py, khóa luat_penny); không có nút xem lại mã penny.
+  function laPenny(o) { var L = KH.luat_penny || { gia_duoi: 9000, tru_von_hoa_tren_ty: 5000 }; return o.gia > 0 && o.gia < L.gia_duoi && !(o.vh > L.tru_von_hoa_tren_ty); }
   function ghep() {
     var c = KH.cot, iMa = c.indexOf('ma');
     var tvc = TV ? TV.cot : [];
@@ -153,7 +156,7 @@
       var lm = LM[o.ma];
       o.link = lm ? lm.f : null;
       return o;
-    });
+    }).filter(function (o) { return !laPenny(o); });   // file cũ (trước 16/12/2026) còn mã penny: bỏ ở đây
     IDX = {}; ROWS.forEach(function (r) { IDX[r.ma] = r; });
     ROWS.forEach(tinhCb);
   }
@@ -492,7 +495,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && trongGio()) giaTrongPhien(); });
 
   function veDau() {
-    $('lc-phu').textContent = so(ROWS.length) + ' mã HOSE · chỉ báo tính đến ' + dmy(ASOF) + (TP ? (trongGio() ? ' · giá trong phiên ' + dmy(PH).slice(0, 5) + ' cập nhật ' + TP : ' · giá đóng cửa ' + dmy(PH)) : ' · giá đóng cửa ' + dmy(ASOF))
+    $('lc-phu').textContent = so(ROWS.length) + ' mã HOSE (không gồm mã giá dưới 9.000 đ) · chỉ báo tính đến ' + dmy(ASOF) + (TP ? (trongGio() ? ' · giá trong phiên ' + dmy(PH).slice(0, 5) + ' cập nhật ' + TP : ' · giá đóng cửa ' + dmy(PH)) : ' · giá đóng cửa ' + dmy(ASOF))
       + (QUYEN.tv ? '' : ' · khách xem giá trong phiên 1 lần/giờ');
     var qq = ''; if (TV) { var dem = {}; ROWS.forEach(function (r) { if (r.tv.q) dem[r.tv.q] = (dem[r.tv.q] || 0) + 1; }); qq = Object.keys(dem).sort(function (a, b) { return dem[b] - dem[a]; })[0] || ''; }
     $('lc-cuoi').textContent = 'Số liệu tham khảo, không phải khuyến nghị đầu tư.' + (qq ? ' Số cơ bản theo báo cáo đã công bố, phần lớn là ' + qq.replace('Q', 'quý ') + '.' : '');
