@@ -19,15 +19,16 @@ Kho **công khai**: không commit token, mật khẩu, khóa service_role, thôn
 | --- | --- | --- |
 | `<mã viết thường>.html` | Trang hồ sơ mã (141 mã) | build |
 | `nganh.html`, `nganh-<ten>.html` | Các ngành, trang từng ngành | build |
-| `index.html`, `co-phieu.html`, `vnindex.html`, `vi-mo.html`, `loc-co-phieu.html`, `so-sanh.html`, `bieu-do.html`, `watchlist.html`, `video.html`, `tin-tuc.html`, `kien-thuc*.html`, `blog.html`, `san-pham.html`, `gioi-thieu.html`, `chinh-sach-ctv.html` | Trang chung | build |
+| `index.html`, `co-phieu.html`, `vnindex.html`, `vi-mo.html`, `loc-co-phieu.html`, `so-sanh.html`, `bieu-do.html`, `video.html`, `tin-tuc.html`, `kien-thuc*.html`, `blog.html`, `san-pham.html`, `gioi-thieu.html`, `chinh-sach-ctv.html` | Trang chung | build |
 | `tin-hieu.html`, `thanh-vien.html`, `dang-nhap.html` | Admin / đăng nhập (noindex) | build |
+| `watchlist.html` | Trang chuyển hướng (17/12/2026): mở ngăn Watchlist rồi về trang chủ (noindex) | sửa tay |
 | `assets/site.css` | Giao diện chung; khối `:root` do build sinh từ bảng màu, không sửa tay | sửa tay + build |
 | `assets/site.js` | Ô tìm mã: bảng `PAGES` (mã → trang) | sửa tay |
 | `assets/auth.js` | Supabase: đăng nhập (mục 1–2, 5), menu (3), mở khóa nội dung (4, 4b–4d), trang Tín hiệu (6), Thành viên (7), theo dõi (8, 8b) | sửa tay |
 | `assets/giamoi.js` | Quy đổi giá, vốn hóa, P/E, P/B theo giá mới nhất | sửa tay |
 | `assets/kich-ban.js`, `chi-bao.js` | Biểu đồ trang Tín hiệu (chỉ vẽ; số tính ở máy nhà) | sửa tay |
-| `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `watchlist.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, Danh mục theo dõi, bảng lọc trang Cổ phiếu | sửa tay |
-| `assets/thanh-ben.js`, `thanh-ben.css` | Thanh bên phải Watchlist (nhiều danh sách) + Sự kiện và tin (trang mã) + Nhật ký nhận định (chỉ admin); `build/web_extra.py` gắn vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc, VN-Index, ngành, Vĩ mô | sửa tay |
+| `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, bảng lọc trang Cổ phiếu | sửa tay |
+| `assets/thanh-ben.js`, `thanh-ben.css` | Thanh bên phải Watchlist (nhiều danh sách, ghi chú từng mã, tín hiệu admin bật tay) + Sự kiện và tin (trang mã) + Nhật ký nhận định (chỉ admin); `build/web_extra.py` gắn vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc, VN-Index, ngành, Vĩ mô | sửa tay |
 | `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js`, `tin-tuc.js`, `co-tuc.js` | Vẽ trên biểu đồ, Lọc cổ phiếu, Video, Tin tức, khối Sắp chốt cổ tức | **build chép từ kho công cụ**: sửa ở đó |
 | `assets/data/<mã>.json`, `nganh.json`, `trang-chu.json`, `nhan-dinh.json`, `vi-mo.json`, `loc-co-phieu.json`, `video.json`, `tin-tuc.json`, `tin-ma.json`, `co-tuc.json` (8:00 sáng), `vnindex-khong-vic.json` | Số liệu | **script máy nhà**, không sửa tay |
 | `assets/data/symbols.txt`, `nganh-codes.txt` | Danh sách mã/chỉ số script giá phải cập nhật | sửa tay |

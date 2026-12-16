@@ -122,8 +122,17 @@
       if (o(/tin-hieu\.html$/)) { a.style.color = '#D71920'; a.style.fontWeight = '700'; a.setAttribute('aria-current', 'page'); }
       nav.insertBefore(a, nav.querySelector('.nav-dd[data-nhom="hoc"]'));
     }
-    // Tự thiết kế phương pháp (phuong-phap.html): chỉ admin, nằm trong nhóm Công cụ (Hưng 17/12/2026)
+    // Tự thiết kế phương pháp (phuong-phap.html): chỉ admin, nằm trong nhóm Công cụ (Hưng 17/12/2026).
+    // Từ 17/12/2026 (dac-ta/watchlist-gop-ngan.md) trang tĩnh không còn nhóm Công cụ (mục Danh mục theo dõi gộp vào ngăn Watchlist):
+    // admin thì tạo nhóm tại đây, đứng sau Phân tích (trước Tín hiệu); site.js bắt sự kiện chung cho mọi .nav-dd nên mở/đóng như nhóm khác.
     var cc = nav.querySelector('.nav-dd[data-nhom="cc"] .nav-dd-menu');
+    if (admin && !cc) {
+      var g = document.createElement('div'); g.className = 'nav-dd'; g.setAttribute('data-nhom', 'cc');
+      g.innerHTML = '<button type="button" class="nav-dd-btn" aria-expanded="false">Công cụ <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="nav-dd-menu"></div>';
+      var pt = nav.querySelector('.nav-dd[data-nhom="pt"]');
+      nav.insertBefore(g, pt ? pt.nextSibling : nav.querySelector('[data-tin-hieu]') || nav.querySelector('.nav-dd[data-nhom="hoc"]'));
+      cc = g.querySelector('.nav-dd-menu');
+    }
     if (admin && cc && !cc.querySelector('[data-pp]')) {
       var p = document.createElement('a'); p.href = 'phuong-phap.html'; p.textContent = 'Tự thiết kế phương pháp'; p.setAttribute('data-pp', '');
       if (o(/phuong-phap\.html$/)) { p.setAttribute('aria-current', 'page'); var nb = cc.parentNode.querySelector('.nav-dd-btn'); if (nb) nb.classList.add('is-active'); }
@@ -299,7 +308,7 @@
       var tv = tt.role === 'thanh_vien' || tt.role === 'admin', bi_khoa = tt.role === 'khoa';
       var h = dau + '<h1 class="dn-h1">' + (tv ? 'Bạn là thành viên' : bi_khoa ? 'Tài khoản đang tạm khóa' : 'Tài khoản đang chờ duyệt') + '</h1>';
       h += '<p class="dn-loi-ich">Đăng nhập bằng <b>' + tt.u.email.replace(/</g, '&lt;') + '</b>.</p>';
-      if (tv) h += '<ul class="tk-ds"><li>Hồ sơ đầy đủ mọi trang mã: kết quả kinh doanh, luận điểm, rủi ro, định giá, so sánh ngành.</li><li>Giá mục tiêu CTCK trong hồ sơ mã và bảng trang ngành.</li><li>Giá trong phiên cập nhật 5 phút/lần trên trang chủ và biểu đồ.</li><li>Lưu mã vào <a href="watchlist.html">danh mục theo dõi</a>, lọc lại ở trang <a href="co-phieu.html">Cổ phiếu</a>.</li></ul><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>';
+      if (tv) h += '<ul class="tk-ds"><li>Hồ sơ đầy đủ mọi trang mã: kết quả kinh doanh, luận điểm, rủi ro, định giá, so sánh ngành.</li><li>Giá mục tiêu CTCK trong hồ sơ mã và bảng trang ngành.</li><li>Giá trong phiên cập nhật 5 phút/lần trên trang chủ và biểu đồ.</li><li>Lưu mã vào <a href="watchlist.html">Watchlist</a> (ngôi sao ở mép phải trang) kèm ghi chú riêng, lọc lại ở trang <a href="co-phieu.html">Cổ phiếu</a>.</li></ul><a class="btn btn-red" href="' + ve + '">Tiếp tục</a>';
       else if (bi_khoa) h += '<p class="dn-loi-ich">Nội dung chi tiết tạm thời không mở cho tài khoản này. Nhắn ' + ZALO + ' nếu cần hỗ trợ.</p><a class="btn btn-red" href="https://zalo.me/0775591708">Nhắn Zalo</a>';
       else h += '<ol class="tk-ds"><li><b>Đã nhận đăng ký.</b> Hưng được báo ngay khi bạn tạo tài khoản.</li><li><b>Hưng liên hệ</b> qua số điện thoại bạn để lại để hỗ trợ mở tài khoản chứng khoán.</li><li><b>Được duyệt:</b> tải lại trang mã là thấy đủ 7 khối, không cần đăng nhập lại.</li></ol><p class="dn-loi-ich">Trong lúc chờ, phần công khai vẫn xem được: giá, biểu đồ, <a href="co-phieu.html">bảng lọc mã</a>, <a href="so-sanh.html">So sánh cổ phiếu</a>.</p><a class="btn btn-red" href="https://zalo.me/0775591708">Nhắn Zalo để duyệt nhanh</a><a class="tk-phu" href="' + ve + '">Tiếp tục xem trang →</a>';
       box.innerHTML = h; return;
