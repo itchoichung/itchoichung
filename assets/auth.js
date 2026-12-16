@@ -122,6 +122,13 @@
       if (o(/tin-hieu\.html$/)) { a.style.color = '#D71920'; a.style.fontWeight = '700'; a.setAttribute('aria-current', 'page'); }
       nav.insertBefore(a, nav.querySelector('.nav-dd[data-nhom="hoc"]'));
     }
+    // Tự thiết kế phương pháp (phuong-phap.html): chỉ admin, nằm trong nhóm Công cụ (Hưng 17/12/2026)
+    var cc = nav.querySelector('.nav-dd[data-nhom="cc"] .nav-dd-menu');
+    if (admin && cc && !cc.querySelector('[data-pp]')) {
+      var p = document.createElement('a'); p.href = 'phuong-phap.html'; p.textContent = 'Tự thiết kế phương pháp'; p.setAttribute('data-pp', '');
+      if (o(/phuong-phap\.html$/)) { p.setAttribute('aria-current', 'page'); var nb = cc.parentNode.querySelector('.nav-dd-btn'); if (nb) nb.classList.add('is-active'); }
+      cc.appendChild(p);
+    }
     if (!tt) {
       var b = document.createElement('a'); b.className = 'nut-dang-nhap'; b.textContent = 'Đăng nhập';
       b.href = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html');
