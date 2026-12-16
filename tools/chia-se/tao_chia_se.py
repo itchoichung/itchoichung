@@ -4,7 +4,7 @@ Chạy từ thư mục gốc repo:  python3 tools/chia-se/tao_chia_se.py
 Chạy lại an toàn: khối meta nằm giữa <!-- chia-se --> và <!-- /chia-se --> được ghi đè.
 Cần Pillow và 2 file font Be Vietnam Pro trong tools/chia-se/font/.
 """
-import html, os, re, sys
+import html, os, re, subprocess, sys
 from datetime import date
 from PIL import Image, ImageDraw, ImageFont
 
@@ -13,7 +13,7 @@ WEB = 'https://itchoichung.github.io/itchoichung/'
 DIR = os.path.dirname(os.path.abspath(__file__))
 F_DAM = os.path.join(DIR, 'font', 'BeVietnamPro-ExtraBold.ttf')
 F_VUA = os.path.join(DIR, 'font', 'BeVietnamPro-Medium.ttf')
-AN = {'dang-nhap.html', 'tin-hieu.html', 'thanh-vien.html', '404.html'}  # không đưa vào sitemap
+AN = {'dang-nhap.html', 'tin-hieu.html', 'thanh-vien.html', 'watchlist.html', '404.html'}  # không đưa vào sitemap (trang noindex)
 DO, DEN, XAM = (215, 25, 32), (17, 17, 17), (85, 85, 85)
 W, H = 1200, 630
 # Mô tả riêng cho trang chung (thẻ description, og:description). Trang mã và trang ngành tự sinh trong thong_tin().
@@ -39,6 +39,12 @@ MO_TA = {
                      'và gợi ý chọn sản phẩm theo cách đầu tư.',
     'chinh-sach-ctv.html': 'Chính sách cộng tác viên VPBankS: hoa hồng, quyền lợi và lộ trình phát triển khi giới thiệu '
                            'khách hàng mở tài khoản chứng khoán.',
+    'video.html': 'Video chứng khoán ngắn của Hưng: Chứng khoán 101 cho người mới, đọc doanh nghiệp, vĩ mô và đầu tư gì năm 2027. '
+                  'Xem ngay trên trang, tự cập nhật mỗi tối.',
+    'loc-co-phieu.html': 'Lọc cổ phiếu HOSE theo kỹ thuật và định giá: xu hướng, đường trung bình, RSI, khối lượng, P/E, P/B. '
+                         'Danh sách cập nhật sau mỗi phiên. Không phải khuyến nghị đầu tư.',
+    'vnindex-dinh-gia.html': 'VN-Index đang rẻ hay đắt? P/E và P/B của VN-Index so với trung bình 10 năm, vùng định giá '
+                             'và cách đọc. Cập nhật sau mỗi phiên. Không phải khuyến nghị đầu tư.',
     'dang-nhap.html': 'Đăng nhập khu thành viên itchoichung để xem đầy đủ hồ sơ cổ phiếu và giá trong phiên.',
 }
 
@@ -61,9 +67,7 @@ def thong_tin(ten, s):
         nganh = re.sub(r'^Ngành\s+', '', tag[0]) if tag else ''  # nhãn đầu tiên là ngành
         nganh = nganh[:1].upper() + nganh[1:]
         san = next((x for x in tag if x in ('HOSE', 'HNX', 'UPCoM', 'UPCOM')), '')
-        mo_ta = (f'{ma} ({cty}{", ngành " + nganh.lower() if nganh else ""}{", " + san if san else ""}): kết quả kinh doanh, '
-                 'luận điểm đầu tư, rủi ro, giá mục tiêu và so sánh ngành, tổng hợp từ báo cáo các công ty chứng khoán. '
-                 'Không phải khuyến nghị đầu tư.')
+        mo_ta = mo_ta_ma(ma, cty, nganh, san)
         return 'ma', f'{ma} — {cty} | itchoichung', mo_ta, ma, cty, ' · '.join(x for x in (nganh, san) if x)
     m = re.search(r'name="description" content="([^"]*)"', s)
     mo_ta = html.unescape(m.group(1)) if m else ''
@@ -127,10 +131,59 @@ def khoi_meta(ten, title, mo_ta, anh):
             '<!-- /chia-se -->')
 
 
+TOI_DA_MO_TA = 160   # mô tả dài hơn bị Google cắt
+
+
+def mo_ta_ma(ma, cty, nganh, san):
+    """Mô tả trang mã ≤ 160 ký tự: bớt dần sàn, ngành, rồi rút phần nội dung; ý chính giữ nguyên."""
+    duoi = (': kết quả kinh doanh, luận điểm, rủi ro, giá mục tiêu và so sánh ngành từ báo cáo các CTCK. Không phải khuyến nghị đầu tư.',
+            ': luận điểm, rủi ro, giá mục tiêu và so sánh ngành từ báo cáo các CTCK. Không phải khuyến nghị đầu tư.',
+            ': luận điểm, rủi ro, giá mục tiêu. Không phải khuyến nghị đầu tư.')
+    ng = ', ngành ' + nganh.lower() if nganh else ''
+    sa = ', ' + san if san else ''
+    for d in duoi:
+        for dau in (f'{ma} ({cty}{ng}{sa})', f'{ma} ({cty}{sa})', f'{ma} ({cty})'):
+            if len(dau + d) <= TOI_DA_MO_TA: return dau + d
+    d = duoi[-1]
+    return f'{ma} ({cty[:TOI_DA_MO_TA - len(ma) - len(d) - 4].rstrip()}…)' + d
+
+
 NGUOI = {'@type': 'Person', 'name': 'Phan Minh Nhật Hưng', 'jobTitle': 'Chuyên viên tư vấn chứng khoán',
          'worksFor': {'@type': 'Organization', 'name': 'VPBankS'}, 'url': WEB + 'gioi-thieu.html',
          'sameAs': ['https://www.youtube.com/@ITchoichung', 'https://www.facebook.com/nhathung.phanminh',
                     'https://www.tiktok.com/@itchoichung']}
+
+
+NGAY_CAP_NHAT = {}   # bài Kiến thức: ngày "Cập nhật dd/mm/yyyy" đọc từ trang (main() điền)
+
+
+def ld_kien_thuc(title, mo_ta, url):
+    """Bài Kiến thức: Article + BreadcrumbList (Trang chủ › Kiến thức › bài)."""
+    ten_bai = re.split(r'\s+[—|]\s+', title)[0]
+    bai = {'@type': 'Article', 'headline': ten_bai, 'description': mo_ta, 'inLanguage': 'vi', 'url': url,
+           'mainEntityOfPage': url, 'image': WEB + 'assets/share/chung.png', 'author': NGUOI,
+           'publisher': {'@type': 'Organization', 'name': 'itchoichung', 'url': WEB}}
+    ngay = NGAY_CAP_NHAT.get(url)
+    if ngay: bai['dateModified'] = ngay
+    duong = {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Trang chủ', 'item': WEB},
+        {'@type': 'ListItem', 'position': 2, 'name': 'Kiến thức', 'item': WEB + 'kien-thuc.html'},
+        {'@type': 'ListItem', 'position': 3, 'name': ten_bai, 'item': url}]}
+    return {'@context': 'https://schema.org', '@graph': [bai, duong]}
+
+
+def ngay_git():
+    """{file: ngày commit gần nhất yyyy-mm-dd} cho lastmod của sitemap (một lần git log cho cả kho)."""
+    try:
+        r = subprocess.run(['git', 'log', '--format=%x01%cs', '--name-only', '--', '*.html'], cwd=GOC,
+                           capture_output=True, text=True, encoding='utf-8', timeout=120)
+    except Exception:
+        return {}
+    kq, ngay = {}, None
+    for dong in r.stdout.splitlines():
+        if dong.startswith('\x01'): ngay = dong[1:].strip()
+        elif dong and ngay and dong not in kq: kq[dong] = ngay
+    return kq
 
 
 def ld_json(ten, title, mo_ta, url):
@@ -147,6 +200,8 @@ def ld_json(ten, title, mo_ta, url):
             {'@type': 'ListItem', 'position': 1, 'name': 'Trang chủ', 'item': WEB},
             {'@type': 'ListItem', 'position': 2, 'name': cha[0], 'item': WEB + cha[1]},
             {'@type': 'ListItem', 'position': 3, 'name': re.sub(r'\s*\|\s*itchoichung$', '', title), 'item': url}]}
+    elif ten.startswith('kien-thuc-'):
+        d = ld_kien_thuc(title, mo_ta, url)
     else:
         return ''
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
@@ -162,6 +217,9 @@ def main():
         p = os.path.join(GOC, ten)
         s = open(p, encoding='utf-8').read()
         loai, title, mo_ta, lon, phu, nho = thong_tin(ten, s)
+        if ten.startswith('kien-thuc-'):
+            m = re.search(r'Cập nhật (\d{2})/(\d{2})/(\d{4})', s)
+            if m: NGAY_CAP_NHAT[WEB + ten] = f'{m.group(3)}-{m.group(2)}-{m.group(1)}'
         anh = 'assets/share/chung.png'
         if loai != 'chung':
             anh = f'assets/share/{ten[:-5]}.png'
@@ -176,11 +234,12 @@ def main():
             assert '<!-- chia-se -->' in s, ten
         open(p, 'w', encoding='utf-8').write(s)
     hom_nay = date.today().isoformat()
+    lan_cuoi = ngay_git()   # lastmod = ngày commit gần nhất của từng trang; trang chưa commit lấy hôm nay
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for ten in trang:
         if ten in AN:
             continue
-        sm.append(f'<url><loc>{WEB}{"" if ten == "index.html" else ten}</loc><lastmod>{hom_nay}</lastmod></url>')
+        sm.append(f'<url><loc>{WEB}{"" if ten == "index.html" else ten}</loc><lastmod>{lan_cuoi.get(ten, hom_nay)}</lastmod></url>')
     sm.append('</urlset>')
     open(os.path.join(GOC, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
     open(os.path.join(GOC, 'robots.txt'), 'w', encoding='utf-8').write(

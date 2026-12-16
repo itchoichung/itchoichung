@@ -23,4 +23,4 @@
 (function(){function dong(tru){document.querySelectorAll('.nav-dd.open').forEach(function(d){if(d===tru)return;d.classList.remove('open');var b=d.querySelector('.nav-dd-btn');if(b)b.setAttribute('aria-expanded','false')})}
 document.addEventListener('click',function(e){var b=e.target.closest('.nav-dd-btn');
 if(b){var d=b.closest('.nav-dd');dong(d);var o=d.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');return}
-if(!e.target.closest('.nav-dd'))dong()});document.addEventListener('keydown',function(e){if(e.key==='Escape')dong()})})();
+if(!e.target.closest('.nav-dd'))dong()});document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(document.querySelector('.nav-dd.open')){dong();return}var n=document.getElementById('nav-chinh');if(n&&n.classList.contains('mo')){n.classList.remove('mo');var m=document.querySelector('button.nav-mo');if(m){m.setAttribute('aria-expanded','false');m.focus()}}})})();
