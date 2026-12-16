@@ -1342,7 +1342,7 @@ function ve_trang(D, ND, VK, SYMS){
   VE_TAB.cp = veCp;
   gan_tab('cp', 'tang_manh');
   // Hưng 16/12/2026: nhãn tín hiệu ở khối Cổ phiếu ("đã báo mua dd/mm", "đang giữ từ dd/mm +x%").
-  // RPC tin_hieu_tom chỉ trả mã, ngày, giá vốn (không luật, không mức giá); kich_ban vẫn chỉ admin đọc.
+  // RPC tin_hieu_tom chỉ trả mã, ngày, giá vốn (không luật, không mức giá), và chỉ cho admin.
   function dmy(d){ return d ? d.slice(8, 10) + '/' + d.slice(5, 7) : ''; }
   function soPhien(tu, den){ var a = new Date(tu + 'T00:00:00Z'), b = new Date(den + 'T00:00:00Z'), n = 0; while (a < b){ a.setUTCDate(a.getUTCDate() + 1); var t = a.getUTCDay(); if (t > 0 && t < 6) n++; } return n; }
   function thNhan(x){
@@ -1352,7 +1352,9 @@ function ve_trang(D, ND, VK, SYMS){
     var n = t.ngay ? soPhien(t.bao_mua, t.ngay) : 0;
     return '<span class="ttc-th" title="Trang Tín hiệu báo mua ' + x.ma + ' phiên ' + dmy(t.bao_mua) + '">Báo mua ' + dmy(t.bao_mua) + (n > 0 ? ' · ' + n + ' phiên trước' : ' · hôm nay') + '</span>';
   }
-  fetch(SB + '/rest/v1/rpc/tin_hieu_tom', {method:'POST', headers:{apikey:SBK, 'Content-Type':'application/json'}, body:'{}', cache:'no-store'})
+  // Hưng 17/12/2026: chỉ hiện khi admin đăng nhập (RPC trả rỗng cho người khác, khách không gọi)
+  sanSang.then(function(){ return window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function(){ return null; }) : null; })
+    .then(function(p){ if (!p) throw 0; return fetch(SB + '/rest/v1/rpc/tin_hieu_tom', {method:'POST', headers:{apikey:SBK, Authorization:'Bearer ' + p.access_token, 'Content-Type':'application/json'}, body:'{}', cache:'no-store'}); })
     .then(function(r){ if (!r.ok) throw 0; return r.json(); })
     .then(function(a){ a.forEach(function(r){ TH[r.ma] = r; }); if (a.length) veCp(CH.tab && CH.tab.cp || 'tang_manh'); })
     .catch(function(){});
