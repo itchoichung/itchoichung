@@ -1,7 +1,9 @@
 /* itchoichung — tự cập nhật số liệu theo giá đóng cửa mới nhất (file assets/data/<ma>.json cập nhật hằng ngày).
    Số trong HTML là số tại "ngày gốc" (ngày giá ghi ở đầu trang hoặc dòng "P/E, P/B ngày ..").
    Mỗi số phụ thuộc giá (giá, vốn hóa, P/E, P/B, % so với giá mục tiêu) được nhân theo tỷ lệ
-   giá mới / giá ngày gốc của chính mã đó. Không có dữ liệu giá thì giữ nguyên số cũ. */
+   giá mới / giá ngày gốc của chính mã đó. Không có dữ liệu giá thì giữ nguyên số cũ.
+   Trang ngành (16/12/2026): mỗi <table class="tbl" data-base="yyyy-mm-dd"> có ngày gốc riêng (dòng <tr data-base> nếu khác),
+   ô có data-v là số chưa làm tròn; nhãn [data-cap-nhat] ở đầu trang được nâng lên ngày giá mới nhất đã quy đổi. */
 (function () {
   var me = document.currentScript;
   var SYM = (me && me.getAttribute('data-sym') || '').toUpperCase();
@@ -59,13 +61,13 @@
   function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); var n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; }
 
   var BASE = baseDate();
-  if (!BASE) return;
-  var jobs = [];
+  if (!BASE && !document.querySelector('table.tbl[data-base]')) return;
+  var jobs = [], newestAll = null;
 
   // ---- 1. Thẻ đầu trang + khối Định giá của các CTCK (trang mã) ----
   // Theo giá đóng cửa mới nhất trong file ngày; trong phiên thì theo giá Supabase (trong-phien.js).
   // Mọi số tính lại từ số gốc trong HTML, không nhân dồn.
-  if (SYM) jobs.push(load(SYM).then(function (d) {
+  if (SYM && BASE) jobs.push(load(SYM).then(function (d) {
     if (!d || !d.bars || !d.bars.length) return;
     var c0 = closeOn(d, BASE); if (!c0) return;
     var bars = d.bars, last = bars[bars.length - 1], prev = bars.length > 1 ? bars[bars.length - 2][4] : null;
@@ -123,6 +125,7 @@
 
   // ---- 2. Bảng so sánh có cột P/E, P/B, Vốn hóa (trang mã và trang ngành) ----
   document.querySelectorAll('table.tbl').forEach(function (tb) {
+    var TB = tb.getAttribute('data-base') || BASE; if (!TB) return;
     var cols = [];
     tb.querySelectorAll('thead th').forEach(function (th, i) { var t = th.textContent.trim(); if (t === 'P/E' || t === 'P/B' || /^Vốn hóa/.test(t)) cols.push({ i: i, low: t !== 'Vốn hóa' && !/^Vốn hóa/.test(t) }); });
     if (!cols.length) return;
@@ -131,7 +134,7 @@
       var c0 = tr.children[0]; if (!c0) return;
       var t = c0.textContent.trim();
       if (/^(Trung vị|Trung bình)/.test(t)) { medRow = tr; return; }
-      var m = t.match(/^([A-Z][A-Z0-9]{2})\b/); if (m) rows.push({ tr: tr, sym: m[1], self: tr.hasAttribute('style') });
+      var m = t.match(/^([A-Z][A-Z0-9]{2})\b/); if (m) rows.push({ tr: tr, sym: m[1], self: tr.hasAttribute('style'), base: tr.getAttribute('data-base') || TB, nogia: tr.hasAttribute('data-khong-gia') });
     });
     if (!rows.length) return;
     // Trung vị gốc tính trên những dòng nào: tất cả, hay bỏ dòng của mã đang xem
@@ -148,18 +151,22 @@
       var bv = null; rows.forEach(function (r) { var td = r.tr.children[c.i]; if (td.classList.contains('best')) bv = num(td.textContent); });
       elig[c.i] = rows.filter(function (r) { var v = num(r.tr.children[c.i].textContent); return bv !== null && v !== null && v > 0 && v >= bv; });
     });
-    jobs.push(Promise.all(rows.map(function (r) { return info(r.sym, BASE); })).then(function (xs) {
+    jobs.push(Promise.all(rows.map(function (r) { return r.nogia ? Promise.resolve(null) : info(r.sym, r.base); })).then(function (xs) {
       var upd = 0, newest = null, skipped = [];
       rows.forEach(function (r, k) {
         var x = xs[k];
-        if (!x) { skipped.push(r.sym); return; }
+        if (!x && r.nogia) return; // mã chưa có file giá: giữ số, ghi chú đã ghi ngày riêng
+        if (!x) { skipped.push(r.sym + (r.base !== TB ? ' giữ số ngày ' + dmy(r.base) : '')); return; }
         upd++; if (!newest || x.date > newest) newest = x.date;
         cols.forEach(function (c) {
-          var td = r.tr.children[c.i], v = num(td.textContent);
+          var td = r.tr.children[c.i], v = num(td.textContent), dv = td.getAttribute('data-v');
+          if (dv !== null && dv !== '' && !isNaN(+dv)) v = +dv;
           if (v !== null) td.textContent = fmt(v * x.r, decs(td.textContent));
         });
       });
       if (!upd) return;
+      if (!newestAll || newest > newestAll) newestAll = newest;
+      var giu = skipped.filter(function (s) { return / /.test(s); }), thieu = skipped.filter(function (s) { return !/ /.test(s); });
       cols.forEach(function (c) {
         var med = null;
         if (medRow && useSet) {
@@ -186,12 +193,20 @@
         p.childNodes.forEach(function (n) {
           if (n.nodeType !== 3) return;
           var s = n.nodeValue.replace(/(P\/E, P\/B(?:, vốn hóa)? ngày|Định giá ngày|P\/E, P\/B theo giá đóng cửa) \d\d\/\d\d\/\d{4}/g, function (a, k) {
-            if (/theo giá/.test(k)) return k + ' ' + dmy(newest) + (skipped.length ? ' (' + skipped.join(', ') + ' giữ số ngày ' + dmy(BASE) + ')' : '');
-            return k + ' ' + dmy(newest) + ' (theo giá đóng cửa' + (skipped.length ? '; ' + skipped.join(', ') + ' giữ số ngày ' + dmy(BASE) : '') + ')';
+            var ghi = (thieu.length ? thieu.join(', ') + ' giữ số ngày ' + dmy(TB) : '') + (giu.length ? (thieu.length ? '; ' : '') + giu.join('; ') : '');
+            if (/theo giá/.test(k)) return k + ' ' + dmy(newest) + (ghi ? ' (' + ghi + ')' : '');
+            return k + ' ' + dmy(newest) + ' (theo giá đóng cửa' + (ghi ? '; ' + ghi : '') + ')';
           });
           if (s !== n.nodeValue) n.nodeValue = s;
         });
       });
     }));
+  });
+
+  // ---- 3. Nhãn "Cập nhật dd/mm/yyyy" đầu trang ngành (build gắn data-cap-nhat): nâng lên ngày giá mới nhất đã quy đổi ----
+  var cn = document.querySelector('[data-cap-nhat]');
+  if (cn) Promise.all(jobs).then(function () {
+    var cur = cn.getAttribute('data-cap-nhat');
+    if (newestAll && newestAll > cur) { cn.setAttribute('data-cap-nhat', newestAll); cn.textContent = 'Cập nhật ' + dmy(newestAll); }
   });
 })();
