@@ -107,8 +107,9 @@
   function veDs() {
     if (!MUC.length) { ds.innerHTML = '<p class="sk-trong">Chưa có sự kiện hay tin cho mã này.</p>'; return; }
     var chon = MUC.filter(function (x) { return loc === 'tat' || x.l === loc; });
-    var toi = chon.filter(function (x) { return x.n >= homNay; }).sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
-    var qua = chon.filter(function (x) { return x.n < homNay; }).sort(function (a, b) { return a.n < b.n ? 1 : a.n > b.n ? -1 : (b.luc || '') < (a.luc || '') ? -1 : 1; });
+    // Tin là thứ đã đăng nên luôn thuộc "Đã qua" (kể cả tin đăng hôm nay); "Sắp tới" chỉ gồm sự kiện có ngày từ hôm nay trở đi
+    var toi = chon.filter(function (x) { return x.l !== 'tin' && x.n >= homNay; }).sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
+    var qua = chon.filter(function (x) { return x.l === 'tin' || x.n < homNay; }).sort(function (a, b) { return a.n < b.n ? 1 : a.n > b.n ? -1 : (b.luc || '') < (a.luc || '') ? -1 : 1; });
     var h = '';
     [['Sắp tới', toi], ['Đã qua', qua]].forEach(function (p) {
       if (p[1].length) h += '<p class="sk-phan">' + p[0] + '</p><ul class="sk-ul">' + p[1].map(dong).join('') + '</ul>';
