@@ -100,6 +100,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .kt-ds div{color:var(--tu-6b6b6b,#6B6B6B)}.kt-ds div b{color:var(--chu-phu,#555555);font-weight:600}.kt-ds div .so{color:var(--tu-6b6b6b,#6B6B6B)}
 .kt-ds em{font-style:normal;font-size:var(--co-11,11px);font-weight:700;letter-spacing:1px;background:var(--nen,#F4F4F4);color:var(--chu-phu,#555555);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
 .kt-khong{display:none;font-size:var(--co-15,15px);color:var(--chu-phu,#555555)}
+.kt-the{display:flex;gap:8px;overflow-x:auto;margin:18px 0 0;padding:2px 2px 6px;scrollbar-width:none}
+.kt-the::-webkit-scrollbar{display:none}
+.kt-the a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--xam,#D4D4D4);border-radius:999px;color:var(--chu,#111111);font-weight:600;font-size:var(--co-15,15px);background:var(--trang,#FFFFFF)}
+.kt-the a:hover{border-color:var(--do,#D71920);text-decoration:none;color:var(--chu,#111111)}
+.kt-the a small{font-size:var(--co-13,13px);font-weight:500;color:var(--chu-phu,#555555)}
+.kt-the a[aria-current="true"]{background:var(--chu,#111111);border-color:var(--chu,#111111);color:#FFFFFF}
+.kt-the a[aria-current="true"] small{color:#D4D4D4}
+.kt-muc{margin:0 0 8px}
+.kt-muc-dau{margin:18px 0 6px}
+.kt-muc>.kt-ch:first-child{margin-top:18px}
+.kt-muc-dau h2{margin:0 0 4px;font-size:var(--co-26,26px);letter-spacing:-0.5px}
+.kt-muc-dau p{margin:0;font-size:var(--co-15,15px);color:var(--chu-phu,#555555)}
 @media (max-width:1023px){.kt-khung{grid-template-columns:minmax(0,760px)}.kt aside{display:none}}
 @media (max-width:600px){
  .wrap{padding:0 16px}.kt-yt{max-width:none}
@@ -107,7 +119,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
  .kt-chuyen{flex-direction:column}.kt-chuyen a.sau{text-align:left}
  .kt-dau{padding:24px 16px 4px}.kt-than{padding:8px 16px 40px}.kt-ds{grid-template-columns:minmax(0,1fr)}
 }
-/*cdt-gm*/:root[data-theme="dark"] :is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#111111;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#555555;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E5E5E5;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F4F4F4;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD;--tu-6b6b6b:#6B6B6B}:where(:root[data-theme="dark"] :is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span):not(:is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/</style>
+/*cdt-gm*/:root[data-theme="dark"] :is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#111111;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#555555;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E5E5E5;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F4F4F4;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD;--tu-6b6b6b:#6B6B6B}:where(:root[data-theme="dark"] :is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]):not(:is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/</style>
 <link rel="stylesheet" href="assets/site.css?v=0422438f">
 </head>
 <body>
@@ -129,7 +141,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <main class="kt">
 <div class="kt-khung">
 <article>
-<p class="kt-duong"><a href="kien-thuc.html">Kiến thức</a> › <a href="kien-thuc.html#chuong-6">Chương 6 · Quản lý vốn và tâm lý</a> › <b>6.1</b></p>
+<p class="kt-duong"><a href="kien-thuc.html">Kiến thức</a> › <a href="kien-thuc.html#nhap-mon">Nhập môn</a> › <a href="kien-thuc.html#chuong-6">Chương 6 · Quản lý vốn và tâm lý</a> › <b>6.1</b></p>
 <h1>Cắt lỗ trước khi mua</h1>
 <p class="kt-tom">Trước khi bấm mua, hãy biết mình sẽ bán ở đâu nếu sai và chấp nhận mất tối đa bao nhiêu tiền.</p>
 <p class="kt-nhan"><span>Bài 6.1</span><span>Đọc 3 phút</span><span>Cập nhật 11/12/2026</span></p>
@@ -160,14 +172,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <div class="kt-gn"><b class="t">GHI NHỚ</b><ul><li>Biết điểm bán khi sai trước khi mua.</li><li>Số cổ phiếu = tiền chấp nhận mất ÷ khoảng cách đến mức cắt lỗ.</li><li>Giữ mỗi lệnh lỗ tối đa khoảng 1–2% tài khoản.</li></ul></div>
 <section class="kt-video" aria-label="Video"><h2>Muốn nghe Hưng giảng?</h2><button type="button" class="kt-yt" data-yt="D2lRW0ZGbp0" data-ten="Thua vì cảm xúc: FOMO và cắt lỗ · Chứng khoán 101, tập 12" aria-label="Phát video: Thua vì cảm xúc: FOMO và cắt lỗ · Chứng khoán 101, tập 12"><img src="https://i.ytimg.com/vi/D2lRW0ZGbp0/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#FFFFFF"/></svg></span></button><p class="kt-yt-ten">Thua vì cảm xúc: FOMO và cắt lỗ · Chứng khoán 101, tập 12 · <a href="https://www.youtube.com/shorts/D2lRW0ZGbp0" target="_blank" rel="noopener">Xem trên YouTube</a></p></section><script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".kt-yt[data-yt]");if(!b||b.querySelector("iframe"))return;var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(b.getAttribute("data-yt"))+"?autoplay=1&rel=0&playsinline=1";f.title=b.getAttribute("data-ten");f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;b.innerHTML="";b.appendChild(f)})</script>
 <div class="kt-dung"><b>Dùng ở đâu trên web:</b> Nhận định thị trường hằng ngày ở trang <a href="vnindex.html">VNINDEX</a> giúp chọn lúc nên giảm tỷ trọng.</div>
-<nav class="kt-chuyen" aria-label="Bài trước, bài sau"><a href="kien-thuc-nen-nhat.html"><small>← Bài trước · 4.1</small>Biểu đồ nến Nhật</a><a class="sau" href="kien-thuc.html"><small>Mục lục →</small>Tất cả bài</a></nav>
+<nav class="kt-chuyen" aria-label="Bài trước, bài sau"><a href="kien-thuc-phai-sinh-vn30.html"><small>← Bài trước · 1.15</small>Phái sinh VN30 (cơ bản)</a><a class="sau" href="kien-thuc.html#nhap-mon"><small>Mục lục →</small>Nhập môn</a></nav>
 <p class="kt-mien">Bài viết để học kiến thức chung, không phải khuyến nghị đầu tư. Số liệu ví dụ có ghi ngày, có thể đã thay đổi.</p>
 </article>
 <aside aria-label="Các bài trong chương">
 <b>CHƯƠNG 6</b>
 <h3>Quản lý vốn và tâm lý</h3>
 <ol><li class="dang"><span>6.1</span>Cắt lỗ trước khi mua</li><li class="chua"><span>6.2</span>Mỗi lệnh rủi ro bao nhiêu</li><li class="chua"><span>6.3</span>Chia vốn và đa dạng hóa</li><li class="chua"><span>6.4</span>Lãi kép và lỗ nặng</li><li class="chua"><span>6.5</span>FOMO và đu đỉnh</li><li class="chua"><span>6.6</span>Gồng lỗ, chốt lời non</li><li class="chua"><span>6.7</span>Nhật ký giao dịch</li><li class="chua"><span>6.8</span>Dùng margin an toàn</li><li class="chua"><span>6.9</span>Lập kế hoạch đầu tư</li><li class="chua"><span>6.10</span>Đọc tin thế nào cho đúng</li></ol>
-<a class="ve" href="kien-thuc.html">← Mục lục đầy đủ</a>
+<a class="ve" href="kien-thuc.html#nhap-mon">← Mục lục Nhập môn</a>
 </aside>
 </div>
 </main>
