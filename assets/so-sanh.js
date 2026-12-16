@@ -1,5 +1,7 @@
 /* Trang So sánh cổ phiếu (so-sanh.html): chọn 2–4 mã, bảng định giá + hiệu suất, biểu đồ % chồng từ cùng một mốc.
    Dữ liệu công khai: assets/data/loc-ma.json (tên, ngành, P/E, P/B, vốn hóa tại ngày gốc) + assets/data/<mã>.json (giá ngày).
+   Vốn hóa mã HOSE: assets/data/loc-co-phieu.json (cùng số cổ phiếu với trang chủ, Cổ phiếu, Lọc cổ phiếu), quy đổi theo giá mới nhất;
+   mã ngoài HOSE mới dùng vốn hóa ở đầu trang mã.
    Không đọc nội dung khóa (khối 2–7). Địa chỉ giữ lựa chọn: so-sanh.html?ma=FPT,CMG
    Nhóm Kỹ thuật (dac-ta/so-sanh-ky-thuat.md, chỉ thành viên): MA20/50/200, cách đỉnh 250 phiên, GTGD TB20 tính từ file giá;
    Sức mạnh giá 0–100 đọc Supabase loc_co_phieu (khoa tv, như Lọc cổ phiếu). Trong giờ giao dịch đọc gia_hien_tai 5 phút/lần
@@ -8,7 +10,7 @@
   var box = document.getElementById('so-sanh'); if (!box) return;
   var MAU = ['#D71920', '#111111', '#0B5FA5', '#7A3EB1'], TOI_DA = 4;
   var KY = [['3T', 63], ['6T', 126], ['1N', 252], ['2N', 504]], ky = 252;
-  var LM = null, chon = [], gia = {}, theoMa = {};
+  var LM = null, chon = [], gia = {}, theoMa = {}, DUOI = {}, VH = {};   // VH: {MÃ: [vốn hóa tỷ, giá đồng]} từ loc-co-phieu.json
   var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
   var kt, TOKEN = null, song = {}, songGio = '';   // kt: undefined chưa biết; null khách; {asof, cot, ma: {MÃ: [...]}} thành viên
   var gioVN = function () { var v = new Date(Date.now() + 7 * 36e5); return { thu: v.getUTCDay(), ph: v.getUTCHours() * 60 + v.getUTCMinutes() }; };
@@ -38,7 +40,11 @@
   }
   function them(m) {
     m = String(m || '').toUpperCase().trim();
-    if (!theoMa[m]) { $('ss-nhac').textContent = m + ' chưa có hồ sơ trên web nên chưa so sánh được.'; return; }
+    if (!theoMa[m]) {
+      if (DUOI[m]) $('ss-nhac').innerHTML = m + ' dưới ngưỡng theo dõi nên không có trong So sánh. <a href="' + esc(DUOI[m]) + '">Xem trang ' + m + ' →</a>';
+      else $('ss-nhac').textContent = m + ' chưa có hồ sơ trên web nên chưa so sánh được.';
+      return;
+    }
     if (chon.indexOf(m) >= 0) return;
     if (chon.length >= TOI_DA) { $('ss-nhac').textContent = 'So sánh tối đa ' + TOI_DA + ' mã. Bỏ bớt một mã trước khi thêm.'; return; }
     $('ss-nhac').textContent = ''; chon.push(m); luuUrl(); ve();
@@ -60,7 +66,7 @@
     var tl = o.gia && c ? c / o.gia : 1;   // quy đổi P/E, P/B, vốn hóa từ ngày gốc theo giá mới nhất (như giamoi.js)
     var pe = o.pe ? o.pe * tl : null, pb = o.pb ? o.pb * tl : null;
     return { gia: c || o.gia, ngay: s ? s.phien : n ? b[n - 1][0] : o.ngay_goc, hom_nay: lui(1),
-      vh: o.vh ? o.vh * tl : null, pe: pe, pb: pb, roe: pe > 0 && pb ? pb / pe * 100 : null, t1: lui(21), t3: lui(63), n1: lui(252),
+      vh: VH[m] && VH[m][1] && c ? VH[m][0] * c / VH[m][1] : o.vh ? o.vh * tl : null, pe: pe, pb: pb, roe: pe > 0 && pb ? pb / pe * 100 : null, t1: lui(21), t3: lui(63), n1: lui(252),
       ma20: soMa(20), ma50: soMa(50), ma200: soMa(200), dinh: dinh, cach_dinh: dinh ? (c / dinh - 1) * 100 : null,
       gt20: b20.length ? gt / b20.length / 1e9 : null, rs: rk && iRs >= 0 ? rk[iRs] : null };
   }
@@ -94,8 +100,10 @@
   function giaSong() {
     clearTimeout(giaSong.t);
     if (!kt || !TOKEN || !chon.length) return;
-    var hen = function () { giaSong.t = setTimeout(giaSong, 5 * 60 * 1000); };
-    if (!trongGio() || document.hidden) return hen();
+    var hen = function () { if (trongGio()) giaSong.t = setTimeout(giaSong, 5 * 60 * 1000); };
+    // Trong giờ: 5 phút/lần. Ngoài giờ: đọc một lần (lần đầu) để nhận giá đóng cửa khi file giá cuối ngày chưa cập nhật.
+    if (document.hidden || (giaSong.da && !trongGio())) return hen();
+    giaSong.da = 1;
     fetch(SB + '/rest/v1/gia_hien_tai?select=ma,phien,gia,cap_nhat&ma=in.(' + chon.join(',') + ')', { headers: { apikey: SBK, Authorization: 'Bearer ' + TOKEN }, cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
         var moi = '';
@@ -147,7 +155,7 @@
       dong.map(function (d) { return (d[0] === 'Giá mục tiêu CTCK (trung vị)' ? ktHtml + '<tr class="ss-sau-kt">' : '<tr>') + '<th scope="row">' + d[0] + '</th>' + chon.map(function (m, i) { return '<td>' + d[1](m, cs[i]) + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody>';
     $('ss-bang').setAttribute('data-ngay', ng);
-    document.querySelectorAll('[data-ss-ngay]').forEach(function (e) { e.textContent = ng ? ', phiên gần nhất ' + ngay(ng) + (songGio && chon.some(function (m) { return song[m]; }) ? ' (thành viên: giá trong phiên cập nhật ' + songGio + ')' : '') : ''; });
+    document.querySelectorAll('[data-ss-ngay]').forEach(function (e) { e.textContent = ng ? ', phiên gần nhất ' + ngay(ng) + (songGio && chon.some(function (m) { return song[m]; }) ? ' (thành viên: ' + (trongGio() ? 'giá trong phiên' : 'giá đóng cửa') + ' cập nhật ' + songGio + ')' : '') : ''; });
   }
   function lop(x) { return x == null ? '' : x > 0 ? 'ss-tang' : x < 0 ? 'ss-giam' : ''; }
 
@@ -208,8 +216,13 @@
   });
 
   var rong = 0; window.addEventListener('resize', function () { var w = $('ss-bd').clientWidth; if (Math.abs(w - rong) > 20) { rong = w; bieuDo(); } });
+  fetch('assets/data/loc-co-phieu.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.cot) return; var iG = j.cot.indexOf('gia'), iV = j.cot.indexOf('vh');
+    (j.ma || []).forEach(function (x) { if (x[iV]) VH[x[0]] = [x[iV], x[iG]]; });
+    if (chon.length) bang();
+  }).catch(function () {});
   fetch('assets/data/loc-ma.json').then(function (r) { return r.json(); }).then(function (j) {
-    LM = j; var c = j.cot;
+    LM = j; var c = j.cot; DUOI = j.duoi_nguong || {};
     j.ma.forEach(function (x) { var o = {}; c.forEach(function (k, i) { o[k] = x[i]; }); if (o.trang) theoMa[o.ma] = o; });
     var q = (new URLSearchParams(location.search).get('ma') || '').toUpperCase().split(/[,\s]+/).filter(function (m) { return theoMa[m]; });
     q = q.filter(function (m, i) { return q.indexOf(m) === i; }).slice(0, TOI_DA);

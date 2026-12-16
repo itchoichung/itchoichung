@@ -129,7 +129,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
     var LC = LightweightCharts, el = document.getElementById('vdg-chart');
     var c = LC.createChart(el, { layout: { background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: 'Be Vietnam Pro, system-ui, sans-serif' },
       grid: { vertLines: { color: '#F2F2F2' }, horzLines: { color: '#F2F2F2' } }, rightPriceScale: { borderColor: '#E5E5E5' },
-      timeScale: { borderColor: '#E5E5E5', minBarSpacing: 0.05, tickMarkFormatter: function (t, k) { var s = typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Th' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } },
+      timeScale: { borderColor: '#E5E5E5', minBarSpacing: 0.05, rightOffset: 2, tickMarkFormatter: function (t, k) { var s = typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Th' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } },
       autoSize: true, handleScroll: false, handleScale: false,
       localization: { locale: 'vi-VN', dateFormat: 'dd/MM/yyyy', priceFormatter: function (p) { return vn(p, 2); } } });
     var bien = { lo: 0, hi: 0 };
@@ -145,10 +145,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
       var b = U.length ? [a[a.length - 1]].concat(U.map(function (r) { return { time: r[0], value: r[i] }; })) : [];
       bien.lo = dai.minus_two_sd; bien.hi = dai.plus_two_sd;
       sGt.setData(a); sUoc.setData(b);
+      sGt.applyOptions({ lastValueVisible: !b.length });   // có điểm ước tính: chỉ hiện nhãn giá ước tính (hai nhãn gần bằng nhau đè lên nhau)
       dong.forEach(function (x) { sGt.removePriceLine(x); }); dong = [];
       [['mean', 'TB', '#1458C4', 0, 2], ['plus_one_sd', '+1', '#B7791F', 2, 1], ['minus_one_sd', '−1', '#B7791F', 2, 1], ['plus_two_sd', '+2', '#7B3FB5', 1, 1], ['minus_two_sd', '−2', '#7B3FB5', 1, 1]].forEach(function (x) {
         if (dai[x[0]] == null) return;
-        dong.push(sGt.createPriceLine({ price: dai[x[0]], color: x[2], lineStyle: x[3], lineWidth: x[4], axisLabelVisible: true, title: x[1] }));
+        // Chỉ đường trung bình có nhãn trên trục; dải ±1, ±2 xem ở chú giải và dòng số bên dưới (5 nhãn trục đè lên vạch giá)
+        dong.push(sGt.createPriceLine({ price: dai[x[0]], color: x[2], lineStyle: x[3], lineWidth: x[4], axisLabelVisible: x[0] === 'mean', title: '' }));
       });
       c.timeScale().fitContent();
       document.getElementById('vdg-ten').textContent = TEN[cm];
