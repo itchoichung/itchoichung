@@ -82,9 +82,10 @@
       o.style.color = ch > 0 ? 'var(--xanh,#0B7A35)' : ch < 0 ? 'var(--do,#D71920)' : 'var(--vang-dam,#8A5A00)';
       o.style.fontWeight = '600';
       document.getElementById('tm-ngay').textContent = 'Giá ' + a[0].slice(8, 10) + '/' + a[0].slice(5, 7);
-      document.getElementById('tm-vh').textContent = f0(g * +cs.getAttribute('data-cp') / 1e9) + ' tỷ';
-      document.getElementById('tm-pe').textContent = f0(g / +cs.getAttribute('data-eps'), 1);
-      document.getElementById('tm-pb').textContent = f0(g / +cs.getAttribute('data-bvps'), 2);
+      function so(k) { var v = +cs.getAttribute('data-' + k); return v > 0 ? v : 0; }   // trống / âm: để "–"
+      if (so('cp')) document.getElementById('tm-vh').textContent = f0(g * so('cp') / 1e9) + ' tỷ';
+      if (so('eps')) document.getElementById('tm-pe').textContent = f0(g / so('eps'), 1);
+      if (so('bvps')) document.getElementById('tm-pb').textContent = f0(g / so('bvps'), 2);
     }).catch(function () {});
   }
 
