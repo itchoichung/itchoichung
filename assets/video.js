@@ -7,11 +7,23 @@
   var D = null, chon = '', tr = null;
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tap(t) { var m = /T[ẬậAa]P\s*(\d+)/i.exec(t); return m ? +m[1] : null; }
+  // Từ viết tắt / tên riêng giữ nguyên khi hạ chữ hoa tiêu đề viết HOA toàn bộ
+  var GIU = ['VN-Index', 'VN30', 'HNX', 'HOSE', 'UPCoM', 'USD', 'VND', 'GDP', 'CPI', 'PMI', 'FED', 'ETF', 'P/E', 'P/B', 'ROE', 'ROA', 'EPS', 'T+2', 'NHNN', 'BCTC', 'CTCK', 'FDI', 'IPO', 'Mỹ', 'Trump'];
+  var GIU_CUM = ['Việt Nam', 'Trung Quốc', 'Hà Nội'];
+  function giu(w) { var k = w.toLocaleUpperCase('vi'); for (var i = 0; i < GIU.length; i++) if (GIU[i].toLocaleUpperCase('vi') === k) return GIU[i]; return null; }
   function gon(t) {
-    t = t.replace(/#\S+/g, '').replace(/\|\s*Chứng khoán 101\s*·\s*Tập\s*\d+/i, '')
-      .replace(/[:\-–]?\s*T[ẬậAa]P\s*\d+\s*[\-–:]/i, ':').replace(/\s+([?!:,])/g, '$1').replace(/:\s*:/g, ':').replace(/([?!]):/g, '$1').replace(/\s{2,}/g, ' ').trim().replace(/[|\-–:]\s*$/, '').trim();
+    t = t.replace(/#\S+/g, '').replace(/\|\s*[^|]*·\s*Tập\s*\d+/i, '')
+      .replace(/[:\-–]?\s*T[ẬậAa]P\s*\d+\s*[\-–:]/i, ':').replace(/\s+([?!:,.])/g, '$1').replace(/:\s*:/g, ':').replace(/([?!]):/g, '$1').replace(/\s{2,}/g, ' ').trim().replace(/[|\-–:.]\s*$/, '').trim();
     var chu = t.replace(/[^A-Za-zÀ-ỹ]/g, ''), hoa = chu.replace(/[^A-ZÀ-ÝĂĐĨŨƠƯẠ-Ỹ]/g, '');
-    if (chu.length > 8 && hoa.length / chu.length > 0.8) { t = t.toLocaleLowerCase('vi'); t = t.charAt(0).toLocaleUpperCase('vi') + t.slice(1); }
+    if (chu.length > 8 && hoa.length / chu.length > 0.8) {
+      t = t.split(/(\s+)/).map(function (w) {
+        var m = /^([("“]*)(.*?)([)"”?!:,.;]*)$/.exec(w), g = m && m[2] && giu(m[2]);
+        return g ? m[1] + g + m[3] : w.toLocaleLowerCase('vi');
+      }).join('');
+      GIU_CUM.forEach(function (c) { t = t.replace(new RegExp(c.toLocaleLowerCase('vi'), 'g'), c); });
+      // viết hoa chữ đầu câu: đầu tiêu đề và sau ? ! .
+      t = t.replace(/(^|[?!.]\s+)([a-zà-ỹđ])/g, function (a, b, c) { return b + c.toLocaleUpperCase('vi'); });
+    }
     return t;
   }
   function ngay(s) { var p = (s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
