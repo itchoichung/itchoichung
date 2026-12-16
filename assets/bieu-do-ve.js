@@ -98,6 +98,23 @@
     });
     return o;
   }
+  // Ngày nghỉ lễ sàn ngoài thứ Bảy, Chủ nhật (giống NGHI_LE trong cong-cu-moi/su-kien/vsdc_co_tuc.py; sửa khi có lịch nghỉ năm sau)
+  var NGHI_LE = ('2026-01-01 2026-01-02 2026-02-16 2026-02-17 2026-02-18 2026-02-19 2026-02-20 2026-04-27 2026-04-30 2026-05-01 ' +
+    '2026-08-31 2026-09-01 2026-09-02 2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 2027-04-16 2027-04-30 2027-05-03 2027-09-02 2027-09-03').split(' ');
+  function phienTruoc(d) { // phiên giao dịch liền trước ngày d (yyyy-mm-dd)
+    var t = new Date(d + 'T00:00:00Z'), s, w;
+    do { t.setUTCDate(t.getUTCDate() - 1); s = t.toISOString().slice(0, 10); w = t.getUTCDay(); } while (w === 0 || w === 6 || NGHI_LE.indexOf(s) >= 0);
+    return s;
+  }
+  function phanTram(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ',') + '%'; }
+  // Mốc tính % của một nến (Hưng 16/12/2026: file giá thiếu phiên làm % nến tạm tính sai, có mã vượt biên độ).
+  // Nến tạm tính: giá tham chiếu của phiên (giá trong phiên); không có thì nến trước chỉ khi đúng là phiên liền kề; còn lại không ghi %.
+  function mocPct(b) {
+    if (b.ref) return b.ref;
+    var i = idx[b.time], tr = i ? bars[i - 1] : null;
+    if (!tr || (b.tam && KHUNG === 'D' && tr.time !== phienTruoc(b.time))) return null;
+    return tr.close;
+  }
   function napBars() { bars = gop(); idx = {}; bars.forEach(function (b, i) { idx[b.time] = i; }); }
 
   // ---------- ngày <-> chỉ số phiên (logical) ----------
@@ -208,8 +225,8 @@
   function chuDo(h) {
     var p0 = h.a[0].p, p1 = h.a[1].p, pct = p0 ? (p1 / p0 - 1) * 100 : 0, n = Math.abs(ngayRaL(h.a[1].t) - ngayRaL(h.a[0].t)), d = p1 - p0;
     var dv = KHUNG === 'W' ? ' tuần' : KHUNG === 'M' ? ' tháng' : ' phiên';
-    if (NHUNG) return (d >= 0 ? '+' : '-') + nf.format(Math.abs(Math.round(d))) + ' (' + (pct >= 0 ? '+' : '') + pct.toFixed(2).replace('.', ',') + '%) · ' + n + dv;
-    return (pct >= 0 ? '+' : '') + pct.toFixed(2).replace('.', ',') + '% · ' + (d >= 0 ? '+' : '-') + nf.format(Math.abs(Math.round(d))) + ' · ' + n + dv;
+    if (NHUNG) return (d >= 0 ? '+' : '−') + nf.format(Math.abs(Math.round(d))) + ' (' + phanTram(pct) + ') · ' + n + dv;
+    return phanTram(pct) + ' · ' + (d >= 0 ? '+' : '−') + nf.format(Math.abs(Math.round(d))) + ' · ' + n + dv;
   }
   function nhan(g, x, y, s, mau, neo, co, dam) {
     var t = el('text', { x: x, y: y, fill: mau, 'font-size': co || 11, 'font-weight': dam ? 700 : 500, 'text-anchor': neo, 'paint-order': 'stroke', stroke: toi() ? '#131316' : '#FFFFFF', 'stroke-width': 3, 'stroke-linejoin': 'round' }, g);
@@ -556,16 +573,27 @@
   }
   function chuThich(b) {
     b = b || bars[bars.length - 1];
-    var i = idx[b.time], tr = i ? bars[i - 1] : null, ch = tr ? (b.close / tr.close - 1) * 100 : 0, c = ch >= 0 ? mauNen().up : mauNen().dn;
+    var m = mocPct(b), ch = m ? (b.close / m - 1) * 100 : null, c = ch === null ? '#8A8A8A' : ch >= 0 ? mauNen().up : mauNen().dn;
     if (NHUNG) {
       var k = function (t, v) { return '<span class="bd-ct">' + t + ' <b style="color:' + c + '">' + nf2.format(v / 1000) + '</b></span> '; };
       $('bd-chu-thich').innerHTML = k('O', b.open) + k('H', b.high) + k('L', b.low) + k('C', b.close) +
-        '<b style="color:' + c + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%</b> <span class="bd-ct">V ' + nf.format(b.vol) + '</span>' + (b.tam ? ' · <span style="color:#8A8A8A">tạm tính ' + b.tam + '</span>' : '');
+        (ch === null ? '' : '<b style="color:' + c + '">' + phanTram(ch) + '</b> ') + '<span class="bd-ct">V ' + nf.format(b.vol) + '</span>' + (b.tam ? ' · <span style="color:#8A8A8A">tạm tính ' + b.tam + '</span>' : '');
       return;
     }
     $('bd-chu-thich').innerHTML = '<b>' + b.time.split('-').reverse().join('/') + '</b> · Mở ' + nf.format(b.open) + ' · Cao ' + nf.format(b.high) + ' · Thấp ' + nf.format(b.low) +
-      ' · Đóng <b style="color:' + c + '">' + nf.format(b.close) + ' (' + (ch >= 0 ? '+' : '') + ch.toFixed(2).replace('.', ',') + '%)</b> · KL ' + nf.format(b.vol) +
+      ' · Đóng <b style="color:' + c + '">' + nf.format(b.close) + (ch === null ? '' : ' (' + phanTram(ch) + ')') + '</b> · KL ' + nf.format(b.vol) +
       (b.tam ? ' · <span style="color:#6B6B6B">tạm tính lúc ' + b.tam + '</span>' : '');
+  }
+  function thieuPhien(a) { // file giá có lỗ hổng phiên (phiên cuối cũ hơn phiên giao dịch gần nhất trước hôm nay): ghi một dòng, không im lặng
+    if (!a || !a.parentNode) return;
+    var cuoi = ngay[ngay.length - 1].time, s = phienTruoc(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10)), ds = [];
+    while (s > cuoi && ds.length < 30) { ds.unshift(s); s = phienTruoc(s); }
+    if (!ds.length) return;
+    var dm = function (x) { return x.slice(8, 10) + '/' + x.slice(5, 7); };
+    var p = document.createElement('p'); p.className = 'src'; p.id = 'lw-thieu';
+    p.style.cssText = 'margin:2px 0 0;font-size:12px;color:var(--vang-dam,#8A5A00)';
+    p.textContent = 'Giá đóng cửa chưa cập nhật phiên ' + (ds.length > 2 ? dm(ds[0]) + '–' + dm(ds[ds.length - 1]) : ds.map(dm).join(', '));
+    a.parentNode.parentNode.insertBefore(p, a.parentNode.nextSibling);
   }
   function trongPhien() { // giá trong phiên (assets/trong-phien.js, chỉ trang mã nạp): thêm/thay nến hôm nay, MA tính lại theo giá tạm
     if (!window.ITCC_TP) return;
@@ -573,7 +601,7 @@
       var t = d.phien, cuoi = ngay[ngay.length - 1];
       if (!t || !d.gia || t < cuoi.time || (t === cuoi.time && !cuoi.tam)) return;   // file ngày đã có số chốt phiên
       var luc = new Date(Date.parse(d.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16);
-      var b = { time: t, open: +d.mo || +d.gia, high: +d.cao || +d.gia, low: +d.thap || +d.gia, close: +d.gia, vol: +d.kl || 0, tam: luc };
+      var b = { time: t, open: +d.mo || +d.gia, high: +d.cao || +d.gia, low: +d.thap || +d.gia, close: +d.gia, vol: +d.kl || 0, tam: luc, ref: +d.tham_chieu || 0 };
       if (t === cuoi.time) ngay[ngay.length - 1] = b; else ngay.push(b);
       napBars(); datDuLieu(); chuThich(bars[bars.length - 1]); chuKy = '';
       var o = $('lw-tam'); if (o) o.textContent = ' · Nến ' + t.slice(8) + '/' + t.slice(5, 7) + ' tạm tính lúc ' + luc + (tv ? ' (5 phút/lần)' : ' (mỗi giờ; đăng nhập để xem 5 phút/lần)');
@@ -722,6 +750,7 @@
     napBars();
     if (NHUNG) document.querySelectorAll('#bd-khung-tg button').forEach(function (b) { b.hidden = (b.dataset.k === 'W' && ngay.length < 40) || (b.dataset.k === 'M' && ngay.length < 120); });
     var a = $('lw-asof'); if (a) a.textContent = d.asof || '';
+    thieuPhien(a);
     taoBieuDo();
     // Điểm nối cho khối Sự kiện và tin (dac-ta/su-kien-va-tin.md): ngày -> tọa độ x của nến chứa ngày đó (null nếu sau phiên cuối
     // hoặc ngoài khung nhìn), đáy vùng nến (trên trục thời gian), công cụ đang chọn. Dấu đặt ở #bd-vung, không đụng hình vẽ.

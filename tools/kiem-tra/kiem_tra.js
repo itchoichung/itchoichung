@@ -8,6 +8,18 @@ const GOC = process.cwd();
 const LOAI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml' };
 const loi = [], canh = [];
 
+// Phiên giao dịch: bỏ thứ Bảy, Chủ nhật và ngày nghỉ lễ sàn đã biết (giống NGHI_LE ở kho công cụ cong-cu-moi/su-kien/vsdc_co_tuc.py).
+const NGHI_LE = new Set(('2026-01-01 2026-01-02 2026-02-16 2026-02-17 2026-02-18 2026-02-19 2026-02-20 2026-04-27 2026-04-30 2026-05-01 ' +
+  '2026-08-31 2026-09-01 2026-09-02 2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 2027-04-16 2027-04-30 2027-05-03 2027-09-02 2027-09-03').split(' '));
+function phienTruoc(d) {
+  const t = new Date(d + 'T00:00:00Z'); let s, w;
+  do { t.setUTCDate(t.getUTCDate() - 1); s = t.toISOString().slice(0, 10); w = t.getUTCDay(); } while (w === 0 || w === 6 || NGHI_LE.has(s));
+  return s;
+}
+// 10 phiên gần nhất trước hôm nay (giờ Việt Nam): file giá thiếu phiên nào thì cảnh báo "lỗ hổng phiên" (biểu đồ, % thay đổi tính sai)
+const PHIEN10 = []; for (let s = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); PHIEN10.length < 10;) PHIEN10.push(s = phienTruoc(s));
+const lo = {};   // phiên thiếu -> [mã]
+
 // 1) Kiểm tra tĩnh: mỗi trang mã phải có trong ô tìm mã, danh sách giá và có file giá.
 const trang = fs.readdirSync(GOC).filter(f => f.endsWith('.html')).sort();
 const ma = trang.filter(f => /^[a-z][a-z0-9]{2}\.html$/.test(f)).map(f => f.slice(0, 3).toUpperCase());
@@ -23,7 +35,14 @@ for (const m of ma) {
     const cuoi = bars.length ? bars[bars.length - 1][0] : '';
     const tre = (Date.now() - Date.parse(cuoi)) / 864e5;
     if (!cuoi || tre > 7) canh.push(`${m}: giá cũ, phiên cuối ${cuoi || 'không có'}`);
+    const co = new Set(bars.map(b => b[0]));
+    for (const p of PHIEN10) if (bars.length && p >= bars[0][0] && !co.has(p)) (lo[p] = lo[p] || []).push(m);
   } catch (e) { loi.push(`${m}: file giá không đọc được (${e.message})`); }
+}
+
+for (const p of Object.keys(lo).sort()) {
+  const ds = lo[p], n = p.split('-').reverse().join('/');
+  canh.push(`lỗ hổng phiên ${n}: ${ds.length} mã thiếu giá đóng cửa (${ds.slice(0, 8).join(', ')}${ds.length > 8 ? ', …' : ''})`);
 }
 
 // Bảng lọc mã phải có đủ mọi trang mã (chạy lại tools/loc-ma/tao_loc_ma.py nếu thiếu).
