@@ -70,19 +70,45 @@
   function toanHang(k) { var t = { k: k }; (TH[k].ts || []).forEach(function (s) { t[s[0]] = s[1]; }); if (k === 'so') t.x = 0; return t; }
   var D = function (a, p, b, them) { var d = { a: a, p: p }; if (b) d.b = b; return Object.assign(d, them || {}); };
   var T = function (k, x) { return Object.assign(toanHang(k), x || {}); };
+  // Bảng khối: tên theo LOẠI điều kiện (không ghi số cụ thể), bấm vào thêm một dòng với số mặc định rồi người dùng tự đổi.
+  var K = function (ten, d) { return [ten, d]; };
   var KHOI = {
     vao: [
-      ['Giá và đường trung bình', [D(T('gia'), 'vuot', T('dinh')), D(T('gia'), 'tren', T('ma')), D(T('ma', { n: 20 }), 'cat_len', T('ma', { n: 50 }), { n_phien: 3 }), D(T('gia'), 'cat_len', T('ema')), D(T('cach_ma'), 'nho', T('so', { x: 5 })), D(T('ma'), 'tang_lien', null, { n_phien: 5 })]],
-      ['Động lượng', [D(T('rsi'), 'lon', T('so', { x: 50 })), D(T('rsi', { n: 2 }), 'nho', T('so', { x: 10 })), D(T('macd'), 'cat_len', T('macd_th')), D(T('st_huong'), 'cat_len', T('so', { x: 0 })), D(T('pt'), 'lon', T('so', { x: 10 }))]],
-      ['Khối lượng', [D(T('kl'), 'lon', T('kl_tb'), { he_so: 1.5 }), D(T('gtgd_tb'), 'lon', T('so', { x: 50 }))]],
-      ['Tự chọn', [D(T('gia'), 'tren', T('so', { x: 10000 }))]]
+      ['Giá và đường trung bình', [
+        K('Giá cắt lên đường MA', D(T('gia'), 'cat_len', T('ma', { n: 20 }))),
+        K('Giá nằm trên đường MA', D(T('gia'), 'tren', T('ma', { n: 50 }))),
+        K('Giao cắt MA (MA ngắn cắt lên MA dài)', D(T('ma', { n: 20 }), 'cat_len', T('ma', { n: 50 }), { n_phien: 3 })),
+        K('Giá cắt lên đường EMA', D(T('gia'), 'cat_len', T('ema', { n: 20 }))),
+        K('Giao cắt EMA (EMA ngắn cắt lên EMA dài)', D(T('ema', { n: 9 }), 'cat_len', T('ema', { n: 26 }), { n_phien: 3 })),
+        K('Giá vượt đỉnh N phiên', D(T('gia'), 'vuot', T('dinh', { n: 20 }))),
+        K('Giá không cách MA quá X%', D(T('cach_ma', { n: 50 }), 'nho', T('so', { x: 5 }))),
+        K('Đường MA đang đi lên', D(T('ma', { n: 50 }), 'tang_lien', null, { n_phien: 5 }))]],
+      ['Động lượng', [
+        K('RSI trên ngưỡng', D(T('rsi'), 'lon', T('so', { x: 50 }))),
+        K('RSI dưới ngưỡng (quá bán)', D(T('rsi', { n: 2 }), 'nho', T('so', { x: 10 }))),
+        K('MACD cắt lên đường tín hiệu', D(T('macd'), 'cat_len', T('macd_th'))),
+        K('Supertrend đổi sang tăng', D(T('st_huong'), 'cat_len', T('so', { x: 0 }))),
+        K('Tăng mạnh trong N phiên', D(T('pt'), 'lon', T('so', { x: 10 })))]],
+      ['Khối lượng', [
+        K('Khối lượng đột biến so với trung bình', D(T('kl'), 'lon', T('kl_tb'), { he_so: 1.5 })),
+        K('Thanh khoản trung bình trên ngưỡng', D(T('gtgd_tb'), 'lon', T('so', { x: 50 })))]],
+      ['Tự chọn', [K('Điều kiện trống (tự chọn chỉ báo)', D(T('gia'), 'tren', T('so', { x: 10000 })))]]
     ],
     ra: [
-      ['Giá và đường trung bình', [D(T('gia'), 'duoi', T('ma', { n: 20 })), D(T('gia'), 'cat_xuong', T('ema')), D(T('gia'), 'duoi', T('day', { n: 10 }))]],
-      ['Động lượng', [D(T('rsi'), 'lon', T('so', { x: 70 })), D(T('st_huong'), 'cat_xuong', T('so', { x: 0 })), D(T('macd'), 'cat_xuong', T('macd_th'))]],
-      ['Tự chọn', [D(T('gia'), 'duoi', T('so', { x: 10000 }))]]
+      ['Giá và đường trung bình', [
+        K('Giá cắt xuống đường MA', D(T('gia'), 'cat_xuong', T('ma', { n: 20 }))),
+        K('Giá nằm dưới đường MA', D(T('gia'), 'duoi', T('ma', { n: 20 }))),
+        K('Giao cắt MA (MA ngắn cắt xuống MA dài)', D(T('ma', { n: 20 }), 'cat_xuong', T('ma', { n: 50 }))),
+        K('Giá cắt xuống đường EMA', D(T('gia'), 'cat_xuong', T('ema', { n: 20 }))),
+        K('Giao cắt EMA (EMA ngắn cắt xuống EMA dài)', D(T('ema', { n: 9 }), 'cat_xuong', T('ema', { n: 26 }))),
+        K('Giá thủng đáy N phiên', D(T('gia'), 'duoi', T('day', { n: 10 })))]],
+      ['Động lượng', [
+        K('RSI trên ngưỡng (quá mua)', D(T('rsi'), 'lon', T('so', { x: 70 }))),
+        K('Supertrend đổi sang giảm', D(T('st_huong'), 'cat_xuong', T('so', { x: 0 }))),
+        K('MACD cắt xuống đường tín hiệu', D(T('macd'), 'cat_xuong', T('macd_th')))]],
+      ['Tự chọn', [K('Điều kiện trống (tự chọn chỉ báo)', D(T('gia'), 'duoi', T('so', { x: 10000 })))]]
     ],
-    tt: [['VN-Index', [D(T('vni'), 'tren', T('vni_ma')), D(T('vni_ma', { n: 20 }), 'tren', T('vni_ma', { n: 50 }))]]]
+    tt: [['VN-Index', [K('VN-Index trên đường MA', D(T('vni'), 'tren', T('vni_ma')))]]]
   };
   var NHOM_TH = [['gia', 'Giá'], ['tb', 'Đường trung bình'], ['dl', 'Động lượng'], ['kl', 'Khối lượng'], ['tt', 'Thị trường']];
 
@@ -183,18 +209,18 @@
   function veBangKhoi(ds) {
     var bk = $('bk-' + ds); if (!bk) return;
     bk.innerHTML = KHOI[ds].map(function (n, gi) {
-      return '<h4>' + n[0] + '</h4><div class="hang-nut">' + n[1].map(function (d, i) { return '<button type="button" data-khoi="' + ds + '.' + gi + '.' + i + '">' + esc(PP.cau_dk(d).replace(/^./, function (c) { return c.toUpperCase(); })) + '</button>'; }).join('') + '</div>';
-    }).join('');
+      return '<h4>' + n[0] + '</h4><div class="hang-nut">' + n[1].map(function (k, i) { return '<button type="button" data-khoi="' + ds + '.' + gi + '.' + i + '" title="Ví dụ: ' + esc(PP.cau_dk(k[1])) + '">' + esc(k[0]) + '</button>'; }).join('') + '</div>';
+    }).join('') + '<p class="ghi" style="margin:10px 0 0">Bấm để thêm một dòng điều kiện, rồi đổi số phiên (N), đường MA/EMA hay ngưỡng ngay trong dòng đó.</p>';
   }
   goc.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-them],[data-khoi],[data-xoa]'); if (!t) return;
     if (t.hasAttribute('data-them')) {
       var ds = t.dataset.them;
-      if (ds === 'tt') { if (S.luat.loc_tt.length < PP.GIOI_HAN.loc_tt) S.luat.loc_tt.push(JSON.parse(JSON.stringify(KHOI.tt[0][1][0]))); veDk(); veCau(); return; }
+      if (ds === 'tt') { if (S.luat.loc_tt.length < PP.GIOI_HAN.loc_tt) S.luat.loc_tt.push(JSON.parse(JSON.stringify(KHOI.tt[0][1][0][1]))); veDk(); veCau(); return; }
       var bk = $('bk-' + ds); bk.hidden = !bk.hidden; if (!bk.hidden) veBangKhoi(ds); return;
     }
     if (t.hasAttribute('data-khoi')) {
-      var p = t.dataset.khoi.split('.'), d = JSON.parse(JSON.stringify(KHOI[p[0]][+p[1]][1][+p[2]]));
+      var p = t.dataset.khoi.split('.'), d = JSON.parse(JSON.stringify(KHOI[p[0]][+p[1]][1][+p[2]][1]));
       dsCua(p[0]).push(d); $('bk-' + p[0]).hidden = true; veDk(); veCau(); return;
     }
     var r = t.closest('.dk'); dsCua(r.dataset.ds).splice(+r.dataset.i, 1); veDk(); veCau();
