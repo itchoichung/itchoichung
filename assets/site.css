@@ -330,32 +330,24 @@ body :is(p,li) > a:not([class]):hover{text-decoration-color:currentColor}
 :root :is(.btn-red,.khoa-btn,.nav a.nut-dang-nhap){border-radius:999px}
 /* số: chữ số đều độ rộng để cột thẳng hàng */
 table,.so{font-variant-numeric:tabular-nums}
-/* Trang chủ, dải thị trường (Hưng góp ý 17/12/2026: thẻ đen trên nền xanh chưa hợp → điểm nhấn thiên hà):
-   nền mực sâu + vệt tinh vân đỏ thương hiệu / tím / lam + chấm sao; thẻ chỉ số, nhãn trạng thái làm kính mờ.
-   Chỉ dùng gradient CSS (không ảnh), kính mờ chỉ 4 thẻ + 1 nhãn để máy yếu không giật. */
-:root .ttc-dai{background:
-  radial-gradient(1.2px 1.2px at 12% 22%,rgba(255,255,255,.85),transparent 70%),
-  radial-gradient(1px 1px at 27% 68%,rgba(255,255,255,.6),transparent 70%),
-  radial-gradient(1.4px 1.4px at 41% 14%,rgba(255,255,255,.75),transparent 70%),
-  radial-gradient(1px 1px at 58% 47%,rgba(255,255,255,.5),transparent 70%),
-  radial-gradient(1.2px 1.2px at 69% 83%,rgba(255,255,255,.65),transparent 70%),
-  radial-gradient(1px 1px at 83% 31%,rgba(255,255,255,.7),transparent 70%),
-  radial-gradient(1.5px 1.5px at 92% 62%,rgba(255,255,255,.8),transparent 70%),
-  radial-gradient(1px 1px at 6% 88%,rgba(255,255,255,.55),transparent 70%),
-  radial-gradient(1px 1px at 35% 92%,rgba(255,255,255,.5),transparent 70%),
-  radial-gradient(1px 1px at 76% 9%,rgba(255,255,255,.6),transparent 70%),
-  radial-gradient(1.6px 1.6px at 18% 46%,rgba(255,255,255,.7),transparent 70%),
-  radial-gradient(1px 1px at 49% 74%,rgba(255,255,255,.55),transparent 70%),
-  radial-gradient(1.3px 1.3px at 63% 21%,rgba(255,220,220,.75),transparent 70%),
-  radial-gradient(1px 1px at 88% 88%,rgba(255,255,255,.5),transparent 70%),
-  radial-gradient(1.8px 1.8px at 97% 18%,rgba(255,255,255,.85),transparent 70%),
-  radial-gradient(1px 1px at 3% 40%,rgba(220,220,255,.6),transparent 70%),
-  radial-gradient(1.2px 1.2px at 30% 34%,rgba(255,255,255,.5),transparent 70%),
-  radial-gradient(1px 1px at 54% 6%,rgba(255,255,255,.65),transparent 70%),
-  radial-gradient(55% 75% at 88% 0%,rgba(215,25,32,.32),transparent 62%),
-  radial-gradient(45% 70% at 0% 100%,rgba(108,92,231,.30),transparent 62%),
-  radial-gradient(40% 55% at 48% 35%,rgba(56,120,220,.14),transparent 70%),
-  linear-gradient(180deg,rgb(11,20,36),rgb(14,26,43))}
+/* Trang chủ, dải thị trường – chủ đề Giáng sinh (Hưng yêu cầu 18/12/2026; thay nền "thiên hà" 17/12; 4 thẻ kính giữ nguyên).
+   Nền xanh thông đêm + quầng đỏ thương hiệu, xanh lá, vàng ấm; tuyết rơi (::before, 2 lớp, chỉ CSS); hàng thông mờ góc phải dưới (::after).
+   Theo mùa: gỡ khối nền này sau Tết Dương lịch (nền 'thiên hà' xem git lịch sử PR #275). Chuyển động tắt khi người dùng bật giảm chuyển động. */
+:root .ttc-dai{position:relative;isolation:isolate;overflow:hidden;background:
+  radial-gradient(50% 80% at 92% 0%,rgba(215,25,32,.38),transparent 62%),
+  radial-gradient(45% 75% at 0% 100%,rgba(22,140,80,.34),transparent 62%),
+  radial-gradient(30% 45% at 55% 0%,rgba(255,196,80,.12),transparent 70%),
+  linear-gradient(180deg,rgb(9,22,30),rgb(12,30,36) 60%,rgb(14,26,43))}
+:root .ttc-dai>.wrap{position:relative;z-index:1}
+:root .ttc-dai::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle at 8% 12%,rgba(255,255,255,0.9) 1.2px,transparent 2.2px),radial-gradient(circle at 22% 58%,rgba(255,255,255,0.75) 1px,transparent 2px),radial-gradient(circle at 37% 30%,rgba(255,255,255,0.9) 1.5px,transparent 2.5px),radial-gradient(circle at 51% 81%,rgba(255,255,255,0.7) 1px,transparent 2px),radial-gradient(circle at 64% 16%,rgba(255,255,255,0.85) 1.3px,transparent 2.3px),radial-gradient(circle at 77% 47%,rgba(255,255,255,0.7) 1px,transparent 2px),radial-gradient(circle at 90% 72%,rgba(255,255,255,0.9) 1.6px,transparent 2.6px),radial-gradient(circle at 14% 90%,rgba(255,255,255,0.75) 1.1px,transparent 2.1px),radial-gradient(circle at 44% 4%,rgba(255,255,255,0.8) 1.3px,transparent 2.3px),radial-gradient(circle at 83% 96%,rgba(255,255,255,0.65) 1px,transparent 2px),radial-gradient(circle at 3% 40%,rgba(255,255,255,0.7) 1.2px,transparent 2.2px),radial-gradient(circle at 58% 52%,rgba(255,255,255,0.6) 1px,transparent 2px),radial-gradient(circle at 12% 30%,rgba(255,255,255,0.45) 2.2px,transparent 3.2px),radial-gradient(circle at 48% 64%,rgba(255,255,255,0.4) 2.6px,transparent 3.6px),radial-gradient(circle at 72% 22%,rgba(255,255,255,0.5) 2px,transparent 3px),radial-gradient(circle at 92% 88%,rgba(255,255,255,0.35) 2.8px,transparent 3.8px),radial-gradient(circle at 30% 92%,rgba(255,255,255,0.4) 2.4px,transparent 3.4px),radial-gradient(circle at 62% 96%,rgba(255,255,255,0.4) 2px,transparent 3px);
+  background-size:220px 220px,340px 340px;background-repeat:repeat;
+  animation:itccTuyet 18s linear infinite}
+:root .ttc-dai::after{content:"";position:absolute;right:0;bottom:0;width:min(420px,60%);height:110px;z-index:0;pointer-events:none;opacity:.07;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 90'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M40 90 L40 82 L22 82 L34 68 L26 68 L37 54 L30 54 L45 34 L60 54 L53 54 L64 68 L56 68 L68 82 L50 82 L50 90Z'/%3E%3Cpath d='M110 90 L110 84 L96 84 L106 72 L100 72 L109 60 L103 60 L115 44 L127 60 L121 60 L130 72 L124 72 L134 84 L120 84 L120 90Z'/%3E%3Cpath d='M190 90 L190 80 L166 80 L182 62 L172 62 L186 44 L177 44 L196 18 L215 44 L206 44 L220 62 L210 62 L226 80 L202 80 L202 90Z'/%3E%3Cpath d='M262 90 L262 84 L248 84 L258 72 L252 72 L261 60 L255 60 L267 44 L279 60 L273 60 L282 72 L276 72 L286 84 L272 84 L272 90Z'/%3E%3C/g%3E%3C/svg%3E") right bottom/contain no-repeat}
+@keyframes itccTuyet{from{background-position:0 0,0 0}to{background-position:30px 220px,-40px 340px}}
+@media (prefers-reduced-motion:reduce){:root .ttc-dai::before{animation:none}}
+@media (max-width:600px){:root .ttc-dai::after{width:70%;height:80px}}
 :root .ttc-cs>div{color:rgb(255,255,255);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.25);transition:border-color .2s,background .2s}
 :root .ttc-cs>div:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
