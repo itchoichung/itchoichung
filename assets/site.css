@@ -330,4 +330,39 @@ body :is(p,li) > a:not([class]):hover{text-decoration-color:currentColor}
 :root :is(.btn-red,.khoa-btn,.nav a.nut-dang-nhap){border-radius:999px}
 /* số: chữ số đều độ rộng để cột thẳng hàng */
 table,.so{font-variant-numeric:tabular-nums}
-/*cdt-gm*/:root[data-theme="dark"] :is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span)){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#0E1A2B;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#5B6677;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E3E6EB;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F5F6F8;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD}:where(:root[data-theme="dark"] :is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span)):not(:is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span)) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/
+/* Trang chủ, dải thị trường (Hưng góp ý 17/12/2026: thẻ đen trên nền xanh chưa hợp → điểm nhấn thiên hà):
+   nền mực sâu + vệt tinh vân đỏ thương hiệu / tím / lam + chấm sao; thẻ chỉ số, nhãn trạng thái làm kính mờ.
+   Chỉ dùng gradient CSS (không ảnh), kính mờ chỉ 4 thẻ + 1 nhãn để máy yếu không giật. */
+:root .ttc-dai{background:
+  radial-gradient(1.2px 1.2px at 12% 22%,rgba(255,255,255,.85),transparent 70%),
+  radial-gradient(1px 1px at 27% 68%,rgba(255,255,255,.6),transparent 70%),
+  radial-gradient(1.4px 1.4px at 41% 14%,rgba(255,255,255,.75),transparent 70%),
+  radial-gradient(1px 1px at 58% 47%,rgba(255,255,255,.5),transparent 70%),
+  radial-gradient(1.2px 1.2px at 69% 83%,rgba(255,255,255,.65),transparent 70%),
+  radial-gradient(1px 1px at 83% 31%,rgba(255,255,255,.7),transparent 70%),
+  radial-gradient(1.5px 1.5px at 92% 62%,rgba(255,255,255,.8),transparent 70%),
+  radial-gradient(1px 1px at 6% 88%,rgba(255,255,255,.55),transparent 70%),
+  radial-gradient(1px 1px at 35% 92%,rgba(255,255,255,.5),transparent 70%),
+  radial-gradient(1px 1px at 76% 9%,rgba(255,255,255,.6),transparent 70%),
+  radial-gradient(1.6px 1.6px at 18% 46%,rgba(255,255,255,.7),transparent 70%),
+  radial-gradient(1px 1px at 49% 74%,rgba(255,255,255,.55),transparent 70%),
+  radial-gradient(1.3px 1.3px at 63% 21%,rgba(255,220,220,.75),transparent 70%),
+  radial-gradient(1px 1px at 88% 88%,rgba(255,255,255,.5),transparent 70%),
+  radial-gradient(1.8px 1.8px at 97% 18%,rgba(255,255,255,.85),transparent 70%),
+  radial-gradient(1px 1px at 3% 40%,rgba(220,220,255,.6),transparent 70%),
+  radial-gradient(1.2px 1.2px at 30% 34%,rgba(255,255,255,.5),transparent 70%),
+  radial-gradient(1px 1px at 54% 6%,rgba(255,255,255,.65),transparent 70%),
+  radial-gradient(55% 75% at 88% 0%,rgba(215,25,32,.32),transparent 62%),
+  radial-gradient(45% 70% at 0% 100%,rgba(108,92,231,.30),transparent 62%),
+  radial-gradient(40% 55% at 48% 35%,rgba(56,120,220,.14),transparent 70%),
+  linear-gradient(180deg,rgb(11,20,36),rgb(14,26,43))}
+:root .ttc-cs>div{color:rgb(255,255,255);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.25);transition:border-color .2s,background .2s}
+:root .ttc-cs>div:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+:root .ttc-tt{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+:root .ttc-tg{border-color:rgba(255,255,255,.10)}
+:root .ttc-dorong{background:rgba(255,255,255,.12)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root .ttc-cs>div{background:rgba(255,255,255,.10)}}
+@media (prefers-reduced-transparency:reduce){:root .ttc-cs>div{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(30,42,60)}}
+@media (max-width:600px){:root .ttc-cs>div{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
+/*cdt-gm*/:root[data-theme="dark"] :is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span),:root .ttc-cs>div){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#0E1A2B;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#5B6677;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E3E6EB;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F5F6F8;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD}:where(:root[data-theme="dark"] :is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span),:root .ttc-cs>div):not(:is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span),:root .ttc-cs>div) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/
