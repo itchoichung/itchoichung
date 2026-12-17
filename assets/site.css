@@ -332,6 +332,7 @@ body :is(p,li) > a:not([class]):hover{text-decoration-color:currentColor}
 table,.so{font-variant-numeric:tabular-nums}
 /* Trang chủ, dải thị trường – chủ đề Giáng sinh (Hưng yêu cầu 18/12/2026; thay nền "thiên hà" 17/12; 4 thẻ kính giữ nguyên).
    Nền xanh thông đêm + quầng đỏ thương hiệu, xanh lá, vàng ấm; tuyết rơi (::before, 2 lớp, chỉ CSS); hàng thông mờ góc phải dưới (::after).
+   Video tuyết (assets/nen/tuyet.*, 18/12) chồng lên bằng mix-blend screen, tuyết CSS chỉ còn dự phòng.
    Theo mùa: gỡ khối nền này sau Tết Dương lịch (nền 'thiên hà' xem git lịch sử PR #275). Chuyển động tắt khi người dùng bật giảm chuyển động. */
 :root .ttc-dai{position:relative;isolation:isolate;overflow:hidden;background:
   radial-gradient(50% 80% at 92% 0%,rgba(215,25,32,.38),transparent 62%),
@@ -345,6 +346,9 @@ table,.so{font-variant-numeric:tabular-nums}
   animation:itccTuyet 18s linear infinite}
 :root .ttc-dai::after{content:"";position:absolute;right:0;bottom:0;width:min(420px,60%);height:110px;z-index:0;pointer-events:none;opacity:.07;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 90'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M40 90 L40 82 L22 82 L34 68 L26 68 L37 54 L30 54 L45 34 L60 54 L53 54 L64 68 L56 68 L68 82 L50 82 L50 90Z'/%3E%3Cpath d='M110 90 L110 84 L96 84 L106 72 L100 72 L109 60 L103 60 L115 44 L127 60 L121 60 L130 72 L124 72 L134 84 L120 84 L120 90Z'/%3E%3Cpath d='M190 90 L190 80 L166 80 L182 62 L172 62 L186 44 L177 44 L196 18 L215 44 L206 44 L220 62 L210 62 L226 80 L202 80 L202 90Z'/%3E%3Cpath d='M262 90 L262 84 L248 84 L258 72 L252 72 L261 60 L255 60 L267 44 L279 60 L273 60 L282 72 L276 72 L286 84 L272 84 L272 90Z'/%3E%3C/g%3E%3C/svg%3E") right bottom/contain no-repeat}
+:root .ttc-nen-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;mix-blend-mode:screen;opacity:0;filter:blur(1.5px);transition:opacity 1.2s ease}
+:root .ttc-dai.co-video .ttc-nen-vid{opacity:.9}
+:root .ttc-dai.co-video::before{opacity:0;animation:none}
 @keyframes itccTuyet{from{background-position:0 0,0 0}to{background-position:30px 220px,-40px 340px}}
 @media (prefers-reduced-motion:reduce){:root .ttc-dai::before{animation:none}}
 @media (max-width:600px){:root .ttc-dai::after{width:70%;height:80px}}
