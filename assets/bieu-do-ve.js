@@ -2,11 +2,13 @@
    công cụ vẽ cột dọc, gõ mã đổi trang. Đặc tả: dac-ta/ho-so-ma.md mục 7b, 7c; dac-ta/bieu-do-ve.md (phần lưu hình).
    Trang riêng bieu-do.html đã bỏ 13/12/2026 (Hưng), nên file này chỉ chạy trên trang mã.
    Nến ngày từ assets/data/<mã>.json. Hình vẽ neo theo (ngày, giá) nên đổi khung nhìn vẫn đúng chỗ.
-   Lưu theo tài khoản ở bảng Supabase hinh_ve (chỉ admin). Phiên đăng nhập lấy qua window.ITCC_PHIEN của auth.js. */
+   Lưu theo tài khoản ở bảng Supabase hinh_ve (chỉ admin). Phiên đăng nhập lấy qua window.ITCC_PHIEN của auth.js.
+   Thư viện Lightweight Charts 5 (dac-ta/bieu-do-tradingview.md, 18/12/2026): RSI/MACD ở khung (pane) riêng; nến cũ hơn 2 năm
+   ở assets/data/lich-su/<mã>.json, chỉ nạp khi bấm 1W/1M hoặc kéo tới mép trái (napLichSu). */
 (function () {
   'use strict';
   if (!window.LightweightCharts) { // trang mã nạp thư viện biểu đồ bất đồng bộ (không chặn dựng phần còn lại của trang)
-    var s0 = document.createElement('script'); s0.src = 'assets/vendor/lightweight-charts-4.1.3.js';
+    var s0 = document.createElement('script'); s0.src = 'assets/vendor/lightweight-charts-5.4.0.js';
     s0.onload = chay; s0.onerror = function () { var g = document.getElementById('bd-goc'); if (g && g.dataset.nhung) g.style.display = 'none'; };
     document.head.appendChild(s0);
   } else chay();
@@ -156,6 +158,8 @@
   function el(tag, at, cha) { var e = document.createElementNS(SVGNS, tag); for (var k in at) e.setAttribute(k, at[k]); (cha || svg).appendChild(e); return e; }
   function rong() { var w = khung.clientWidth; try { w -= chart.priceScale('right').width(); } catch (e) {} return w; } // vùng vẽ, không tính cột giá
   function cao() { return khung.clientHeight; }
+  function caoNen() { try { var p = chart.panes(); if (p.length > 1) return p[0].getHeight(); } catch (e) {} return cao(); } // khung giá (pane 0): hình vẽ chỉ nằm trong khung này
+  function dinhPane(i) { var y = 0, p = chart.panes(); for (var j = 0; j < i && j < p.length; j++) y += p[j].getHeight() + 1; return y; } // tọa độ y đỉnh pane i (vạch ngăn 1px)
   function veHinh(h, chon, tam) {
     var g = el('g', { 'data-i': '1' });
     var w = (h.w || 2) + (chon ? 1 : 0), mau = h.m || S.mau, A = h.a.map(raXY);
@@ -235,7 +239,7 @@
   var chuKy = '';
   function veLai() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    var W0 = Math.max(0, rong()), H0 = Math.max(0, cao()); // khung tạm co lại (đổi cỡ cửa sổ, chụp trang) có thể cho số âm
+    var W0 = Math.max(0, rong()), H0 = Math.max(0, caoNen()); // khung tạm co lại (đổi cỡ cửa sổ, chụp trang) có thể cho số âm
     svg.setAttribute('width', W0); svg.setAttribute('height', H0); svg.style.width = W0 + 'px'; svg.style.height = H0 + 'px';
     S.hinh.forEach(function (h, i) { veHinh(h, i === S.chon, false); });
     if (S.tam) veHinh(S.tam, false, true);
@@ -244,7 +248,7 @@
   }
   function theoDoiKhung() { // vẽ lại khi khung nhìn hoặc thang giá đổi (kéo trục giá không có sự kiện riêng)
     if (bars.length) {
-      var ts = chart.timeScale(), k = [ts.logicalToCoordinate(0), ts.logicalToCoordinate(bars.length - 1), nen.priceToCoordinate(bars[bars.length - 1].close), nen.priceToCoordinate(bars[bars.length - 1].close * 1.1), rong(), cao()].join('|');
+      var ts = chart.timeScale(), k = [ts.logicalToCoordinate(0), ts.logicalToCoordinate(bars.length - 1), nen.priceToCoordinate(bars[bars.length - 1].close), nen.priceToCoordinate(bars[bars.length - 1].close * 1.1), rong(), cao(), caoNen()].join('|');
       if (k !== chuKy) { chuKy = k; veLai(); }
     }
     requestAnimationFrame(theoDoiKhung);
@@ -445,22 +449,20 @@
 
   // ---------- chỉ báo (trang mã, nút Fx; Hưng 13/12/2026) ----------
   var CB = {
-    ma20: { ten: 'MA20', bat: 1, mau: '#E5585E', w: 2 }, ma50: { ten: 'MA50', bat: 0, mau: '#2962FF', w: 2 }, ma200: { ten: 'MA200', bat: 0, mau: '#9C27B0', w: 2 },
+    ma20: { ten: 'MA20', bat: 1, mau: '#E08A00', w: 2 }, ma50: { ten: 'MA50', bat: 0, mau: '#2962FF', w: 2 }, ma200: { ten: 'MA200', bat: 0, mau: '#9C27B0', w: 2 },
     ema: { ten: 'EMA', bat: 0, mau: '#00BCD4', w: 2, ky: 21 }, bb: { ten: 'Bollinger (20, 2)', bat: 0, mau: '#8E8E93', w: 1 },
     rsi: { ten: 'RSI (14)', bat: 0, mau: '#7E57C2', w: 2 }, macd: { ten: 'MACD (12, 26, 9)', bat: 0, mau: '#2962FF', w: 2 }
   };
-  try { var cbl = JSON.parse(localStorage.getItem('itcc_bd_chi_bao') || '{}'); Object.keys(cbl).forEach(function (k) { if (CB[k]) ['bat', 'mau', 'w', 'ky'].forEach(function (x) { if (x in cbl[k]) CB[k][x] = cbl[k][x]; }); }); } catch (e) {}
+  try { var cbl = JSON.parse(localStorage.getItem('itcc_bd_chi_bao') || '{}'); Object.keys(cbl).forEach(function (k) { if (CB[k]) ['bat', 'mau', 'w', 'ky'].forEach(function (x) { if (x in cbl[k]) CB[k][x] = cbl[k][x]; }); });
+    if (CB.ma20.mau === '#E5585E') CB.ma20.mau = '#E08A00'; } catch (e) {}   // màu MA20 cũ (đỏ hồng) đã lưu: đổi sang cam, đỏ chỉ để báo giảm (he-thong-giao-dien.md 2.3)
   function luuCB() { var o = {}; Object.keys(CB).forEach(function (k) { o[k] = { bat: CB[k].bat, mau: CB[k].mau, w: CB[k].w, ky: CB[k].ky }; }); try { localStorage.setItem('itcc_bd_chi_bao', JSON.stringify(o)); } catch (e) {} }
   var SR = {}, popCB = null, popXY = null, DUOI = [];
-  function veMat() { // thư viện không có khung phụ: che số giá ở cột trục phần dưới (khối lượng, RSI, MACD), ghi tên khung phụ, vạch ngăn
+  function veMat() { // che số giá ở cột trục phần khối lượng (đáy khung giá), ghi tên khung RSI/MACD
     if (!NHUNG || !chart) return;
     var m = $('bd-mat'); if (!m) { m = document.createElement('div'); m.id = 'bd-mat'; vung.appendChild(m); }
-    var H = cao() - chart.timeScale().height(), W = rong(), P = 0.18, sub = DUOI.length * P, nenGoc = getComputedStyle(goc).backgroundColor;
-    var top0 = Math.round(H * (1 - sub - 0.18)), h = '<div class="bd-mat-cot" style="left:' + W + 'px;top:' + top0 + 'px;height:' + (H - top0) + 'px;background:' + nenGoc + '"></div>';
-    DUOI.forEach(function (k, j) {
-      var y = Math.round(H * (1 - sub + j * P));
-      h += '<div class="bd-mat-vach" style="top:' + y + 'px;width:' + W + 'px"></div><span class="bd-mat-ten" style="top:' + (y + 3) + 'px">' + CB[k].ten + '</span>';
-    });
+    var H = chart.panes().length > 1 ? caoNen() : cao() - chart.timeScale().height(), W = rong(), nenGoc = getComputedStyle(goc).backgroundColor;
+    var top0 = Math.round(H * 0.82), h = '<div class="bd-mat-cot" style="left:' + W + 'px;top:' + top0 + 'px;height:' + (H - top0) + 'px;background:' + nenGoc + '"></div>';
+    DUOI.forEach(function (k, j) { h += '<span class="bd-mat-ten" style="top:' + (dinhPane(j + 1) + 3) + 'px">' + CB[k].ten + '</span>'; });
     m.innerHTML = h;
   }
   function sma(c, n) { var o = [], s = 0; for (var i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; o.push(i >= n - 1 ? s / n : null); } return o; }
@@ -477,13 +479,13 @@
   function apDungCB() { // tạo lại series chỉ báo theo CB; RSI, MACD nằm ở khung phụ dưới biểu đồ
     if (!NHUNG || !chart) return;
     Object.keys(SR).forEach(function (k) { SR[k].forEach(function (x) { chart.removeSeries(x); }); }); SR = {};
-    var duoi = ['rsi', 'macd'].filter(function (k) { return CB[k].bat; }), P = 0.18, sub = duoi.length * P; DUOI = duoi;
-    nen.priceScale().applyOptions({ scaleMargins: { top: 0.06, bottom: sub + 0.2 } });
-    chart.priceScale('kl').applyOptions({ scaleMargins: { top: 1 - sub - 0.17, bottom: sub } });
+    while (chart.panes().length > 1) chart.removePane(chart.panes().length - 1);
+    var duoi = ['rsi', 'macd'].filter(function (k) { return CB[k].bat; }); DUOI = duoi;   // mỗi chỉ báo dưới một khung riêng (pane 1, 2)
     var c = bars.map(function (b) { return b.close; }), t = bars.map(function (b) { return b.time; });
     function ds(v) { var o = []; v.forEach(function (x, i) { if (x !== null && isFinite(x)) o.push({ time: t[i], value: x }); }); return o; }
     function line(k, v, o) {
-      var x = chart.addLineSeries(Object.assign({ color: CB[k].mau, lineWidth: CB[k].w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }, o || {}));
+      var pn = o && o.pane || 0; if (o) { o = Object.assign({}, o); delete o.pane; }
+      var x = chart.addSeries(LightweightCharts.LineSeries, Object.assign({ color: CB[k].mau, lineWidth: CB[k].w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }, o || {}), pn);
       var d = ds(v); x.setData(d); x._v = {}; d.forEach(function (p) { x._v[p.time] = p.value; });
       (SR[k] = SR[k] || []).push(x); return x;
     }
@@ -496,21 +498,25 @@
       line('bb', m.map(function (x, i) { return x === null ? null : x - 2 * sd[i]; }));
     }
     duoi.forEach(function (k, j) {
-      var id = 'p_' + k, o = { priceScaleId: id };
+      var o = { pane: j + 1, lastValueVisible: true };
       if (k === 'rsi') {
         var r = line('rsi', rsi(c, 14), o);
         [70, 30].forEach(function (v) { r.createPriceLine({ price: v, color: '#8E8E93', lineWidth: 1, lineStyle: 2, axisLabelVisible: false }); });
       } else {
         var e12 = ema(c, 12), e26 = ema(c, 26), md = e12.map(function (x, i) { return x === null || e26[i] === null ? null : x - e26[i]; });
         var bd = md.findIndex(function (x) { return x !== null; }), sg = bd < 0 ? md.map(function () { return null; }) : md.slice(0, bd).concat(ema(md.slice(bd), 9));
-        var hs = chart.addHistogramSeries({ priceScaleId: id, priceLineVisible: false, lastValueVisible: false });
+        var hs = chart.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, j + 1);
         var mn = mauNen();
         hs.setData(md.map(function (x, i) { return x === null || sg[i] === null ? null : { time: t[i], value: x - sg[i], color: (x - sg[i] >= 0 ? mn.klU : mn.klD) + mn.a + ')' }; }).filter(Boolean));
         (SR.macd = SR.macd || []).push(hs);
-        line('macd', md, o); line('macd', sg, Object.assign({ color: '#FF9800', lineWidth: 1 }, o));
+        line('macd', md, o); line('macd', sg, Object.assign({}, o, { color: '#FF9800', lineWidth: 1, lastValueVisible: false }));
       }
-      chart.priceScale(id).applyOptions({ scaleMargins: { top: 1 - sub + j * P + 0.03, bottom: Math.max(0, sub - (j + 1) * P) } });
     });
+    if (duoi.length) { // khối giữ nguyên chiều cao: mỗi khung chỉ báo ~20% (tối thiểu 70px), khung giá nhường chỗ
+      var ps = chart.panes(), Hc = cao() - chart.timeScale().height(), hp = Math.max(70, Math.round(Hc * 0.2));
+      for (var q = 1; q < ps.length; q++) ps[q].setHeight(hp);
+      ps[0].setHeight(Math.max(150, Hc - (hp + 1) * (ps.length - 1)));
+    }
     veMat();
     var f = $('bd-fx'); if (f) { var n = Object.keys(CB).filter(function (k) { return CB[k].bat; }).length; f.querySelector('span').textContent = n ? String(n) : ''; }
   }
@@ -519,13 +525,14 @@
     var b = bars[Math.max(0, Math.min(bars.length - 1, Math.round(l)))]; if (!b) return null;
     var tot = null, min = 7;
     Object.keys(SR).forEach(function (k) { SR[k].forEach(function (x) {
-      if (!x._v || !(b.time in x._v)) return; var yy = x.priceToCoordinate(x._v[b.time]);
+      if (!x._v || !(b.time in x._v)) return; var yy = x.priceToCoordinate(x._v[b.time]); if (yy !== null) yy += dinhPane(x.getPane().paneIndex());
       if (yy !== null && Math.abs(yy - y) < min) { min = Math.abs(yy - y); tot = k; }
     }); });
     return tot;
   }
   function datDuLieu() {
     var mn = mauNen();
+    chart.applyOptions({ layout: { panes: { separatorColor: toi() ? '#2E2E33' : '#E5E5E5', separatorHoverColor: toi() ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)' } } });
     nen.applyOptions({ upColor: mn.up, downColor: mn.dn, wickUpColor: mn.up, wickDownColor: mn.dn });
     nen.setData(bars.map(function (b) {
       if (!b.tam) return b; var c = b.close >= b.open ? mn.upT : mn.dnT;
@@ -544,7 +551,7 @@
     var hep = window.innerWidth < 600;
     chart = LightweightCharts.createChart(khung, {
       autoSize: true,
-      layout: { background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 12 },
+      layout: { attributionLogo: false, background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 12 },
       grid: { vertLines: { color: '#F1F1F1' }, horzLines: { color: '#F1F1F1' } },
       rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: 0.1, bottom: 0.22 } },
       timeScale: { borderColor: '#E5E5E5', rightOffset: NHUNG ? 2 : hep ? 6 : 10,
@@ -555,21 +562,37 @@
       handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
       handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false }
     });
-    nen = chart.addCandlestickSeries({ upColor: '#0B7A35', downColor: '#D71920', borderVisible: false, wickUpColor: '#0B7A35', wickDownColor: '#D71920', priceLineColor: '#555555' });
-    kl = chart.addHistogramSeries({ priceScaleId: 'kl', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+    nen = chart.addSeries(LightweightCharts.CandlestickSeries, { upColor: '#0B7A35', downColor: '#D71920', borderVisible: false, wickUpColor: '#0B7A35', wickDownColor: '#D71920', priceLineColor: '#555555' });
+    kl = chart.addSeries(LightweightCharts.HistogramSeries, { priceScaleId: 'kl', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
     chart.priceScale('kl').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     DS_MA.forEach(function (x) {
-      duongMA[x[0]] = chart.addLineSeries({ color: x[1], lineWidth: NHUNG ? 2 : 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: x[2] });
+      duongMA[x[0]] = chart.addSeries(LightweightCharts.LineSeries, { color: x[1], lineWidth: NHUNG ? 2 : 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: x[2] });
     });
     // chế độ tối (dac-ta/che-do-toi.md): nền, lưới, chữ trục theo chế độ; đường MA50 xám đậm đổi sang xám sáng
     datDuLieu();
     if (window.itccBD) itccBD(chart, function () { if (nen) { datDuLieu(); chuKy = ''; } });
     var n = bars.length;
     if (NHUNG) khoang(6); else chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - (hep ? 90 : 160)), to: n - 1 + (hep ? 6 : 10) });
+    setTimeout(function () { // kéo/thu nhỏ tới mép trái: nạp nến cũ (chỉ lắng nghe sau khi khung nhìn ban đầu đã đặt xong)
+      chart.timeScale().subscribeVisibleLogicalRangeChange(function (r) { if (r && r.from < 5) napLichSu(); });
+    }, 300);
     chart.subscribeClick(function (p) { if (moVe && S.cc === 'tro' && p && p.point) chonTai(p.point.x, p.point.y); });
     chart.subscribeCrosshairMove(function (p) { chuThich(p && p.time ? bars[idx[typeof p.time === 'string' ? p.time : '']] : null); });
     chuThich(null);
     requestAnimationFrame(theoDoiKhung);
+  }
+  // Nến cũ hơn 2 năm (dac-ta/bieu-do-tradingview.md mục 2.5): nạp một lần, ghép vào trước, giữ nguyên vùng đang xem
+  var lichSu = null;
+  function napLichSu() {
+    if (lichSu) return lichSu;
+    lichSu = fetch('assets/data/lich-su/' + MA.toLowerCase() + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      var dau = ngay[0].time, cu = (d.bars || []).filter(function (r) { return r[0] < dau; }).map(function (r) { return { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4], vol: r[5] }; });
+      if (!cu.length) return;
+      var ts = chart.timeScale(), vr = ts.getVisibleLogicalRange(), n0 = bars.length;
+      ngay = cu.concat(ngay); napBars(); datDuLieu(); chuKy = '';
+      var them = bars.length - n0; if (vr) ts.setVisibleLogicalRange({ from: vr.from + them, to: vr.to + them });
+    }).catch(function (e) { if (e) console.warn('Nến lịch sử:', e); });
+    return lichSu;
   }
   function chuThich(b) {
     b = b || bars[bars.length - 1];
@@ -615,9 +638,12 @@
         if (!bars.length || b.dataset.k === KHUNG) return;
         KHUNG = b.dataset.k;
         document.querySelectorAll('#bd-khung-tg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        napBars(); datDuLieu(); chuThich(null); chuKy = '';
-        var n = bars.length;
-        if (KHUNG === 'D') khoang(6); else chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - (KHUNG === 'W' ? 78 : 60)), to: n + 1 });
+        var xem = function () {
+          napBars(); datDuLieu(); chuThich(null); chuKy = '';
+          var n = bars.length;
+          if (KHUNG === 'D') khoang(6); else chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - (KHUNG === 'W' ? 104 : 120)), to: n + 1 });
+        };
+        if (KHUNG === 'D') xem(); else { var cho = napLichSu(); xem(); cho.then(xem); }   // 1W: 2 năm, 1M: 10 năm gần nhất (nạp nến cũ xong thì đặt lại khung nhìn)
       });
     });
     var fx = $('bd-fx'), bang = $('bd-fx-bang');
@@ -761,7 +787,7 @@
       var x = chart.timeScale().logicalToCoordinate(ngayRaL(d));
       return x === null || x < 0 || x > rong() ? null : x;
     };
-    ITCC_BD.day = function () { return cao() - chart.timeScale().height(); };
+    ITCC_BD.day = function () { return chart.panes().length > 1 ? caoNen() : cao() - chart.timeScale().height(); };
     ITCC_BD.congCu = function () { return S.cc; };
     try { document.dispatchEvent(new CustomEvent('itcc-bd')); } catch (e) {}
     taiHinh();
