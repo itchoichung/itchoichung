@@ -270,7 +270,7 @@
       if (r.so_nganh != null) pe = '<span title="Trung vị P/E ngành ' + fmt(r.pe_ng, 1) + '" class="' + (r.so_nganh < 1 ? 'lm-tang' : '') + '">' + pe + '</span>';
       return '<tr class="lm-chinh' + (the ? '' : ' lm-mot') + '"><td><a href="' + esc(r.trang) + '">' + esc(r.ma) + '</a>' + sao + '<small title="' + esc(r.ten) + '">' + esc(r.nhom) + '</small></td>' +
         '<td>' + fmt(r.gia, 0) + '</td>' +
-        '<td class="' + lopPct(r.pct) + '">' + pct(r.pct) + '</td>' +
+        '<td>' + (r.pct == null || !isFinite(r.pct) ? '—' : '<span class="cg ' + (r.pct > 0 ? 'cg-u' : r.pct < 0 ? 'cg-d' : 'cg-v') + '">' + pct(r.pct) + '</span>') + '</td>' +
         '<td>' + pe + '</td><td>' + fmt(r.pb, 2) + '</td><td>' + fmt(r.vh, 0) + '</td><td class="lm-dn">' + the + '</td></tr>' +
         '<tr class="lm-phu' + (the ? '' : ' lm-rong') + '"><td colspan="6"><span class="lm-nh2">' + esc(r.nhom) + '</span>' + the + '</td></tr>';   // màn < 900 px: Điểm nhấn thành dòng thứ hai
     }).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px">Không có mã nào khớp bộ lọc.</td></tr>';

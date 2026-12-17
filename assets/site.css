@@ -358,4 +358,48 @@ table,.so{font-variant-numeric:tabular-nums}
 /* Bóng đổ nhẹ cho các khối/thẻ (Hưng yêu cầu 18/12/2026: khối nổi lên một chút). Bóng tĩnh, không chuyển động. */
 :root :is(.card,.ttc-the,.dn-the,.lc-the,.lc-khung,.ct-bao,.lm-bao,.nt-o,.nt-the>div,.tile,.ss-lk){box-shadow:0 1px 2px rgba(14,26,43,.06),0 10px 28px -14px rgba(14,26,43,.28)}
 :root[data-theme="dark"] :is(.card,.ttc-the,.dn-the,.lc-the,.lc-khung,.ct-bao,.lm-bao,.nt-o,.nt-the>div,.tile,.ss-lk){box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 28px -12px rgba(0,0,0,.65)}
+
+/* ===== Giao diện C – đợt 2 (dac-ta/he-thong-giao-dien.md mục 6) ===== */
+/* 1. Đầu trang kính mờ dính khi cuộn. Chiều cao đầu trang (--cao-dau, đo 18/12/2026) để xếp các thanh dính khác ngay bên dưới:
+   trang có ô tìm 113 px (≤ 900), 125 px (901–1099, menu xuống dòng), 73 px (≥ 1100); trang ngành không có ô tìm 61 / 69 px.
+   Trang mã KHÔNG dính đầu trang: thanh .tm-dau (tên, giá, tab) đã dính top:0 và biểu đồ tính chiều cao theo nó (bieu-do-ve.js).
+   404 và lúc mở menu trên điện thoại cũng không dính (đầu trang cao hơn màn hình). */
+:root{--cao-dau:113px}
+@media (min-width:901px){:root{--cao-dau:125px}}
+@media (min-width:1100px){:root{--cao-dau:73px}}
+:root:not(:has([role=banner] input)){--cao-dau:61px}
+@media (min-width:901px){:root:not(:has([role=banner] input)){--cao-dau:69px}}
+:root [role=banner]{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.8)!important;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+:root[data-theme="dark"] [role=banner]{background:rgba(24,24,27,.78)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root [role=banner]{background:var(--trang)!important}}
+@media (prefers-reduced-transparency:reduce){:root [role=banner]{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--trang)!important}}
+@media (max-width:600px){:root [role=banner]{-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4)}}
+:root:has(.tm-dau) [role=banner],:root:has(.nf-tim) [role=banner],:root [role=banner]:has(nav.mo){position:relative}
+html:not(:has(.tm-dau)){scroll-padding-top:calc(var(--cao-dau) + 8px)}
+/* thanh dính khác xếp dưới đầu trang */
+:root .nt-tabs,:root .th-tab{top:var(--cao-dau)}
+:root .kt aside{top:calc(var(--cao-dau) + 20px)}
+:root .pp .cau,:root .kb-phai{top:calc(var(--cao-dau) + 12px)}
+/* 2. Chip % theo màu giá (bảng trang chủ, Cổ phiếu, Lọc cổ phiếu): <span class="cg cg-u|cg-d|cg-v|cg-t|cg-s">.
+   Chữ đậm hơn biến --tang/--giam một bậc để đạt ≥ 5:1 trên nền chip (đo 18/12/2026: sáng 5,0–6,6; tối 5,2–8,7). */
+:root{--cg-u:rgb(8,96,42);--cg-u-n:rgba(11,122,53,.11);--cg-d:rgb(165,15,21);--cg-d-n:rgba(215,25,32,.10);--cg-v:rgb(138,90,0);--cg-v-n:rgba(255,184,28,.16);--cg-t:rgb(122,35,173);--cg-t-n:rgba(139,47,192,.12);--cg-s:rgb(9,92,140);--cg-s-n:rgba(11,111,168,.12)}
+:root[data-theme="dark"]{--cg-u:rgb(74,222,138);--cg-u-n:rgba(47,203,107,.16);--cg-d:rgb(255,122,126);--cg-d-n:rgba(255,77,82,.16);--cg-v:rgb(242,193,78);--cg-v-n:rgba(242,193,78,.14);--cg-t:rgb(208,139,255);--cg-t-n:rgba(208,139,255,.16);--cg-s:rgb(79,195,247);--cg-s-n:rgba(79,195,247,.16)}
+.cg{display:inline-block;padding:2px 7px;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.35}
+:root .cg-u{color:var(--cg-u);background:var(--cg-u-n)}:root .cg-d{color:var(--cg-d);background:var(--cg-d-n)}:root .cg-v{color:var(--cg-v);background:var(--cg-v-n)}
+:root .cg-t{color:var(--cg-t);background:var(--cg-t-n)}:root .cg-s{color:var(--cg-s);background:var(--cg-s-n)}
+/* 3. Biểu đồ không dùng đỏ thương hiệu (đỏ chỉ = giảm). Trang mã (cả khối khóa nạp từ Supabase, cùng style inline của canvas):
+   thanh cơ cấu doanh thu/thu nhập, cột lợi nhuận theo quý (5 sắc đỏ → 5 độ đậm mực), số thứ tự tròn. Biểu đồ giá không nằm ở đây. */
+:root [style*="border-radius: 6px; overflow: hidden"] > [style*="background: var(--do,#D71920)"]{background:var(--chu-phu)!important}
+:root [style*="margin-top: 8px; font-size: var(--co-13,13px)"] > span > b[style*="color: var(--do-dam,#A50F15)"]{color:var(--chu-phu)!important}
+:root [style*="border-radius: 3px 3px 0 0"][style*="background: var(--do-vien,"]{background:color-mix(in srgb,var(--chu) 14%,transparent)!important}
+:root [style*="border-radius: 3px 3px 0 0"][style*="background: var(--do-nhat,"]{background:color-mix(in srgb,var(--chu) 30%,transparent)!important}
+:root [style*="border-radius: 3px 3px 0 0"][style*="background: var(--do-vua,"]{background:color-mix(in srgb,var(--chu) 50%,transparent)!important}
+:root [style*="border-radius: 3px 3px 0 0"][style*="background: var(--do,"]{background:color-mix(in srgb,var(--chu) 75%,transparent)!important}
+:root [style*="border-radius: 3px 3px 0 0"][style*="background: var(--do-dam,"]{background:var(--chu)!important}
+:root span[style*="flex: 0 0 32px"][style*="background: var(--do,#D71920)"]{background:var(--chu)!important}
+/* 4. Đỏ trang trí: sơ đồ kinh doanh trang mã (mũi tên, số nhấn; nguồn build/so_do.py đã đổi, dòng này để khỏi dựng lại 140 trang mã) */
+:root .sd-mui::before{border-color:var(--chu-phu)}
+:root .sd-mui::after{border-left-color:var(--chu-phu)}
+@media (max-width:700px){:root .sd-mui::after{border-left-color:transparent;border-top-color:var(--chu-phu)}}
+:root :is(.sd-n em,.sd-hs em){color:var(--chu)}
 /*cdt-gm*/:root[data-theme="dark"] :is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span),:root .ttc-cs>div){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#0E1A2B;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#5B6677;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E3E6EB;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F5F6F8;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD}:where(:root[data-theme="dark"] :is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span),:root .ttc-cs>div):not(:is(.nav a.nut-dang-nhap,.nav a.nut-dang-nhap:hover,.khoa-btn,.khoa-btn:hover,.zalo-noi,.zalo-noi:hover,section:has(#dang-nhap),#dang-nhap .btn-red,:root :is(.ttc-ng>span:hover,.ttc-lui:hover,.ttc-sx button:hover),:root :is(.kt-yt span,.kt-lt a span),:root .ttc-cs>div) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/
