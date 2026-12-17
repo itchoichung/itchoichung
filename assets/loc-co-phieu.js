@@ -17,6 +17,8 @@
   var so = function (x, d) { return x == null || isNaN(x) ? '—' : Number(x).toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
   var mau = function (x) { return x > 0 ? 'lc-t' : x < 0 ? 'lc-g' : 'lc-d'; };
   var pc = function (x, d) { return x == null ? '<span class="lc-khong">—</span>' : '<span class="' + mau(x) + '">' + (x > 0 ? '+' : '') + so(x, d == null ? 1 : d) + '%</span>'; };
+  // chip % theo màu giá (dac-ta/he-thong-giao-dien.md mục 2.6): các cột % giá; cột tăng trưởng giữ chữ màu
+  var pcc = function (x, d) { return x == null ? '<span class="lc-khong">—</span>' : '<span class="cg ' + (x > 0 ? 'cg-u' : x < 0 ? 'cg-d' : 'cg-v') + '">' + (x > 0 ? '+' : '') + so(x, d == null ? 1 : d) + '%</span>'; };
   var tyS = function (x) { return x == null ? '<span class="lc-khong">—</span>' : '<span class="' + mau(x) + '">' + (x > 0 ? '+' : '') + so(x, 1) + '</span>'; };
   var dmy = function (iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; };
   var gioVN = function () { var v = new Date(Date.now() + 7 * 36e5); return { thu: v.getUTCDay(), ph: v.getUTCHours() * 60 + v.getUTCMinutes() }; };
@@ -230,11 +232,11 @@
     nganh: { t: 'Ngành', trai: 1, an: 'lc-an-900', v: function (r) { return NG[r.nganh] || ''; }, h: function (r) { return esc(NG[r.nganh] || ''); } },
     vh: { t: 'Vốn hóa (tỷ)', v: function (r) { return r.vh; }, h: function (r) { return so(r.vh); } },
     gt20: { t: 'GTGD TB20 (tỷ)', v: function (r) { return r.gt20; }, h: function (r) { return so(r.gt20, 1); } },
-    p1th: { t: '% 1 tháng', v: function (r) { return r.p1th; }, h: function (r) { return pc(r.p1th); } },
-    p1t: { t: '% 1 tuần', tv: 1, v: function (r) { return r.tv.p1t; }, h: function (r) { return pc(r.tv.p1t); } },
-    p3th: { t: '% 3 tháng', tv: 1, v: function (r) { return r.tv.p3th; }, h: function (r) { return pc(r.tv.p3th); } },
-    p1n: { t: '% 1 năm', tv: 1, v: function (r) { return r.tv.p1n; }, h: function (r) { return pc(r.tv.p1n); } },
-    ytd: { t: 'Từ đầu năm', tv: 1, v: function (r) { return r.tv.ytd; }, h: function (r) { return pc(r.tv.ytd); } },
+    p1th: { t: '% 1 tháng', v: function (r) { return r.p1th; }, h: function (r) { return pcc(r.p1th); } },
+    p1t: { t: '% 1 tuần', tv: 1, v: function (r) { return r.tv.p1t; }, h: function (r) { return pcc(r.tv.p1t); } },
+    p3th: { t: '% 3 tháng', tv: 1, v: function (r) { return r.tv.p3th; }, h: function (r) { return pcc(r.tv.p3th); } },
+    p1n: { t: '% 1 năm', tv: 1, v: function (r) { return r.tv.p1n; }, h: function (r) { return pcc(r.tv.p1n); } },
+    ytd: { t: 'Từ đầu năm', tv: 1, v: function (r) { return r.tv.ytd; }, h: function (r) { return pcc(r.tv.ytd); } },
     dinh52: { t: 'Cách đỉnh 52T', tv: 1, v: function (r) { return r.tv.dinh52 == null ? null : -r.tv.dinh52; }, h: function (r) { return r.tv.dinh52 == null ? '—' : so(-r.tv.dinh52, 1) + '%'; } },
     ma50: { t: 'Giá so MA50', tv: 1, v: function (r) { return TCI.ma50.v(r); }, h: function (r) { return pc(TCI.ma50.v(r)); } },
     ma200: { t: 'Giá so MA200', tv: 1, v: function (r) { return TCI.ma200.v(r); }, h: function (r) { return pc(TCI.ma200.v(r)); } },
@@ -319,7 +321,7 @@
     KQ.slice((ST.trang - 1) * moi, ST.trang * moi).forEach(function (r) {
       var ma = r.link ? '<a class="lc-ma" href="' + esc(r.link) + '">' + r.ma + '</a>' : '<span class="lc-ma">' + r.ma + '</span>';
       h += '<tr><td class="lc-trai">' + ma + '<span class="lc-ng">' + esc(NG[r.nganh] || '') + '</span></td>'
-        + '<td>' + so(r.gia) + '<small>' + pc(r.p1) + '</small></td><td class="lc-an-dt">' + pc(r.p1) + '</td>'
+        + '<td>' + so(r.gia) + '<small>' + pc(r.p1) + '</small></td><td class="lc-an-dt">' + pcc(r.p1) + '</td>'
         + cots.map(function (k) { return '<td class="' + (C[k].trai ? 'lc-trai ' : '') + (C[k].an || '') + (k === 'nganh' ? ' lc-an-dt' : '') + '">' + C[k].h(r) + '</td>'; }).join('') + '</tr>';
     });
     $('lc-bang').innerHTML = h + '</tbody>';
