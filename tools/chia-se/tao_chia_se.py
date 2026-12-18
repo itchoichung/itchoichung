@@ -23,8 +23,8 @@ MO_TA = {
     'so-sanh.html': 'So sánh 2–4 cổ phiếu cạnh nhau: P/E, P/B, ROE ước tính, vốn hóa, hiệu suất giá 1 tháng, 3 tháng, 1 năm và biểu đồ chồng từ cùng một mốc.',
     'index.html': 'Thị trường chứng khoán Việt Nam hôm nay: bản đồ nhiệt HOSE, độ rộng, dòng tiền theo ngành, tâm lý '
                   'và nhận định VN-Index hằng ngày. Không phải khuyến nghị đầu tư.',
-    'co-phieu.html': 'Hồ sơ cổ phiếu HOSE: luận điểm, rủi ro, định giá và giá mục tiêu của các công ty chứng khoán. '
-                     'Lọc theo ngành, xem mã rẻ hơn ngành và mã biến động mạnh.',
+    'co-phieu.html': 'Bảng điện nhóm ngành HOSE: VN30, ngân hàng, chứng khoán, bất động sản, thép và các ngành khác, '
+                     'giá cập nhật theo phiên; lịch chốt cổ tức 60 ngày tới. Không phải khuyến nghị đầu tư.',
     'nganh.html': 'So sánh cổ phiếu theo ngành: ngân hàng, chứng khoán, bất động sản, thép, dầu khí, bán lẻ và nhiều ngành khác. '
                   'Định giá, lợi nhuận và vị trí ngành trong chu kỳ.',
     'vnindex.html': 'Nhận định VN-Index hằng ngày: xu hướng, hỗ trợ, kháng cự, nhóm ngành dẫn dắt và chỉ số VN-Index '
