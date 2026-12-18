@@ -16,6 +16,8 @@ html.tb-co .zalo-noi{right:calc(var(--tb-cot) + 12px)}
 .tb-ic:hover,.tb-ic:focus-visible{background:var(--nen,#F4F4F4)}
 .tb-ic[aria-pressed="true"]{background:var(--chu,#111111);color:var(--trang,#FFFFFF)}
 .tb-ic[hidden]{display:none}
+/* Đáy cột: nút riêng của trang ([data-tb-duoi], vd Bố cục trang chủ, Hưng 19/12/2026) */
+.tb-cot-duoi{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px;border-top:1px solid var(--vien,#E5E5E5)}
 .tb-ic::after{content:attr(data-tip);position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:5px 9px;border-radius:6px;background:var(--chu,#111111);color:var(--trang,#FFFFFF);font-size:12px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 @media (hover:hover){.tb-ic:hover::after{opacity:1}.tb-ic[aria-pressed="true"]:hover::after{opacity:0}}
 .tb-ic:focus-visible::after{opacity:1}
