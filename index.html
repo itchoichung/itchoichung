@@ -461,7 +461,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-qt>div[data-qt]:hover,.ttc-qt>div[data-qt]:focus-visible{background:var(--tu-f6f6f6,#F6F6F6);outline:none}
 .ttc-qt>div span:last-child{display:flex;align-items:center;justify-content:flex-end}
 .ttc-qtsp{width:46px;height:14px;margin-right:8px;flex:0 0 auto}
-@container (max-width:300px){.ttc-qtsp{display:none}}
+.ttc-qtg{font-style:normal;display:inline-block;min-width:56px;text-align:right}
+@container (max-width:340px){.ttc-qtsp{display:none}}
 :root #ttc .ttc-cs>div.chon{cursor:pointer}
 :root #ttc .ttc-cs>div.chon:hover{border-color:var(--tu-9a9a9a,#9A9A9A)}
 .ttc-tkthanh i.dk{background:var(--tu-3b82f6,#3B82F6);opacity:.28}
@@ -469,7 +470,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-qtbd{position:relative;height:min(340px,52vh);margin:4px 12px 12px}.ttc-qtbd svg{display:block;position:absolute;inset:0}
 .ttc-qtdau{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:8px 12px 0;font-size:var(--co-13,13px)}.ttc-qtdau b{font-size:var(--co-20,20px)}
 .ttc-qti{flex:0 0 auto;width:18px;height:12px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.ttc-qti.tron{width:14px;height:14px;border-radius:50%;box-shadow:none;margin:0 2px}
-.ttc-qt>div span:last-child{white-space:nowrap}.ttc-qt em{font-style:normal;font-weight:700;margin-left:8px;display:inline-block;min-width:58px;text-align:right}
+.ttc-qt>div span:last-child{white-space:nowrap}.ttc-qt em{font-style:normal;font-weight:700;margin-left:8px;display:inline-block;min-width:60px;text-align:right}
 .ttc-chu.cu{color:var(--tu-b7791f,#B7791F)}
 
 /* Bản đồ nhiệt */
@@ -1047,7 +1048,7 @@ function ve_trang(D, ND, VK, SYMS){
     if (theHm.classList.contains('toan')){ if (document.fullscreenElement) document.exitFullscreen(); else datToan(false); }
     else { datToan(true); if (theHm.requestFullscreen) theHm.requestFullscreen().catch(function(){}); }
   };
-  document.addEventListener('fullscreenchange', function(){ if (!CON()) return; if (!document.fullscreenElement && theHm.classList.contains('toan')) datToan(false); });
+  document.addEventListener('fullscreenchange', function(){ if (!CON()) return; if (!document.fullscreenElement && theHm.classList.contains('toan')) datToan(false); else if (theHm.classList.contains('toan')) setTimeout(veHm, 60); });
   document.addEventListener('keydown', function(e){
     if (!CON() || e.key !== 'Escape') return;
     if (nganhChon) veToanSan();
@@ -1107,7 +1108,7 @@ function ve_trang(D, ND, VK, SYMS){
     var spQt = function(a){ if (!a || a.length < 5) return ''; var mn = Math.min.apply(null, a), mx = Math.max.apply(null, a), w = 46, h = 14;
       return '<svg class="ttc-qtsp" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="' + (a[a.length - 1] >= a[0] ? '#0B9A43' : '#E0262C') + '" stroke-width="1.3" vector-effect="non-scaling-stroke" points="'
         + a.map(function(v, i){ return (i / (a.length - 1) * w).toFixed(1) + ',' + (h - 1 - (v - mn) / (mx - mn || 1) * (h - 2)).toFixed(1); }).join(' ') + '"/></svg>'; };
-    var dongQt = function(x){ return '<div data-qt="' + x.ma + '" role="button" tabindex="0" title="Bấm để xem biểu đồ ' + x.ten + '"><span>' + bieuQt(x) + x.ten + '</span><span>' + spQt(x.sp) + fmt(x.gia, x.gia >= 1000 ? 0 : 2) + '<em class="' + (x.pct > 0 ? 'u' : x.pct < 0 ? 'd' : 'v') + '">' + pctS(x.pct) + '</em></span></div>'; };
+    var dongQt = function(x){ return '<div data-qt="' + x.ma + '" role="button" tabindex="0" title="Bấm để xem biểu đồ ' + x.ten + '"><span>' + bieuQt(x) + x.ten + '</span><span>' + spQt(x.sp) + '<i class="ttc-qtg">' + fmt(x.gia, x.gia >= 1000 ? 0 : 2) + '</i><em class="' + (x.pct > 0 ? 'u' : x.pct < 0 ? 'd' : 'v') + '">' + pctS(x.pct) + '</em></span></div>'; };
     var conQt = TG.slice(), nhQt = {};
     NHOM_QT.forEach(function(n){ nhQt[n[0]] = conQt.filter(function(x){ return n[1].test(x.ten); }); conQt = conQt.filter(function(x){ return !n[1].test(x.ten); }); });
     $('tg').innerHTML = ['Mỹ', 'Châu Á', 'Châu Âu', 'Hàng hóa, tiền tệ', 'Tiền số'].concat(conQt.length ? ['Khác'] : []).map(function(t){
@@ -1174,7 +1175,7 @@ function ve_trang(D, ND, VK, SYMS){
       var v = DR.hom_nay[k], q = DR.hom_qua && DR.hom_qua[k]; if (v == null) return '';
       return '<div class="ttc-mabar"><b>' + k.toUpperCase() + '</b><div class="nen"><i style="width:' + v + '%;background:' + (v < 30 ? '#E0262C' : v < 60 ? '#D9A21B' : '#0B9A43') + '"></i>'
         + (q != null ? '<u style="left:calc(' + q + '% - 1px)" title="Phiên trước"></u>' : '') + '</div><b style="text-align:right">' + fmt(v, 1) + '%</b>'
-        + (q != null ? '<small>' + (Math.abs(v - q) < 0.05 ? 'không đổi' : (v > q ? 'tăng ' : 'giảm ') + fmt(Math.abs(v - q), 1) + '%') + '</small>' : '') + '</div>';
+        + (q != null ? '<small>' + (Math.abs(v - q) < 0.05 ? 'Không đổi so với phiên trước' : '<b class="' + (v > q ? 'u' : 'd') + '">' + (v > q ? '▲ ' : '▼ ') + fmt(Math.abs(v - q), 1) + '%</b> so với phiên trước') + '</small>' : '') + '</div>';
     }).join('');
     // VN-Index chồng lên cùng khung 0–100 (thang riêng: đáy–đỉnh của 120 phiên), số thật xem khi rê chuột
     var vniDr = (XH && XH.vni && XH.vni.length === DR.ngay.length) ? XH.vni : null;
@@ -1564,7 +1565,7 @@ function ve_trang(D, ND, VK, SYMS){
     var mauMa = function(v){ return v < 30 ? '#E0262C' : v < 60 ? '#D9A21B' : '#0B9A43'; };
     $('tkMa').innerHTML = '<div class="ttc-tk-h"><b>Mã trên đường trung bình<i class="ttc-mo" aria-hidden="true">⤢</i></b>' + (DD ? '<small>52 tuần: ' + DD.dinh[ddN2] + ' lập đỉnh · ' + DD.day[ddN2] + ' lập đáy</small>' : '') + '</div><div class="ttc-tkma">'
       + ['ma20', 'ma50', 'ma200'].map(function(k){ var v = DR.hom_nay[k], q = DR.hom_qua && DR.hom_qua[k]; if (v == null) return ''; var c = mauMa(v);
-        return '<div><small>' + k.toUpperCase() + '</small> <b style="color:' + c + '">' + fmt(v, 0) + '%</b>' + (q != null ? ' <small class="' + (v > q ? 'u' : v < q ? 'd' : '') + '">' + (Math.abs(v - q) < 0.5 ? '=' : (v > q ? '▲' : '▼') + fmt(Math.abs(v - q), 0)) + '</small>' : '')
+        return '<div><small>' + k.toUpperCase() + '</small> <b style="color:' + c + '">' + fmt(v, 0) + '%</b>'
           + '<div class="nen"><i style="width:' + v + '%;background:' + c + '"></i>' + (q != null ? '<u style="left:calc(' + q + '% - 1px)"></u>' : '') + '</div></div>'; }).join('') + '</div>'
       + '<div class="ttc-tkma-ct"><span><i style="background:#E0262C"></i>dưới 30%: yếu</span><span><i style="background:#D9A21B"></i>30–60%: trung tính</span><span><i style="background:#0B9A43"></i>trên 60%: mạnh</span><span><u></u>phiên trước</span></div>';
     $('tkMa').hidden = false;
@@ -1684,7 +1685,7 @@ function ve_trang(D, ND, VK, SYMS){
   var CO = function(k){ return !!THE[k] && !!LA[k]; };
   var VE = {cs:function(){ if (veTt.ah) veTt.ah(); veVn(); }, hm:veHm, kn:function(){ if (veKn.ls) veKn.ls(); },
             dr:function(){ if (veTt.dr) veTt.dr(); }, dd:function(){ if (veTt.dd) veTt.dd(); }, lk:cuonLk};
-  function veThe(k){ if (VE[k] && THE[k] && THE[k].offsetParent) VE[k](); }
+  function veThe(k){ if (VE[k] && THE[k] && (THE[k].offsetParent || THE[k].classList.contains('toan'))) VE[k](); }
   function veHet(){ Object.keys(THE).forEach(veThe); }
   // Popup thẻ đủ: bấm mục Khối ngoại / Độ rộng trong Thống kê phiên
   var POP = null;
