@@ -297,7 +297,7 @@
         handleScroll: { vertTouchDrag: false }
       });
       if (window.itccBD) itccBD(chart);   // chế độ tối
-      var nen = chart.addCandlestickSeries({ upColor: MAU.UP, downColor: MAU.DN, borderUpColor: MAU.UP, borderDownColor: MAU.DN, wickUpColor: MAU.UP, wickDownColor: MAU.DN,
+      var nen = chart.addSeries(LightweightCharts.CandlestickSeries, { upColor: MAU.UP, downColor: MAU.DN, borderUpColor: MAU.UP, borderDownColor: MAU.DN, wickUpColor: MAU.UP, wickDownColor: MAU.DN,
         lastValueVisible: false, priceLineVisible: false,
         // khung giá giãn để thấy các mức, trừ mức xa giá hiện tại trên 25% để nến không bị dẹt
         autoscaleInfoProvider: function (goc) {
@@ -308,15 +308,16 @@
           });
           return a;
         } });
-      var kl = chart.addHistogramSeries({ priceScaleId: 'kl', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+      var dauNen = LightweightCharts.createSeriesMarkers(nen, []);   // mũi tên mua/bán (Lightweight Charts 5: plugin markers thay nen.setMarkers)
+      var kl = chart.addSeries(LightweightCharts.HistogramSeries, { priceScaleId: 'kl', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
       chart.priceScale('kl').applyOptions({ scaleMargins: { top: 0.88, bottom: 0 }, visible: false });
-      var tuongLai = chart.addLineSeries({ visible: false, lastValueVisible: false, priceLineVisible: false });
+      var tuongLai = chart.addSeries(LightweightCharts.LineSeries, { visible: false, lastValueVisible: false, priceLineVisible: false });
       // Công cụ vẽ như trang mã (Hưng 15/12/2026), hình lưu chung bảng hinh_ve với trang mã: assets/ve-lop.js
       var ve = window.ITCC_VE_LOP ? ITCC_VE_LOP({ chart: chart, nen: nen, vung: elBD, thanh: $('.kb-vethanh'), ma: tt.ma, bars: function () { return bars; } }) : null;
       if (!ve) $('.kb-vethanh').remove();
       var nhe = { lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
       var mucS = {};
-      MUC.forEach(function (m) { mucS[m[0]] = chart.addLineSeries({ color: m[2], lineWidth: 2, lineStyle: m[3], priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }); });
+      MUC.forEach(function (m) { mucS[m[0]] = chart.addSeries(LightweightCharts.LineSeries, { color: m[2], lineWidth: 2, lineStyle: m[3], priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: function () { return null; } }); });
 
       // Nhãn các mức trên trục giá (tự vẽ): giá ghi trên trục, tên ngay bên trái trục. Mức gần nhau thì dồn nhãn ra (cách nhau ≥ 18px)
       // thay vì che nhau; mức nằm ngoài khung nhìn thì ghim ở mép trên/dưới kèm mũi tên.
@@ -396,7 +397,7 @@
       chart.subscribeCrosshairMove(function (p) { var t = p && p.time ? tStr(p.time) : null; if (troChuot(chart, t)) chuGiai(t); });
       chart.subscribeClick(function (p) { if (hep() && p && p.time) chuGiai(tStr(p.time)); });   // chạm trên điện thoại: chú giải theo nến vừa chạm (kèm mốc mua/bán gần đó)
       var hepCu = null;
-      if (window.ResizeObserver) new ResizeObserver(function () { if (hep() !== hepCu) { hepCu = hep(); if (bars.length) nen.setMarkers(vachNen(hien)); } }).observe(elBD);   // xoay máy / đổi cỡ: bật tắt chữ trên mũi tên
+      if (window.ResizeObserver) new ResizeObserver(function () { if (hep() !== hepCu) { hepCu = hep(); if (bars.length) dauNen.setMarkers(vachNen(hien)); } }).observe(elBD);   // xoay máy / đổi cỡ: bật tắt chữ trên mũi tên
 
       function gioTP(x) { return new Date(Date.parse(x.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16); }
       function giaHienTai(r) {
@@ -638,7 +639,7 @@
       }
       var khongCo = function () { return null; };
       function duongTB(k, mau, kieu) {
-        if (!cbS[k]) cbS[k] = chart.addLineSeries({ color: mau, lineWidth: kieu ? 1 : 2, lineStyle: kieu || 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: khongCo });
+        if (!cbS[k]) cbS[k] = chart.addSeries(LightweightCharts.LineSeries, { color: mau, lineWidth: kieu ? 1 : 2, lineStyle: kieu || 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: khongCo });
         return cbS[k];
       }
       function veChiBao() {
@@ -693,7 +694,7 @@
         elPhu.appendChild(el);
         var ch = LightweightCharts.createChart(el, {
           autoSize: true,
-          layout: { background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 11 },
+          layout: { attributionLogo: false, background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 11 },
           grid: { vertLines: { visible: false }, horzLines: { visible: false } },
           rightPriceScale: { borderColor: '#E5E5E5', minimumWidth: RONG_TRUC, scaleMargins: { top: 0.22, bottom: 0.06 } },
           timeScale: { borderColor: '#E5E5E5', rightOffset: 2, visible: false, tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } }, crosshair: { mode: 0 },
@@ -701,15 +702,15 @@
           handleScroll: { vertTouchDrag: false }
         });
         if (window.itccBD) itccBD(ch);
-        var p = { k: k, el: el, cg: el.querySelector('.kb-cg'), chart: ch, ss: {}, gt: [], moc: ch.addLineSeries({ visible: false, lastValueVisible: false, priceLineVisible: false }) };
+        var p = { k: k, el: el, cg: el.querySelector('.kb-cg'), chart: ch, ss: {}, gt: [], moc: ch.addSeries(LightweightCharts.LineSeries, { visible: false, lastValueVisible: false, priceLineVisible: false }) };
         var tuyChon = { priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false };
         if (dn.mien) tuyChon.autoscaleInfoProvider = function () { return { priceRange: { minValue: dn.mien[0], maxValue: dn.mien[1] } }; };
         p.duong = function (ten, v, mau, mong) {
-          var s = p.ss[ten] || (p.ss[ten] = ch.addLineSeries(Object.assign({}, tuyChon, { color: mau, lineWidth: mong ? 1 : 2, lastValueVisible: !p.gt.some(function (g) { return g[0] !== 'Histogram'; }) })));
+          var s = p.ss[ten] || (p.ss[ten] = ch.addSeries(LightweightCharts.LineSeries, Object.assign({}, tuyChon, { color: mau, lineWidth: mong ? 1 : 2, lastValueVisible: !p.gt.some(function (g) { return g[0] !== 'Histogram'; }) })));
           s.setData(duLieu(v)); p.gt.push([ten, v, mau, s]);
         };
         p.cot = function (ten, v, mauFn) {
-          var s = p.ss[ten] || (p.ss[ten] = ch.addHistogramSeries(Object.assign({}, tuyChon, { lastValueVisible: false })));
+          var s = p.ss[ten] || (p.ss[ten] = ch.addSeries(LightweightCharts.HistogramSeries, Object.assign({}, tuyChon, { lastValueVisible: false })));
           s.setData(bars.map(function (b, i) { return v[i] == null ? { time: b.time } : { time: b.time, value: v[i], color: mauFn(v[i], i) }; })); p.gt.push([ten, v, '#999999', s]);
         };
         ch.subscribeCrosshairMove(function (e) { var t = e && e.time ? tStr(e.time) : null; if (troChuot(ch, t)) cgPhu(p, t); });
@@ -890,7 +891,7 @@
           if (doiMa) { if (ve) ve.doiMa(ma); datNen(); }
           veChiBao();
           var r = hien;
-          nen.setMarkers(vachNen(r));
+          dauNen.setMarkers(vachNen(r));
           veMuc(); chuGiai(null);
           veGiaHienTai();   // mỗi lần đổi mã hoặc phương pháp: về phiên mới nhất, thấy giá hiện tại
         }).catch(function () { $('.kb-tom').innerHTML = '<p class="sub">Không tải được dữ liệu giá của ' + esc(ma) + '. Thử tải lại trang hoặc đăng nhập lại.</p>'; });
