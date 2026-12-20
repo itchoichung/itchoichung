@@ -53,6 +53,16 @@ try {
   for (const m of ma) if (!lm.includes(m) && !duoi.includes(m)) loi.push(`${m}: thiếu trong bảng lọc (assets/data/loc-ma.json); chạy python3 tools/loc-ma/tao_loc_ma.py`);
 } catch (e) { loi.push('assets/data/loc-ma.json: không đọc được (' + e.message + ')'); }
 
+// Phông chữ chỉ khai báo một chỗ (biến --phong, sinh từ build/token_css.py): không ghi thẳng tên phông trong trang.
+// Ngoài <script>; tên trong @font-face (không có phông dự phòng) không tính.
+const PHONG_THANG = /font(?:-family)?\s*:[^;"}]*?(['"])Be Vietnam Pro\1\s*,/g;
+for (const t of trang) {
+  const h = fs.readFileSync(path.join(GOC, t), 'utf8').replace(/<script\b[\s\S]*?<\/script>/gi, '');
+  const sai = (h.match(PHONG_THANG) || []).filter(x => !x.includes('var(--phong'));
+  if (sai.length) loi.push(`${t}: ${sai.length} chỗ ghi thẳng tên phông, phải dùng var(--phong) (chạy build.py)`);
+}
+if (!/--phong\s*:/.test(fs.readFileSync(path.join(GOC, 'assets/site.css'), 'utf8'))) loi.push('assets/site.css: thiếu biến --phong trong :root');
+
 // 2) Kiểm tra bằng trình duyệt: lỗi JS, link nội bộ hỏng, tràn ngang trên điện thoại.
 const sv = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]).replace(/^\/itchoichung/, '');
