@@ -13,7 +13,7 @@ WEB = 'https://itchoichung.github.io/itchoichung/'
 DIR = os.path.dirname(os.path.abspath(__file__))
 F_DAM = os.path.join(DIR, 'font', 'BeVietnamPro-ExtraBold.ttf')
 F_VUA = os.path.join(DIR, 'font', 'BeVietnamPro-Medium.ttf')
-AN = {'dang-nhap.html', 'tin-hieu.html', 'thanh-vien.html', 'watchlist.html', 'phuong-phap.html', '404.html'}  # không đưa vào sitemap (trang noindex)
+AN = {'dang-nhap.html', 'tin-hieu.html', 'thanh-vien.html', 'watchlist.html', 'phuong-phap.html', '404.html', 'chien-luoc-2027-danh-muc-mau.html'}  # không đưa vào sitemap (trang noindex)
 DO, DEN, XAM = (215, 25, 32), (17, 17, 17), (85, 85, 85)
 W, H = 1200, 630
 # Mô tả riêng cho trang chung (thẻ description, og:description). Trang mã và trang ngành tự sinh trong thong_tin().
@@ -243,7 +243,7 @@ def main():
     sm.append('</urlset>')
     open(os.path.join(GOC, 'sitemap.xml'), 'w', encoding='utf-8').write('\n'.join(sm) + '\n')
     open(os.path.join(GOC, 'robots.txt'), 'w', encoding='utf-8').write(
-        'User-agent: *\n' + ''.join(f'Disallow: /itchoichung/{t}\n' for t in sorted(AN - {'404.html'})) + f'\nSitemap: {WEB}sitemap.xml\n')
+        'User-agent: *\n' + ''.join(f'Disallow: /itchoichung/{t}\n' for t in sorted(AN - {'404.html', 'chien-luoc-2027-danh-muc-mau.html'})) + f'\nSitemap: {WEB}sitemap.xml\n')
     print(len(trang), 'trang')
 
 
