@@ -338,7 +338,7 @@ footer a{background:var(--red);color:#fff;font-weight:800;font-size:18px;text-de
   <p class="kick">Danh mục mẫu · Nửa đầu 2027</p>
   <h1>Danh mục năm <em>Đinh Mùi</em></h1>
   <p class="h1s">10 mã chọn lọc cho nửa đầu 2027</p>
-  <p class="lead">Danh mục lấy từ các mã tiêu điểm trong 9 ngành của báo cáo chiến lược 2027, giữ lại những mã có lợi nhuận đang tăng, hiệu quả vốn tốt và giá còn thấp so với 12 tháng qua. Số liệu nội tại theo WiData (BCTC quý 3/2026, giá đóng cửa 18/12/2026).</p>
+  <p class="lead">Danh mục lấy từ các mã tiêu điểm trong 9 ngành của báo cáo chiến lược 2027, giữ lại những mã có lợi nhuận đang tăng, hiệu quả vốn tốt và giá còn thấp so với 12 tháng qua. Số liệu nội tại (BCTC quý 3/2026, giá đóng cửa 18/12/2026).</p>
   <div class="kpis" id="kpis"></div>
 </div>
 
@@ -363,10 +363,10 @@ footer a{background:var(--red);color:#fff;font-weight:800;font-size:18px;text-de
   <div id="cards"></div>
   <div class="rule">
     <div><b>Vùng tích lũy</b>Từ giá 18/12/2026 xuống tối đa 5%. Không đuổi giá khi cổ phiếu đã vượt lên trên vùng này.</div>
-    <div><b>Mục tiêu nửa đầu 2027</b>Mốc tham chiếu tự tính, không phải dự báo của CTCK: mức giá trung vị 12 tháng qua (giá điều chỉnh, WiData). Nếu mức này cách giá hiện tại dưới 8% thì dùng mức phân vị 75%. Ý nghĩa: giá chỉ cần quay về vùng giao dịch quen thuộc của năm qua.</div>
+    <div><b>Mục tiêu nửa đầu 2027</b>Mốc tham chiếu tự tính, không phải dự báo của CTCK: mức giá trung vị 12 tháng qua (giá điều chỉnh). Nếu mức này cách giá hiện tại dưới 8% thì dùng mức phân vị 75%. Ý nghĩa: giá chỉ cần quay về vùng giao dịch quen thuộc của năm qua.</div>
     <div><b>Ngưỡng rủi ro</b>Thấp hơn giá 18/12/2026 khoảng 8%. Giá đóng cửa dưới ngưỡng thì xem lại luận điểm và tỷ trọng.</div>
   </div>
-  <p class="src">Mục tiêu 12 tháng: trung vị giá mục tiêu của các CTCK công bố từ 21/9 đến 20/12/2026, tổng hợp theo WiData. Giá mục tiêu trong ngoặc là khoảng thấp – cao của các báo cáo chiến lược 2027 đã tổng hợp.</p>
+  <p class="src">Mục tiêu 12 tháng: trung vị giá mục tiêu của các CTCK công bố từ 21/9 đến 20/12/2026. Giá mục tiêu trong ngoặc là khoảng thấp – cao của các báo cáo chiến lược 2027 đã tổng hợp.</p>
 </section>
 
 <!-- 03 -->
@@ -375,7 +375,7 @@ footer a{background:var(--red);color:#fff;font-weight:800;font-size:18px;text-de
   <h2>Lợi nhuận tăng, ROE cao, giá ở vùng thấp của năm</h2>
   <p class="sub">Ô xanh là điểm tốt, ô đỏ là điểm cần theo dõi. <span id="nlow"></span> trên mười mã đang nằm ở 20% dưới cùng của biên độ giá 12 tháng qua, trong khi lợi nhuận 4 quý gần nhất vẫn tăng.</p>
   <div class="tw"><table class="tbl" id="fund"></table></div>
-  <p class="src">WiData: P/E, P/B theo giá 18/12/2026; ROE, tăng trưởng LNST công ty mẹ và dòng tiền kinh doanh/LNST tính 4 quý đến quý 3/2026. Vị trí giá: giá 18/12 nằm ở đâu giữa thấp nhất và cao nhất 12 tháng (giá điều chỉnh). Với ngân hàng, dòng tiền kinh doanh ít ý nghĩa nên không chấm màu.</p>
+  <p class="src">P/E, P/B theo giá 18/12/2026; ROE, tăng trưởng LNST công ty mẹ và dòng tiền kinh doanh/LNST tính 4 quý đến quý 3/2026. Vị trí giá: giá 18/12 nằm ở đâu giữa thấp nhất và cao nhất 12 tháng (giá điều chỉnh). Với ngân hàng, dòng tiền kinh doanh ít ý nghĩa nên không chấm màu.</p>
 </section>
 
 <!-- 04 -->
@@ -427,7 +427,7 @@ const rd=v=>Math.round(v/tick(v))*tick(v);
 const GR={1:["Nền tảng","g1"],2:["Tăng trưởng","g2"],3:["Chủ đề 2027","g3"]};
 /* t, ngành, nhóm, tỷ trọng, giá 18/12, P/E, P/B, ROE, LN yoy, OCF/LN, thấp 12T, cao 12T, trung vị 12T, p75 12T, đồng thuận, số CTCK khuyến nghị tích cực/tổng, [mục tiêu BCCL thấp, cao, số CTCK], luận điểm, nguồn, ngân hàng? */
 const D=[
-["CTG","Ngân hàng",1,12,29500,5.38,1.14,22.6,27.7,null,28750,40870,33190,34633,42750,"6/8 trong BCCL",[36700,48800,3],"Ngân hàng quốc doanh hưởng lợi đầu tư công và khách hàng doanh nghiệp lớn. Thu nhập hoạt động 9T/2026 +27,4%, lợi nhuận +29% dù tăng dự phòng. Nợ xấu quanh 1,1–1,2%, bao phủ nợ xấu 160%. P/E 5,4x, ROE 22,6% (WiData).","PSI, WiData",1],
+["CTG","Ngân hàng",1,12,29500,5.38,1.14,22.6,27.7,null,28750,40870,33190,34633,42750,"6/8 trong BCCL",[36700,48800,3],"Ngân hàng quốc doanh hưởng lợi đầu tư công và khách hàng doanh nghiệp lớn. Thu nhập hoạt động 9T/2026 +27,4%, lợi nhuận +29% dù tăng dự phòng. Nợ xấu quanh 1,1–1,2%, bao phủ nợ xấu 160%. P/E 5,4x, ROE 22,6%.","PSI",1],
 ["VNM","Tiêu dùng",1,8,52000,9.53,3.25,30.0,31.1,0.83,49680,66100,54850,56673,71200,"4/8 trong BCCL",[68100,72500,2],"Phòng thủ, suất cổ tức khoảng 8,2% (Shinhan). Biên gộp giữ 40–43% qua 11 quý dù giá sữa bột tăng. ROE 30%, cao nhất danh mục.","Shinhan, SHS, Vietcap",0],
 ["IDC","Khu công nghiệp",1,7,35500,8.13,2.07,23.5,-1.0,0.57,30000,45200,35600,38570,42950,"5/8 trong BCCL",[40000,51900,5],"Hai KCN mới bàn giao từ 2027: Tân Phước 1 (363 ha, đã ký ghi nhớ 41 ha) và Vinh Quang tại Hải Phòng (162 ha). Tiền ròng đủ cho chu kỳ đầu tư mới mà vẫn giữ cổ tức tiền mặt, tỷ suất 8,7–10,1%.","SHS",0],
 ["HPG","Thép",2,12,19800,6.09,1.13,19.9,90.6,1.07,19600,26250,23225,24020,31313,"7/8 trong BCCL",[31000,38400,6],"Dung Quất 2 chạy đủ năm, sản lượng HRC 2027 dự báo 8,4 triệu tấn. LNST 9T/2026 23.582 tỷ đồng, đã vượt kế hoạch cả năm. 19 trên 21 CTCK đánh giá tích cực.","Vietcap, Shinhan",0],
@@ -447,7 +447,7 @@ const ey=D.reduce((s,r)=>s+r[3]/r[5],0)/W;
 const LS=D.map(r=>r[8]).sort((a,b)=>a-b);const med=(LS[4]+LS[5])/2;
 const up1=D.reduce((s,r)=>s+(r.t1/r[4]-1)*r[3],0)/W*100;
 document.getElementById("kpis").innerHTML=[
- ["P/E bình quân danh mục",vn(1/ey)+"x","VN-Index 10,4x (Vietcap IQ)",1],
+ ["P/E bình quân danh mục",vn(1/ey)+"x","VN-Index 10,4x",1],
  ["ROE bình quân",vn(wavg(7))+"%","Theo tỷ trọng, 4 quý đến Q3/2026"],
  ["LNST 4 quý, trung vị",pc(med,0),"So với cùng kỳ năm trước"],
  ["Dư địa tới mục tiêu nửa năm",pc(up1,0),"Bình quân theo tỷ trọng"]
@@ -486,7 +486,7 @@ const CARD=r=>{IS[r[1]]=(IS[r[1]]||0)+1;
  return `<div class="card" data-s="${sc}"><div class="top"><div><div class="tk">${t}</div><div class="sc">Nhóm ${GR[g][0].toLowerCase()}</div></div><div class="wt">Tỷ trọng<span>${w}%</span></div></div>
  <p class="th">${r[17]} <span style="color:var(--tx3)">(${r[18]})</span></p>${lad}
  <div class="nums"><div>Vùng tích lũy<b>${fmt(r.az[0])} – ${fmt(r.az[1])}</b></div><div class="g">Mục tiêu nửa đầu 2027<b>${fmt(r.t1)} (${pc(u1,0)})</b></div><div class="g">Mục tiêu 12 tháng<b>${fmt(t2)} (${pc(u2,0)})</b></div><div class="r">Ngưỡng rủi ro<b>${fmt(r.rk)} (−8%)</b></div></div>
- <div class="src2">${r[15].includes("BCCL")?"Được "+r[15].replace(" trong BCCL","")+" CTCK chọn trong báo cáo chiến lược 2027; mục tiêu 12 tháng là trung vị đồng thuận WiData.":"Đồng thuận: "+r[15]+" CTCK đánh giá tích cực (WiData, 21/9–20/12/2026)."} Mục tiêu trong các báo cáo chiến lược 2027: ${fmt(r[16][0])} – ${fmt(r[16][1])} (${r[16][2]} CTCK).</div></div>`;
+ <div class="src2">${r[15].includes("BCCL")?"Được "+r[15].replace(" trong BCCL","")+" CTCK chọn trong báo cáo chiến lược 2027; mục tiêu 12 tháng là trung vị đồng thuận các CTCK.":"Đồng thuận: "+r[15]+" CTCK đánh giá tích cực (21/9–20/12/2026)."} Mục tiêu trong các báo cáo chiến lược 2027: ${fmt(r[16][0])} – ${fmt(r[16][1])} (${r[16][2]} CTCK).</div></div>`;
 };
 document.getElementById("cards").innerHTML=ORD.map(s=>`<div class="sg${NS[s]>1?" multi":""}"><div class="sgh"><h3>${s}</h3><span>${NS[s]} mã · ${sec[s]}% danh mục</span></div><div class="pk${NS[s]>1?" m3":""}">${DC.filter(r=>r[1]===s).map(CARD).join("")}</div></div>`).join("");
 
@@ -499,13 +499,13 @@ D.map(r=>`<tr><td>${r[0]}</td><td class="${cls(r[5],7,15,1)}">${vn(r[5])}x</td><
 /* 04 watch */
 const WL=[
 ["VCB","Ngân hàng","Chất lượng tài sản tốt nhất ngành: nợ xấu 0,7%, bao phủ 243% (TCBS). 5 CTCK chọn, ít hơn CTG, MBB, TCB (mỗi mã 6). Mã thay thế đầu tiên cho nhóm ngân hàng."],
-["MSN","Tiêu dùng","LNST 4 quý +186% nhưng phần lớn do nền thấp; dòng tiền kinh doanh chỉ 0,10 lần LNST, nợ phải trả 1,8 lần vốn chủ. Chỉ 4/7 CTCK đánh giá tích cực (WiData)."],
-["DGW","Bán lẻ","ROE 28,5%, LNST 4 quý +79%, P/E 8,9x (WiData). Dòng tiền kinh doanh 0,19 lần LNST do vốn lưu động tăng (HSC)."],
-["NT2","Điện","ROE 29%, LNST 4 quý +124%, P/E 4,5x (WiData), 4 CTCK chọn trong báo cáo chiến lược. Giá đã ở giữa biên độ 12 tháng, sản lượng 2027 chỉ tăng 13,7% (SHS) so với 74% của POW."],
-["PHR","Cao su – KCN","ROE 24%, LNST 4 quý +64% (WiData) nhờ tiền đền bù đất. Phụ thuộc tiến độ thu tiền chuyển đổi 7.102 ha; dòng tiền kinh doanh 0,32 lần LNST."],
-["KDH","Bất động sản","HSC dự báo doanh số 2027 gấp 3,2 lần. Giá ở đáy 12 tháng, LNST 4 quý +78%, nhưng ROE mới 10% và nợ vay đang tăng (WiData, SHS)."],
-["SIP","Khu công nghiệp","Phòng thủ: điện, nước chiếm khoảng 82% doanh thu, ROE 27% (WiData). 3 CTCK chọn so với 5 của IDC. VGC (3 CTCK) là lựa chọn nếu muốn quỹ đất miền Bắc."],
-["FRT","Bán lẻ","Long Châu tăng trưởng tốt, LNST 4 quý +120%, nhưng P/E 20x và giá đã sát trung vị giá mục tiêu (dư địa khoảng 11% theo WiData)."]
+["MSN","Tiêu dùng","LNST 4 quý +186% nhưng phần lớn do nền thấp; dòng tiền kinh doanh chỉ 0,10 lần LNST, nợ phải trả 1,8 lần vốn chủ. Chỉ 4/7 CTCK đánh giá tích cực."],
+["DGW","Bán lẻ","ROE 28,5%, LNST 4 quý +79%, P/E 8,9x. Dòng tiền kinh doanh 0,19 lần LNST do vốn lưu động tăng (HSC)."],
+["NT2","Điện","ROE 29%, LNST 4 quý +124%, P/E 4,5x, 4 CTCK chọn trong báo cáo chiến lược. Giá đã ở giữa biên độ 12 tháng, sản lượng 2027 chỉ tăng 13,7% (SHS) so với 74% của POW."],
+["PHR","Cao su – KCN","ROE 24%, LNST 4 quý +64% nhờ tiền đền bù đất. Phụ thuộc tiến độ thu tiền chuyển đổi 7.102 ha; dòng tiền kinh doanh 0,32 lần LNST."],
+["KDH","Bất động sản","HSC dự báo doanh số 2027 gấp 3,2 lần. Giá ở đáy 12 tháng, LNST 4 quý +78%, nhưng ROE mới 10% và nợ vay đang tăng (SHS)."],
+["SIP","Khu công nghiệp","Phòng thủ: điện, nước chiếm khoảng 82% doanh thu, ROE 27%. 3 CTCK chọn so với 5 của IDC. VGC (3 CTCK) là lựa chọn nếu muốn quỹ đất miền Bắc."],
+["FRT","Bán lẻ","Long Châu tăng trưởng tốt, LNST 4 quý +120%, nhưng P/E 20x và giá đã sát trung vị giá mục tiêu (dư địa khoảng 11%)."]
 ];
 document.getElementById("watch").innerHTML=WL.map(w=>`<div class="it"><div class="tg">${w[1]}</div><div class="tk">${w[0]}</div><p>${w[2]}</p></div>`).join("");
 
@@ -522,7 +522,7 @@ document.getElementById("risks").innerHTML=RK.map(r=>`<div class="rk"><b>${r[0]}
 const SR=[
 ["CTG","Chi phí dự phòng; nợ xấu (1,1–1,2%) và tiến độ giải ngân đầu tư công"],
 ["VNM","Doanh thu nội địa; giá sữa bột nguyên liệu"],
-["IDC","Tiến độ ký thuê Tân Phước 1 và Vinh Quang; LNST 4 quý đang đi ngang (−1%, WiData)"],
+["IDC","Tiến độ ký thuê Tân Phước 1 và Vinh Quang; LNST 4 quý đang đi ngang (−1%)"],
 ["HPG","Giá HRC; sản lượng tiêu thụ Dung Quất 2"],
 ["MBB","Nợ xấu, tỷ lệ bao phủ nợ xấu (đang 85%)"],
 ["MWG","Dòng tiền kinh doanh chỉ 0,21 lần LNST: theo dõi tồn kho và vốn lưu động khi mở mới cửa hàng"],
