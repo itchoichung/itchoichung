@@ -3,7 +3,8 @@
    - Hưng 14/12/2026: bố trí theo kiểu watchlist FireAnt. Cột biểu tượng dính mép phải, hết chiều cao màn hình (40 px; điện thoại 34 px),
      trang luôn chừa lề phải bằng cột (html.tb-co). Bấm biểu tượng: ngăn 300 px cạnh cột, ĐẨY nội dung sang trái (html.tb-dang-mo);
      điện thoại (≤ 767 px) ngăn chiếm hết phần còn lại. Bấm lại biểu tượng hoặc ✕ để đóng.
-     Nhớ mở/đóng + ngăn + danh sách đang chọn trong localStorage.itcc_thanh_ben. Biểu đồ trang mã (autoSize) tự co theo bề ngang mới.
+     Kéo mép trái ngăn (chuột, cảm ứng, phím ← →) đổi bề rộng, chung cho mọi ngăn; giới hạn nằm ở thanh-ben.css (Hưng 23/12/2026).
+     Nhớ mở/đóng + ngăn + danh sách đang chọn + bề rộng (rong) trong localStorage.itcc_thanh_ben. Biểu đồ trang mã (autoSize) tự co theo bề ngang mới.
    - Watchlist (Hưng 14/12/2026, theo ảnh watchlist FireAnt lúc đăng nhập): nhiều danh sách (bảng watchlist + theo_doi.ds_id, chính chủ),
      ô chọn danh sách, mỗi mã 2 dòng (mã, tên | giá nghìn đồng, thay đổi / %), nháy nền khi giá trong phiên đổi, menu chuột phải / nhấn giữ,
      thanh đáy "+ Thêm mã CK" và "Sắp xếp". Danh sách mặc định "Theo dõi" dùng chung với nút ☆ trang mã.
@@ -41,7 +42,7 @@
   function trang(ma) { var P = window.ITCC_PAGES || {}; return P[ma] || ''; }
   function boDau(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
   function doc() { try { var o = JSON.parse(localStorage.getItem(LS) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
-  function luu() { try { localStorage.setItem(LS, JSON.stringify({ mo: S.mo, ngan: S.ngan, ds: W.chon })); } catch (e) {} }
+  function luu() { try { localStorage.setItem(LS, JSON.stringify({ mo: S.mo, ngan: S.ngan, ds: W.chon, rong: S.rong })); } catch (e) {} }
   function api(path, opt) {
     opt = opt || {};
     var h = Object.assign({ apikey: SBK, 'Content-Type': 'application/json' }, opt.headers || {});
@@ -76,6 +77,7 @@
       '<button type="button" class="tb-ic" data-ngan="nk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Nhật ký nhận định" aria-label="Nhật ký nhận định" hidden>' + SO + '</button>' +
     '</nav>' +
     '<section class="tb-ngan" id="tb-ngan" aria-labelledby="tb-tieu" hidden>' +
+      '<div class="tb-tay" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="tb-ngan" aria-label="Bề rộng ngăn" title="Kéo để đổi bề rộng"></div>' +
       '<div class="tb-dau"><h2 class="tb-tieu" id="tb-tieu">Watchlist</h2><button type="button" class="tb-dong" aria-label="Đóng ngăn" title="Đóng">✕</button></div>' +
       '<div class="tb-than tb-than-wl" data-than="wl"><p class="tb-mo-chu tb-dem">Đang tải…</p></div>' +
       '<div class="tb-than" data-than="tt" hidden></div>' +
@@ -105,8 +107,40 @@
     var doi = html.classList.contains('tb-dang-mo') !== S.mo;
     html.classList.toggle('tb-dang-mo', S.mo);
     // bề ngang trang đổi: báo cho các khối chỉ nghe window resize (biểu đồ trang mã tự co nhờ autoSize)
-    if (doi) setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 0);
+    if (doi) baoCo();
+    docTay();
   }
+  function baoCo() { setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 0); }
+
+  // ---------- kéo mép trái đổi bề rộng ngăn (CSS giữ trong giới hạn, đọc lại bề rộng thật để lưu) ----------
+  var tay = tb.querySelector('.tb-tay'), keoNgan = null;
+  function docTay() {
+    var c = getComputedStyle(ngan);
+    tay.setAttribute('aria-valuemin', Math.round(parseFloat(c.minWidth)) || 0);
+    tay.setAttribute('aria-valuemax', Math.round(parseFloat(c.maxWidth)) || 0);
+    tay.setAttribute('aria-valuenow', ngan.offsetWidth);
+    tay.setAttribute('aria-valuetext', ngan.offsetWidth + ' pixel');
+  }
+  function datRong(px) { html.style.setProperty('--tb-keo', px + 'px'); }
+  function luuRong() {
+    if (!ngan.offsetWidth) return;   // ngăn vừa đóng giữa chừng
+    S.rong = ngan.offsetWidth; datRong(S.rong); docTay(); luu(); baoCo();
+  }
+  tay.addEventListener('pointerdown', function (e) {
+    if (e.button || keoNgan) return;
+    keoNgan = { id: e.pointerId, x: e.clientX, rong: ngan.offsetWidth };
+    tay.setPointerCapture(e.pointerId); html.classList.add('tb-dang-keo-ngan');
+  });
+  tay.addEventListener('pointermove', function (e) { if (keoNgan && e.pointerId === keoNgan.id) datRong(keoNgan.rong + keoNgan.x - e.clientX); });
+  tay.addEventListener('lostpointercapture', function () {   // thả tay hoặc bị ngắt
+    if (!keoNgan) return;
+    keoNgan = null; html.classList.remove('tb-dang-keo-ngan'); luuRong();
+  });
+  tay.addEventListener('keydown', function (e) {
+    var b = e.key === 'ArrowLeft' ? 20 : e.key === 'ArrowRight' ? -20 : 0; if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); datRong(ngan.offsetWidth + b); luuRong();
+  });
+  window.addEventListener('resize', docTay);
   function mo(k, tuTay) {
     if (k) S.ngan = k;
     if (!hopLe(S.ngan)) S.ngan = 'wl';
@@ -908,6 +942,7 @@
   var luuCu = doc();
   S.ngan = TEN[luuCu.ngan] && (luuCu.ngan !== 'tt' || KHUNG_TT) ? luuCu.ngan : 'wl';
   W.chon = typeof luuCu.ds === 'number' ? luuCu.ds : null;
+  if (luuCu.rong > 0 && luuCu.rong < 1e4) { S.rong = +luuCu.rong; datRong(S.rong); }   // hỏng thì về mặc định 300 px
   S.mo = !!luuCu.mo;   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
   veDau();
   function batDau(p) {

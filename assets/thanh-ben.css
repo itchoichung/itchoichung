@@ -1,7 +1,8 @@
 /* Thanh bên phải: Watchlist + Sự kiện và tin + Nhật ký nhận định (assets/thanh-ben.js; đặc tả dac-ta/nhat-ky-nhan-dinh.md trong repo công cụ).
    Hưng 14/12/2026: bố trí theo kiểu watchlist FireAnt. Cột biểu tượng dính mép phải, chạy hết chiều cao (40 px; điện thoại 34 px),
-   trang luôn chừa lề phải bằng cột. Ngăn 300 px nằm cạnh cột và ĐẨY nội dung sang trái (≥ 768 px); điện thoại: ngăn chiếm hết phần còn lại. */
-:root{--tb-cot:40px;--tb-ngan:300px}
+   trang luôn chừa lề phải bằng cột. Ngăn 300 px nằm cạnh cột và ĐẨY nội dung sang trái (≥ 768 px); điện thoại: ngăn chiếm hết phần còn lại.
+   Hưng 23/12/2026: kéo mép trái đổi bề rộng ngăn. --tb-keo = bề rộng đã chọn (localStorage), clamp giữ trong --tb-nho … --tb-lon (trang còn ít nhất 600 px, trừ máy tính bảng dọc). */
+:root{--tb-cot:40px;--tb-nho:260px;--tb-lon:max(300px,min(600px,40vw,100vw - 640px));--tb-ngan:clamp(var(--tb-nho),var(--tb-keo,300px),var(--tb-lon))}
 @media (max-width:767px){:root{--tb-cot:34px}}
 html.tb-co body{padding-right:var(--tb-cot)}
 html.tb-co .zalo-noi{right:calc(var(--tb-cot) + 12px)}
@@ -21,10 +22,17 @@ html.tb-co .zalo-noi{right:calc(var(--tb-cot) + 12px)}
 .tb-ic::after{content:attr(data-tip);position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:5px 9px;border-radius:6px;background:var(--chu,#111111);color:var(--trang,#FFFFFF);font-size:12px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
 @media (hover:hover){.tb-ic:hover::after{opacity:1}.tb-ic[aria-pressed="true"]:hover::after{opacity:0}}
 .tb-ic:focus-visible::after{opacity:1}
-.tb-ngan{position:fixed;top:0;bottom:0;right:var(--tb-cot);z-index:59;width:var(--tb-ngan);box-sizing:border-box;display:flex;flex-direction:column;background:var(--trang,#FFFFFF);color:var(--chu,#111111);border-left:1px solid var(--vien,#E5E5E5);font-size:var(--co-14,14px);line-height:1.45;margin:0;padding:0}
+.tb-ngan{position:fixed;top:0;bottom:0;right:var(--tb-cot);z-index:59;width:var(--tb-ngan);min-width:var(--tb-nho);max-width:var(--tb-lon);box-sizing:border-box;display:flex;flex-direction:column;background:var(--trang,#FFFFFF);color:var(--chu,#111111);border-left:1px solid var(--vien,#E5E5E5);font-size:var(--co-14,14px);line-height:1.45;margin:0;padding:0}
 .tb-ngan[hidden]{display:none}
+.tb-tay{position:absolute;top:0;bottom:0;left:-5px;width:10px;z-index:1;cursor:ew-resize;touch-action:none}
+.tb-tay::before{content:"";position:absolute;top:0;bottom:0;left:4px;width:3px;background:var(--chu,#111111);opacity:0;transition:opacity .15s}
+.tb-tay::after{content:"";position:absolute;top:50%;left:3px;width:5px;height:36px;margin-top:-18px;border-radius:999px;background:var(--chu-mo,#666666)}
+.tb-tay:hover::before,.tb-tay:focus-visible::before,html.tb-dang-keo-ngan .tb-tay::before{opacity:1}
+.tb-tay:focus{outline:0}
+@media (pointer:coarse){.tb-tay{left:-12px;width:24px}.tb-tay::before{left:11px}.tb-tay::after{left:10px}}
+html.tb-dang-keo-ngan,html.tb-dang-keo-ngan *{cursor:ew-resize!important;-webkit-user-select:none!important;user-select:none!important}
 /* z-index 61: nằm trên đầu trang (site.css [role=banner] 60), nếu không tên ngăn và nút ✕ bị che */
-@media (max-width:767px){.tb-ngan{left:0;width:auto;border-left:0;z-index:61}}
+@media (max-width:767px){.tb-ngan{left:0;width:auto;min-width:0;max-width:none;border-left:0;z-index:61}.tb-tay{display:none}}
 /* Điện thoại: trang hẹp đi 34 px nên thu gọn hàng đầu trang (logo, nút tối/sáng, Đăng nhập, menu) để vẫn nằm một dòng */
 @media (max-width:420px){html.tb-co div:has(> nav.nav){gap:6px!important;padding-left:12px!important;padding-right:10px!important}html.tb-co div:has(> nav.nav) > a:first-child > span{font-size:var(--co-16,16px)!important}html.tb-co div:has(> nav.nav) > a:first-child{gap:6px!important}html.tb-co nav.nav a.nut-dang-nhap{padding:8px 8px}}
 @media print{.tb{display:none}html.tb-co body{padding-right:0!important}}
