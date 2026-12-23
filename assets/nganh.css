@@ -140,3 +140,5 @@ main:has(.nv-dau){overflow-x:clip}
 @media (max-width:760px){.nv-18{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nv-18 a{padding-inline:10px}.nv-18 a:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){.nv-18 a{transition:none}.nv-18 a:hover{transform:none}}
 @media (max-width:560px){.nv-18 a{grid-template-columns:1fr}.nv-hang-nn .nv-hang-o{grid-template-columns:104px minmax(0,1fr) 74px;gap:8px}.nv-mua{min-width:0}.nv-mua th,.nv-mua td{padding:8px 4px!important;font-size:12px!important}}
+/* mũi tên sắp xếp: bản chung mờ 0,45, dưới tương phản 3 */
+html .tbl th.sx::after{opacity:.8}
