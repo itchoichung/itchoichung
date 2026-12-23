@@ -16,6 +16,7 @@
      (build/trangchu_thitruong.html, tab Thị trường / Cổ phiếu). File này chuyển khung vào ngăn.
    - Hưng 19/12/2026, trang chủ: Tín hiệu (chỉ admin) là ngăn riêng từ khung [data-tb-khung="th"]; nút [data-tb-duoi] (Bố cục trang chủ) nằm ở đáy cột.
      Bấm dấu trên biểu đồ: su-kien.js phát 'itcc-mo-ngan' {ngan:'sk'}.
+   - Hưng 23/12/2026: ngăn Thông tin doanh nghiệp (tt) ở trang mã, khung [data-tb-khung="tt"] do build/tab_ma.py dựng, tab-ma.js điền số.
    - Nhật ký: bảng nhan_dinh, chỉ admin (RLS la_admin); sửa/xóa trong 24 giờ. % và Đúng/Sai tự tính từ assets/data/<mã>.json
      (giá đã điều chỉnh), chấm sau 20 phiên; không lưu kết quả vào bảng. */
 (function () {
@@ -26,7 +27,7 @@
   var goc = document.getElementById('bd-goc');
   var MA = (document.body.getAttribute('data-ma') || (goc && goc.getAttribute('data-ma')) || '').toUpperCase();
   if (!/^[A-Z0-9]{3,5}$/.test(MA)) MA = '';
-  var KHUNG_SK = document.getElementById('su-kien') || document.querySelector('[data-tb-khung="sk"]'), KHUNG_TH = document.querySelector('[data-tb-khung="th"]');
+  var KHUNG_SK = document.getElementById('su-kien') || document.querySelector('[data-tb-khung="sk"]'), KHUNG_TH = document.querySelector('[data-tb-khung="th"]'), KHUNG_TT = document.querySelector('[data-tb-khung="tt"]');
   var S = { tok: null, dn: false, admin: false, ngan: 'wl', mo: false, giaNap: null, tc: null, song: {}, bars: {}, nk: null, chiMa: !!MA, sua: null, form: false, tai: { wl: false, nk: false } };
 
   // ---------- tiện ích ----------
@@ -57,17 +58,19 @@
 
   // ---------- khung ----------
   var SAO = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6 6.7 19.5l1.1-5.9L3.4 9.5l6-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  var NHA = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5V5.5l9-2v17M13 9.5h7v11M2.5 20.5h19M7.5 9h2M7.5 12.5h2M7.5 16h2M16 13h1.5M16 16.5h1.5"/></svg>';
   var LICH = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></svg>';
   var SO = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 016.5 3H19v15H6.5A1.5 1.5 0 005 19.5z"/><path d="M5 19.5A1.5 1.5 0 006.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg>';
   var NGUOI = '<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="currentColor" opacity=".35"/><circle cx="36" cy="28" r="12" fill="currentColor"/><path d="M14 60c3-11 12-17 22-17s19 6 22 17" fill="currentColor"/></svg>';
   var CHOP = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>';
-  var TEN = { wl: 'Watchlist', th: 'Tín hiệu', sk: 'Sự kiện và tin', nk: 'Nhật ký nhận định' };
+  var TEN = { tt: 'Thông tin doanh nghiệp', wl: 'Watchlist', th: 'Tín hiệu', sk: 'Sự kiện và tin', nk: 'Nhật ký nhận định' };
   var html = document.documentElement;
   var tb = document.createElement('div');
   tb.className = 'tb';
   tb.innerHTML =
     '<nav class="tb-cot" aria-label="Thanh bên">' +
       '<button type="button" class="tb-ic" data-ngan="wl" aria-pressed="false" aria-controls="tb-ngan" data-tip="Watchlist" aria-label="Watchlist">' + SAO + '</button>' +
+      '<button type="button" class="tb-ic" data-ngan="tt" aria-pressed="false" aria-controls="tb-ngan" data-tip="Thông tin doanh nghiệp" aria-label="Thông tin doanh nghiệp"' + (KHUNG_TT ? '' : ' hidden') + '>' + NHA + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="th" aria-pressed="false" aria-controls="tb-ngan" data-tip="Tín hiệu" aria-label="Tín hiệu" hidden>' + CHOP + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="sk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Sự kiện và tin" aria-label="Sự kiện và tin"' + (KHUNG_SK ? '' : ' hidden') + '>' + LICH + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="nk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Nhật ký nhận định" aria-label="Nhật ký nhận định" hidden>' + SO + '</button>' +
@@ -75,6 +78,7 @@
     '<section class="tb-ngan" id="tb-ngan" aria-labelledby="tb-tieu" hidden>' +
       '<div class="tb-dau"><h2 class="tb-tieu" id="tb-tieu">Watchlist</h2><button type="button" class="tb-dong" aria-label="Đóng ngăn" title="Đóng">✕</button></div>' +
       '<div class="tb-than tb-than-wl" data-than="wl"><p class="tb-mo-chu tb-dem">Đang tải…</p></div>' +
+      '<div class="tb-than" data-than="tt" hidden></div>' +
       '<div class="tb-than" data-than="sk" hidden></div>' +
       '<div class="tb-than" data-than="th" hidden></div>' +
       '<div class="tb-than" data-than="nk" hidden><p class="tb-mo-chu">Đang tải…</p></div>' +
@@ -83,17 +87,18 @@
   document.body.appendChild(tb);
   html.classList.add('tb-co');
   var cot = tb.querySelector('.tb-cot'), ngan = tb.querySelector('.tb-ngan'), dong = tb.querySelector('.tb-dong'), tieu = tb.querySelector('.tb-tieu');
-  var thanWL = tb.querySelector('[data-than="wl"]'), thanSK = tb.querySelector('[data-than="sk"]'), thanNK = tb.querySelector('[data-than="nk"]'), thanTH = tb.querySelector('[data-than="th"]');
+  var thanWL = tb.querySelector('[data-than="wl"]'), thanSK = tb.querySelector('[data-than="sk"]'), thanNK = tb.querySelector('[data-than="nk"]'), thanTH = tb.querySelector('[data-than="th"]'), thanTT = tb.querySelector('[data-than="tt"]');
   var menu = tb.querySelector('.tb-menu');
   if (KHUNG_SK) { thanSK.appendChild(KHUNG_SK); KHUNG_SK.hidden = false; }
+  if (KHUNG_TT) { thanTT.appendChild(KHUNG_TT); KHUNG_TT.hidden = false; }
   if (KHUNG_TH) { thanTH.appendChild(KHUNG_TH); KHUNG_TH.hidden = false; }
   var duoi = document.querySelectorAll('[data-tb-duoi]');   // nút riêng của trang (vd Bố cục trang chủ): đáy cột
   if (duoi.length) { var cd = document.createElement('div'); cd.className = 'tb-cot-duoi'; Array.prototype.forEach.call(duoi, function (b) { cd.appendChild(b); }); cot.appendChild(cd); }
 
-  function hopLe(k) { return k === 'wl' || (k === 'sk' && !!KHUNG_SK) || ((k === 'nk' || (k === 'th' && !!KHUNG_TH)) && S.admin); }
+  function hopLe(k) { return k === 'wl' || (k === 'sk' && !!KHUNG_SK) || (k === 'tt' && !!KHUNG_TT) || ((k === 'nk' || (k === 'th' && !!KHUNG_TH)) && S.admin); }
   function veDau() {
     tieu.textContent = TEN[S.ngan];
-    thanWL.hidden = S.ngan !== 'wl'; thanSK.hidden = S.ngan !== 'sk'; thanNK.hidden = S.ngan !== 'nk'; thanTH.hidden = S.ngan !== 'th';
+    thanWL.hidden = S.ngan !== 'wl'; thanSK.hidden = S.ngan !== 'sk'; thanNK.hidden = S.ngan !== 'nk'; thanTH.hidden = S.ngan !== 'th'; thanTT.hidden = S.ngan !== 'tt';
     cot.querySelectorAll('.tb-ic').forEach(function (b) { b.setAttribute('aria-pressed', S.mo && b.getAttribute('data-ngan') === S.ngan ? 'true' : 'false'); });
     cot.querySelector('[data-ngan="nk"]').hidden = !S.admin;
     cot.querySelector('[data-ngan="th"]').hidden = !(S.admin && KHUNG_TH);
@@ -824,7 +829,7 @@
 
   // ---------- khởi động ----------
   var luuCu = doc();
-  S.ngan = luuCu.ngan === 'nk' ? 'nk' : luuCu.ngan === 'th' && KHUNG_TH ? 'th' : luuCu.ngan === 'sk' && KHUNG_SK ? 'sk' : 'wl';
+  S.ngan = luuCu.ngan === 'nk' ? 'nk' : luuCu.ngan === 'th' && KHUNG_TH ? 'th' : luuCu.ngan === 'sk' && KHUNG_SK ? 'sk' : luuCu.ngan === 'tt' && KHUNG_TT ? 'tt' : 'wl';
   W.chon = typeof luuCu.ds === 'number' ? luuCu.ds : null;
   S.mo = !!luuCu.mo;   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
   veDau();

@@ -23,7 +23,8 @@ html.tb-co .zalo-noi{right:calc(var(--tb-cot) + 12px)}
 .tb-ic:focus-visible::after{opacity:1}
 .tb-ngan{position:fixed;top:0;bottom:0;right:var(--tb-cot);z-index:59;width:var(--tb-ngan);box-sizing:border-box;display:flex;flex-direction:column;background:var(--trang,#FFFFFF);color:var(--chu,#111111);border-left:1px solid var(--vien,#E5E5E5);font-size:var(--co-14,14px);line-height:1.45}
 .tb-ngan[hidden]{display:none}
-@media (max-width:767px){.tb-ngan{left:0;width:auto;border-left:0}}
+/* z-index 61: nằm trên đầu trang (site.css [role=banner] 60), nếu không tên ngăn và nút ✕ bị che */
+@media (max-width:767px){.tb-ngan{left:0;width:auto;border-left:0;z-index:61}}
 /* Điện thoại: trang hẹp đi 34 px nên thu gọn hàng đầu trang (logo, nút tối/sáng, Đăng nhập, menu) để vẫn nằm một dòng */
 @media (max-width:420px){html.tb-co div:has(> nav.nav){gap:6px!important;padding-left:12px!important;padding-right:10px!important}html.tb-co div:has(> nav.nav) > a:first-child > span{font-size:var(--co-16,16px)!important}html.tb-co div:has(> nav.nav) > a:first-child{gap:6px!important}html.tb-co nav.nav a.nut-dang-nhap{padding:8px 8px}}
 @media print{.tb{display:none}html.tb-co body{padding-right:0!important}}
