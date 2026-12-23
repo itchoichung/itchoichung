@@ -9,14 +9,16 @@
 (function () {
   var goc = document.getElementById('bd-o');
   if (!goc) return;
+  var cc = document.createElement('div'); cc.className = 'bd-cc';   // ô chọn nhóm + chú giải, cùng hàng tiêu đề
+  document.querySelector('.bd-dau').appendChild(cc);
   var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
   var BIEN = { HOSE: 7, HNX: 10, UPCOM: 15 };
 
-  var css = '.bd-dau{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px}' +
+  var css = '.bd-dau{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}' +
     '.bd-tieu-de{margin:0;font-size:var(--co-22,22px);font-weight:800;letter-spacing:.3px;text-transform:uppercase;padding-left:10px;border-left:4px solid var(--do,#D71920);line-height:1.15}' +
-    '.bd-cc{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}' +
+    '.bd-cc{display:flex;flex-wrap:wrap;flex:1 1 auto;gap:8px 16px;align-items:center;justify-content:space-between}' +
     '.bd-cc label{display:inline-flex;align-items:center;gap:8px;font-size:var(--co-14,14px);font-weight:600;color:var(--chu-3,#333333)}' +
-    '.bd-cc select{min-height:40px;padding:0 10px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;font:inherit;font-size:var(--co-14,14px);background:var(--trang,#FFFFFF);color:var(--chu,#111111);max-width:240px}' +
+    '.bd-cc select{min-height:34px;padding:0 10px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;font:inherit;font-size:var(--co-14,14px);background:var(--trang,#FFFFFF);color:var(--chu,#111111);max-width:180px}' +
     '.bd-cg{display:flex;flex-wrap:wrap;gap:6px;font-size:var(--co-12,12px);color:var(--chu-phu,#555555);align-items:center}' +
     '.bd-cg span{display:inline-flex;align-items:center;gap:4px}.bd-cg i{display:inline-block;width:12px;height:12px;border-radius:3px}' +
     '.bd-luoi{columns:200px;column-gap:8px}' +
@@ -54,7 +56,7 @@
     '.bd-dt{display:none}.bd-chu{margin:4px 0 0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.6}' +
     // Màn rất rộng: thang cỡ chữ chung tăng 2 bậc, lùi 1 bậc để thêm được cột (tối đa 9)
     '@media (min-width:1800px){.bd-luoi{columns:9 215px}.bd-bang,.bd-the h2,.bd-bang th,.bd-vong{font-size:var(--co-11,11px)!important}}' +
-    '@media (max-width:600px){.bd-cc select{max-width:none;flex:1 1 auto;min-width:0;width:100%}.bd-cc label{flex:1 1 100%;min-width:0;box-sizing:border-box}' +
+    '@media (max-width:600px){.bd-cc{flex-basis:100%}.bd-cc select{min-height:40px;max-width:none;flex:1 1 auto;min-width:0;width:100%}.bd-cc label{flex:1 1 100%;min-width:0;box-sizing:border-box}' +
     // Điện thoại: dòng cao đủ chạm (24px). Xem tất cả thì 2 cột thẻ, chỉ Mã, Giá, +/- cho vừa; chọn một nhóm thì hiện đủ cột
     '.bd-bang td{padding:4px 3px}.bd-dt{display:inline}.bd-tat{columns:2;column-gap:6px}.bd-tat .bd-bang tr>:last-child,.bd-tat .c-sm{display:none}.bd-tat .bd-bang td:nth-last-child(2){border-radius:0 3px 3px 0}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -206,13 +208,14 @@
     var cg = '<div class="bd-cg" aria-label="Chú giải màu"><span><i class="m-tr"></i>Trần</span><span><i class="m-t2"></i>≥ +2%</span><span><i class="m-t1"></i>Tăng</span><span><i class="m-tc"></i>Tham chiếu</span><span><i class="m-g1"></i>Giảm</span><span><i class="m-g2"></i>≤ −2%</span><span><i class="m-sa"></i>Sàn</span><span><b>Mã đậm:</b>KL đột biến</span></div>';
     var hien = chon ? the_all.filter(function (t) { return t.id === chon; }) : the_all;
     goc.className = TV ? '' : 'bd-khach';
-    goc.innerHTML = '<div class="bd-cc">' + sel + cg + '</div><div class="bd-luoi' + (chon ? '' : ' bd-tat') + '">' + hien.map(function (t) { return the(t.ten, t.ma, t.id, t.goc); }).join('') + '</div>' +
+    cc.innerHTML = sel + cg;
+    goc.innerHTML = '<div class="bd-luoi' + (chon ? '' : ' bd-tat') + '">' + hien.map(function (t) { return the(t.ten, t.ma, t.id, t.goc); }).join('') + '</div>' +
       '<p class="bd-chu">Giá: nghìn đồng · +/-: % so với tham chiếu · GT: giá trị giao dịch, tỷ đồng. % nhóm bình quân theo vốn hóa các mã trong thẻ; Ngân hàng, Chứng khoán, Bất động sản đứng đầu, các nhóm sau xếp từ mạnh tới yếu; ngành ít mã gộp chung thẻ (Bất động sản gồm cả khu công nghiệp). ' +
       '<span class="bd-dt">Chọn một nhóm để xem thêm cột ' + (TV ? 'SM và ' : '') + 'GT. </span>' +
       (TV ? 'SM: sức mạnh giá 1–99, xếp hạng lợi suất 3–12 tháng so với các mã có thanh khoản trên toàn sàn (99 mạnh nhất); số trong ô tròn cạnh tên nhóm là SM trung bình của nhóm. '
         : 'Cột SM (sức mạnh giá 1–99) dành cho thành viên: <a href="dang-nhap.html?ve=co-phieu.html">đăng nhập</a>. ') +
       'Mã in đậm: khối lượng đột biến (trước 13:00 vượt 50%, từ 13:00 vượt 100% khối lượng cả phiên trước). Bấm mã để xem hồ sơ. Không phải khuyến nghị đầu tư.</p>';
-    goc.querySelector('select').addEventListener('change', function (e) {
+    cc.querySelector('select').addEventListener('change', function (e) {
       chon = e.target.value; try { sessionStorage.setItem('itcc_bd_nhom', chon); } catch (x) { } ve();
     });
     ngay();
