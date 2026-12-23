@@ -346,7 +346,7 @@
     '.th-the button[aria-pressed="true"]{border-color:#111111;box-shadow:inset 0 0 0 1px #111111}.th-the b{font-size:15px}.th-the span{font-size:13px;color:#555555}' +
     '.th-tam{font-size:13px;font-weight:600;color:#8A4A00;background:#FFF4E5;border-radius:999px;padding:2px 10px;vertical-align:middle}#th-tp details{margin-top:8px}' +
     '.th-hq .nhom{text-align:center;border-bottom:1px solid #E5E5E5}.th-hq tr.hq-dong{cursor:pointer}.th-hq tr.hq-dong:hover{background:#F7F7F7}.th-hq tr.hq-dong:focus-visible{outline:2px solid #D71920;outline-offset:-2px}#bt-chi-tiet{margin-top:4px}' +
-    '.th-muc-do{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}.th-muc-do.d0{background:#FDECEC;color:#A50F15}.th-muc-do.d1{background:#FFEEDD;color:#8A4A00}.th-muc-do.d2{background:#F0F0F0;color:#444444}' +
+    '.th-muc-do{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}.th-muc-do.d0{background:#FDECEC;color:#A50F15}.th-muc-do.d1{background:#FFEEDD;color:#8A4A00}.th-muc-do.d2{background:#F0F0F0;color:#444444}.th-muc-do.d3{background:#E9F6EE;color:#08602A}.hq-nhan{display:block;margin:2px 0}.th-hq tr.hq-dong td:nth-child(n+8){white-space:normal;min-width:130px}@media(max-width:600px){.th-hq .hq-bt{display:none}}' +
     '.th-them{align-self:flex-start;height:36px;padding:0 14px;border:1px solid #D4D4D4;border-radius:10px;background:#FFFFFF;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.th-them:hover{border-color:#111111}' +
     '.th details{border:1px solid #EEEEEE;border-radius:12px;padding:0 14px}.th details[open]{padding-bottom:12px}.th summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15px}.th summary small{font-weight:500;color:#555555;margin-left:6px}' +
     '.th-tab{position:sticky;top:0;z-index:20;display:flex;gap:4px;background:#FFFFFF;border-bottom:1px solid #E5E5E5;margin-bottom:-12px}.th-tab button{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-size:16px;font-weight:700;color:#555555;cursor:pointer;white-space:nowrap}.th-tab button:hover{color:#111111}.th-tab button[aria-selected="true"]{color:#111111;border-bottom-color:#D71920}.th-tab button:focus-visible{outline:2px solid #D71920;outline-offset:-2px}' +
@@ -873,7 +873,8 @@
       if (/^Hồi về MA/i.test(b.ten)) { o.MA = d.filter(function (x) { return /đang dùng/i.test(x.ten); })[0] || d[d.length - 1]; return; }   // kịch bản tham khảo MA: không có lệnh thực tế
       if (/tham khảo/i.test(b.ten)) { d.forEach(function (x) { PHU.forEach(function (m) { if (m[0].test(x.ten)) o[m[1]] = x; }); }); return; }
       var k = TEN.filter(function (m) { return m[0].test(b.ten); })[0]; if (!k) return;
-      o[k[1]] = d.filter(function (x) { return /đang chạy/i.test(x.ten); })[0] || d[d.length - 1];
+      var dg = d.filter(function (x) { return /đang chạy/i.test(x.ten); })[0] || d[d.length - 1];
+      o[k[1]] = dg && b.ket_qua.xh ? Object.assign({}, dg, { xh: b.ket_qua.xh }) : dg;   // xh: hạng và đề xuất do máy nhà tính mỗi tối
     });
     return o;
   }
@@ -942,12 +943,26 @@
       // Hiệu quả: mỗi phương pháp một dòng, backtest cạnh lệnh đã đóng thực tế; bấm dòng mở danh sách lệnh
       var self = this, bt = this.dl.bt || {}, ct = this.dl.ct || {}, dx = dong.filter(function (r) { return pp === 'ALL' || r.phuong_phap === pp; });
       var ppT = (pp === 'ALL' ? dsPP : [pp]).slice(); Object.keys(bt).forEach(function (k) { if ((pp === 'ALL' || k === pp) && ppT.indexOf(k) < 0) ppT.push(k); });
-      var vt_ = function (k) { var i = THU_PP.indexOf(k); return i < 0 ? 99 : i; }; ppT.sort(function (a, b) { return vt_(a) - vt_(b); });
+      var vt_ = function (k) { var i = THU_PP.indexOf(k); return i < 0 ? 99 : i; }; var xh = function (k) { return (bt[k] || {}).xh; }, hg = function (k) { var x = xh(k); return x && x.hang ? x.hang : 99; };
+      ppT.sort(function (a, b) { return hg(a) - hg(b) || vt_(a) - vt_(b); });
       var mau = function (x) { return x == null ? '' : ' style="color:' + (x >= 0 ? '#08602A' : '#A50F15') + '"'; };
-      var ba = function (n, th, tb) { return n ? '<td class="r">' + fmt(n) + '</td><td class="r">' + Math.round(th * 100) + '%</td><td class="r"' + mau(tb) + '>' + pct(tb) + '</td>' : '<td class="r">—</td><td class="r">—</td><td class="r">—</td>'; };
+      var ba = function (n, th, tb, c) { c = '<td class="r' + (c || '') + '"'; return n ? c + '>' + fmt(n) + '</td>' + c + '>' + Math.round(th * 100) + '%</td>' + c + mau(tb) + '>' + pct(tb) + '</td>' : c + '>—</td>' + c + '>—</td>' + c + '>—</td>'; };
       var thucTe = function (a) { if (!a.length) return [0]; var l = a.map(function (r) { return r.lai; }); return [l.length, l.filter(function (x) { return x > 0; }).length / l.length, l.reduce(function (x, y) { return x + y; }, 0) / l.length]; };
       var td = this.loc.td !== false, that = this.dl.that, tx = (that || []).filter(function (r) { return (!td || r.theo_doi) && (pp === 'ALL' || r.phuong_phap === pp); });
       var IT = 10, SO_TU = '2026-12-23', xam = ' style="color:#666666"', tuMP = dx.reduce(function (m, r) { return r.ngay_mua < m ? r.ngay_mua : m; }, '9');
+      // Xếp hạng (dac-ta tin-hieu-xep-hang-pp): web chỉ đọc hạng, nhãn và câu lý do máy nhà đã tính
+      var DX = { GIU: ['Giữ', 'd2'], LEN: ['Xét lên hạng', 'd3'], XUONG: ['Xét xuống hạng', 'd1'], DUNG: ['Xét dừng', 'd0'] };
+      var nhanDX = function (x) { var d = x && DX[x.de_xuat]; return d ? '<span class="th-muc-do ' + d[1] + '" title="' + esc(x.ly_do || '') + '">' + d[0] + '</span>' : ''; };
+      var o6 = function (x) {
+        if (!x) return '<td></td>';
+        if (x.n6 < IT) return '<td' + xam + '>' + (x.n6 ? 'ít lệnh (' + x.n6 + ')' : 'Không có lệnh') + '</td>';
+        return '<td>' + fmt(x.n6) + ' lệnh · thắng ' + Math.round(x.thang6 * 100) + '% · <span' + mau(x.lai6) + '>' + pct(x.lai6) + '/lệnh</span></td>';
+      };
+      var hn = new Date(), homNay = Date.UTC(hn.getFullYear(), hn.getMonth(), hn.getDate()), conHan = function (x) { return x && x.han ? Math.round((Date.parse(x.han) - homNay) / 864e5) : null; };
+      var hanThu = function (x) { var n = conHan(x); return n == null ? '' : '<small style="display:block;font-weight:400;color:' + (n < 0 ? '#A50F15' : '#666666') + '">' + (n < 0 ? 'Quá hạn ' + (-n) + ' ngày' : 'Thử từ ' + ngayVN(x.thu_tu) + ' · còn ' + n + ' ngày') + '</small>'; };
+      var dem = function (f) { return ppT.filter(function (k) { return xh(k) && f(xh(k)); }).length; };
+      var tt = [[dem(function (x) { return x.de_xuat === 'XUONG'; }), 'xét xuống hạng'], [dem(function (x) { return x.de_xuat === 'LEN'; }), 'xét lên hạng'], [dem(function (x) { return x.de_xuat === 'DUNG'; }), 'xét dừng'], [dem(function (x) { return conHan(x) < 0 && conHan(x) != null; }), 'quá hạn thử']].filter(function (c) { return c[0]; });
+      var tomTat = pp === 'ALL' && tt.length ? '<p class="sub" style="margin:0"><b style="color:#111111">' + tt.map(function (c, i) { return c[0] + (i ? ' ' : ' phương pháp ') + c[1]; }).join(' · ') + '</b></p>' : '';
       // ô Thực tế: luôn kèm số lệnh; dưới IT lệnh in nhạt, không tô xanh đỏ, nhãn "ít lệnh"; đếm riêng lệnh đóng vì đổi luật / ra khỏi phạm vi
       var oThat = function (a) {
         if (that === undefined) return '<td' + xam + '>Đang tải…</td>';
@@ -965,16 +980,16 @@
       };
       var hoi = function (c) { return '<small style="display:block;font-weight:400;text-transform:none;letter-spacing:0">' + c + '</small>'; };
       var mo = this.loc.mo, h = '<p class="sub" style="margin:0">Mô phỏng lại và Thực tế chưa trừ phí, backtest đã trừ phí. <label style="white-space:nowrap"><input type="checkbox" id="hq-td"' + (this.loc.td !== false ? ' checked' : '') + '> Chỉ 99 mã theo dõi</label></p>' +
-        '<div class="th-cuon"><table class="rt th-hq"><thead><tr><th rowspan="2">Phương pháp</th><th colspan="3" class="nhom">Backtest' + hoi('Luật hôm nay chạy trên nhiều năm thì ra sao?') + '</th><th colspan="3" class="nhom">Mô phỏng' + (tuMP < '9' ? ' từ ' + tuMP.slice(5, 7) + '/' + tuMP.slice(0, 4) : ' lại') + hoi('Luật hôm nay áp cho giai đoạn gần đây thì ra sao?') + '</th><th rowspan="2" class="nhom">Thực tế' + hoi('Tín hiệu đã phát thật, làm theo thì lãi lỗ thế nào?') + '</th></tr><tr><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB</th><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB</th></tr></thead><tbody>' +
+        tomTat + '<div class="th-cuon"><table class="rt th-hq"><thead><tr><th rowspan="2">Phương pháp</th><th colspan="3" class="nhom hq-bt">Backtest' + hoi('Luật hôm nay chạy trên nhiều năm thì ra sao?') + '</th><th colspan="3" class="nhom">Mô phỏng' + (tuMP < '9' ? ' từ ' + tuMP.slice(5, 7) + '/' + tuMP.slice(0, 4) : ' lại') + hoi('Luật hôm nay áp cho giai đoạn gần đây thì ra sao?') + '</th><th rowspan="2" class="nhom">Thực tế' + hoi('Tín hiệu đã phát thật, làm theo thì lãi lỗ thế nào?') + '</th><th rowspan="2" class="nhom">6 tháng gần nhất' + hoi('Gần đây có còn hiệu quả không?') + '</th></tr><tr><th class="r hq-bt">Số lệnh</th><th class="r hq-bt">Thắng</th><th class="r hq-bt">Lãi TB</th><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB</th></tr></thead><tbody>' +
         ppT.map(function (k) {
-          var b = bt[k], a = dx.filter(function (r) { return r.phuong_phap === k; }), t = thucTe(a), at = tx.filter(function (r) { return r.phuong_phap === k; });
-          var dongK = '<tr class="hq-dong" tabindex="0" data-hq="' + k + '" aria-expanded="' + (mo === k) + '"><td><b class="hq-ten">' + (mo === k ? '▾ ' : '▸ ') + tenPP(k) + '</b>' + (ct[k] && ct[k].chuoi_thua != null ? '<small style="display:block;color:#666666;font-weight:400">Thua liên tiếp dài nhất: ' + ct[k].chuoi_thua + ' lệnh</small>' : '') + '</td>' + (b ? ba(b.so_lenh, b.thang, b.lai_tb) : ba(0)) + ba(t[0], t[1], t[2]) + oThat(at) + '</tr>';
+          var b = bt[k], a = dx.filter(function (r) { return r.phuong_phap === k; }), t = thucTe(a), at = tx.filter(function (r) { return r.phuong_phap === k; }), x = xh(k);
+          var dongK = '<tr class="hq-dong" tabindex="0" data-hq="' + k + '" aria-expanded="' + (mo === k) + '"><td><b class="hq-ten">' + (mo === k ? '▾ ' : '▸ ') + (x && x.hang ? x.hang + '. ' : '') + tenPP(k) + '</b>' + (x ? '<span class="hq-nhan">' + nhanDX(x) + '</span>' : '') + hanThu(x) + (ct[k] && ct[k].chuoi_thua != null ? '<small style="display:block;color:#666666;font-weight:400">Thua liên tiếp dài nhất: ' + ct[k].chuoi_thua + ' lệnh</small>' : '') + '</td>' + (b ? ba(b.so_lenh, b.thang, b.lai_tb, ' hq-bt') : ba(0, 0, 0, ' hq-bt')) + ba(t[0], t[1], t[2]) + oThat(at) + o6(x) + '</tr>';
           if (mo !== k) return dongK;
           var td2 = function (c) { return '<p style="margin:10px 12px 4px;font-weight:700">' + c + '</p>'; };
-          return dongK + '<tr><td colspan="8" style="padding:0">' + td2('Lệnh thật <span style="color:#666666;font-weight:400">(' + at.length + ' lệnh, đếm từ ' + ngayVN(SO_TU) + ')</span>') + bang(at, 'Chưa có lệnh thật đã đóng.') +
+          return dongK + '<tr><td colspan="9" style="padding:0">' + (x ? '<p style="margin:10px 12px 0">' + nhanDX(x) + ' ' + esc(x.ly_do || '') + '</p>' : '') + td2('Lệnh thật <span style="color:#666666;font-weight:400">(' + at.length + ' lệnh, đếm từ ' + ngayVN(SO_TU) + ')</span>') + bang(at, 'Chưa có lệnh thật đã đóng.') +
             td2('Mô phỏng lại <span style="color:#666666;font-weight:400">(' + a.length + ' lệnh, theo luật hôm nay)</span>') + bang(a, 'Chưa có lệnh đã đóng.') + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
-        '<p class="sub" style="margin:0">Lệnh thật đếm từ ' + ngayVN(SO_TU) + ' (ngày bắt đầu ghi sổ), không tính lại khi đổi luật. Mô phỏng lại được tính lại mỗi tối theo luật hôm nay. Dưới ' + IT + ' lệnh thật: chưa đủ để kết luận.</p>';
+        '<p class="sub" style="margin:0">Lệnh thật đếm từ ' + ngayVN(SO_TU) + ' (ngày bắt đầu ghi sổ), không tính lại khi đổi luật. Mô phỏng lại được tính lại mỗi tối theo luật hôm nay. Dưới ' + IT + ' lệnh thật: chưa đủ để kết luận. Hạng, 6 tháng gần nhất và Đề xuất do máy tính mỗi tối trên mọi mã, không theo ô lọc; phương pháp chưa đủ ' + IT + ' lệnh thật thì tính theo lệnh mô phỏng lại. Máy chỉ đề xuất, không tự đổi vai trò.</p>';
       // Theo tháng (gập)
       var thang = {}; dx.forEach(function (r) { var k = r.ngay_ban.slice(0, 7); (thang[k] = thang[k] || {}); (thang[k][r.phuong_phap] = thang[k][r.phuong_phap] || []).push(r.lai); });
       var o = function (a) { if (!a || !a.length) return '<td class="r">—</td>'; var tb = a.reduce(function (x, y) { return x + y; }, 0) / a.length; return '<td class="r">' + a.length + ' lệnh · ' + Math.round(a.filter(function (x) { return x > 0; }).length / a.length * 100) + '% thắng · <span' + mau(tb) + '>' + pct(tb) + '</span></td>'; };
