@@ -58,7 +58,7 @@ quyền anon/authenticated đã thu hẹp tới mức web dùng. SQL và khóa g
 - Khách đọc được: `gia_khach`, `trang_chu_goi` (gói `khach`), `chi_so_khong_vic`.
 - Thành viên: `noi_dung_ma`, `trang_chu_goi` (gói `song`, Realtime kênh `trang-chu-song`), `gia_hien_tai`, `nen_ngay`, `loc_co_phieu`.
 - Chính chủ: `watchlist` (nhiều danh sách; mặc định "Theo dõi" = nút ☆), `theo_doi` (cột `ds_id`), `bo_cuc_trang_chu` (hàm `luu_bo_cuc`), `bo_loc_da_luu`, `hinh_ve` (chỉ admin lưu hình).
-- Admin: `nhan_dinh` (nhật ký nhận định, sửa/xóa ≤ 24 giờ), `members`, `danh_sach_duyet` (duyệt thành viên; trigger `dong_bo_quyen` đổi role), `kich_ban`, `lenh_dong`,
+- Admin: `nhan_dinh` (nhật ký nhận định, sửa/xóa ≤ 24 giờ), `members`, `danh_sach_duyet` (duyệt thành viên; trigger `dong_bo_quyen` đổi role), `kich_ban`, `lenh_dong` (lệnh mô phỏng lại), `lenh_that` (sổ lệnh thật),
   `backtest`, `backtest_ma`, `canh_bao_phien`, `tin_hieu`.
 
 ## Thêm một mã mới (làm từ kho công cụ)
