@@ -563,7 +563,7 @@
         o.autoscaleInfoProvider = function (goc) { var a = goc(), g = a && a.priceRange; if (g) { g.minValue = Math.min(g.minValue, 22); g.maxValue = Math.max(g.maxValue, 78); } return a; };   // luôn thấy đủ vạch 30, 50, 70
         o.priceFormat = PF_RSI;
         var r = line(k, rsi(c, 14), o);
-        [[70, '#E08A00'], [50, toi() ? '#A0A3AD' : '#787B86'], [30, toi() ? '#5B8CFF' : '#2962FF']].forEach(function (v) { r.createPriceLine({ price: v[0], title: '', color: v[1], lineWidth: 2, lineStyle: 2, axisLabelVisible: true, axisLabelColor: toi() ? '#222226' : '#F1F1F1', axisLabelTextColor: toi() ? '#F1F1F1' : '#333333' }); });
+        [70, 50, 30].forEach(function (v) { r.createPriceLine({ price: v, title: '', color: k.mau, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, axisLabelColor: toi() ? '#222226' : '#F1F1F1', axisLabelTextColor: toi() ? '#F1F1F1' : '#333333' }); });
       } else {
         var e12 = ema(c, 12), e26 = ema(c, 26), md = e12.map(function (x, i) { return x === null || e26[i] === null ? null : x - e26[i]; });
         var bd = md.findIndex(function (x) { return x !== null; }), sg = bd < 0 ? md.map(function () { return null; }) : md.slice(0, bd).concat(ema(md.slice(bd), 9));

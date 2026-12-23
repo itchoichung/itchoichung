@@ -28,7 +28,7 @@
   var goc = document.getElementById('bd-goc');
   var MA = (document.body.getAttribute('data-ma') || (goc && goc.getAttribute('data-ma')) || '').toUpperCase();
   if (!/^[A-Z0-9]{3,5}$/.test(MA)) MA = '';
-  var KHUNG_SK = document.getElementById('su-kien'), KHUNG_TT = document.querySelector('[data-tb-khung="tt"]');
+  var KHUNG_SK = document.getElementById('su-kien'), THE = document.currentScript;
   var S = { tok: null, dn: false, admin: false, ngan: 'wl', mo: false, giaNap: null, tc: null, song: {}, bars: {}, nk: null, chiMa: !!MA, sua: null, form: false, tai: { wl: false, nk: false } };
 
   // ---------- tiện ích ----------
@@ -71,7 +71,7 @@
   tb.innerHTML =
     '<nav class="tb-cot" aria-label="Thanh bên">' +
       '<button type="button" class="tb-ic" data-ngan="wl" aria-pressed="false" aria-controls="tb-ngan" data-tip="Watchlist" aria-label="Watchlist">' + SAO + '</button>' +
-      '<button type="button" class="tb-ic" data-ngan="tt" aria-pressed="false" aria-controls="tb-ngan" data-tip="Thông tin doanh nghiệp" aria-label="Thông tin doanh nghiệp"' + (KHUNG_TT ? '' : ' hidden') + '>' + NHA + '</button>' +
+      '<button type="button" class="tb-ic" data-ngan="tt" aria-pressed="false" aria-controls="tb-ngan" data-tip="Thông tin doanh nghiệp" aria-label="Thông tin doanh nghiệp">' + NHA + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="th" aria-pressed="false" aria-controls="tb-ngan" data-tip="Tín hiệu" aria-label="Tín hiệu" hidden>' + CHOP + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="sk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Sự kiện và tin" aria-label="Sự kiện và tin">' + LICH + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="nk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Nhật ký nhận định" aria-label="Nhật ký nhận định" hidden>' + SO + '</button>' +
@@ -92,11 +92,10 @@
   var thanWL = tb.querySelector('[data-than="wl"]'), thanSK = tb.querySelector('[data-than="sk"]'), thanNK = tb.querySelector('[data-than="nk"]'), thanTH = tb.querySelector('[data-than="th"]'), thanTT = tb.querySelector('[data-than="tt"]');
   var menu = tb.querySelector('.tb-menu');
   if (KHUNG_SK) { thanSK.appendChild(KHUNG_SK); KHUNG_SK.hidden = false; }
-  if (KHUNG_TT) { thanTT.appendChild(KHUNG_TT); KHUNG_TT.hidden = false; }
   var duoi = document.querySelectorAll('[data-tb-duoi]');   // nút riêng của trang (vd Bố cục trang chủ): đáy cột
   if (duoi.length) { var cd = document.createElement('div'); cd.className = 'tb-cot-duoi'; Array.prototype.forEach.call(duoi, function (b) { cd.appendChild(b); }); cot.appendChild(cd); }
 
-  function hopLe(k) { return k === 'wl' || k === 'sk' || (k === 'tt' && !!KHUNG_TT) || ((k === 'nk' || k === 'th') && S.admin); }
+  function hopLe(k) { return k === 'wl' || k === 'sk' || k === 'tt' || ((k === 'nk' || k === 'th') && S.admin); }
   function veDau() {
     tieu.textContent = TEN[S.ngan];
     thanWL.hidden = S.ngan !== 'wl'; thanSK.hidden = S.ngan !== 'sk'; thanNK.hidden = S.ngan !== 'nk'; thanTH.hidden = S.ngan !== 'th'; thanTT.hidden = S.ngan !== 'tt';
@@ -211,7 +210,7 @@
   // ---------- Watchlist: nhiều danh sách ----------
   var KIEU = ['tang', 'giam', 'az', 'them'], TEN_KIEU = { tang: 'Tăng giá', giam: 'Giảm giá', az: 'Mã A–Z', them: 'Thứ tự thêm' };
   var W = { ds: [], ma: {}, chon: null, ten: {}, gia: {}, metaNap: null };
-  function napNgan() { if (S.ngan === 'nk') napNK(); else if (S.ngan === 'wl') napWL(); else if (S.ngan === 'th') napTH(); else if (S.ngan === 'sk' && !KHUNG_SK) napTin(); }
+  function napNgan() { if (S.ngan === 'nk') napNK(); else if (S.ngan === 'wl') napWL(); else if (S.ngan === 'th') napTH(); else if (S.ngan === 'tt') napTT(); else if (S.ngan === 'sk' && !KHUNG_SK) napTin(); }
   function napMeta() {
     if (W.metaNap) return W.metaNap;
     W.metaNap = Promise.all([json('assets/data/loc-ma.json'), napGia()]).then(function (r) {
@@ -939,9 +938,25 @@
     thanSK.querySelector('[data-tin="' + TIN.tab + '"]').focus({ preventScroll: true });
   });
 
+  // ---------- Thông tin doanh nghiệp: assets/thong-tin.js; ngoài trang mã hiện mã xem gần nhất ----------
+  function napJS(f, v) { return new Promise(function (ok, hong) { var x = document.createElement('script'); x.src = 'assets/' + f + '.js?v=' + (v || ''); x.onload = ok; x.onerror = hong; document.head.appendChild(x); }); }
+  function napTT() {
+    var ma = MA || ganDay()[0], d = THE ? THE.dataset : {};
+    if (!ma) { thanTT.innerHTML = '<p class="tb-mo-chu">Mở trang của một mã, thông tin của mã đó sẽ nằm ở đây khi bạn sang trang khác.</p>'; return; }
+    S.ttNap = S.ttNap || Promise.all([window.ITCC_TT || napJS('thong-tin', d.tt), window.ITCC_TP || napJS('trong-phien', d.tp)]);
+    S.ttNap.then(function () { window.ITCC_TT.mo(thanTT, { ma: ma, trang: MA ? '' : trang(ma), rs: function () { return sucManh(ma); } }); },
+      function () { S.ttNap = null; thanTT.innerHTML = '<p class="tb-mo-chu">Không tải được. Đóng ngăn rồi mở lại để thử lại.</p>'; });
+  }
+  function sucManh(ma) {   // cùng nguồn với trang Lọc mã (assets/loc-ma.js nap_rs); RLS chỉ cho thành viên đọc
+    return api('/rest/v1/loc_co_phieu?select=du_lieu&khoa=eq.tv').then(function (a) {
+      var d = a && a[0] && a[0].du_lieu, i = d ? d.cot.indexOf('rs') : -1, v = i >= 0 && d.ma[ma] ? d.ma[ma][i] : null;
+      return v == null && d && d.sm_them ? d.sm_them[ma] : v;
+    });
+  }
+
   // ---------- khởi động ----------
   var luuCu = doc();
-  S.ngan = TEN[luuCu.ngan] && (luuCu.ngan !== 'tt' || KHUNG_TT) ? luuCu.ngan : 'wl';
+  S.ngan = TEN[luuCu.ngan] ? luuCu.ngan : 'wl';
   W.chon = typeof luuCu.ds === 'number' ? luuCu.ds : null;
   if (luuCu.rong > 0 && luuCu.rong < 1e4) { S.rong = +luuCu.rong; datRong(S.rong); }   // hỏng thì về mặc định 300 px
   S.mo = !!luuCu.mo;   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
