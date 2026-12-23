@@ -27,3 +27,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Kiểm tra
         run: node tools/kiem-tra/kiem_tra.js
+      - name: Dấu khối lượng Bảng điện
+        run: node tools/kiem-tra/bang_dien_kl.js

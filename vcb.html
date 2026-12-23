@@ -118,7 +118,10 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 .tm-pane{display:flex;flex-direction:column;gap:20px}
 .tm-pane[hidden]{display:none}
 .tm-the{position:relative}
-.tm-nhan{margin:0 0 10px;font-size:var(--co-12,12px);font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--chu-phu,#555555);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* Tiêu đề mọi khối một kiểu. !important: khối đánh số có màu viết thẳng trong style, kể cả nội dung khóa tải từ máy chủ */
+.tm-nhan,.tm-pane p.sub[style*="letter-spacing"]{font-size:var(--co-13,13px);font-weight:700!important;letter-spacing:.5px;color:var(--chu,#111111)}
+.tm-pane p.sub[style*="letter-spacing"]{color:var(--chu,#111111)!important}
+.tm-nhan{margin:0 0 10px;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tm-xem{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600}
 .tm-chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:var(--co-12,12px);font-weight:600;letter-spacing:0;text-transform:none;background:var(--nen-2,#F7F7F7);color:var(--chu-3,#333333);border:1px solid var(--vien,#E5E5E5)}
 .tm-chip.g{background:var(--xanh-nen,#E8F5EC);color:var(--xanh-dam,#08602A);border-color:transparent}

@@ -19,26 +19,28 @@
     '.bd-cc select{min-height:40px;padding:0 10px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;font:inherit;font-size:var(--co-14,14px);background:var(--trang,#FFFFFF);color:var(--chu,#111111);max-width:240px}' +
     '.bd-cg{display:flex;flex-wrap:wrap;gap:6px;font-size:var(--co-12,12px);color:var(--chu-phu,#555555);align-items:center}' +
     '.bd-cg span{display:inline-flex;align-items:center;gap:4px}.bd-cg i{display:inline-block;width:12px;height:12px;border-radius:3px}' +
-    '.bd-luoi{columns:4 250px;column-gap:12px}' +
-    '.bd-the{break-inside:avoid;-webkit-column-break-inside:avoid;display:block;width:100%;box-sizing:border-box;margin:0 0 12px;background:var(--trang,#FFFFFF);border:1px solid var(--vien,#E5E5E5);border-radius:10px;padding:10px 8px 6px}' +
-    '.bd-the h2{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:var(--co-13,13px);font-weight:800;text-transform:uppercase;letter-spacing:.2px;padding:0 4px}' +
-    '.bd-the h2 span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.bd-luoi{columns:200px;column-gap:8px}' +
+    '.bd-the{break-inside:avoid;-webkit-column-break-inside:avoid;display:block;width:100%;box-sizing:border-box;margin:0 0 8px;background:var(--trang,#FFFFFF);border:1px solid var(--vien,#E5E5E5);border-radius:8px;padding:5px 4px 3px}' +
+    '.bd-the h2{margin:0;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:var(--co-12,12px)!important;font-weight:800;padding:0 3px}' +
+    '.bd-the h2>span:first-child{min-width:0;line-height:1.25}' +
     '.bd-the h2 b{font-variant-numeric:tabular-nums;white-space:nowrap}' +
-    '.bd-sm-nh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 4px 0;font-size:var(--co-12,12px);color:var(--chu-phu,#555555)}' +
-    '.bd-vong{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:11px;font-weight:700;font-size:var(--co-12,12px);font-variant-numeric:tabular-nums;background:var(--nen,#F4F4F4);color:var(--chu-3,#333333)}' +
+    '.bd-so-nh{display:inline-flex;align-items:center;gap:5px;flex:none}' +
+    '.bd-vong{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;font-weight:700;font-size:var(--co-12,12px);font-variant-numeric:tabular-nums;background:var(--nen,#F4F4F4);color:var(--chu-3,#333333)}' +
     '.bd-vong.cao{background:#BBF7D0;color:#14532D}.bd-vong.thap{background:#FECACA;color:#7F1D1D}' +
-    '.bd-bang{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:var(--co-13,13px);font-variant-numeric:tabular-nums;table-layout:fixed;margin-top:4px}' +
-    '.bd-bang th{font-size:var(--co-12,12px);font-weight:600;color:var(--chu-phu,#555555);text-align:right;padding:4px 5px;border-bottom:1px solid var(--vien,#E5E5E5);white-space:nowrap}' +
+    '.bd-bang{width:100%;border-collapse:separate;border-spacing:0 1px;font-size:var(--co-12,12px);line-height:1.35;font-variant-numeric:tabular-nums;margin-top:2px}' +
+    '.bd-bang th{font-size:var(--co-12,12px);font-weight:600;color:var(--chu-phu,#555555);text-align:right;padding:1px 3px;border-bottom:1px solid var(--vien,#E5E5E5);white-space:nowrap}' +
     '.bd-bang th:first-child,.bd-bang td:first-child{text-align:left}' +
-    '.bd-bang td{padding:5px 5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--nen-2,#F7F7F7);color:var(--chu,#111111)}' +
-    '.bd-bang td:first-child{border-radius:4px 0 0 4px;font-weight:800}.bd-bang td:last-child{border-radius:0 4px 4px 0}' +
+    '.bd-bang td{padding:1px 3px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--nen-2,#F7F7F7);color:var(--chu,#111111)}' +
+    '.bd-bang td:first-child{border-radius:3px 0 0 3px;font-weight:800}.bd-bang td:last-child{border-radius:0 3px 3px 0}' +
     '.bd-bang td a{color:inherit;text-decoration:none}.bd-bang td a:hover{text-decoration:underline}.bd-bang td a:focus-visible{outline:2px solid currentColor;outline-offset:1px}' +
-    '.bd-bang col.c-ma{width:22%}.bd-bang col.c-sm{width:12%}.bd-bang col.c-gia{width:20%}.bd-bang col.c-pct{width:24%}.bd-bang col.c-gt{width:22%}' +
-    '.bd-khach .bd-sm-nh{display:none}.bd-khach .bd-bang col.c-ma{width:24%}.bd-khach .bd-bang col.c-gia{width:24%}.bd-khach .bd-bang col.c-pct{width:28%}.bd-khach .bd-bang col.c-gt{width:24%}' +
+    '.bd-khach .bd-vong{display:none}' +
     // Màu bảng điện: trần, tăng ≥ 2%, tăng, tham chiếu, giảm, giảm ≤ −2%, sàn
     '.bd-bang tr.m-tr td{background:#D8B4FE;color:#3B0764}.bd-bang tr.m-t2 td{background:#4ADE80;color:#052E16}.bd-bang tr.m-t1 td{background:#BBF7D0;color:#14532D}' +
     '.bd-bang tr.m-tc td{background:#FDE68A;color:#713F12}.bd-bang tr.m-g1 td{background:#FECACA;color:#7F1D1D}.bd-bang tr.m-g2 td{background:#F87171;color:#450A0A}.bd-bang tr.m-sa td{background:#67E8F9;color:#083344}' +
     '.bd-cg i.m-tr{background:#D8B4FE}.bd-cg i.m-t2{background:#4ADE80}.bd-cg i.m-t1{background:#BBF7D0}.bd-cg i.m-tc{background:#FDE68A}.bd-cg i.m-g1{background:#FECACA}.bd-cg i.m-g2{background:#F87171}.bd-cg i.m-sa{background:#67E8F9}' +
+    // Khối lượng đột biến: ô mã đảo màu chữ/nền của trang (tối tự đổi theo biến), khác cả 7 màu dòng
+    '.bd-bang td.kl{background:var(--chu,#111111)!important;color:var(--trang,#FFFFFF)!important}.bd-cg i.kl{background:var(--chu,#111111)}' +
+    '.bd-an{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
     '.bd-tang{color:#15803D}.bd-giam{color:#B91C1C}.bd-dung{color:#A16207}' +
     ':root[data-theme="dark"] .bd-bang tr.m-tr td,:root[data-theme="dark"] .bd-cg i.m-tr{background:#6B21A8;color:#F3E8FF}' +
     ':root[data-theme="dark"] .bd-bang tr.m-t2 td,:root[data-theme="dark"] .bd-cg i.m-t2{background:#15803D;color:#F0FDF4}' +
@@ -49,8 +51,12 @@
     ':root[data-theme="dark"] .bd-bang tr.m-sa td,:root[data-theme="dark"] .bd-cg i.m-sa{background:#155E75;color:#CFFAFE}' +
     ':root[data-theme="dark"] .bd-tang{color:#4ADE80}:root[data-theme="dark"] .bd-giam{color:#F87171}:root[data-theme="dark"] .bd-dung{color:#FCD34D}' +
     ':root[data-theme="dark"] .bd-vong.cao{background:#14532D;color:#DCFCE7}:root[data-theme="dark"] .bd-vong.thap{background:#7F1D1D;color:#FEE2E2}' +
-    '.bd-chu{margin:4px 0 0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.6}' +
-    '@media (max-width:600px){.bd-cc select{max-width:none;flex:1 1 auto;min-width:0;width:100%}.bd-cc label{flex:1 1 100%;min-width:0;box-sizing:border-box}.bd-bang{font-size:var(--co-14,14px)}}';
+    '.bd-dt{display:none}.bd-chu{margin:4px 0 0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.6}' +
+    // Màn rất rộng: thang cỡ chữ chung tăng 2 bậc, lùi 1 bậc để vẫn đủ 6 cột
+    '@media (min-width:1800px){.bd-bang,.bd-the h2,.bd-bang th,.bd-vong{font-size:var(--co-11,11px)!important}}' +
+    '@media (max-width:600px){.bd-cc select{max-width:none;flex:1 1 auto;min-width:0;width:100%}.bd-cc label{flex:1 1 100%;min-width:0;box-sizing:border-box}' +
+    // Điện thoại: dòng cao đủ chạm (24px). Xem tất cả thì 2 cột thẻ, chỉ Mã, Giá, +/- cho vừa; chọn một nhóm thì hiện đủ cột
+    '.bd-bang td{padding:4px 3px}.bd-dt{display:inline}.bd-tat{columns:2;column-gap:6px}.bd-tat .bd-bang tr>:last-child,.bd-tat .c-sm{display:none}.bd-tat .bd-bang td:nth-last-child(2){border-radius:0 3px 3px 0}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function fmt(v, d) {
@@ -66,6 +72,22 @@
   function dmy(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
   function iso(d) { return d ? d.slice(6, 10) + '-' + d.slice(3, 5) + '-' + d.slice(0, 2) : ''; }
 
+  // Thứ tự và gộp nhóm trên bảng điện: DAU đứng trước, còn lại xếp theo % giảm dần. GOP: ngành ít mã vào chung một thẻ,
+  // [tên thẻ, các ngành gốc]; % và sức mạnh tính lại trên toàn bộ mã của thẻ.
+  var GOP = [['Bất động sản', ['Bất động sản', 'BĐS khu công nghiệp']], ['Hóa chất, cao su', ['Phân bón, hóa chất', 'Cao su']],
+    ['Cảng, hàng không', ['Cảng biển, logistics', 'Hàng không']], ['Thực phẩm, nông nghiệp', ['Thực phẩm', 'Nông nghiệp (chăn nuôi, trái cây)']],
+    ['Công nghệ, bảo hiểm', ['Công nghệ', 'Bảo hiểm']], ['Dệt may, thủy sản', ['Dệt may, thủy sản (xuất khẩu)']]];
+  var DAU = ['Ngân hàng', 'Chứng khoán', 'Bất động sản'];
+  function gop(ds) {
+    var ra = [], co = {};
+    ds.forEach(function (n) {
+      var g = GOP.filter(function (x) { return x[1].indexOf(n.ten) >= 0; })[0], ten = g ? g[0] : n.ten;
+      if (co[ten]) co[ten].ma = co[ten].ma.concat(n.ma.filter(function (m) { return co[ten].ma.indexOf(m) < 0; }));
+      else ra.push(co[ten] = { ten: ten, goc: g ? g[1].join(' + ') : n.ten, ma: n.ma });
+    });
+    return ra;
+  }
+
   var R = {};          // mã → { ma, ten, san, trang, gia, pct, gt, vh, rs }
   var HS = [];         // mã có hồ sơ (thứ tự loc-ma.json)
   var NHOM = [];       // [{ ten, ma: [] }]
@@ -78,8 +100,8 @@
     var lm = r[0], tc = r[1], dnj = r[2] || {};
     if (!tc || !tc.ma) { goc.innerHTML = '<p class="bd-chu">Chưa tải được giá. Thử tải lại trang.</p>'; ngay(); return; }
     var c = tc.cot || ['ma', 'nganh', 'gia', 'pct', 'gt', 'vh'];
-    var iG = c.indexOf('gia'), iP = c.indexOf('pct'), iT = c.indexOf('gt'), iV = c.indexOf('vh');
-    tc.ma.forEach(function (x) { R[x[0]] = { ma: x[0], san: 'HOSE', gia: x[iG], pct: x[iP], gt: x[iT], vh: x[iV], trang: '', ten: '' }; });
+    var iG = c.indexOf('gia'), iP = c.indexOf('pct'), iT = c.indexOf('gt'), iV = c.indexOf('vh'), iK = c.indexOf('kl'), iKt = c.indexOf('kl_truoc');
+    tc.ma.forEach(function (x) { R[x[0]] = { ma: x[0], san: 'HOSE', gia: x[iG], pct: x[iP], gt: x[iT], vh: x[iV], trang: '', ten: '' }; dat_kl(R[x[0]], x[iK], x[iKt]); });
     NGAY = tc.asof || '';
     VN30 = tc.vn30 && tc.vn30.ma || [];
     var cho = [];
@@ -91,12 +113,12 @@
       if (x.gia == null) cho.push(lay('assets/data/' + o.ma.toLowerCase() + '.json').then(function (d) {   // mã ngoài HOSE
         var b = d && d.bars; if (!b || b.length < 2) return;
         var n = b[b.length - 1], p = b[b.length - 2];
-        x.gia = n[4]; x.pct = (n[4] / p[4] - 1) * 100; x.gt = n[5] ? n[5] * n[4] / 1e9 : null;
+        x.gia = n[4]; x.pct = (n[4] / p[4] - 1) * 100; x.gt = n[5] ? n[5] * n[4] / 1e9 : null; dat_kl(x, n[5], p[5]);
         if (o.gia) x.vh = o.vh * n[4] / o.gia;
       }));
     });
     var co = {}; HS.forEach(function (m) { co[m] = 1; });
-    NHOM = (dnj.nganh || []).map(function (a) { return { ten: a[0], ma: (a[4] || []).filter(function (m) { return co[m]; }) }; }).filter(function (n) { return n.ma.length; });
+    NHOM = gop((dnj.nganh || []).map(function (a) { return { ten: a[0], ma: (a[4] || []).filter(function (m) { return co[m]; }) }; }).filter(function (n) { return n.ma.length; }));
     Promise.all(cho).then(function () { ve(); phat_gia(); trong_phien(); nap_rs(); });
   });
 
@@ -115,6 +137,17 @@
       Object.keys(du.ma).forEach(function (m) { if (R[m]) R[m].rs = du.ma[m][i]; });
       TV = true; ve();
     });
+  }
+
+  // ---------------- Khối lượng đột biến (dac-ta/bang-dien-khoi-luong.md) ----------------
+  // Số cuối ngày: kl = phiên cuối, klt = phiên liền trước. kl0, klt0, gia0 giữ nguyên để so khi có số trong phiên.
+  function dat_kl(x, kl, klt) { x.kl = x.kl0 = kl; x.klt = x.klt0 = klt; x.gia0 = x.gia; x.phut = 24 * 60; x.kl_ngay = ''; }
+  // Trước 13:00 (giờ của số liệu, không phải giờ máy người xem): quá 50% cả phiên trước; từ 13:00: quá 100%.
+  function kl_manh(x) { return x.kl > 0 && x.klt > 0 && x.kl > x.klt * (x.phut < 780 ? 0.5 : 1); }
+  function phut_vn(iso_) { var v = new Date(new Date(iso_).getTime() + 7 * 36e5); return v.getUTCHours() * 60 + v.getUTCMinutes(); }
+  function chu_kl(x) {
+    return 'Khối lượng đột biến: ' + (x.kl >= 1e6 ? fmt(x.kl / 1e6, 1) + ' triệu' : fmt(x.kl / 1e3, 0) + ' nghìn') + ' cp phiên ' + (x.kl_ngay || NGAY).slice(0, 5) +
+      ', bằng ' + fmt(x.kl / x.klt * 100, 0) + '% cả phiên trước';
   }
 
   // ---------------- Vẽ ----------------
@@ -140,15 +173,14 @@
   }
   function hang(ma) { return R[ma] || { ma: ma, gia: null, pct: null, gt: null }; }
   function sx(ds) { return ds.slice().sort(function (a, b) { var x = a.pct, y = b.pct; if (x == null) return 1; if (y == null) return -1; return y - x; }); }
-  function the(ten, mas, id) {
+  function the(ten, mas, id, goc) {
     var ds = sx(mas.map(hang)), p = pct_nhom(ds), sm = sm_nhom(ds);
-    return '<article class="bd-the" data-id="' + esc(id) + '"><h2><span title="' + esc(ten) + '">' + esc(ten) + '</span><b class="' + lopSo(p) + '">' + pct(p) + '</b></h2>' +
-      '<div class="bd-sm-nh"><span>Sức mạnh nhóm</span><span class="bd-vong' + (sm == null ? '' : sm >= 70 ? ' cao' : sm <= 30 ? ' thap' : '') + '" title="Trung bình SM các mã có xếp hạng">' + (sm == null ? '—' : sm) + '</span></div>' +
-      '<table class="bd-bang" aria-label="' + esc(ten) + '"><colgroup><col class="c-ma">' + (TV ? '<col class="c-sm">' : '') + '<col class="c-gia"><col class="c-pct"><col class="c-gt"></colgroup>' +
-      '<thead><tr><th scope="col">Mã</th>' + (TV ? '<th scope="col" title="Sức mạnh giá 1–99">SM</th>' : '') + '<th scope="col" title="Nghìn đồng">Giá</th><th scope="col">+/-</th><th scope="col" title="Giá trị giao dịch, tỷ đồng">GT tỷ</th></tr></thead><tbody>' +
+    return '<article class="bd-the" data-id="' + esc(id) + '"><h2><span title="' + esc(goc || ten) + '">' + esc(ten) + '</span><span class="bd-so-nh"><span class="bd-vong' + (sm == null ? '' : sm >= 70 ? ' cao' : sm <= 30 ? ' thap' : '') + '" title="Sức mạnh nhóm: trung bình SM các mã có xếp hạng">' + (sm == null ? '—' : sm) + '</span><b class="' + lopSo(p) + '">' + pct(p) + '</b></span></h2>' +
+      '<table class="bd-bang" aria-label="' + esc(ten) + '"><thead><tr><th scope="col">Mã</th>' + (TV ? '<th scope="col" class="c-sm" title="Sức mạnh giá 1–99">SM</th>' : '') + '<th scope="col" title="Nghìn đồng">Giá</th><th scope="col">+/-</th><th scope="col" title="Giá trị giao dịch, tỷ đồng">GT tỷ</th></tr></thead><tbody>' +
       ds.map(function (x) {
-        var ma = x.trang ? '<a href="' + esc(x.trang) + '" title="' + esc(x.ten || x.ma) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
-        return '<tr class="' + mau(x) + '"><td>' + ma + '</td>' + (TV ? '<td>' + (x.rs == null ? '—' : x.rs) + '</td>' : '') + '<td>' + (x.gia ? fmt(x.gia / 1000, 2) : '—') + '</td><td>' + pct(x.pct) + '</td><td>' + (x.gt == null ? '—' : fmt(x.gt, x.gt < 10 ? 1 : 0)) + '</td></tr>';
+        var k = kl_manh(x) ? chu_kl(x) : '';
+        var ma = x.trang ? '<a href="' + esc(x.trang) + '" title="' + esc((x.ten || x.ma) + (k ? ' · ' + k : '')) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
+        return '<tr class="' + mau(x) + '"><td' + (k ? ' class="kl" title="' + esc(k) + '"' : '') + '>' + ma + (k ? '<span class="bd-an"> khối lượng đột biến</span>' : '') + '</td>' + (TV ? '<td class="c-sm">' + (x.rs == null ? '—' : x.rs) + '</td>' : '') + '<td>' + (x.gia ? fmt(x.gia / 1000, 2) : '—') + '</td><td>' + pct(x.pct) + '</td><td>' + (x.gt == null ? '—' : fmt(x.gt, x.gt < 10 ? 1 : 0)) + '</td></tr>';
       }).join('') + '</tbody></table></article>';
   }
   function ds_theo_doi() {
@@ -161,20 +193,25 @@
     var the_all = [];
     if (dm.length) the_all.push({ id: 'dm', ten: '★ Danh mục theo dõi', ma: dm, ghim: 1 });
     if (VN30.length) the_all.push({ id: 'vn30', ten: 'VN30', ma: VN30, ghim: 1 });
-    var ng = NHOM.map(function (n) { return { id: n.ten, ten: n.ten, ma: n.ma, p: pct_nhom(n.ma.map(hang)) }; })
-      .sort(function (a, b) { if (a.p == null) return 1; if (b.p == null) return -1; return b.p - a.p; });
+    var ng = NHOM.map(function (n) { return { id: n.ten, ten: n.ten, goc: n.goc, ma: n.ma, p: pct_nhom(n.ma.map(hang)) }; })
+      .sort(function (a, b) {
+        var x = DAU.indexOf(a.ten), y = DAU.indexOf(b.ten);
+        if (x >= 0 || y >= 0) return (x < 0 ? DAU.length : x) - (y < 0 ? DAU.length : y);
+        if (a.p == null) return 1; if (b.p == null) return -1; return b.p - a.p;
+      });
     the_all = the_all.concat(ng);
     if (chon && !the_all.some(function (t) { return t.id === chon; })) chon = '';
     var sel = '<label>Nhóm <select aria-label="Chọn nhóm"><option value="">Tất cả</option>' +
       the_all.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === chon ? ' selected' : '') + '>' + esc(t.ten) + '</option>'; }).join('') + '</select></label>';
-    var cg = '<div class="bd-cg" aria-label="Chú giải màu"><span><i class="m-tr"></i>Trần</span><span><i class="m-t2"></i>≥ +2%</span><span><i class="m-t1"></i>Tăng</span><span><i class="m-tc"></i>Tham chiếu</span><span><i class="m-g1"></i>Giảm</span><span><i class="m-g2"></i>≤ −2%</span><span><i class="m-sa"></i>Sàn</span></div>';
+    var cg = '<div class="bd-cg" aria-label="Chú giải màu"><span><i class="m-tr"></i>Trần</span><span><i class="m-t2"></i>≥ +2%</span><span><i class="m-t1"></i>Tăng</span><span><i class="m-tc"></i>Tham chiếu</span><span><i class="m-g1"></i>Giảm</span><span><i class="m-g2"></i>≤ −2%</span><span><i class="m-sa"></i>Sàn</span><span><i class="kl"></i>KL đột biến</span></div>';
     var hien = chon ? the_all.filter(function (t) { return t.id === chon; }) : the_all;
     goc.className = TV ? '' : 'bd-khach';
-    goc.innerHTML = '<div class="bd-cc">' + sel + cg + '</div><div class="bd-luoi">' + hien.map(function (t) { return the(t.ten, t.ma, t.id); }).join('') + '</div>' +
-      '<p class="bd-chu">Giá: nghìn đồng · +/-: % so với tham chiếu · GT: giá trị giao dịch, tỷ đồng. % nhóm bình quân theo vốn hóa các mã trong thẻ; nhóm xếp từ mạnh tới yếu. ' +
-      (TV ? 'SM: sức mạnh giá 1–99, xếp hạng lợi suất 3–12 tháng so với các mã có thanh khoản trên toàn sàn (99 mạnh nhất). '
+    goc.innerHTML = '<div class="bd-cc">' + sel + cg + '</div><div class="bd-luoi' + (chon ? '' : ' bd-tat') + '">' + hien.map(function (t) { return the(t.ten, t.ma, t.id, t.goc); }).join('') + '</div>' +
+      '<p class="bd-chu">Giá: nghìn đồng · +/-: % so với tham chiếu · GT: giá trị giao dịch, tỷ đồng. % nhóm bình quân theo vốn hóa các mã trong thẻ; Ngân hàng, Chứng khoán, Bất động sản đứng đầu, các nhóm sau xếp từ mạnh tới yếu; ngành ít mã gộp chung thẻ (Bất động sản gồm cả khu công nghiệp). ' +
+      '<span class="bd-dt">Chọn một nhóm để xem thêm cột ' + (TV ? 'SM và ' : '') + 'GT. </span>' +
+      (TV ? 'SM: sức mạnh giá 1–99, xếp hạng lợi suất 3–12 tháng so với các mã có thanh khoản trên toàn sàn (99 mạnh nhất); số trong ô tròn cạnh tên nhóm là SM trung bình của nhóm. '
         : 'Cột SM (sức mạnh giá 1–99) dành cho thành viên: <a href="dang-nhap.html?ve=co-phieu.html">đăng nhập</a>. ') +
-      'Bấm mã để xem hồ sơ. Không phải khuyến nghị đầu tư.</p>';
+      'Ô mã đảo màu: khối lượng đột biến (trước 13:00 vượt 50%, từ 13:00 vượt 100% khối lượng cả phiên trước). Bấm mã để xem hồ sơ. Không phải khuyến nghị đầu tư.</p>';
     goc.querySelector('select').addEventListener('change', function (e) {
       chon = e.target.value; try { sessionStorage.setItem('itcc_bd_nhom', chon); } catch (x) { } ve();
     });
@@ -205,18 +242,22 @@
       var tok = ph && ph.access_token;
       function doc(bang) {
         var h = { apikey: SBK }; if (tok) h.Authorization = 'Bearer ' + tok;
-        return fetch(SB + '/rest/v1/' + bang + '?select=ma,phien,gia,pct,gt,cap_nhat', { headers: h, cache: 'no-store' })
+        return fetch(SB + '/rest/v1/' + bang + '?select=ma,phien,tham_chieu,gia,pct,kl,gt,cap_nhat', { headers: h, cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
       }
       return (tok ? doc('gia_hien_tai') : Promise.resolve([])).then(function (a) { return a && a.length ? a : doc('gia_khach'); });
     }).then(function (a) {
       if (!a || !a.length) return;
       var moi = '', ph = '', mocEod = iso(NGAY), doi = false;
+      // Số cuối ngày trên web có đúng là phiên liền trước không: giá tham chiếu hôm nay phải bằng giá đóng cửa đó ở đa số mã
+      var so = a.filter(function (x) { return x.phien > mocEod && x.tham_chieu && R[x.ma] && R[x.ma].gia0; });
+      var lien_truoc = so.filter(function (x) { return +x.tham_chieu === R[x.ma].gia0; }).length * 2 > so.length;
       a.forEach(function (x) {
         if (x.phien && mocEod && (x.phien < mocEod || (x.phien === mocEod && !trong_gio()))) return;
         var o = R[x.ma]; if (!o || !x.gia) return;
         if (o.vh && o.gia) o.vh = o.vh * x.gia / o.gia;
         o.gia = +x.gia; o.pct = x.pct == null ? null : +x.pct; o.gt = x.gt == null ? o.gt : +x.gt; doi = true;
+        o.kl = +x.kl; o.klt = x.phien > mocEod ? (lien_truoc ? o.kl0 : null) : o.klt0; o.phut = phut_vn(x.cap_nhat); o.kl_ngay = dmy(x.phien);
         if (x.cap_nhat > moi) moi = x.cap_nhat; if (x.phien > ph) ph = x.phien;
       });
       if (!doi || !moi) return;
