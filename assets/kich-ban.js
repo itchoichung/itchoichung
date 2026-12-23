@@ -132,7 +132,7 @@
     '.kb-moi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#666666}.kb-chep{height:32px;padding:0 12px;border:1px solid #111111;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.kb-chep:hover{background:#F5F5F5}.kb-chep.xong{background:#08602A;border-color:#08602A;color:#FFFFFF}' +
     '.kb-ttt{margin:0;font-size:14px;color:#333333}.kb-ttt b{padding:1px 8px;border-radius:999px;font-weight:600}.kb-ttt .tt-M{background:#E5F4EC;color:#0F7B3F}.kb-ttt .tt-N{background:#FFF1DD;color:#8A4A00}.kb-ttt .tt-Y{background:#FDE7E8;color:#B3141B}.kb-ttt span{color:#555555;font-size:13px}' +
     '.kb-bd{position:relative;height:clamp(480px,72vh,820px);border:1px solid #EEEEEE;border-radius:12px;overflow:hidden}' +
-    '.kb-cg{position:absolute;left:10px;top:8px;z-index:3;font-size:12px;line-height:1.5;color:#333333;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 90px)}' +
+    '.kb-cg{position:absolute;left:10px;top:8px;z-index:3;font-size:12px;line-height:1.5;color:#333333;background:color-mix(in srgb,var(--trang,#FFFFFF) 85%,transparent);padding:4px 8px;border-radius:6px;pointer-events:none;font-variant-numeric:tabular-nums;max-width:calc(100% - 90px)}' +
     '.kb-cg b{font-size:13px}.kb-cg i{font-style:normal;display:inline-block;width:10px;height:2px;vertical-align:middle;margin:0 4px 0 8px}' +
     '.kb-vung{position:absolute;pointer-events:none;background:rgba(232,117,10,.12);border-top:1px dashed rgba(232,117,10,.6);border-bottom:1px dashed rgba(31,95,191,.6);display:none;z-index:2}' +
     '.kb-thang{display:flex;flex-direction:column;border:1px solid #EEEEEE;border-radius:12px;overflow:hidden}' +
@@ -158,12 +158,12 @@
     '.kb-cbm .cuoi button:hover{border-color:#111111}.kb-cbm p{margin:0;font-size:12px;color:#666666}' +
     '.kb-phu{display:flex;flex-direction:column;gap:0;border:1px solid #EEEEEE;border-top:0;border-radius:0 0 12px 12px;overflow:hidden;margin-top:-12px}.kb-phu:empty{display:none}' +
     '.kb-bd.co-phu{border-radius:12px 12px 0 0}' +
-    '.kb-nm{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.kb-nm span{position:absolute;transform:translateY(-100%);font-size:11px;font-weight:600;line-height:14px;padding:0 4px;background:rgba(255,255,255,.85);border-radius:3px;white-space:nowrap}' +
+    '.kb-nm{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.kb-nm span{position:absolute;transform:translateY(-100%);font-size:11px;font-weight:600;line-height:14px;padding:0 4px;background:color-mix(in srgb,var(--trang,#FFFFFF) 85%,transparent);border-radius:3px;white-space:nowrap}' +
     '.kb-nhan{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}.kb-nhan span{position:absolute;height:18px;line-height:18px;font-size:12px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}' +
-    '.kb-nhan .t{padding:0 5px;background:rgba(255,255,255,.9);border-radius:3px}.kb-nhan .g{right:0;box-sizing:border-box;padding:0 6px;color:#FFFFFF;text-align:left;border-radius:2px 0 0 2px}' +
+    '.kb-nhan .t{padding:0 5px;background:color-mix(in srgb,var(--trang,#FFFFFF) 90%,transparent);border-radius:3px}.kb-nhan .g{right:0;box-sizing:border-box;padding:0 6px;color:#FFFFFF;text-align:left;border-radius:2px 0 0 2px}' +
     '.kb-khung{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;scroll-margin-top:12px}.kb-trai{display:flex;flex-direction:column;min-width:0}.kb-trai .kb-phu{margin-top:0}' +
     '.kb-phai{display:flex;flex-direction:column;gap:12px;min-width:0;position:sticky;top:12px}.kb-phai .kb-the{grid-template-columns:1fr 1fr}.kb-phai .kb-the>div:last-child:nth-child(odd){grid-column:1/-1}.kb-phai .kb-dau h3{font-size:24px}.kb-phai .kb-the b{font-size:16px}' +
-    '.kb-cac{display:flex;flex-wrap:wrap;gap:6px}.kb-cac button{display:inline-flex;align-items:center;gap:6px;border:1px solid #E5E5E5;background:#FFFFFF;border-radius:999px;padding:4px 6px 4px 12px;font:inherit;font-size:13px;cursor:pointer}.kb-cac button[aria-pressed=true]{border-color:#111111;background:#F5F5F5}.kb-cac .tag{font-size:11px}' +
+    '.kb-cac{border:1px solid #E5E5E5;border-radius:12px;overflow:hidden}.kb-cac button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;border:0;background:#FFFFFF;padding:4px 8px 4px 12px;font:inherit;font-size:13px;color:#333333;text-align:left;cursor:pointer}.kb-cac button+button{border-top:1px solid #EEEEEE}.kb-cac button:hover{background:#F7F7F7}.kb-cac button b{min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kb-cac button[aria-pressed=true]{background:#F4F4F4;color:#111111}.kb-cac button[aria-pressed=true] b{font-weight:800}.kb-cac button:focus-visible{outline:2px solid #D71920;outline-offset:-2px}.kb-cac .tag{font-size:11px;flex:none}' +
     '.kb-thang .ten>span:last-child{min-width:0}.kb-phai .kb-thang .ten small{white-space:normal;line-height:1.35}.kb-phai .kb-thang>div{grid-template-columns:minmax(0,1fr) auto 60px;gap:8px;padding:8px 12px}.kb-tom{min-height:120px}' +
     '@media (max-width:1023px){.kb-khung{grid-template-columns:minmax(0,1fr)}.kb-phai{position:static}}' +
     '.kb-kp{position:relative;height:130px;border-top:1px solid #EEEEEE}.kb-kp.cuoi{height:156px}' +
@@ -182,7 +182,8 @@
     '.kb-bang td.gc{white-space:normal;min-width:220px;color:#555555;font-size:12px;text-align:left}' +
     '.kb-bang tbody tr{cursor:pointer}.kb-bang tbody tr:hover{background:#F7F7F7}.kb-bang tbody tr[aria-selected="true"]{background:#FFF4EA}' +
     '.kb-bang td b{font-size:14px}.kb-bang .tag{font-size:12px}.kb-rong{padding:16px 4px;font-size:13px;color:#666666;margin:0}' +
-    '@media (max-width:640px){.kb-tim{flex:1 1 100%}.kb-ppc{flex:1 1 100%}.kb-loc-pp{flex:1 1 100%}.kb-loc-dau .kb-tab{flex:1 1 100%}.kb-tab{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.kb-bang .gc{display:none}.kb-seg button{padding:0 9px;font-size:13px}.kb-bat{flex:1 1 40%;justify-content:center;font-size:13px}' +
+    '.kb-co:empty,.kb-song:empty{display:none}' +
+    '@media (max-width:640px){.kb .kb-vethanh{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kb .kb-vethanh>*{flex:none}.kb-tim{flex:1 1 110px}.kb-ppc{flex:1 1 100%}.kb-loc-pp{flex:1 1 100%}.kb-loc-dau .kb-tab{flex:1 1 100%}.kb-tab{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.kb-bang .gc{display:none}.kb-seg button{padding:0 9px;font-size:13px}.kb-bat{flex:1 1 40%;justify-content:center;font-size:13px}' +
     '.kb-kp{height:112px}.kb-kp.cuoi{height:136px}.kb-kp .x{right:64px}' +
     '.kb-co{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.kb-nhom>div{flex-wrap:nowrap}.kb-nhom{flex:none}.kb-ohl{display:none}' +
     '.kb-the{grid-template-columns:1fr 1fr}.kb-the>div:last-child:nth-child(odd){grid-column:1/-1}.kb-cg{max-width:calc(100% - 70px)}.kb-bd{height:360px}.kb-dau h3{font-size:22px}.kb-the b{font-size:16px}.kb-thang>div{grid-template-columns:minmax(0,1fr) auto 70px;padding:10px 12px}}';
@@ -202,7 +203,8 @@
     box.innerHTML = '<p class="sub">Đang tải biểu đồ…</p>';
     Promise.all([
       api('/rest/v1/kich_ban?select=' + COT_NHE + '&trang_thai=not.like.KHONG*', {}, token),
-      api('/rest/v1/kich_ban?select=ma&phuong_phap=eq.BOT', {}, token)
+      api('/rest/v1/kich_ban?select=ma&phuong_phap=eq.BOT', {}, token),
+      api('/rest/v1/kich_ban?select=ngay,them&phuong_phap=eq.GCMA&order=ngay.desc&limit=1', {}, token).catch(function () { return []; })   // trạng thái thị trường: có cả khi không mã nào có tín hiệu
     ]).then(function (kq) {
       var ds = kq[0].map(gopThem);
       if (!kq[1] || !kq[1].length) { box.innerHTML = '<p class="sub">Chưa có kịch bản. Script chạy hằng tối sẽ ghi vào đây.</p>'; return; }
@@ -266,14 +268,14 @@
       var $ = function (s) { return box.querySelector(s); };
       // trạng thái thị trường (Giao cắt MA bản 5): lấy từ một dòng GCMA bất kỳ của phiên cuối
       (function () {
-        var g = ds.filter(function (r) { return r.phuong_phap === 'GCMA' && r.them && r.them.tt_ten; }).sort(function (a, b) { return a.ngay < b.ngay ? 1 : -1; })[0], el = $('.kb-ttt');
+        var g = kq[2].filter(function (r) { return r.them && r.them.tt_ten; })[0], el = $('.kb-ttt');
         if (!g) { el.style.display = 'none'; return; }
         var Y = g.them.tt_y || '';
         el.innerHTML = 'Thị trường (không Vingroup): <b class="tt-' + esc(g.them.tt_tt) + '">' + esc(g.them.tt_ten) + '</b>' + (g.them.rong != null ? ' · ' + Math.round(g.them.rong * 100) + '% mã trên MA50' : '') +
           ' (' + ngay(g.ngay) + ')' + (Y ? '<span> · Giao cắt MA đang: ' + Y + '</span>' : '');
       })();
       var elTim = $('.kb-tim'), elBD = $('.kb-bd'), elVung = $('.kb-vung'), elCG = $('.kb-cg');
-      var tt = { ma: null, pp: 'BOT', k: '6T' }, nhomChon = '', nenCache = {}, TP = {}, bars = [], hien = null, batDau = null, elVe = $('.kb-ve');
+      var tt = { ma: null, pp: 'BOT', k: window.innerWidth < 600 ? '3T' : '6T' }, nhomChon = '', nenCache = {}, TP = {}, bars = [], hien = null, batDau = null, elVe = $('.kb-ve');
       // đọc trạng thái trên địa chỉ trang
       location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var a = kv.split('='); if (a[0] in tt && a[1]) tt[a[0]] = decodeURIComponent(a[1]).toUpperCase(); });
       function veOpsPP() { var h = opsPP(); box.querySelectorAll('.kb-ppc').forEach(function (s) { s.innerHTML = h; s.value = tt.pp; }); }
@@ -291,7 +293,7 @@
         autoSize: true,
         layout: { background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
         grid: { vertLines: { visible: false }, horzLines: { color: '#F2F2F2' } },
-        rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: 0.12, bottom: 0.18 }, minimumWidth: RONG_TRUC },
+        rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: window.innerWidth < 600 ? 0.24 : 0.12, bottom: 0.18 }, minimumWidth: RONG_TRUC },
         timeScale: { borderColor: '#E5E5E5', rightOffset: 2, tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } }, crosshair: { mode: 0 },
         localization: { locale: 'vi-VN', priceFormatter: function (p) { return nf.format(Math.round(p)); }, timeFormatter: function (t) { return ngay(tStr(t)); } },
         handleScroll: { vertTouchDrag: false }
@@ -371,7 +373,9 @@
       }
       chart.timeScale().subscribeVisibleLogicalRangeChange(function () { lamMoi(); kiemNutVe(); dongBoKhung(chart); });
       elVe.addEventListener('click', function () { veGiaHienTai(); });
-      if (window.ResizeObserver) new ResizeObserver(lamMoi).observe(elBD);
+      // Tab đang ẩn thì khung rộng 0, thư viện ép nến về cỡ nhỏ nhất và giữ nguyên khi hiện lại (nến dồn một góc): vừa có bề rộng thì đặt lại khung nhìn
+      var rongCu = elBD.clientWidth;
+      if (window.ResizeObserver) new ResizeObserver(function () { var w = elBD.clientWidth; if (!rongCu && w) requestAnimationFrame(datKhung); rongCu = w; lamMoi(); }).observe(elBD);
       ['pointerup', 'wheel'].forEach(function (ev) { elBD.addEventListener(ev, function () { setTimeout(lamMoi, 30); }, { passive: true }); });   // kéo/thu phóng trục giá: vẽ lại nhãn
       elBD.addEventListener('pointermove', function (e) { if (e.buttons) lamMoi(); }, { passive: true });
 
@@ -541,7 +545,7 @@
         // các phương pháp đang báo mã này (có tín hiệu hoặc vị thế): bấm để chuyển
         var KHONG = ['KHONG_TIN_HIEU', 'KHONG_XU_HUONG', 'KHONG_DU_BIEN', 'THANH_KHOAN_THAP'], cac = DS_PP.filter(function (k) { var x = theo[r.ma] && theo[r.ma][k]; return x && (k === r.phuong_phap || KHONG.indexOf(x.trang_thai) < 0 || vtCua(x)); });
         var chip = cac.length > 1 ? '<div class="kb-cac" role="group" aria-label="Phương pháp đang báo ' + r.ma + '">' + cac.map(function (k) { var x = theo[r.ma][k], t2 = ttCua(x);
-          return '<button type="button" data-cpp="' + esc(k) + '" aria-pressed="' + (k === r.phuong_phap) + '"><b>' + esc(tenPP(k)) + '</b><span class="tag ' + t2[0] + '">' + esc(t2[1]) + '</span></button>'; }).join('') + '</div>' : '';
+          return '<button type="button" data-cpp="' + esc(k) + '" title="' + esc(tenPP(k)) + '" aria-pressed="' + (k === r.phuong_phap) + '"><b>' + esc(tenPP(k).replace(/ · đang thử$/, '')) + '</b><span class="tag ' + t2[0] + '">' + esc(t2[1]) + '</span></button>'; }).join('') + '</div>' : '';
         kbR = r;
         var cn = r.cap_nhat ? new Date(Date.parse(r.cap_nhat) + 7 * 36e5).toISOString() : '';   // giờ Việt Nam
         var moi = '<div class="kb-moi"><span>Số tính đến phiên ' + ngay(r.ngay).slice(0, 5) + (cn ? ' · cập nhật ' + cn.slice(11, 16) + (cn.slice(0, 10) !== r.ngay ? ' ngày ' + ngay(cn.slice(0, 10)).slice(0, 5) : '') : '') + '</span><button type="button" class="kb-chep">Chép tóm tắt cho khách</button></div>';
@@ -611,7 +615,9 @@
 
       function datKhung() {
         var n = bars.length, k = KHUNG[tt.k];
-        if (n) chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - k), to: n + 10 });
+        // chừa bên phải đủ chỗ cho tên các mức (~75px) để không đè lên nến mới nhất
+        var w = elBD.clientWidth - RONG_TRUC, le = w > 150 ? Math.max(10, Math.ceil(k * 75 / (w - 75))) : 10;
+        if (n) chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - k), to: n + le });
       }
 
       function nutBam() {
@@ -911,7 +917,7 @@
       (function () {
         if (!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
         if (!document.getElementById('kb-go-css')) { var st = document.createElement('style'); st.id = 'kb-go-css';
-          st.textContent = '.kb-go-gy{position:absolute;top:6px;right:86px;z-index:5;font-size:11px;color:#8A8A8A;background:rgba(255,255,255,.9);padding:1px 4px;border-radius:4px;pointer-events:none}' +
+          st.textContent = '.kb-go-gy{position:absolute;top:6px;right:86px;z-index:5;font-size:11px;color:#8A8A8A;background:color-mix(in srgb,var(--trang,#FFFFFF) 90%,transparent);padding:1px 4px;border-radius:4px;pointer-events:none}' +
             '.kb-go-o{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:6;font:700 34px var(--phong);letter-spacing:2px;color:#111111;background:rgba(255,255,255,.95);border:1px solid #E5E5E5;border-radius:12px;padding:10px 26px;box-shadow:0 6px 24px rgba(0,0,0,.15);pointer-events:none}' +
             '.kb-go-o.loi{color:#D71920;border-color:#D71920;font-size:18px;letter-spacing:0}.kb-go-o[hidden],.kb-go-gy[hidden]{display:none}';
           document.head.appendChild(st); }
@@ -979,7 +985,7 @@
             Object.keys(moi).concat(Object.keys(TP)).forEach(function (m) { if (!moi[m] !== !TP[m] || (moi[m] && moi[m].cap_nhat !== TP[m].cap_nhat)) doi = true; });
             if (!doi) return;
             TP = moi; veCo();
-            if (bars.length) { var o = chart.timeScale().getVisibleLogicalRange(); datNen(); veChiBao(); if (o) chart.timeScale().setVisibleLogicalRange(o); veMuc(); chuGiai(null); }
+            if (bars.length) { var o = elBD.clientWidth && chart.timeScale().getVisibleLogicalRange(); datNen(); veChiBao(); if (o) chart.timeScale().setVisibleLogicalRange(o); veMuc(); chuGiai(null); }
           });
         }).catch(function () {});
       }
