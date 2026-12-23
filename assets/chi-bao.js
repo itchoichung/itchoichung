@@ -53,6 +53,22 @@
     return { macd: m, tin: s, hist: h };
   }
 
+  // Supertrend (n, m): gia = đường đang dùng (dưới giá khi tăng, trên giá khi giảm), huong = 1 / -1
+  function supertrend(b, n, m) {
+    var L = b.length, tr = b.map(function (x, i) { return i ? Math.max(x.high - x.low, Math.abs(x.high - b[i - 1].close), Math.abs(x.low - b[i - 1].close)) : x.high - x.low; });
+    var atr = wilder(tr, n), gia = rong(L), huong = rong(L), tren, duoi, h = 1;
+    for (var i = n - 1; i < L; i++) {
+      var hl = (b[i].high + b[i].low) / 2, u = hl + m * atr[i], d = hl - m * atr[i], c = b[i].close;
+      if (tren == null) { tren = u; duoi = d; }
+      else {
+        var ct = b[i - 1].close; h = c > tren ? 1 : c < duoi ? -1 : h;
+        tren = u < tren || ct > tren ? u : tren; duoi = d > duoi || ct < duoi ? d : duoi;
+      }
+      gia[i] = h > 0 ? duoi : tren; huong[i] = h;
+    }
+    return { gia: gia, huong: huong };
+  }
+
   function stochastic(b, n, k, d) {
     var tho = rong(b.length);
     for (var i = n - 1; i < b.length; i++) {
@@ -133,6 +149,6 @@
     return { tang: tang, dinh: { gia: H, time: a[iH].time }, day: { gia: L, time: a[iL].time }, muc: muc };
   }
 
-  window.ITCC_CB = { sma: sma, ema: ema, cot: cot, bollinger: bollinger, rsi: rsi, macd: macd, stochastic: stochastic, adx: adx, obv: obv, mfi: mfi,
+  window.ITCC_CB = { sma: sma, ema: ema, cot: cot, bollinger: bollinger, rsi: rsi, macd: macd, supertrend: supertrend, stochastic: stochastic, adx: adx, obv: obv, mfi: mfi,
     dinhDay52: dinhDay52, hoTroKhangCu: hoTroKhangCu, fibonacci: fibonacci };
 })();
