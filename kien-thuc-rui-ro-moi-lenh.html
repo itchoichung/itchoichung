@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<script id="cdt">(function(){var d=document.documentElement,K='itcc_che_do',chon=null,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');try{chon=localStorage.getItem(K)}catch(e){}function toi(){return d.getAttribute('data-theme')==='dark'}function nut(){var t=toi(),n=t?'Tắt chế độ tối':'Bật chế độ tối';[].forEach.call(document.querySelectorAll('[data-doi-che-do]'),function(b){b.setAttribute('aria-pressed',t);b.setAttribute('aria-label',n);b.title=n})}function dat(t){if(d.getAttribute('data-theme')===t)return;d.setAttribute('data-theme',t);nut();try{dispatchEvent(new CustomEvent('itcc-che-do',{detail:t}))}catch(e){}}d.setAttribute('data-theme',chon==='dark'||chon==='light'?chon:(mq&&mq.matches?'dark':'light'));if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){if(!chon)dat(e.matches?'dark':'light')});document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-doi-che-do]');if(!b)return;chon=toi()?'light':'dark';try{localStorage.setItem(K,chon)}catch(x){}dat(chon)});document.addEventListener('DOMContentLoaded',nut);window.itccToi=toi;window.itccBD=function(c,f){function a(){var t=toi(),l=t?'#222226':'#F1F1F1',v=t?'#2E2E33':'#E5E5E5';c.applyOptions({layout:{background:{color:t?'rgba(0,0,0,0)':'#FFFFFF'},textColor:t?'#C4C4C4':'#333333'},grid:{vertLines:{color:l},horzLines:{color:l}},rightPriceScale:{borderColor:v},timeScale:{borderColor:v}});if(f)f(t)}a();addEventListener('itcc-che-do',a)};var T={"rgb(215, 25, 32)":"do","rgb(165, 15, 21)":"do-dam","rgb(255, 59, 63)":"do-tuoi","rgb(229, 88, 94)":"do-vua","rgb(238, 154, 158)":"do-nhat","rgb(246, 203, 205)":"do-vien","rgb(253, 243, 243)":"do-nen","rgb(253, 236, 236)":"do-nen-2","rgb(254, 226, 226)":"do-nen-3","rgb(254, 202, 202)":"do-vien-2","rgb(14, 26, 43)":"chu","rgb(17, 17, 17)":"chu","rgb(34, 34, 34)":"chu-2","rgb(51, 51, 51)":"chu-3","rgb(68, 68, 68)":"chu-4","rgb(77, 77, 77)":"chu-5","rgb(91, 102, 119)":"chu-phu","rgb(85, 85, 85)":"chu-phu","rgb(102, 102, 102)":"chu-mo","rgb(107, 107, 107)":"chu-mo-2","rgb(136, 136, 136)":"chu-mo-2","rgb(138, 138, 138)":"chu-mo-3","rgb(153, 153, 153)":"chu-mo-4","rgb(189, 189, 189)":"xam-dam","rgb(212, 212, 212)":"xam","rgb(224, 224, 224)":"vien-dam","rgb(227, 230, 235)":"vien","rgb(229, 229, 229)":"vien","rgb(238, 238, 238)":"vien-nhat","rgb(240, 240, 240)":"vien-nhat-2","rgb(245, 246, 248)":"nen","rgb(244, 244, 244)":"nen","rgb(247, 247, 247)":"nen-2","rgb(255, 255, 255)":"trang","rgb(8, 96, 42)":"xanh-dam","rgb(11, 122, 53)":"xanh","rgb(232, 245, 236)":"xanh-nen","rgb(0, 166, 81)":"xanh-tuoi","rgb(0, 135, 63)":"xanh-2","rgb(0, 122, 61)":"xanh-3","rgb(10, 59, 44)":"xanh-reu","rgb(91, 106, 99)":"xanh-xam","rgb(214, 233, 221)":"xanh-vien","rgb(227, 239, 231)":"xanh-vien-2","rgb(238, 246, 241)":"xanh-nen-2","rgb(24, 119, 242)":"facebook","rgb(11, 95, 165)":"duong","rgb(20, 88, 196)":"duong-2","rgb(15, 74, 168)":"duong-3","rgb(238, 243, 254)":"duong-nen","rgb(225, 234, 253)":"duong-vien","rgb(255, 184, 28)":"vang","rgb(224, 176, 0)":"vang-2","rgb(138, 90, 0)":"vang-dam","rgb(154, 103, 0)":"vang-dam-2","rgb(58, 42, 6)":"vang-chu","rgb(255, 248, 230)":"vang-nen","rgb(242, 213, 138)":"vang-vien","rgb(255, 238, 221)":"cam-nen"},P=['color','background-color','border-top-color','border-right-color','border-bottom-color','border-left-color','fill','stroke','outline-color'];function rgb(v){var m=/#([0-9a-f]{6}|[0-9a-f]{3})\b/i.exec(v),n=/rgba?\((\d+), ?(\d+), ?(\d+)(?:, ?([\d.]+))?\)/.exec(v);if(m&&(!n||m.index<n.index)){var h=m[1];if(h.length==3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4),16),1]}return n?[+n[1],+n[2],+n[3],n[4]==null?1:+n[4]]:null}function dam(v){var c=v&&rgb(v);if(!c||c[3]<(Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2])>40?.8:.5))return false;var f=function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])<.3||(c[0]==255&&c[1]==184&&c[2]==28)||(c[0]==224&&c[1]==176&&c[2]==0)}function sg(v){var c=rgb(v);if(!c)return false;var f=function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])>.3}function xl(e){var s=e.getAttribute('style');if(!s||!/#|rgb/i.test(s))return;var st=e.style;if(!st)return;if(dam(st.getPropertyValue('background-color')||st.getPropertyValue('background-image')))e.hasAttribute('data-gm')||e.setAttribute('data-gm','');for(var i=0;i<P.length;i++){var v=st.getPropertyValue(P[i]);if(!v||v.indexOf('var(')>=0||(i==0&&sg(v)))continue;var k=T[v]||tu(v);if(k)st.setProperty(P[i],'var(--'+k+','+v+')',st.getPropertyPriority(P[i]))}}var DA={},ST=null;function tu(v){var c=rgb(v);if(!c||c[3]<1)return null;var h=c.slice(0,3).map(function(x){return('0'+x.toString(16)).slice(-2)}).join(''),k='tu-'+h;if(DA[h])return k;DA[h]=1;var r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=0,H=0,dd=mx-mn;if(dd){s=l>.5?dd/(2-mx-mn):dd/(mx+mn);H=mx==r?(g-b)/dd+(g<b?6:0):mx==g?(b-r)/dd+2:(r-g)/dd+4;H/=6}var l2=.06+(1-l)*.88;if(l2<.3)s*=.55;var q,p,f=function(t){t<0&&t++;t>1&&t--;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p},L=function(){q=l2<.5?l2*(1+s):l2+s-l2*s;p=2*l2-q;var x=[H+1/3,H,H-1/3].map(function(t){t=f(t);return t<=.03928?t/12.92:Math.pow((t+.055)/1.055,2.4)});return .2126*x[0]+.7152*x[1]+.0722*x[2]};while(L()<.2&&l2>=.4&&l2<.9)l2+=.02;L();var o='#'+[H+1/3,H,H-1/3].map(function(t){return('0'+Math.round(f(t)*255).toString(16)).slice(-2)}).join('');if(!ST){ST=document.createElement('style');(document.head||d).appendChild(ST)}ST.textContent+=':root[data-theme="dark"]{--'+k+':'+o+'}:root[data-theme="dark"] [data-gm]{--'+k+':#'+h+'}';return k}window.itccCss=function(s){var R=/^(color|background(-color)?|border(-(top|right|bottom|left))?(-color)?|outline(-color)?|fill|stroke)$/;function hx(v,ep){return v.replace(/var\([^)]*\)|#([0-9a-f]{6}|[0-9a-f]{3})\b/gi,function(h){if(h[0]!='#')return h;var c=rgb(h),k=T['rgb('+c[0]+', '+c[1]+', '+c[2]+')']||(ep?null:tu(h));return k?'var(--'+k+','+h+')':h})}var inv=[];return s.replace(/([^{}]*)\{([^{}]*)\}/g,function(a,sel,b){var m=/(?:^|;)\s*background(?:-color)?\s*:([^;]*)/i.exec(b),nen=m&&dam(m[1]),c=nen&&rgb(m[1]),se=sel.replace(/^[\s\S]*[{}]/,'').trim();if(nen&&!(c[0]==c[1]&&c[1]==c[2]&&c[0]<64))return a;if(nen)inv.push(se);else nen=inv.some(function(x){return se.indexOf(x+' ')===0});return sel+'{'+b.split(';').map(function(x){var i=x.indexOf(':');if(i<0)return x;var p=x.slice(0,i).trim().toLowerCase();if(!R.test(p))return x;if(p=='color'&&sg(x.slice(i+1))&&!nen)return x;return x.slice(0,i+1)+hx(x.slice(i+1))}).join(';')+'}'})};function quet(n){if(n.nodeType!==1)return;if(n.hasAttribute('style'))xl(n);var a=n.querySelectorAll('[style]');for(var i=0;i<a.length;i++)xl(a[i])}if(window.MutationObserver)new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes')xl(m.target);else for(var j=0;j<m.addedNodes.length;j++)quet(m.addedNodes[j])}}).observe(d,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});})();</script><style id="cdt-tu">:root[data-theme="dark"]{--tu-6b6b6b:#929292}:root[data-theme="dark"] [data-gm]{--tu-6b6b6b:#6B6B6B}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mỗi lệnh rủi ro bao nhiêu — Kiến thức chứng khoán | itchoichung</title>
+<meta name="description" content="Giữ mỗi lệnh lỗ tối đa 1–2% tài khoản thì một chuỗi thua dài vẫn không đánh gục bạn. Bài học, không phải khuyến nghị đầu tư.">
+<!-- chia-se -->
+<link rel="canonical" href="https://itchoichung.github.io/itchoichung/kien-thuc-rui-ro-moi-lenh.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="itchoichung">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Mỗi lệnh rủi ro bao nhiêu — Kiến thức chứng khoán | itchoichung">
+<meta property="og:description" content="Giữ mỗi lệnh lỗ tối đa 1–2% tài khoản thì một chuỗi thua dài vẫn không đánh gục bạn. Bài học, không phải khuyến nghị đầu tư.">
+<meta property="og:url" content="https://itchoichung.github.io/itchoichung/kien-thuc-rui-ro-moi-lenh.html">
+<meta property="og:image" content="https://itchoichung.github.io/itchoichung/assets/share/chung.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Mỗi lệnh rủi ro bao nhiêu", "description": "Giữ mỗi lệnh lỗ tối đa 1–2% tài khoản thì một chuỗi thua dài vẫn không đánh gục bạn. Bài học, không phải khuyến nghị đầu tư.", "inLanguage": "vi", "url": "https://itchoichung.github.io/itchoichung/kien-thuc-rui-ro-moi-lenh.html", "mainEntityOfPage": "https://itchoichung.github.io/itchoichung/kien-thuc-rui-ro-moi-lenh.html", "image": "https://itchoichung.github.io/itchoichung/assets/share/chung.png", "author": {"@type": "Person", "name": "Phan Minh Nhật Hưng", "jobTitle": "Chuyên viên tư vấn chứng khoán", "worksFor": {"@type": "Organization", "name": "VPBankS"}, "url": "https://itchoichung.github.io/itchoichung/gioi-thieu.html", "sameAs": ["https://www.youtube.com/@ITchoichung", "https://www.facebook.com/nhathung.phanminh", "https://www.tiktok.com/@itchoichung"]}, "publisher": {"@type": "Organization", "name": "itchoichung", "url": "https://itchoichung.github.io/itchoichung/"}, "dateModified": "2026-12-23"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://itchoichung.github.io/itchoichung/"}, {"@type": "ListItem", "position": 2, "name": "Kiến thức", "item": "https://itchoichung.github.io/itchoichung/kien-thuc.html"}, {"@type": "ListItem", "position": 3, "name": "Mỗi lệnh rủi ro bao nhiêu", "item": "https://itchoichung.github.io/itchoichung/kien-thuc-rui-ro-moi-lenh.html"}]}]}</script>
+<!-- /chia-se -->
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-400-vietnamese.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-400-latin.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-700-vietnamese.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-700-latin.woff2" crossorigin><style>
+body{margin:0;background:var(--trang,#FFFFFF)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F15);text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--do,#D71920);outline-offset:2px;border-radius:6px}
+.nav a{color:var(--chu-3,#333333);font-weight:500;font-size:var(--co-15,15px);padding:10px 4px}
+.kt{font-family:var(--phong,'Be Vietnam Pro',system-ui,sans-serif);color:var(--chu,#111111);line-height:1.65}
+.kt *{box-sizing:border-box}
+.kt-khung{display:grid;grid-template-columns:minmax(0,760px) 260px;gap:48px;justify-content:center;padding:28px 24px 56px}
+.kt-duong{font-size:var(--co-13,13px);color:var(--chu-phu,#555555);margin:0 0 14px}.kt-duong a{color:var(--chu-phu,#555555)}.kt-duong b{color:var(--chu,#111111);font-weight:600}
+.kt h1{text-wrap:balance;font-size:38px;line-height:1.15;letter-spacing:-0.8px;margin:0 0 10px;font-weight:800}
+.kt-tom{font-size:var(--co-18,18px);font-weight:600;color:var(--chu-2,#222222);margin:0 0 8px}
+.kt-nhan{font-size:var(--co-13,13px);color:var(--chu-phu,#555555);margin:0 0 22px}.kt-nhan span{display:inline-block;background:var(--nen,#F4F4F4);border-radius:999px;padding:2px 10px;margin:0 6px 4px 0}
+.kt-mc{background:var(--nen-2,#F7F7F7);border-radius:12px;padding:14px 18px;font-size:var(--co-16,16px);margin:0 0 22px}
+.kt-mc b{color:var(--do,#D71920);font-size:var(--co-12,12px);letter-spacing:2px;display:block;margin-bottom:2px}
+.kt h2{font-size:var(--co-21,21px);margin:30px 0 10px;letter-spacing:-0.3px;line-height:1.3}
+.kt p{margin:0 0 12px;font-size:var(--co-16,16px)}
+.kt figure{margin:18px 0 22px}
+.kt figure svg{display:block;width:100%;max-width:560px;height:auto}
+.kt figcaption{font-size:var(--co-13,13px);color:var(--chu-phu,#555555);font-style:italic;margin-top:6px}
+.kt-ct{border:1.5px solid var(--chu,#111111);border-radius:12px;padding:16px 18px;margin:12px 0 14px;text-align:center;font-size:var(--co-22,22px);font-weight:800;letter-spacing:-0.3px}
+.kt-ct small{display:block;font-size:var(--co-13,13px);font-weight:500;color:var(--chu-phu,#555555);letter-spacing:0;margin-top:6px}
+.kt ul{margin:0 0 12px;padding-left:20px}.kt li{margin:0 0 6px;font-size:var(--co-16,16px)}
+.kt-vd{border:1px solid var(--vien,#E5E5E5);border-radius:14px;padding:16px 18px;margin:12px 0}
+.kt-vd table{width:100%;border-collapse:collapse;font-size:var(--co-15,15px);margin:0 0 8px}
+.kt-vd td{padding:7px 0;border-top:1px solid var(--vien-nhat,#EEEEEE);vertical-align:top}.kt-vd tr:first-child td{border-top:0}
+.kt-vd td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}.kt-vd.chu td:last-child{white-space:normal}
+.kt-nguon{font-size:var(--co-13,13px)!important;color:var(--chu-phu,#555555);font-style:italic;margin:6px 0 0!important}
+.kt-gn{border-left:5px solid var(--do,#D71920);background:var(--do-nen,#FDF3F3);border-radius:0 12px 12px 0;padding:14px 18px 6px;margin:26px 0}
+.kt-gn b.t{display:block;color:var(--do,#D71920);font-size:var(--co-12,12px);letter-spacing:2.5px;margin-bottom:6px}
+.kt-video{margin:26px 0}
+.kt-video h2{margin:0 0 10px}
+.kt-yt{position:relative;display:block;width:100%;max-width:320px;aspect-ratio:9/16;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--chu,#111111);cursor:pointer}
+.kt-yt img{width:100%;height:100%;object-fit:cover;display:block}
+.kt-yt span{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--do,#D71920);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.kt-yt:hover span{background:var(--do-dam,#A50F15)}
+.kt-yt iframe{width:100%;height:100%;border:0;display:block}
+.kt-yt-ten{font-size:var(--co-14,14px)!important;color:var(--chu-phu,#555555);margin:8px 0 0!important}
+.kt-dung{background:var(--nen-2,#F7F7F7);border-radius:12px;padding:12px 16px;font-size:var(--co-15,15px);margin:18px 0}
+.kt-chuyen{display:flex;gap:12px;margin:24px 0 10px}
+.kt-chuyen a{flex:1;border:1px solid var(--vien,#E5E5E5);border-radius:12px;padding:12px 14px;color:var(--chu,#111111);font-weight:600;font-size:var(--co-15,15px);min-height:44px}
+.kt-chuyen a:hover{border-color:var(--do,#D71920);text-decoration:none}
+.kt-chuyen a small{display:block;color:var(--chu-phu,#555555);font-weight:500;font-size:var(--co-12,12px)}.kt-chuyen a.sau{text-align:right}
+.kt-mien{font-size:var(--co-13,13px)!important;color:var(--chu-phu,#555555);border-top:1px solid var(--vien,#E5E5E5);padding-top:12px;margin-top:20px!important}
+.kt aside{position:sticky;top:20px;align-self:start;border:1px solid var(--vien,#E5E5E5);border-radius:14px;padding:16px}
+.kt aside b{font-size:var(--co-12,12px);letter-spacing:2px;color:var(--do,#D71920)}
+.kt aside h3{margin:4px 0 10px;font-size:var(--co-16,16px);line-height:1.35}
+.kt aside ol{margin:0;padding-left:0;list-style:none}
+.kt aside li{font-size:var(--co-14,14px);margin-bottom:6px;line-height:1.45}.kt aside li span{color:var(--chu-phu,#555555);margin-right:4px}
+.kt aside li.dang{font-weight:700}.kt aside li.chua{color:var(--tu-6b6b6b,#6B6B6B)}
+.kt aside .ve{display:block;margin-top:12px;font-size:var(--co-14,14px);font-weight:600}
+/* trang mục lục */
+.kt-dau{max-width:1120px;margin:0 auto;padding:32px 24px 8px}
+.kt-dau .eb{margin:0 0 6px;font-size:var(--co-13,13px);font-weight:700;letter-spacing:2px;color:var(--do,#D71920)}
+.kt-dau p.mo{font-size:var(--co-17,17px);color:var(--chu-3,#333333);max-width:720px;margin:0 0 18px}
+.kt-tim{display:flex;align-items:center;gap:8px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;padding:0 12px;height:48px;background:var(--nen-2,#F7F7F7);max-width:520px}
+.kt-tim input{border:0;background:transparent;font:inherit;font-size:var(--co-16,16px);outline:none;flex:1;min-width:0}
+.kt-than{max-width:1120px;margin:0 auto;padding:8px 24px 56px}
+.kt-lt{background:var(--chu,#111111);color:#FFFFFF;border-radius:14px;padding:20px 22px;margin:18px 0 28px}
+.kt-lt b.t{display:block;font-size:var(--co-12,12px);letter-spacing:2.5px;color:var(--do-tuoi,#FF3B3F);margin-bottom:4px}
+.kt-lt h2{margin:0 0 12px;color:#FFFFFF;font-size:var(--co-21,21px)}
+.kt-lt ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.kt-lt li{margin:0}.kt-lt a{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;color:#FFFFFF;min-height:48px;font-weight:600;font-size:var(--co-15,15px);line-height:1.35}
+.kt-lt a:hover{background:rgba(255,255,255,.14);text-decoration:none}
+.kt-lt a span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--do,#D71920);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:var(--co-13,13px);font-weight:800}
+.kt-ch{margin:0 0 28px}
+.kt-ch-dau{display:flex;gap:14px;align-items:baseline;border-bottom:2px solid var(--chu,#111111);padding-bottom:8px;margin-bottom:6px}
+.kt-ch-dau span{font-size:var(--co-13,13px);font-weight:800;letter-spacing:2px;color:var(--do,#D71920);flex:none}
+.kt-ch-dau h2{margin:0;font-size:var(--co-21,21px)}
+.kt-ch>p{font-size:var(--co-14,14px);color:var(--chu-phu,#555555);margin:0 0 6px}
+.kt-ds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:24px}
+.kt-ds li{margin:0;border-bottom:1px solid var(--vien-nhat,#EEEEEE)}
+.kt-ds a,.kt-ds div{display:flex;gap:12px;padding:10px 0;color:var(--chu,#111111);min-height:48px}
+.kt-ds a:hover{text-decoration:none}.kt-ds a:hover b{color:var(--do,#D71920)}
+.kt-ds .so{flex:none;width:36px;font-size:var(--co-13,13px);font-weight:700;color:var(--do,#D71920);padding-top:2px}
+.kt-ds b{display:block;font-size:var(--co-15,15px);line-height:1.35}
+.kt-ds small{display:block;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.45;margin-top:2px}
+.kt-ds div{color:var(--tu-6b6b6b,#6B6B6B)}.kt-ds div b{color:var(--chu-phu,#555555);font-weight:600}.kt-ds div .so{color:var(--tu-6b6b6b,#6B6B6B)}
+.kt-ds em{font-style:normal;font-size:var(--co-11,11px);font-weight:700;letter-spacing:1px;background:var(--nen,#F4F4F4);color:var(--chu-phu,#555555);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.kt-khong{display:none;font-size:var(--co-15,15px);color:var(--chu-phu,#555555)}
+.kt-the{display:flex;gap:8px;overflow-x:auto;margin:18px 0 0;padding:2px 2px 6px;scrollbar-width:none}
+.kt-the::-webkit-scrollbar{display:none}
+.kt-the a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--xam,#D4D4D4);border-radius:999px;color:var(--chu,#111111);font-weight:600;font-size:var(--co-15,15px);background:var(--trang,#FFFFFF)}
+.kt-the a:hover{border-color:var(--do,#D71920);text-decoration:none;color:var(--chu,#111111)}
+.kt-the a small{font-size:var(--co-13,13px);font-weight:500;color:var(--chu-phu,#555555)}
+.kt-the a[aria-current="true"]{background:var(--chu,#111111);border-color:var(--chu,#111111);color:#FFFFFF}
+.kt-the a[aria-current="true"] small{color:#D4D4D4}
+.kt-muc{margin:0 0 8px}
+.kt-muc-dau{margin:18px 0 6px}
+.kt-muc>.kt-ch:first-child{margin-top:18px}
+.kt-muc-dau h2{margin:0 0 4px;font-size:var(--co-26,26px);letter-spacing:-0.5px}
+.kt-muc-dau p{margin:0;font-size:var(--co-15,15px);color:var(--chu-phu,#555555)}
+/* tự kiểm tra, máy tính khối lượng, đã đọc (dac-ta/kien-thuc.md mục 9) */
+.kt-hoi{border:1px solid var(--vien,#E5E5E5);border-radius:14px;padding:4px 18px 16px;margin:26px 0}
+.kt-hoi h2{margin:14px 0 4px}
+.kt-hoi fieldset{border:0;padding:0;margin:14px 0 0;min-width:0}
+.kt-hoi legend{padding:0;font-size:var(--co-16,16px);font-weight:600;margin-bottom:8px}
+.kt-hoi button{display:block;width:100%;text-align:left;font:inherit;font-size:var(--co-15,15px);line-height:1.45;min-height:44px;padding:9px 14px;margin:0 0 8px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;background:var(--trang,#FFFFFF);color:var(--chu,#111111);cursor:pointer}
+.kt-hoi button:hover{border-color:var(--do,#D71920)}
+.kt-hoi button.dung{border-color:var(--xanh,#0B7A35);color:var(--xanh,#0B7A35);font-weight:700}
+.kt-hoi button.sai{border-color:var(--do,#D71920);color:var(--do,#D71920)}
+.kt-hoi button[aria-pressed]::after{content:attr(data-kq);float:right;font-size:var(--co-13,13px);margin-left:10px}
+.kt-hoi p{font-size:var(--co-15,15px);margin:0;color:var(--chu-3,#333333)}
+.kt-tinh{border:1px solid var(--vien,#E5E5E5);border-radius:14px;padding:16px 18px;margin:14px 0 18px}
+.kt-tinh div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kt-tinh label{font-size:var(--co-14,14px);font-weight:600}
+.kt-tinh input{display:block;width:100%;font:inherit;font-size:var(--co-16,16px);height:44px;padding:0 12px;margin-top:4px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;background:var(--trang,#FFFFFF);color:var(--chu,#111111)}
+.kt-tinh output{display:block;margin-top:14px;font-size:var(--co-16,16px);font-weight:600}
+.kt-tiep{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:16px 0 0;font-size:var(--co-15,15px)}
+.kt-tiep[hidden]{display:none}
+.kt-tiep progress{width:160px;height:8px;accent-color:var(--do,#D71920)}
+.kt-tiep a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.kt-ds li.xong .so::after{content:"✓";display:block;color:var(--xanh,#0B7A35);font-size:var(--co-15,15px)}
+.kt aside li.xong::after{content:" ✓";color:var(--xanh,#0B7A35);font-weight:700}
+@media (max-width:1023px){.kt-khung{grid-template-columns:minmax(0,760px)}.kt aside{display:none}}
+@media (max-width:600px){
+ .wrap{padding:0 16px}.kt-yt{max-width:none}
+ .kt-khung{padding:20px 16px 40px}.kt h1{font-size:var(--co-30,30px)}.kt-tom{font-size:var(--co-17,17px)}.kt-ct{font-size:var(--co-18,18px)}
+ .kt-chuyen{flex-direction:column}.kt-chuyen a.sau{text-align:left}
+ .kt-dau{padding:24px 16px 4px}.kt-than{padding:8px 16px 40px}.kt-ds{grid-template-columns:minmax(0,1fr)}
+}
+/*cdt-gm*/:root[data-theme="dark"] :is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#0E1A2B;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#5B6677;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E3E6EB;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F5F6F8;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD;--tu-6b6b6b:#6B6B6B}:where(:root[data-theme="dark"] :is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]):not(:is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/</style>
+<link rel="stylesheet" href="assets/site.css?v=79da6bac">
+<link rel="stylesheet" href="assets/thanh-ben.css?v=442aae82">
+<script>(function(h){h.classList.add("tb-co");try{if(JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}").mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
+</head>
+<body>
+<div style="font-family: var(--phong,'Be Vietnam Pro', system-ui, sans-serif); color: var(--chu,#111111)">
+<div role="banner" style="background: var(--trang,#FFFFFF); border-bottom: 3px solid var(--do,#D71920)">
+<div style="max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none"><svg data-gm viewBox="0 0 120 120" width="40" height="40" role="img" aria-label="itchoichung" style="display: block; flex: 0 0 auto"><rect width="120" height="120" rx="26" fill="#111111"/><g transform="translate(2.5 0)"><rect x="28" y="52" width="17" height="42" fill="#FFFFFF"/><polygon points="36.5,21 50,42 23,42" fill="#D71920"/><path d="M66.5 28 V76 a9.5 9.5 0 0 0 9.5 9.5 H92" fill="none" stroke="#FFFFFF" stroke-width="17"/><rect x="52" y="49" width="38" height="14" fill="#FFFFFF"/></g></svg><span style="font-size: var(--co-22,22px); font-weight: 800; letter-spacing: -0.5px"><span style="color: var(--do,#D71920)">it</span><span style="color: var(--chu,#111111)">choichung</span></span></a>
+<button type="button" class="nav-mo" aria-label="Menu" aria-expanded="false" aria-controls="nav-chinh" onclick="var n=document.getElementById('nav-chinh'),o=n.classList.toggle('mo');this.setAttribute('aria-expanded',o)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="nav-mo-chu">Menu</span></button>
+<nav class="nav" id="nav-chinh" aria-label="Menu chính" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<a href="index.html">Trang chủ</a><div class="nav-dd" data-nhom="pt"><button type="button" class="nav-dd-btn" aria-expanded="false">Phân tích <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="nav-dd-menu hai-cot"><a href="co-phieu.html">Cổ phiếu</a><a href="loc-co-phieu.html">Lọc cổ phiếu</a><a href="so-sanh.html">So sánh</a><a href="nganh.html">Ngành</a><a href="vnindex.html">VNINDEX</a><a href="vi-mo.html">Vĩ mô</a><a href="chien-luoc-2027.html">Chiến lược 2027</a></div></div><div class="nav-dd" data-nhom="hoc"><button type="button" class="nav-dd-btn is-active" aria-expanded="false">Học <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="nav-dd-menu hai-cot"><a href="kien-thuc.html">Kiến thức</a><a href="video.html">Video</a><a href="blog.html">Blog</a><a href="tin-tuc.html">Tin tức</a></div></div><div class="nav-dd" data-nhom="them"><button type="button" class="nav-dd-btn" aria-expanded="false">Thêm <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="nav-dd-menu"><a href="gioi-thieu.html">Giới thiệu</a><a href="san-pham.html">Sản phẩm VPBankS</a><a href="chinh-sach-ctv.html">Chính sách CTV</a></div></div>
+<button type="button" class="nut-che-do" data-doi-che-do aria-pressed="false" aria-label="Bật chế độ tối" title="Bật chế độ tối"><svg class="cdt-tr" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg class="cdt-mt" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></nav>
+<label style="display: flex; align-items: center; gap: 8px; border: 1px solid var(--xam,#D4D4D4); border-radius: 10px; padding: 0 12px; height: 44px; background: var(--nen-2,#F7F7F7)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Tìm mã cổ phiếu</span>
+<input type="text" placeholder="Tìm mã, ví dụ HPG" style="border: 0; background: transparent; font: inherit; font-size: var(--co-15,15px); outline: none; width: 180px">
+</label>
+</div>
+</div>
+<main class="kt">
+<div class="kt-khung">
+<article>
+<p class="kt-duong"><a href="kien-thuc.html">Kiến thức</a> › <a href="kien-thuc.html#nhap-mon">Nhập môn</a> › <a href="kien-thuc.html#chuong-6">Chương 6 · Quản lý vốn và tâm lý</a> › <b>6.2</b></p>
+<h1>Mỗi lệnh rủi ro bao nhiêu</h1>
+<p class="kt-tom">Giữ mỗi lệnh lỗ tối đa 1–2% tài khoản thì một chuỗi thua dài vẫn không đánh gục bạn.</p>
+<p class="kt-nhan"><span>Bài 6.2</span><span>Đọc 3 phút</span><span>Cập nhật 23/12/2026</span></p>
+<div class="kt-mc"><b>HIỂU TRONG 1 CÂU</b>Đi biển phải tính cả ngày có bão: thuyền chịu được mười con sóng liền mới về được bờ, không phải thuyền chạy nhanh nhất lúc trời đẹp.</div>
+<figure><svg data-gm viewBox="0 0 480 344" role="img" aria-labelledby="hrrl1t hrrl1d" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><title id="hrrl1t">Tài khoản còn lại sau 10 lệnh thua liên tiếp theo mức rủi ro mỗi lệnh</title><desc id="hrrl1d">Bắt đầu từ 100. Sau 10 lệnh thua liên tiếp, rủi ro 1 phần trăm mỗi lệnh còn khoảng 90, 2 phần trăm còn 82, 5 phần trăm còn 60, 10 phần trăm chỉ còn 35.</desc><rect width="480" height="344" fill="#FFFFFF"/><text x="20" y="26" font-size="17" font-weight="800" fill="#111111" text-anchor="start">Thua 10 lệnh liền, 100 đồng còn bao nhiêu?</text><text x="20" y="50" font-size="17" font-weight="400" fill="#555555" text-anchor="start">Theo mức mất mỗi lệnh</text><line x1="56" y1="70" x2="330" y2="70" stroke="#E0E0E0" stroke-width="1.5"/><text x="48" y="76" font-size="17" font-weight="400" fill="#555555" text-anchor="end">100</text><line x1="56" y1="143" x2="330" y2="143" stroke="#E0E0E0" stroke-width="1.5"/><text x="48" y="149" font-size="17" font-weight="400" fill="#555555" text-anchor="end">75</text><line x1="56" y1="217" x2="330" y2="217" stroke="#E0E0E0" stroke-width="1.5"/><text x="48" y="223" font-size="17" font-weight="400" fill="#555555" text-anchor="end">50</text><line x1="56" y1="290" x2="330" y2="290" stroke="#E0E0E0" stroke-width="1.5"/><text x="48" y="296" font-size="17" font-weight="400" fill="#555555" text-anchor="end">25</text><polyline points="56.0,70.0 83.4,99.3 110.8,125.7 138.2,149.5 165.6,170.9 193.0,190.1 220.4,207.4 247.8,223.0 275.2,237.1 302.6,249.7 330.0,261.1" fill="none" stroke="#D71920" stroke-width="3.5" stroke-linejoin="round"/><circle cx="330.0" cy="261.1" r="6" fill="#D71920" stroke="#FFFFFF" stroke-width="2"/><text x="342" y="267" font-size="17" font-weight="800" fill="#D71920" text-anchor="start">10% → còn 35</text><polyline points="56.0,70.0 83.4,84.7 110.8,98.6 138.2,111.8 165.6,124.4 193.0,136.4 220.4,147.7 247.8,158.5 275.2,168.7 302.6,178.5 330.0,187.7" fill="none" stroke="#E5585E" stroke-width="3.5" stroke-linejoin="round"/><circle cx="330.0" cy="187.7" r="6" fill="#E5585E" stroke="#FFFFFF" stroke-width="2"/><text x="342" y="194" font-size="17" font-weight="800" fill="#E5585E" text-anchor="start">5% → còn 60</text><polyline points="56.0,70.0 83.4,75.9 110.8,81.6 138.2,87.3 165.6,92.8 193.0,98.2 220.4,103.5 247.8,108.7 275.2,113.8 302.6,118.8 330.0,123.7" fill="none" stroke="#555555" stroke-width="3.5" stroke-linejoin="round"/><circle cx="330.0" cy="123.7" r="6" fill="#555555" stroke="#FFFFFF" stroke-width="2"/><text x="342" y="130" font-size="17" font-weight="800" fill="#555555" text-anchor="start">2% → còn 82</text><polyline points="56.0,70.0 83.4,72.9 110.8,75.8 138.2,78.7 165.6,81.6 193.0,84.4 220.4,87.2 247.8,89.9 275.2,92.7 302.6,95.4 330.0,98.0" fill="none" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/><circle cx="330.0" cy="98.0" r="6" fill="#111111" stroke="#FFFFFF" stroke-width="2"/><text x="342" y="104" font-size="17" font-weight="800" fill="#111111" text-anchor="start">1% → còn 90</text><text x="56" y="320" font-size="17" font-weight="400" fill="#555555" text-anchor="middle">0</text><text x="193" y="320" font-size="17" font-weight="400" fill="#555555" text-anchor="middle">Số lệnh thua</text><text x="330" y="320" font-size="17" font-weight="400" fill="#555555" text-anchor="middle">10</text></svg><figcaption>Hình 1. Phép tính: 100 đồng còn lại sau 10 lệnh thua liên tiếp, chưa gồm phí và thuế.</figcaption></figure>
+<h2>Tính số cổ phiếu cho lệnh của bạn</h2>
+<div class="kt-ct">Số cổ phiếu = Tiền chấp nhận mất ÷ (Giá mua − Giá cắt lỗ)<small>Tiền chấp nhận mất = tài khoản × 1–2%; làm tròn xuống lô 100</small></div>
+<form class="kt-tinh" id="kt-tinh" onsubmit="return false"><div>
+<label>Tài khoản (triệu đồng)<input name="v" inputmode="decimal" value="100"></label>
+<label>Chấp nhận mất (% tài khoản)<input name="r" inputmode="decimal" value="1"></label>
+<label>Giá mua (đồng)<input name="m" inputmode="numeric" value="50.000"></label>
+<label>Giá cắt lỗ (đồng)<input name="c" inputmode="numeric" value="46.000"></label>
+</div><output aria-live="polite"></output></form>
+<script>
+(function(){var f=document.getElementById('kt-tinh'),o=f.querySelector('output');
+function so(n){var x=f.elements[n].value;return parseFloat((n==='r'?x:x.replace(/[. ]/g,'')).replace(',','.'))}
+function v(x,l){return x.toLocaleString('vi-VN',{maximumFractionDigits:l||0})}
+function tinh(){var t=so('v')*1e6,r=so('r'),m=so('m'),c=so('c');
+if(!(t>0&&r>0&&r<=100&&m>0&&c>0)){o.textContent='Nhập đủ 4 số lớn hơn 0; ví dụ 1,5 cho phần trăm.';return}
+if(c>=m){o.textContent='Giá cắt lỗ phải thấp hơn giá mua.';return}
+var mat=t*r/100,n=Math.floor(Math.min(mat/(m-c),t/m)/100)*100;
+if(!n){o.textContent='Số tiền này chưa đủ một lô 100 cổ phiếu: nên bỏ qua lệnh hoặc chọn mức cắt lỗ gần hơn.';return}
+o.textContent='Mua tối đa '+v(n)+' cổ phiếu, dùng '+v(n*m/1e6,2)+' triệu đồng ('+v(n*m/t*100,1)+'% tài khoản). Chạm cắt lỗ thì mất khoảng '+v(n*(m-c)/1e6,2)+' triệu đồng, chưa gồm phí, thuế.'}
+f.addEventListener('input',tinh);tinh()})();
+</script>
+<h2>Vì sao là 1–2%?</h2>
+<p>Vì thua liên tiếp là chuyện bình thường. Giả sử mỗi lệnh độc lập với nhau, trong 50 lệnh, khả năng gặp ít nhất một chuỗi thua dài như sau:</p>
+<div class="kt-vd"><table>
+<tr><td>Thắng 50% số lệnh: thua 5 lệnh liền</td><td>≈ 55%</td></tr>
+<tr><td>Thắng 50% số lệnh: thua 7 lệnh liền</td><td>≈ 17%</td></tr>
+<tr><td>Thắng 40% số lệnh: thua 5 lệnh liền</td><td>≈ 84%</td></tr>
+<tr><td>Thắng 40% số lệnh: thua 7 lệnh liền</td><td>≈ 43%</td></tr>
+</table>
+<p>Thua 7 lệnh liền với rủi ro 2% mỗi lệnh, tài khoản còn khoảng 87%: khó chịu nhưng làm lại được. Với rủi ro 10% mỗi lệnh, chỉ còn khoảng 48%.</p>
+<p class="kt-nguon">Số giả định, tính bằng xác suất. Ngoài thực tế, các lệnh hay thua cùng lúc khi thị trường giảm, nên chuỗi thua có thể dài hơn.</p></div>
+<h2>Rủi ro 1% không phải là mua 1%</h2>
+<figure><svg data-gm viewBox="0 0 480 306" role="img" aria-labelledby="hrrl2t hrrl2d" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif"><title id="hrrl2t">Cùng chấp nhận mất 1 triệu đồng, mức cắt lỗ càng xa thì số tiền mua càng nhỏ</title><desc id="hrrl2d">Tài khoản 100 triệu, chấp nhận mất 1 triệu mỗi lệnh. Cắt lỗ cách 4 phần trăm thì mua 25 triệu, cách 8 phần trăm mua 12,5 triệu, cách 16 phần trăm mua 6,25 triệu. Phần mất đều là 1 triệu.</desc><rect width="480" height="306" fill="#FFFFFF"/><text x="20" y="26" font-size="17" font-weight="800" fill="#111111" text-anchor="start">Tài khoản 100 triệu, mỗi lệnh mất tối đa 1 triệu</text><text x="20" y="66" font-size="17" font-weight="700" fill="#111111" text-anchor="start">Cắt lỗ cách giá mua 4%</text><text x="460" y="66" font-size="17" font-weight="800" fill="#111111" text-anchor="end">mua 25 triệu</text><rect x="20" y="76" width="440.0" height="30" rx="5" fill="#BDBDBD"/><rect x="20" y="76" width="17.6" height="30" rx="5" fill="#D71920"/><text x="20" y="140" font-size="17" font-weight="700" fill="#111111" text-anchor="start">Cắt lỗ cách giá mua 8%</text><text x="460" y="140" font-size="17" font-weight="800" fill="#111111" text-anchor="end">mua 12,5 triệu</text><rect x="20" y="150" width="220.0" height="30" rx="5" fill="#BDBDBD"/><rect x="20" y="150" width="17.6" height="30" rx="5" fill="#D71920"/><text x="20" y="214" font-size="17" font-weight="700" fill="#111111" text-anchor="start">Cắt lỗ cách giá mua 16%</text><text x="460" y="214" font-size="17" font-weight="800" fill="#111111" text-anchor="end">mua 6,25 triệu</text><rect x="20" y="224" width="110.0" height="30" rx="5" fill="#BDBDBD"/><rect x="20" y="224" width="17.6" height="30" rx="5" fill="#D71920"/><rect x="20" y="274" width="18" height="18" rx="3" fill="#D71920"/><text x="46" y="289" font-size="17" font-weight="400" fill="#111111" text-anchor="start">Mất 1 triệu</text><rect x="190" y="274" width="18" height="18" rx="3" fill="#BDBDBD"/><text x="216" y="289" font-size="17" font-weight="400" fill="#111111" text-anchor="start">Tiền dùng để mua</text></svg><figcaption>Hình 2. Số giả định. Điểm cắt lỗ càng xa giá mua thì mua càng ít; phần đỏ luôn là 1 triệu đồng.</figcaption></figure>
+<p>1% là phần <b>mất</b> nếu sai, không phải số tiền bỏ ra. Hãy chọn điểm cắt lỗ theo biểu đồ trước, rồi mới tính số cổ phiếu. Làm ngược lại (mua trước, kéo điểm cắt lỗ cho vừa số tiền) thường đặt điểm cắt lỗ vào chỗ vô nghĩa.</p>
+<h2>Cộng rủi ro của mọi lệnh đang mở</h2>
+<p>Giữ 5 mã, mỗi mã rủi ro 2%, là tổng rủi ro 10%. Thị trường giảm mạnh thì cả 5 có thể chạm cắt lỗ cùng tuần. Bạn nên đặt thêm một trần cho tổng, ví dụ 6%, rồi mới mở lệnh mới.</p>
+<h2>Hay hiểu sai</h2>
+<ul><li><b>Thua nhiều lần không có nghĩa lệnh sau dễ thắng hơn.</b> Tăng gấp đôi khối lượng để gỡ là cách nhanh nhất biến chuỗi thua thành mất vốn.</li><li><b>Mức mất thực tế có thể lớn hơn dự tính.</b> Giá mở cửa thấp hơn điểm cắt lỗ, hoặc cổ phiếu chưa về tài khoản nên chưa bán được.</li></ul>
+<div class="kt-gn"><b class="t">GHI NHỚ</b><ul><li>Mỗi lệnh mất tối đa 1–2% tài khoản.</li><li>Điểm cắt lỗ xa thì mua ít, gần thì mua được nhiều hơn.</li><li>Cộng rủi ro của mọi lệnh đang mở.</li></ul></div>
+<section class="kt-hoi" aria-label="Tự kiểm tra"><h2>Tự kiểm tra</h2><fieldset data-dung="1"><legend>1. Tài khoản 200 triệu, chấp nhận mất 1% mỗi lệnh. Mua giá 40.000 đ, cắt lỗ 36.000 đ. Mua tối đa bao nhiêu cổ phiếu?</legend><button type="button">5.000 cổ phiếu</button><button type="button">500 cổ phiếu</button><button type="button">50 cổ phiếu</button><p role="status" data-gt="1% của 200 triệu là 2 triệu; 2.000.000 ÷ 4.000 = 500 cổ phiếu."></p></fieldset><fieldset data-dung="0"><legend>2. Vẫn chỉ chấp nhận mất 1 triệu, nhưng điểm cắt lỗ hợp lý nằm xa hơn gấp đôi. Bạn nên làm gì?</legend><button type="button">Giảm một nửa số cổ phiếu</button><button type="button">Giữ nguyên số cổ phiếu</button><button type="button">Kéo điểm cắt lỗ lại gần cho đủ số cổ phiếu cũ</button><p role="status" data-gt="Khoảng cách gấp đôi thì mỗi cổ phiếu mất gấp đôi, nên số cổ phiếu phải giảm một nửa để vẫn mất 1 triệu."></p></fieldset></section><script>
+document.querySelector('.kt-hoi').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var f=b.closest('fieldset'),ds=[].slice.call(f.querySelectorAll('button')),dung=ds[+f.getAttribute('data-dung')];
+ds.forEach(function(x){x.className='';x.removeAttribute('aria-pressed');x.removeAttribute('data-kq')});
+if(b!==dung){b.className='sai';b.setAttribute('data-kq','Chưa đúng');b.setAttribute('aria-pressed','true')}
+else{b.setAttribute('aria-pressed','true');b.setAttribute('data-kq','Đúng')}
+dung.className='dung';var p=f.querySelector('p');p.textContent=(b===dung?'Đúng. ':'Chưa đúng. ')+p.getAttribute('data-gt')});
+</script>
+
+<div class="kt-dung"><b>Dùng ở đâu trên web:</b> Tìm vùng đặt điểm cắt lỗ trên biểu đồ ở mỗi trang mã trong mục <a href="co-phieu.html">Cổ phiếu</a>; cách chọn mức cắt lỗ ở bài <a href="kien-thuc-cat-lo-truoc-khi-mua.html">Cắt lỗ trước khi mua</a>.</div>
+<nav class="kt-chuyen" aria-label="Bài trước, bài sau"><a href="kien-thuc-cat-lo-truoc-khi-mua.html"><small>← Bài trước · 6.1</small>Cắt lỗ trước khi mua</a><a class="sau" href="kien-thuc-chia-von-da-dang-hoa.html"><small>Bài sau · 6.3 →</small>Chia vốn và đa dạng hóa</a></nav>
+<p class="kt-mien">Bài viết để học kiến thức chung, không phải khuyến nghị đầu tư. Số liệu ví dụ có ghi ngày, có thể đã thay đổi.</p>
+</article>
+<aside aria-label="Các bài trong chương">
+<b>CHƯƠNG 6</b>
+<h3>Quản lý vốn và tâm lý</h3>
+<ol><li><span>6.1</span><a href="kien-thuc-cat-lo-truoc-khi-mua.html">Cắt lỗ trước khi mua</a></li><li class="dang"><span>6.2</span>Mỗi lệnh rủi ro bao nhiêu</li><li><span>6.3</span><a href="kien-thuc-chia-von-da-dang-hoa.html">Chia vốn và đa dạng hóa</a></li><li><span>6.4</span><a href="kien-thuc-lai-kep-va-lo-nang.html">Lãi kép và lỗ nặng</a></li><li><span>6.5</span><a href="kien-thuc-fomo-du-dinh.html">FOMO và đu đỉnh</a></li><li><span>6.6</span><a href="kien-thuc-gong-lo-chot-loi-non.html">Gồng lỗ, chốt lời non</a></li><li><span>6.7</span><a href="kien-thuc-nhat-ky-giao-dich.html">Nhật ký giao dịch</a></li><li><span>6.8</span><a href="kien-thuc-dung-margin-an-toan.html">Dùng margin an toàn</a></li><li><span>6.9</span><a href="kien-thuc-ke-hoach-dau-tu.html">Lập kế hoạch đầu tư</a></li><li><span>6.10</span><a href="kien-thuc-doc-tin-cho-dung.html">Đọc tin thế nào cho đúng</a></li></ol>
+<a class="ve" href="kien-thuc.html#nhap-mon">← Mục lục Nhập môn</a>
+</aside>
+</div>
+<script>
+(function(){var K='itcc_kt_doc',S='rui-ro-moi-lenh',d=[];try{d=JSON.parse(localStorage.getItem(K))||[]}catch(e){}if(!Array.isArray(d))d=[];
+[].forEach.call(document.querySelectorAll('.kt aside a[href^="kien-thuc-"]'),function(a){if(d.indexOf(a.getAttribute('href').slice(10,-5))>=0)a.parentNode.classList.add('xong')});
+var c=document.querySelector('.kt-chuyen');if(!c||d.indexOf(S)>=0||!window.IntersectionObserver)return;
+var o=new IntersectionObserver(function(x){if(!x[0].isIntersecting)return;o.disconnect();try{var m=JSON.parse(localStorage.getItem(K));if(!Array.isArray(m))m=[];if(m.indexOf(S)<0)m.push(S);localStorage.setItem(K,JSON.stringify(m))}catch(e){try{localStorage.setItem(K,JSON.stringify([S]))}catch(_){}}});o.observe(c)})();
+</script>
+</main>
+<footer data-gm style="background: var(--chu,#111111); color: rgba(255,255,255,.78); padding: 40px 0">
+<div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; font-size: var(--co-14,14px); line-height: 1.7">
+<div style="max-width: 440px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: var(--co-18,18px); font-weight: 800"><span style="color: var(--do-tuoi,#FF3B3F)">it</span><span style="color: #FFFFFF">choichung</span></p>
+<p style="margin: 0">Website cá nhân của Phan Minh Nhật Hưng, chuyên viên tư vấn chứng khoán tại VPBankS. Không phải kênh thông tin chính thức của VPBankS. Nội dung tổng hợp từ báo cáo của các công ty chứng khoán, không phải khuyến nghị đầu tư.</p>
+</div>
+<div class="lh-luoi" aria-label="Liên hệ"><a class="lh-nut" href="https://zalo.me/0775591708" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0068FF"/><text x="12" y="15.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8.2" font-weight="700" fill="#FFFFFF">Zalo</text></svg><span><b>Zalo</b><small>0775 591 708</small></span></a><a class="lh-nut" href="https://zalo.me/g/gumsfo782" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0068FF"/><text x="12" y="15.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8.2" font-weight="700" fill="#FFFFFF">Zalo</text></svg><span><b>Nhóm Zalo</b><small>Cộng đồng</small></span></a><a class="lh-nut" href="https://www.youtube.com/@ITchoichung" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#FF0000"/><path d="M9.5 7.8v8.4l7-4.2z" fill="#FFFFFF"/></svg><span><b>YouTube</b><small>@ITchoichung</small></span></a><a class="lh-nut" href="https://www.tiktok.com/@itchoichung" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#000000" stroke="#FFFFFF" stroke-opacity=".25"/><path d="M14.2 4.5h2.4c.2 1.7 1.3 2.9 3 3.1v2.4c-1.1 0-2.1-.3-3-.9v5.4a4.5 4.5 0 1 1-4.5-4.5h.4v2.5h-.4a2 2 0 1 0 2.1 2z" fill="#25F4EE" transform="translate(-.6 -.4)"/><path d="M14.2 4.5h2.4c.2 1.7 1.3 2.9 3 3.1v2.4c-1.1 0-2.1-.3-3-.9v5.4a4.5 4.5 0 1 1-4.5-4.5h.4v2.5h-.4a2 2 0 1 0 2.1 2z" fill="#FE2C55" transform="translate(.6 .4)"/><path d="M14.2 4.5h2.4c.2 1.7 1.3 2.9 3 3.1v2.4c-1.1 0-2.1-.3-3-.9v5.4a4.5 4.5 0 1 1-4.5-4.5h.4v2.5h-.4a2 2 0 1 0 2.1 2z" fill="#FFFFFF"/></svg><span><b>TikTok</b><small>@itchoichung</small></span></a><a class="lh-nut" href="https://www.facebook.com/nhathung.phanminh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#1877F2"/><path d="M13.4 24v-8.6h2.7l.4-3.2h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.6V5.8c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.4H7.5v3.2h2.7V24z" fill="#FFFFFF"/></svg><span><b>Facebook</b><small>nhathung.phanminh</small></span></a><a class="lh-nut" href="https://www.threads.com/@hung.pahn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#000000" stroke="#FFFFFF" stroke-opacity=".25"/><text x="12" y="17" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">@</text></svg><span><b>Threads</b><small>@hung.pahn</small></span></a></div><style>.lh-luoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,560px)}.lh-nut{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(255,255,255,.06);color:#FFFFFF;text-decoration:none;transition:background .15s,border-color .15s}.lh-nut:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}.lh-nut:focus-visible{outline:2px solid var(--do-tuoi,#FF3B3F);outline-offset:2px}.lh-nut svg{flex:none}.lh-nut span{display:flex;flex-direction:column;line-height:1.25;min-width:0}.lh-nut b{font-size:var(--co-14,14px)}.lh-nut small{font-size:var(--co-12,12px);color:rgba(255,255,255,.65);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:720px){.lh-luoi{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+</div>
+<div class="wrap chan-cuoi"><nav aria-label="Liên kết cuối trang"><a href="co-phieu.html">Cổ phiếu</a><a href="nganh.html">Ngành</a><a href="vnindex.html">VNINDEX</a><a href="vi-mo.html">Vĩ mô</a><a href="tin-tuc.html">Tin tức</a><a href="video.html">Video</a><a href="kien-thuc.html">Kiến thức</a><a href="blog.html">Blog</a><a href="san-pham.html">Sản phẩm</a><a href="gioi-thieu.html">Giới thiệu</a></nav><p>© 2026 itchoichung · Không phải khuyến nghị đầu tư</p></div><style>.chan-cuoi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:var(--co-13,13px)}.chan-cuoi nav{display:flex;flex-wrap:wrap;gap:6px 18px}.chan-cuoi a{color:rgba(255,255,255,.78);text-decoration:none}.chan-cuoi a:hover{color:#FFFFFF;text-decoration:underline}.chan-cuoi p{margin:0;color:rgba(255,255,255,.6)}</style></footer>
+</div>
+<script src="assets/site.js?v=8081dd6d"></script>
+<script src="assets/auth.js?v=545baa8a"></script>
+<script src="assets/thanh-ben.js?v=a0d4018b"></script>
+</body>
+</html>
