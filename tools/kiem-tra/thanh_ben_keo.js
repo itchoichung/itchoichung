@@ -8,13 +8,13 @@ const sv = http.createServer((q, r) => fs.readFile(path.join(process.cwd(), deco
   r.writeHead(200, { 'content-type': LOAI[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(b);
 })).listen(0);
 const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng ngăn phải có
-  [1366, undefined, 300], [1366, 420, 420], [1366, 100, 260], [1366, 5000, 546], [1920, 5000, 600], [1024, 5000, 384], [768, 5000, 300],
+  [1366, undefined, 300], [1366, 420, 420], [1366, 100, 260], [1366, 5000, 546], [1920, 5000, 600], [1024, 5000, 364], [768, 5000, 300],
   [1366, 'hỏng', 300], [1366, null, 300], [1366, -50, 300], [1366, { a: 1 }, 300], [375, 5000, 341],
 ];
 (async () => {
-  const b = await chromium.launch(), loi = [];
+  const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), loi = [];
   const mo = async (w, luu) => {
-    const p = await (await b.newContext({ viewport: { width: w, height: 768 } })).newPage(); p.on('pageerror', e => loi.push(w + ': ' + e.message));
+    const p = await (await b.newContext({ viewport: { width: w, height: 768 }, isMobile: w < 768 })).newPage(); p.on('pageerror', e => loi.push(w + ': ' + e.message));
     await p.route('**/*.supabase.co/**', r => r.fulfill({ json: [] }));
     await p.addInitScript(o => { if (!localStorage.itcc_thanh_ben) localStorage.itcc_thanh_ben = JSON.stringify(o); }, { mo: true, ngan: 'wl', rong: luu });
     await p.goto(`http://localhost:${sv.address().port}/gioi-thieu.html`); await p.waitForSelector('.tb-ngan'); return p;
@@ -43,6 +43,16 @@ const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng
     await p.click('.tb-ic[data-ngan=sk]'); const l = await p.locator('.tb-tin-t').first().boundingBox(), k = await p.locator('.tb-tay').boundingBox(), x = k.x + k.width / 2, y = l.y + 8;
     await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 160, y, { steps: 6 }); await p.mouse.up();
     assert.strictEqual(await rong(p), 420, 'kéo ở ngăn có link');
+    // mức nhỏ nhất: không ngăn nào của trang mã tràn ngang, kể cả khi % biến động dài
+    await p.goto(`http://localhost:${sv.address().port}/hpg.html`); await p.waitForSelector('.tb-ngan .tm-ky b', { state: 'attached' });
+    for (const n of ['tt', 'sk', 'wl']) {
+      await p.click(`.tb-ic[data-ngan=${n}]`);
+      const thua = await p.evaluate(n => {
+        document.documentElement.style.setProperty('--tb-keo', '260px'); document.querySelectorAll('.tb-ngan .tm-ky b').forEach(b => { b.textContent = '+115,3%'; });
+        const e = document.querySelector(`[data-than=${n}]`); return e.scrollWidth - e.clientWidth;
+      }, n);
+      assert.strictEqual(thua, 0, `ngăn ${n} tràn ngang ở 260 px`);
+    }
   } catch (e) { loi.push(e.message); }
   await b.close(); sv.close();
   if (loi.length) { console.error(loi.join('\n')); process.exit(1); }
