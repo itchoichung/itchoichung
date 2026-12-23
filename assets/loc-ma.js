@@ -38,6 +38,9 @@
     '.bd-bang tr.m-tr td{background:#D8B4FE;color:#3B0764}.bd-bang tr.m-t2 td{background:#4ADE80;color:#052E16}.bd-bang tr.m-t1 td{background:#BBF7D0;color:#14532D}' +
     '.bd-bang tr.m-tc td{background:#FDE68A;color:#713F12}.bd-bang tr.m-g1 td{background:#FECACA;color:#7F1D1D}.bd-bang tr.m-g2 td{background:#F87171;color:#450A0A}.bd-bang tr.m-sa td{background:#67E8F9;color:#083344}' +
     '.bd-cg i.m-tr{background:#D8B4FE}.bd-cg i.m-t2{background:#4ADE80}.bd-cg i.m-t1{background:#BBF7D0}.bd-cg i.m-tc{background:#FDE68A}.bd-cg i.m-g1{background:#FECACA}.bd-cg i.m-g2{background:#F87171}.bd-cg i.m-sa{background:#67E8F9}' +
+    // Khối lượng đột biến: ô mã đảo màu chữ/nền của trang (tối tự đổi theo biến), khác cả 7 màu dòng
+    '.bd-bang td.kl{background:var(--chu,#111111)!important;color:var(--trang,#FFFFFF)!important}.bd-cg i.kl{background:var(--chu,#111111)}' +
+    '.bd-an{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
     '.bd-tang{color:#15803D}.bd-giam{color:#B91C1C}.bd-dung{color:#A16207}' +
     ':root[data-theme="dark"] .bd-bang tr.m-tr td,:root[data-theme="dark"] .bd-cg i.m-tr{background:#6B21A8;color:#F3E8FF}' +
     ':root[data-theme="dark"] .bd-bang tr.m-t2 td,:root[data-theme="dark"] .bd-cg i.m-t2{background:#15803D;color:#F0FDF4}' +
@@ -97,8 +100,8 @@
     var lm = r[0], tc = r[1], dnj = r[2] || {};
     if (!tc || !tc.ma) { goc.innerHTML = '<p class="bd-chu">Chưa tải được giá. Thử tải lại trang.</p>'; ngay(); return; }
     var c = tc.cot || ['ma', 'nganh', 'gia', 'pct', 'gt', 'vh'];
-    var iG = c.indexOf('gia'), iP = c.indexOf('pct'), iT = c.indexOf('gt'), iV = c.indexOf('vh');
-    tc.ma.forEach(function (x) { R[x[0]] = { ma: x[0], san: 'HOSE', gia: x[iG], pct: x[iP], gt: x[iT], vh: x[iV], trang: '', ten: '' }; });
+    var iG = c.indexOf('gia'), iP = c.indexOf('pct'), iT = c.indexOf('gt'), iV = c.indexOf('vh'), iK = c.indexOf('kl'), iKt = c.indexOf('kl_truoc');
+    tc.ma.forEach(function (x) { R[x[0]] = { ma: x[0], san: 'HOSE', gia: x[iG], pct: x[iP], gt: x[iT], vh: x[iV], trang: '', ten: '' }; dat_kl(R[x[0]], x[iK], x[iKt]); });
     NGAY = tc.asof || '';
     VN30 = tc.vn30 && tc.vn30.ma || [];
     var cho = [];
@@ -110,7 +113,7 @@
       if (x.gia == null) cho.push(lay('assets/data/' + o.ma.toLowerCase() + '.json').then(function (d) {   // mã ngoài HOSE
         var b = d && d.bars; if (!b || b.length < 2) return;
         var n = b[b.length - 1], p = b[b.length - 2];
-        x.gia = n[4]; x.pct = (n[4] / p[4] - 1) * 100; x.gt = n[5] ? n[5] * n[4] / 1e9 : null;
+        x.gia = n[4]; x.pct = (n[4] / p[4] - 1) * 100; x.gt = n[5] ? n[5] * n[4] / 1e9 : null; dat_kl(x, n[5], p[5]);
         if (o.gia) x.vh = o.vh * n[4] / o.gia;
       }));
     });
@@ -134,6 +137,17 @@
       Object.keys(du.ma).forEach(function (m) { if (R[m]) R[m].rs = du.ma[m][i]; });
       TV = true; ve();
     });
+  }
+
+  // ---------------- Khối lượng đột biến (dac-ta/bang-dien-khoi-luong.md) ----------------
+  // Số cuối ngày: kl = phiên cuối, klt = phiên liền trước. kl0, klt0, gia0 giữ nguyên để so khi có số trong phiên.
+  function dat_kl(x, kl, klt) { x.kl = x.kl0 = kl; x.klt = x.klt0 = klt; x.gia0 = x.gia; x.phut = 24 * 60; x.kl_ngay = ''; }
+  // Trước 13:00 (giờ của số liệu, không phải giờ máy người xem): quá 50% cả phiên trước; từ 13:00: quá 100%.
+  function kl_manh(x) { return x.kl > 0 && x.klt > 0 && x.kl > x.klt * (x.phut < 780 ? 0.5 : 1); }
+  function phut_vn(iso_) { var v = new Date(new Date(iso_).getTime() + 7 * 36e5); return v.getUTCHours() * 60 + v.getUTCMinutes(); }
+  function chu_kl(x) {
+    return 'Khối lượng đột biến: ' + (x.kl >= 1e6 ? fmt(x.kl / 1e6, 1) + ' triệu' : fmt(x.kl / 1e3, 0) + ' nghìn') + ' cp phiên ' + (x.kl_ngay || NGAY).slice(0, 5) +
+      ', bằng ' + fmt(x.kl / x.klt * 100, 0) + '% cả phiên trước';
   }
 
   // ---------------- Vẽ ----------------
@@ -164,8 +178,9 @@
     return '<article class="bd-the" data-id="' + esc(id) + '"><h2><span title="' + esc(goc || ten) + '">' + esc(ten) + '</span><span class="bd-so-nh"><span class="bd-vong' + (sm == null ? '' : sm >= 70 ? ' cao' : sm <= 30 ? ' thap' : '') + '" title="Sức mạnh nhóm: trung bình SM các mã có xếp hạng">' + (sm == null ? '—' : sm) + '</span><b class="' + lopSo(p) + '">' + pct(p) + '</b></span></h2>' +
       '<table class="bd-bang" aria-label="' + esc(ten) + '"><thead><tr><th scope="col">Mã</th>' + (TV ? '<th scope="col" class="c-sm" title="Sức mạnh giá 1–99">SM</th>' : '') + '<th scope="col" title="Nghìn đồng">Giá</th><th scope="col">+/-</th><th scope="col" title="Giá trị giao dịch, tỷ đồng">GT tỷ</th></tr></thead><tbody>' +
       ds.map(function (x) {
-        var ma = x.trang ? '<a href="' + esc(x.trang) + '" title="' + esc(x.ten || x.ma) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
-        return '<tr class="' + mau(x) + '"><td>' + ma + '</td>' + (TV ? '<td class="c-sm">' + (x.rs == null ? '—' : x.rs) + '</td>' : '') + '<td>' + (x.gia ? fmt(x.gia / 1000, 2) : '—') + '</td><td>' + pct(x.pct) + '</td><td>' + (x.gt == null ? '—' : fmt(x.gt, x.gt < 10 ? 1 : 0)) + '</td></tr>';
+        var k = kl_manh(x) ? chu_kl(x) : '';
+        var ma = x.trang ? '<a href="' + esc(x.trang) + '" title="' + esc((x.ten || x.ma) + (k ? ' · ' + k : '')) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
+        return '<tr class="' + mau(x) + '"><td' + (k ? ' class="kl" title="' + esc(k) + '"' : '') + '>' + ma + (k ? '<span class="bd-an"> khối lượng đột biến</span>' : '') + '</td>' + (TV ? '<td class="c-sm">' + (x.rs == null ? '—' : x.rs) + '</td>' : '') + '<td>' + (x.gia ? fmt(x.gia / 1000, 2) : '—') + '</td><td>' + pct(x.pct) + '</td><td>' + (x.gt == null ? '—' : fmt(x.gt, x.gt < 10 ? 1 : 0)) + '</td></tr>';
       }).join('') + '</tbody></table></article>';
   }
   function ds_theo_doi() {
@@ -188,7 +203,7 @@
     if (chon && !the_all.some(function (t) { return t.id === chon; })) chon = '';
     var sel = '<label>Nhóm <select aria-label="Chọn nhóm"><option value="">Tất cả</option>' +
       the_all.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === chon ? ' selected' : '') + '>' + esc(t.ten) + '</option>'; }).join('') + '</select></label>';
-    var cg = '<div class="bd-cg" aria-label="Chú giải màu"><span><i class="m-tr"></i>Trần</span><span><i class="m-t2"></i>≥ +2%</span><span><i class="m-t1"></i>Tăng</span><span><i class="m-tc"></i>Tham chiếu</span><span><i class="m-g1"></i>Giảm</span><span><i class="m-g2"></i>≤ −2%</span><span><i class="m-sa"></i>Sàn</span></div>';
+    var cg = '<div class="bd-cg" aria-label="Chú giải màu"><span><i class="m-tr"></i>Trần</span><span><i class="m-t2"></i>≥ +2%</span><span><i class="m-t1"></i>Tăng</span><span><i class="m-tc"></i>Tham chiếu</span><span><i class="m-g1"></i>Giảm</span><span><i class="m-g2"></i>≤ −2%</span><span><i class="m-sa"></i>Sàn</span><span><i class="kl"></i>KL đột biến</span></div>';
     var hien = chon ? the_all.filter(function (t) { return t.id === chon; }) : the_all;
     goc.className = TV ? '' : 'bd-khach';
     goc.innerHTML = '<div class="bd-cc">' + sel + cg + '</div><div class="bd-luoi' + (chon ? '' : ' bd-tat') + '">' + hien.map(function (t) { return the(t.ten, t.ma, t.id, t.goc); }).join('') + '</div>' +
@@ -196,7 +211,7 @@
       '<span class="bd-dt">Chọn một nhóm để xem thêm cột ' + (TV ? 'SM và ' : '') + 'GT. </span>' +
       (TV ? 'SM: sức mạnh giá 1–99, xếp hạng lợi suất 3–12 tháng so với các mã có thanh khoản trên toàn sàn (99 mạnh nhất); số trong ô tròn cạnh tên nhóm là SM trung bình của nhóm. '
         : 'Cột SM (sức mạnh giá 1–99) dành cho thành viên: <a href="dang-nhap.html?ve=co-phieu.html">đăng nhập</a>. ') +
-      'Bấm mã để xem hồ sơ. Không phải khuyến nghị đầu tư.</p>';
+      'Ô mã đảo màu: khối lượng đột biến (trước 13:00 vượt 50%, từ 13:00 vượt 100% khối lượng cả phiên trước). Bấm mã để xem hồ sơ. Không phải khuyến nghị đầu tư.</p>';
     goc.querySelector('select').addEventListener('change', function (e) {
       chon = e.target.value; try { sessionStorage.setItem('itcc_bd_nhom', chon); } catch (x) { } ve();
     });
@@ -227,18 +242,22 @@
       var tok = ph && ph.access_token;
       function doc(bang) {
         var h = { apikey: SBK }; if (tok) h.Authorization = 'Bearer ' + tok;
-        return fetch(SB + '/rest/v1/' + bang + '?select=ma,phien,gia,pct,gt,cap_nhat', { headers: h, cache: 'no-store' })
+        return fetch(SB + '/rest/v1/' + bang + '?select=ma,phien,tham_chieu,gia,pct,kl,gt,cap_nhat', { headers: h, cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
       }
       return (tok ? doc('gia_hien_tai') : Promise.resolve([])).then(function (a) { return a && a.length ? a : doc('gia_khach'); });
     }).then(function (a) {
       if (!a || !a.length) return;
       var moi = '', ph = '', mocEod = iso(NGAY), doi = false;
+      // Số cuối ngày trên web có đúng là phiên liền trước không: giá tham chiếu hôm nay phải bằng giá đóng cửa đó ở đa số mã
+      var so = a.filter(function (x) { return x.phien > mocEod && x.tham_chieu && R[x.ma] && R[x.ma].gia0; });
+      var lien_truoc = so.filter(function (x) { return +x.tham_chieu === R[x.ma].gia0; }).length * 2 > so.length;
       a.forEach(function (x) {
         if (x.phien && mocEod && (x.phien < mocEod || (x.phien === mocEod && !trong_gio()))) return;
         var o = R[x.ma]; if (!o || !x.gia) return;
         if (o.vh && o.gia) o.vh = o.vh * x.gia / o.gia;
         o.gia = +x.gia; o.pct = x.pct == null ? null : +x.pct; o.gt = x.gt == null ? o.gt : +x.gt; doi = true;
+        o.kl = +x.kl; o.klt = x.phien > mocEod ? (lien_truoc ? o.kl0 : null) : o.klt0; o.phut = phut_vn(x.cap_nhat); o.kl_ngay = dmy(x.phien);
         if (x.cap_nhat > moi) moi = x.cap_nhat; if (x.phien > ph) ph = x.phien;
       });
       if (!doi || !moi) return;
