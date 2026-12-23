@@ -1,9 +1,8 @@
 /* Trang mã dạng tab (dac-ta/dong-luc-loi-nhuan.md mục 2; Hưng duyệt bản mẫu 16/12/2026). Bản gốc build/tab_ma.js,
    build/tab_ma.py chép thành assets/tab-ma.js. Khung HTML do build/tab_ma.py dựng.
    - Tab + mục phụ, địa chỉ #tab/muc (dán link khi livestream), phím 1–4 đổi tab, ← → đổi mục phụ, T bật/tắt trình chiếu.
-   - Giá đầu trang + ngăn Thông tin doanh nghiệp (#tm-chiso, thanh bên giữ; dac-ta/thong-tin-ma.md): giá cuối từ assets/data/<mã>.json;
-     vốn hóa, P/E, P/B tính từ số cổ phần, EPS, BVPS do build ghi vào data-*.
-   - Khối ngoại, Thanh khoản (tab Kỹ thuật + ngăn): assets/data/giao-dich.json.
+   - Giá đầu trang: giá cuối từ assets/data/<mã>.json. Ngăn Thông tin doanh nghiệp: assets/thong-tin.js (dac-ta/thong-tin-ma.md).
+   - Khối ngoại, Thanh khoản (tab Kỹ thuật): assets/data/giao-dich.json.
    - Tin mới ở Tổng quan: assets/data/tin-ma.json; chưa có tin thì lấy sự kiện gần nhất từ #sk-du-lieu.
    - Khung "Sự kiện và tin" (#su-kien, thanh bên giữ) được mượn vào mục Doanh nghiệp › Sự kiện & tin khi mở mục đó, trả lại khi rời. */
 (function () {
@@ -113,10 +112,9 @@
     do { t.setUTCDate(t.getUTCDate() - 1); s = t.toISOString().slice(0, 10); w = t.getUTCDay(); } while (w === 0 || w === 6 || NGHI_LE.indexOf(s) >= 0);
     return s;
   }
-  var cs = document.getElementById('tm-chiso');
+  var MA = dau.getAttribute('data-ma');
   function f0(v, d) { return v.toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function dau_(v) { return v > 0 ? '+' : v < 0 ? '−' : ''; }
-  function dat(id, chu) { var o = document.getElementById(id); o.textContent = chu; o.parentNode.hidden = false; }
   function hienGia(g, moc, nhan) {
     document.getElementById('tm-gia').textContent = f0(g);
     document.getElementById('tm-ngay').textContent = nhan;
@@ -127,34 +125,9 @@
       o.style.color = ch > 0 ? 'var(--xanh,#0B7A35)' : ch < 0 ? 'var(--do,#D71920)' : 'var(--vang-dam,#8A5A00)';
     } else o.textContent = '';
     o.style.fontWeight = '600';
-    var cp = +cs.getAttribute('data-cp'), eps = cs.getAttribute('data-eps'), bv = +cs.getAttribute('data-bvps');
-    if (cp > 0) dat('tm-vh', f0(g * cp / 1e9) + ' tỷ');
-    // EPS âm (lỗ 12 tháng): ghi "Lỗ" thay vì để trống; build ghi data-eps="lo" khi chỉ biết là lỗ, không có số EPS
-    if (eps === 'lo' || +eps < 0) dat('tm-pe', 'Lỗ');
-    else if (+eps > 0) dat('tm-pe', f0(g / +eps, 1));
-    if (bv > 0) dat('tm-pb', f0(g / bv, 2));
   }
   function dm(n) { return n.slice(8, 10) + '/' + n.slice(5, 7); }
   function dmy(n) { return dm(n) + '/' + n.slice(0, 4); }
-  function luiThang(n, k) { var t = new Date(n + 'T00:00:00Z'); t.setUTCMonth(t.getUTCMonth() - k); return t.toISOString().slice(0, 10); }
-  // Biến động theo kỳ + vị trí giá. b: nến ngày (giá điều chỉnh); he: hệ số khi hôm nay là ngày chốt quyền (tham chiếu khác giá đóng cửa trước)
-  function hienBienDong(b, ngay, g, moc, thap, cao, he) {
-    var o = moc ? '<div class="' + (g > moc ? 'tm-kt' : g < moc ? 'tm-kg' : '') + '"><b>' + phanTram(g / moc - 1, Math.abs(g / moc - 1) < 0.1 ? 2 : 1) + '</b>1 phiên</div>' : '';
-    [[1, '1 tháng'], [3, '3 tháng'], [6, '6 tháng'], [12, '1 năm']].forEach(function (k) {
-      var h = luiThang(ngay, k[0]), c = 0;
-      for (var i = b.length - 1; i >= 0; i--) if (b[i][0] <= h) { c = b[i][4] * he; break; }
-      if (c) o += '<div class="' + (g > c ? 'tm-kt' : g < c ? 'tm-kg' : '') + '"><b>' + phanTram(g / c - 1) + '</b>' + k[1] + '</div>';
-    });
-    var nam = luiThang(ngay, 12), t52 = thap, c52 = cao;
-    b.forEach(function (x) { if (x[0] > nam) { t52 = Math.min(t52, x[3] * he); c52 = Math.max(c52, x[2] * he); } });
-    var vt = function (ten, t, c) {
-      return c > t ? '<div class="tm-vt"><div><span>' + ten + '</span></div><i><i style="left:' + Math.max(0, Math.min(100, (g - t) / (c - t) * 100)).toFixed(1) + '%"></i></i><div><span>Thấp ' + f0(t) + '</span><span>Cao ' + f0(c) + '</span></div></div>' : '';
-    };
-    var kh = document.getElementById('tm-bd');
-    kh.querySelector('.tm-ky').innerHTML = o;
-    document.getElementById('tm-vt').innerHTML = vt('Trong ngày ' + dm(ngay), thap, cao) + (b[0][0] <= nam ? vt('52 tuần', t52, c52) : '');
-    kh.hidden = false;
-  }
   function phanTram(v, d) { return dau_(v) + f0(Math.abs(v * 100), d || 1) + '%'; }
   // Thẻ "Định giá của các CTCK" ở Tổng quan (khóa dgn) ghi sẵn giá ngày dựng: tính lại theo giá mới nhất. Khối 5 ở Phân tích do giamoi.js lo.
   // Nội dung khóa có thể tới trước hoặc sau giá. Cùng công thức thang với khoi_dinh_gia_nho (cong-cu-moi/dong-luc/dong_luc_ve.py).
@@ -175,12 +148,14 @@
     dai.style.left = nh.style.left = pt(kh[0]).toFixed(1) + '%'; dai.style.width = (pt(kh[1]) - pt(kh[0])).toFixed(1) + '%';
     th.querySelector('.tm-moc').style.left = chu.style.left = pt(g).toFixed(1) + '%'; chu.textContent = 'Giá ' + f0(g);
   }
-  if (cs) {
-    var MA = cs.getAttribute('data-ma');
-    fetch('assets/data/' + MA.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
-      var b = d.bars, a = b[b.length - 1], p = b[b.length - 2];
-      var moc = p && p[0] === phienTruoc(a[0]) ? p[4] : 0;
-      hienGia(a[4], moc, dm(a[0])); veDG(a[4], dmy(a[0])); hienBienDong(b, a[0], a[4], moc, a[3], a[2], 1);
+  if (MA) {
+    var gd = fetch('assets/data/giao-dich.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    gd.then(function (d) { if (d) giaoDich(d, d.ma[MA]); });
+    Promise.all([fetch('assets/data/' + MA.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }), gd]).then(function (x) {
+      var b = x[0].bars, g = x[1] && x[1].ma[MA] && x[1].ma[MA].g, a = b[b.length - 1], p = b[b.length - 2];
+      // giá tham chiếu thật của phiên (UPCoM là giá bình quân phiên trước, không phải giá đóng cửa); chưa có thì dùng giá đóng cửa trước
+      var moc = g && g[0] === a[0] ? g[1] : p && p[0] === phienTruoc(a[0]) ? p[4] : 0;
+      hienGia(a[4], moc, dm(a[0])); veDG(a[4], dmy(a[0]));
       // Giá trong phiên (nến tạm tính): cùng nguồn, cùng lần hỏi với biểu đồ
       if (window.ITCC_TP) ITCC_TP.theoDoi(MA, function (x) {
         if (!x || !x.phien || !+x.gia || x.phien <= a[0]) return;
@@ -188,10 +163,8 @@
         var lien = a[0] === phienTruoc(x.phien), tc = +x.tham_chieu || (lien ? a[4] : 0);
         hienGia(+x.gia, tc, dm(x.phien) + ' · ' + luc);
         veDG(+x.gia, dm(x.phien) + ' · ' + luc);
-        hienBienDong(b, x.phien, +x.gia, tc, +x.thap || +x.gia, +x.cao || +x.gia, lien && tc ? tc / a[4] : 1);
       });
     }).catch(function () {});
-    fetch('assets/data/giao-dich.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { giaoDich(d, d.ma[MA]); }).catch(function () {});
   }
 
   // Khối ngoại + thanh khoản. Dòng: [KL khớp, giá trị khớp, NN mua, NN bán], tỷ đồng
@@ -199,10 +172,6 @@
   function giaoDich(d, m) {
     if (!m) return;
     var ds = d.ngay.map(function (n, i) { return { n: n, x: m.p[i] }; }).filter(function (o) { return o.x; }); if (!ds.length) return;
-    if (m.nn) {
-      dat('tm-nn', f0(m.nn[1], 2) + '%'); dat('tm-room', f0(m.nn[2] / 1e6, 1) + ' triệu');
-      document.getElementById('tm-nn-ngay').textContent = ' (' + dmy(m.nn[0]) + ')';
-    }
     var cuoi = ds[ds.length - 1], q = { tv: false, dn: false };
     try { q.tv = q.dn = localStorage.getItem('itcc_tv') === '1'; } catch (e) {}
     function hang(ten, v) { return '<div class="tm-tt-o"><span>' + ten + '</span><b>' + v + '</b></div>'; }
@@ -218,15 +187,12 @@
     function dauTy(v) { return dau_(v) + ty(v); }
     function mau(v) { return v > 0 ? 'tm-len' : v < 0 ? 'tm-xuong' : ''; }
     function veNN() {
-      document.querySelectorAll('[data-gd="nn"]').forEach(function (k) {
-        var ngan = !k.classList.contains('card'), g = ds.slice(ngan ? -12 : -20), r = rong(cuoi), tong = g.reduce(function (s, o) { return s + rong(o); }, 0);
-        k.innerHTML = (ngan ? '<h3>Khối ngoại · ' + dmy(cuoi.n) + '</h3>' : '<p class="tm-nhan">Khối ngoại · ' + dmy(cuoi.n) + '</p>') +
-          '<div class="tm-gd-dau"><div>' + hang('Mua', ty(cuoi.x[2])) + hang('Bán', ty(cuoi.x[3])) + '</div><div class="tm-gd-to">' + (r < 0 ? 'Bán ròng' : 'Mua ròng') + '<b class="' + mau(r) + '">' + dauTy(r) + '</b></div></div>' +
-          (q.tv ? cot(g, rong, function (o) { return rong(o) < 0 ? 'tm-cd' : 'tm-cx'; }, function (o) { return 'mua ' + ty(o.x[2]) + ', bán ' + ty(o.x[3]) + ', ròng ' + dauTy(rong(o)); }, 0, 'Khối ngoại mua bán ròng ' + g.length + ' phiên, tổng ' + dauTy(tong)) +
-            '<p class="tm-gd-doc">' + g.length + ' phiên: ' + (tong < 0 ? 'bán ròng ' : 'mua ròng ') + '<b class="' + mau(tong) + '">' + ty(tong) + '</b>. Tỷ đồng, gồm cả thỏa thuận.</p>'
-            : '<p class="tm-gd-khoa">Mua bán ròng từng phiên dành cho thành viên. ' + (q.dn ? 'Mở khi tài khoản được duyệt.' : '<a href="dang-nhap.html?ve=' + MA.toLowerCase() + '.html">Đăng nhập</a>') + '</p>');
-        k.hidden = false;
-      });
+      var k = document.querySelector('[data-gd="nn"]'), g = ds.slice(-20), r = rong(cuoi), tong = g.reduce(function (s, o) { return s + rong(o); }, 0);
+      k.innerHTML = '<p class="tm-nhan">Khối ngoại · ' + dmy(cuoi.n) + '</p>' +
+        '<div class="tm-gd-dau"><div>' + hang('Mua', ty(cuoi.x[2])) + hang('Bán', ty(cuoi.x[3])) + '</div><div class="tm-gd-to">' + (r < 0 ? 'Bán ròng' : 'Mua ròng') + '<b class="' + mau(r) + '">' + dauTy(r) + '</b></div></div>' +
+        (q.tv ? cot(g, rong, function (o) { return rong(o) < 0 ? 'tm-cd' : 'tm-cx'; }, function (o) { return 'mua ' + ty(o.x[2]) + ', bán ' + ty(o.x[3]) + ', ròng ' + dauTy(rong(o)); }, 0, 'Khối ngoại mua bán ròng ' + g.length + ' phiên, tổng ' + dauTy(tong)) +
+          '<p class="tm-gd-doc">' + g.length + ' phiên: ' + (tong < 0 ? 'bán ròng ' : 'mua ròng ') + '<b class="' + mau(tong) + '">' + ty(tong) + '</b>. Tỷ đồng, gồm cả thỏa thuận.</p>'
+          : '<p class="tm-gd-khoa">Mua bán ròng từng phiên dành cho thành viên. ' + (q.dn ? 'Mở khi tài khoản được duyệt.' : '<a href="dang-nhap.html?ve=' + MA.toLowerCase() + '.html">Đăng nhập</a>') + '</p>');
     }
     veNN();
     if (window.ITCC_QUYEN) window.ITCC_QUYEN.then(function (x) { if (x.tv !== q.tv || x.dn !== q.dn) { q = x; veNN(); } });
@@ -259,7 +225,7 @@
   }
   if (tin) {
     fetch('assets/data/tin-ma.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
-      var ds = (d.ma && d.ma[cs ? cs.getAttribute('data-ma') : ''] || []).slice(0, 5);
+      var ds = (d.ma && d.ma[MA] || []).slice(0, 5);
       tin.innerHTML = ds.length ? ds.map(function (x) {
         return '<li><div><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><br><span class="tm-mo" style="font-size:12px">' + esc(x.bao) + ' · ' + x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7) + ' ' + x.luc.slice(11, 16) + '</span></div></li>';
       }).join('') : (suKienGan() || '<li class="tm-mo">Chưa có tin mới.</li>');

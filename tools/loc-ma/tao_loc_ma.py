@@ -55,6 +55,8 @@ def main():
     trang = [f for f in sorted(os.listdir(GOC)) if re.fullmatch(r'[a-z][a-z0-9]{2}\.html', f)]
     duoi = [f for f in trang if 'data-duoi-nguong' in open(os.path.join(GOC, f), encoding='utf-8').read()]
     ds = [mot_ma(f) for f in trang if f not in duoi]  # mã dưới ngưỡng theo dõi: không vào bảng mã, So sánh
+    san = json.load(open(os.path.join(GOC, 'assets', 'data', 'thong-tin-ma.json'), encoding='utf-8'))['ma']  # sàn theo bảng giá; nhãn ở đầu trang có mã ghi sai
+    for d in ds: d['san'] = san.get(d['ma'], {}).get('san') or d['san']
     ra = {'ghi_chu': 'Số tại ngày gốc lấy từ đầu mỗi trang mã; trang web tự quy đổi theo giá mới nhất. Không phải khuyến nghị đầu tư.',
           'cot': ['ma', 'ten', 'nganh', 'san', 'hst', 'trang', 'ngay_goc', 'gia', 'vh', 'pe', 'pb'],
           'ma': [[d[k] for k in ['ma', 'ten', 'nganh', 'san', 'hst', 'trang', 'ngay_goc', 'gia', 'vh', 'pe', 'pb']] for d in ds],
