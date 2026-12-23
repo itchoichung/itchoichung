@@ -156,18 +156,38 @@
     kh.hidden = false;
   }
   function phanTram(v, d) { return dau_(v) + f0(Math.abs(v * 100), d || 1) + '%'; }
+  // Thẻ "Định giá của các CTCK" ở Tổng quan (khóa dgn) ghi sẵn giá ngày dựng: tính lại theo giá mới nhất. Khối 5 ở Phân tích do giamoi.js lo.
+  // Nội dung khóa có thể tới trước hoặc sau giá. Cùng công thức thang với khoi_dinh_gia_nho (cong-cu-moi/dong-luc/dong_luc_ve.py).
+  var giaDG = null, oDG = document.querySelector('[data-khoa="dgn"]');
+  if (oDG) { oDG = oDG.parentNode; new MutationObserver(function () { veDG(); }).observe(oDG, { childList: true }); }
+  function veDG(g, nhan) {
+    if (g) giaDG = { g: g, nhan: nhan };
+    var l = oDG && giaDG && oDG.querySelector('a[href="#phan-tich/dinh-gia"]'), k = l && l.closest('.tm-the'), o = k ? k.querySelectorAll('.tm-g3>.tm-o') : [];
+    if (o.length < 2) return;
+    g = giaDG.g;
+    var so = function (t) { return +t.replace(/\D/g, ''); }, tv = so(o[1].querySelector('b').textContent), v = Math.round((tv / g - 1) * 100), up = o[1].querySelector('span>span');
+    o[0].querySelector('small').textContent = 'Giá ' + giaDG.nhan;
+    o[0].querySelector('b').textContent = f0(g);
+    up.textContent = dau_(v) + Math.abs(v) + '%'; up.className = v < 0 ? 'tm-xuong' : 'tm-len';
+    var th = k.querySelector('.tm-dg'); if (!th) return;
+    var nh = th.querySelector('.tm-tren'), kh = nh.textContent.split('–').map(so), chu = th.querySelector('span:not(.tm-tren)'), dai = th.querySelector('i:not(.tm-moc)');
+    var lo = Math.min(kh[0], g) * 0.85, hi = Math.max(kh[1], g) * 1.1, pt = function (x) { return (x - lo) / (hi - lo) * 100; };
+    dai.style.left = nh.style.left = pt(kh[0]).toFixed(1) + '%'; dai.style.width = (pt(kh[1]) - pt(kh[0])).toFixed(1) + '%';
+    th.querySelector('.tm-moc').style.left = chu.style.left = pt(g).toFixed(1) + '%'; chu.textContent = 'Giá ' + f0(g);
+  }
   if (cs) {
     var MA = cs.getAttribute('data-ma');
     fetch('assets/data/' + MA.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       var b = d.bars, a = b[b.length - 1], p = b[b.length - 2];
       var moc = p && p[0] === phienTruoc(a[0]) ? p[4] : 0;
-      hienGia(a[4], moc, dm(a[0])); hienBienDong(b, a[0], a[4], moc, a[3], a[2], 1);
+      hienGia(a[4], moc, dm(a[0])); veDG(a[4], dmy(a[0])); hienBienDong(b, a[0], a[4], moc, a[3], a[2], 1);
       // Giá trong phiên (nến tạm tính): cùng nguồn, cùng lần hỏi với biểu đồ
       if (window.ITCC_TP) ITCC_TP.theoDoi(MA, function (x) {
         if (!x || !x.phien || !+x.gia || x.phien <= a[0]) return;
         var luc = new Date(Date.parse(x.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16);
         var lien = a[0] === phienTruoc(x.phien), tc = +x.tham_chieu || (lien ? a[4] : 0);
         hienGia(+x.gia, tc, dm(x.phien) + ' · ' + luc);
+        veDG(+x.gia, dm(x.phien) + ' · ' + luc);
         hienBienDong(b, x.phien, +x.gia, tc, +x.thap || +x.gia, +x.cao || +x.gia, lien && tc ? tc / a[4] : 1);
       });
     }).catch(function () {});
