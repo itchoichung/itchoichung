@@ -182,13 +182,30 @@ html.tb-dang-keo-ngan,html.tb-dang-keo-ngan *{cursor:ew-resize!important;-webkit
 .tb-gc-nut{display:flex;justify-content:flex-end;gap:8px}
 /* Tín hiệu, Sự kiện và tin dùng chung mọi trang (Hưng 23/12/2026) */
 .tb-than[data-than="th"] h3{margin:14px 0 4px;font-size:var(--co-13,13px);font-weight:700}.tb-than[data-than="th"] h3 small{color:var(--chu-mo,#666666);font-weight:500}
-.tb-dg{display:flex;align-items:center;gap:8px;min-height:32px;border-bottom:1px solid var(--vien-nhat,#EEEEEE);font-size:var(--co-13,13px);font-variant-numeric:tabular-nums}
-.tb-dg-m{flex:0 0 38px;font-weight:700;color:var(--chu,#111111)!important;text-decoration:none}
-.tb-dg-g{flex:1;min-width:0;color:var(--chu-mo,#666666)}
-.tb-dg-g i{display:inline-block;margin-right:4px;padding:1px 5px;border-radius:4px;background:var(--nen,#F4F4F4);color:var(--chu-3,#333333);font-style:normal;font-size:12px;font-weight:600}
+/* Tín hiệu: bảng theo mã, mỗi phương pháp một dòng; Thông báo: danh sách bấm mở (Hưng 24/12/2026) */
+.tb-th-day{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:var(--co-13,13px)}
+.tb-bang{width:100%;border-collapse:collapse;font-size:var(--co-13,13px);font-variant-numeric:tabular-nums}
+.tb-bang td,.tb-bang th{padding:4px 0 4px 6px;text-align:right;vertical-align:baseline;white-space:nowrap}
+.tb-bang td:first-child,.tb-bang th:first-child,.tb-bang td:nth-child(2),.tb-bang th:nth-child(2){text-align:left}.tb-bang td:first-child,.tb-bang th:first-child{padding-left:0}
+.tb-bang td:nth-child(2){width:100%;white-space:normal;color:var(--chu-mo,#666666);font-size:12px}
+.tb-bang td small{display:block;font-size:12px}
+.tb-bang thead th{color:var(--chu-mo,#666666);font-size:12px;font-weight:500}
+.tb-bang tbody th{padding:14px 0 6px;font-weight:700}.tb-bang tbody th small{color:var(--chu-mo,#666666);font-size:12px;font-weight:500}
+.tb-bang tr.dau td{border-top:1px solid var(--vien-nhat,#EEEEEE)}
+.tb-bang i{display:inline-block;padding:0 5px;border:1px solid var(--chu,#111111);border-radius:4px;background:var(--chu,#111111);color:var(--trang,#FFFFFF);font-style:normal;font-weight:600}
+.tb-bang i.thu{border-color:var(--vien,#E5E5E5);background:none;color:var(--chu-3,#333333)}
+.tb-tbao{border-bottom:1px solid var(--vien-nhat,#EEEEEE);font-size:var(--co-13,13px)}
+.tb-tbao summary{display:flex;align-items:baseline;gap:8px;padding:9px 0;line-height:1.4;list-style:none;cursor:pointer}.tb-tbao summary::-webkit-details-marker{display:none}
+.tb-tbao summary span{flex:none;width:8px;height:8px;border-radius:50%;background:var(--xam,#D4D4D4)}
+.tb-tbao summary .tang{background:var(--xanh,#0B7A35)}.tb-tbao summary .giam{background:var(--do,#D71920)}.tb-tbao summary .cho{background:var(--vang-dam-2,#9A6700)}
+.tb-tbao b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.tb-tbao.moi b,.tb-tbao[open] b{font-weight:700}
+.tb-tbao time{flex:none;color:var(--chu-mo,#666666);font-size:12px;font-variant-numeric:tabular-nums}
+.tb-tbao div{padding:0 0 10px 16px}.tb-tbao p{margin:0 0 3px!important;line-height:1.45;overflow-wrap:anywhere}.tb-tbao .muc{margin-top:8px!important;font-weight:600}.tb-tbao .phu{color:var(--chu-mo,#666666)}
+.tb-ic.tb-co-moi::before{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--do,#D71920);box-shadow:0 0 0 2px var(--trang,#FFFFFF)}
 .tb-doan{display:flex;gap:2px;margin-bottom:8px;padding:3px;border-radius:9px;background:var(--nen,#F4F4F4)}
 .tb-doan button{flex:1;min-height:30px;padding:0 8px;border:0;border-radius:7px;background:none;color:var(--chu-mo,#666666);font:inherit;font-size:var(--co-13,13px);font-weight:600;cursor:pointer}
 .tb-doan button[aria-pressed="true"]{background:var(--trang,#FFFFFF);color:var(--chu,#111111);box-shadow:0 1px 2px rgba(16,24,40,.16)}
+[data-th-tab] > span{display:inline-block;min-width:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--do,#D71920);color:#FFFFFF;font-size:12px;line-height:18px}
 .tb-tin{list-style:none;margin:0;padding:0}
 .tb-tin li{padding:8px 0;border-bottom:1px solid var(--vien-nhat,#EEEEEE)}
 .tb-tin-t{display:block;color:var(--chu,#111111)!important;font-size:var(--co-13,13px);font-weight:600;line-height:1.4;text-decoration:none}a.tb-tin-t:hover{text-decoration:underline}
