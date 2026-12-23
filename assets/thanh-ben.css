@@ -2,7 +2,7 @@
    Hưng 14/12/2026: bố trí theo kiểu watchlist FireAnt. Cột biểu tượng dính mép phải, chạy hết chiều cao (40 px; điện thoại 34 px),
    trang luôn chừa lề phải bằng cột. Ngăn 300 px nằm cạnh cột và ĐẨY nội dung sang trái (≥ 768 px); điện thoại: ngăn chiếm hết phần còn lại.
    Hưng 23/12/2026: kéo mép trái đổi bề rộng ngăn. --tb-keo = bề rộng đã chọn (localStorage), clamp giữ trong --tb-nho … --tb-lon (trang còn ít nhất 600 px, trừ máy tính bảng dọc). */
-:root{--tb-cot:40px;--tb-nho:260px;--tb-lon:max(300px,min(600px,40vw,100vw - 640px));--tb-ngan:clamp(var(--tb-nho),var(--tb-keo,300px),var(--tb-lon))}
+:root{--tb-cot:40px;--tb-nho:260px;--tb-lon:max(300px,min(600px,40vw,100vw - 660px));--tb-ngan:clamp(var(--tb-nho),var(--tb-keo,300px),var(--tb-lon))}
 @media (max-width:767px){:root{--tb-cot:34px}}
 html.tb-co body{padding-right:var(--tb-cot)}
 html.tb-co .zalo-noi{right:calc(var(--tb-cot) + 12px)}
@@ -44,7 +44,7 @@ html.tb-dang-keo-ngan,html.tb-dang-keo-ngan *{cursor:ew-resize!important;-webkit
 .tb-khach svg{color:var(--xam,#D4D4D4)}
 .tb-khach h3{margin:4px 0 0;font-size:var(--co-16,16px)}
 .tb-khach p{margin:0 0 6px;color:var(--chu-mo,#666666)}
-.tb-than{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 20px;-webkit-overflow-scrolling:touch}
+.tb-than{flex:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 20px;-webkit-overflow-scrolling:touch}
 .tb-than[hidden]{display:none}
 .tb-than p{margin:0 0 8px}
 .tb-mo-chu{color:var(--chu-mo,#666666);font-size:var(--co-13,13px)}
