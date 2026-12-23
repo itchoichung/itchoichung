@@ -39,6 +39,10 @@ const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng
     await p.reload(); await p.waitForSelector('.tb-ngan'); assert.strictEqual(await rong(p), 400, 'tải lại trang');
     await keo(-900); assert.strictEqual(await rong(p), 546, 'kéo quá mức lớn nhất');
     await keo(900); assert.strictEqual(await rong(p), 260, 'kéo quá mức nhỏ nhất');
+    // ngăn có link: ngăn rộng ra thì link nằm dưới điểm bấm, trình duyệt không được chuyển sang kéo link
+    await p.click('.tb-ic[data-ngan=sk]'); const l = await p.locator('.tb-tin-t').first().boundingBox(), k = await p.locator('.tb-tay').boundingBox(), x = k.x + k.width / 2, y = l.y + 8;
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 160, y, { steps: 6 }); await p.mouse.up();
+    assert.strictEqual(await rong(p), 420, 'kéo ở ngăn có link');
   } catch (e) { loi.push(e.message); }
   await b.close(); sv.close();
   if (loi.length) { console.error(loi.join('\n')); process.exit(1); }
