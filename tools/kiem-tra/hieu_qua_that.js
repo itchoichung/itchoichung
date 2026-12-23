@@ -1,0 +1,49 @@
+// Kiểm khối Hiệu quả trang Tín hiệu (assets/auth.js mục 6): cột Thực tế chỉ tính sổ lệnh thật, cột Mô phỏng tính lenh_dong.
+// Giả lập phiên admin và số liệu, không có dữ liệu thật. Chạy từ thư mục gốc repo:  node tools/kiem-tra/hieu_qua_that.js [thư mục lưu ảnh]
+const fs = require('fs'), path = require('path'), http = require('http'), assert = require('assert');
+const { chromium } = require('playwright');
+const LOAI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const sv = http.createServer((q, r) => fs.readFile(path.join(process.cwd(), decodeURIComponent(q.url.split('?')[0])), (e, b) => {
+  if (e) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': LOAI[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(b);
+})).listen(0);
+const L = (ma, phuong_phap, i, lai, ly_do) => ({ ma, phuong_phap, ngay_mua: '2026-12-' + String(1 + i).padStart(2, '0'), ngay_ban: '2026-12-' + String(10 + i).padStart(2, '0'), gia_von: 10000, gia_ban: Math.round(10000 * (1 + lai)), lai, ly_do: ly_do || 'Tín hiệu bán', so_phien: 5, theo_doi: true });
+const MP = [...Array(14)].map((_, i) => L('HPG', 'PPA', i, i % 2 ? 0.05 : -0.02)).concat([L('FPT', 'PPB', 0, 0.03), L('VCB', 'PPC', 0, 0.01)])
+  .map((r, i) => i ? r : { ...r, ngay_mua: '2025-06-24' });
+const THAT = [...Array(12)].map((_, i) => L('HPG', 'PPA', i, i % 3 ? 0.04 : -0.03, i === 0 ? 'Đổi luật' : i === 1 ? 'Ra khỏi phạm vi (giá thấp)' : ''))   // PPA: đủ lệnh, có lệnh đóng cưỡng bức
+  .concat([L('FPT', 'PPB', 0, 0.02), L('FPT', 'PPB', 1, -0.01)]);   // PPB: ít lệnh; PPC: chưa có lệnh thật
+(async () => {
+  const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), loi = [], anh = process.argv[2];
+  try {
+    for (const w of [1366, 375]) {
+      const p = await (await b.newContext({ viewport: { width: w, height: 800 }, isMobile: w < 768 })).newPage(); p.on('pageerror', e => loi.push(w + ': ' + e.message));
+      await p.route('**/*.supabase.co/**', r => {
+        const u = r.request().url();
+        r.fulfill({ json: u.includes('/auth/v1/user') ? { id: 'gia' } : u.includes('/members') ? [{ role: 'admin', email: 'gia@example.com' }] : u.includes('la_admin') ? true
+          : u.includes('/lenh_dong') ? MP : u.includes('/lenh_that') ? THAT : [] });
+      });
+      await p.addInitScript(() => { localStorage.itcc_phien = JSON.stringify({ access_token: 'gia', refresh_token: 'gia', het_han: Date.now() / 1000 + 3600 }); });
+      await p.goto(`http://localhost:${sv.address().port}/tin-hieu.html#bieu-do`); await p.waitForSelector('tr[data-hq="PPA"]', { state: 'attached' });
+      await p.waitForFunction(() => !/Đang tải/.test(document.getElementById('ls-box').textContent));
+      const o = k => p.$eval(`tr[data-hq="${k}"]`, e => e.lastElementChild.textContent.replace(/\s+/g, ' '));
+      const a = await o('PPA'), bb = await o('PPB'), c = await o('PPC');
+      assert.ok(/^12 lệnh · thắng 67% · \+1,7%\/lệnh/.test(a) && !/ít lệnh/.test(a), 'PPA: ' + a);
+      assert.ok(/trong đó 1 lệnh đóng vì đổi luật, 1 lệnh ra khỏi phạm vi/.test(a), 'PPA đếm riêng: ' + a);
+      assert.ok(/^2 lệnh · thắng 50% · \+0,5%\/lệnh ít lệnh/.test(bb), 'PPB: ' + bb);
+      assert.strictEqual(c, 'Chưa có lệnh thật');
+      assert.ok(await p.$eval('tr[data-hq="PPB"] td:last-child span', e => !e.style.color), 'ít lệnh mà vẫn tô xanh đỏ');
+      const dau = await p.$eval('#ls-box thead', e => e.textContent);
+      assert.ok(/Mô phỏng từ 06\/2025/.test(dau) && /Tín hiệu đã phát thật/.test(dau), 'tiêu đề cột: ' + dau);
+      assert.strictEqual(await p.$eval('tr[data-hq="PPA"]', e => e.children[4].textContent), '14', 'cột Mô phỏng phải đếm lenh_dong');
+      await p.$eval('tr[data-hq="PPA"]', e => e.click());
+      const mo = await p.$eval('#ls-box', e => e.textContent);
+      assert.ok(mo.indexOf('Lệnh thật (12 lệnh, đếm từ 23/12/2026)') > 0 && mo.indexOf('Lệnh thật (12') < mo.indexOf('Mô phỏng lại (14 lệnh'), 'danh sách lệnh hai nhóm, lệnh thật trước');
+      assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `tràn ngang ở ${w} px`);
+      if (anh) await (await p.$('#th-hq')).screenshot({ path: path.join(anh, `hieu-qua-${w}.png`) });
+      await p.close();
+    }
+  } catch (e) { loi.push(e.message); }
+  await b.close(); sv.close();
+  if (loi.length) { console.error(loi.join('\n')); process.exit(1); }
+  console.log('Hiệu quả: cột Thực tế chỉ tính lệnh thật, nhãn ít lệnh, đếm riêng đổi luật, hai nhóm lệnh, 375 và 1366 px không tràn.');
+})();
