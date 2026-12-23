@@ -39,8 +39,8 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 .nav a{color:var(--chu-3,#333333);font-weight:500;font-size:var(--co-15,15px);padding:10px 4px}
 </style>
 <link rel="stylesheet" href="assets/site.css?v=79da6bac">
-<link rel="stylesheet" href="assets/thanh-ben.css?v=442aae82">
-<script>(function(h){h.classList.add("tb-co");try{if(JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}").mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
+<link rel="stylesheet" href="assets/thanh-ben.css?v=5564f060">
+<script>(function(h){h.classList.add("tb-co");try{var o=JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}");if(o.rong>0&&o.rong<1e4)h.style.setProperty("--tb-keo",+o.rong+"px");if(o.mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
 </head>
 <body data-ma="ELC">
 <div style="font-family: var(--phong,'Be Vietnam Pro', system-ui, sans-serif); color: var(--chu,#111111)">
@@ -404,6 +404,6 @@ b.closest('.sd2').querySelectorAll('[data-sd-mo]').forEach(function(x){var o=x==
 <script src="assets/site.js?v=8081dd6d"></script>
 <script data-giamoi-cho data-sym="ELC"></script>
 <script src="assets/auth.js?v=4d6c861b"></script>
-<script src="assets/thanh-ben.js?v=a0d4018b"></script>
+<script src="assets/thanh-ben.js?v=ddeb297f"></script>
 </body>
 </html>

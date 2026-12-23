@@ -1,0 +1,46 @@
+// Kiểm tra kéo bề rộng ngăn thanh bên (assets/thanh-ben.js, .css): giới hạn, giá trị lưu hỏng, bàn phím, nhớ sau khi tải lại.
+// Chạy từ thư mục gốc repo:  node tools/kiem-tra/thanh_ben_keo.js   (cần Playwright như kiem_tra.js)
+const fs = require('fs'), path = require('path'), http = require('http'), assert = require('assert');
+const { chromium } = require('playwright');
+const LOAI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const sv = http.createServer((q, r) => fs.readFile(path.join(process.cwd(), decodeURIComponent(q.url.split('?')[0])), (e, b) => {
+  if (e) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': LOAI[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(b);
+})).listen(0);
+const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng ngăn phải có
+  [1366, undefined, 300], [1366, 420, 420], [1366, 100, 260], [1366, 5000, 546], [1920, 5000, 600], [1024, 5000, 384], [768, 5000, 300],
+  [1366, 'hỏng', 300], [1366, null, 300], [1366, -50, 300], [1366, { a: 1 }, 300], [375, 5000, 341],
+];
+(async () => {
+  const b = await chromium.launch(), loi = [];
+  const mo = async (w, luu) => {
+    const p = await (await b.newContext({ viewport: { width: w, height: 768 } })).newPage(); p.on('pageerror', e => loi.push(w + ': ' + e.message));
+    await p.route('**/*.supabase.co/**', r => r.fulfill({ json: [] }));
+    await p.addInitScript(o => { if (!localStorage.itcc_thanh_ben) localStorage.itcc_thanh_ben = JSON.stringify(o); }, { mo: true, ngan: 'wl', rong: luu });
+    await p.goto(`http://localhost:${sv.address().port}/gioi-thieu.html`); await p.waitForSelector('.tb-ngan'); return p;
+  };
+  const rong = p => p.$eval('.tb-ngan', e => e.offsetWidth);
+  await Promise.all(T.map(async ([w, luu, mong]) => {
+    const p = await mo(w, luu), r = await rong(p), le = await p.evaluate(() => parseFloat(getComputedStyle(document.body).paddingRight));
+    if (r !== mong) loi.push(`màn ${w}, lưu ${JSON.stringify(luu)}: ngăn ${r}, phải là ${mong}`);
+    if (w >= 768 && Math.abs(le - r - 40) > 1) loi.push(`màn ${w}, lưu ${JSON.stringify(luu)}: lề trang ${le} không khớp ngăn ${r}`);
+    if (w < 768 && await p.isVisible('.tb-tay')) loi.push('điện thoại vẫn hiện tay kéo');
+  }));
+  const p = await mo(1366), keo = async dx => {
+    const k = await p.locator('.tb-tay').boundingBox(), x = k.x + k.width / 2;
+    await p.mouse.move(x, 300); await p.mouse.down(); await p.mouse.move(x + dx / 2, 320); await p.mouse.move(x + dx, 340); await p.mouse.up();
+  };
+  try {
+    await keo(-120); assert.strictEqual(await rong(p), 420, 'kéo chuột 120 px');
+    assert.strictEqual(await p.evaluate(() => String(getSelection())), '', 'kéo làm bôi đen chữ');
+    await p.focus('.tb-tay'); await p.keyboard.press('ArrowLeft'); assert.strictEqual(await rong(p), 440, 'phím ←');
+    await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); assert.strictEqual(await rong(p), 400, 'phím →');
+    assert.strictEqual(await p.getAttribute('.tb-tay', 'aria-valuenow'), '400', 'aria-valuenow');
+    await p.reload(); await p.waitForSelector('.tb-ngan'); assert.strictEqual(await rong(p), 400, 'tải lại trang');
+    await keo(-900); assert.strictEqual(await rong(p), 546, 'kéo quá mức lớn nhất');
+    await keo(900); assert.strictEqual(await rong(p), 260, 'kéo quá mức nhỏ nhất');
+  } catch (e) { loi.push(e.message); }
+  await b.close(); sv.close();
+  if (loi.length) { console.error(loi.join('\n')); process.exit(1); }
+  console.log(`Kéo ngăn thanh bên: ${T.length} mức bề rộng, chuột, bàn phím, tải lại đều đúng.`);
+})();
