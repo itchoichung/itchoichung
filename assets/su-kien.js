@@ -33,7 +33,7 @@
     '.sk-than{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}' +
     '.sk-nhan{font-size:var(--co-12,12px);font-weight:600}' +
     '.sk-nhan-dong{display:flex;flex-wrap:wrap;align-items:center;gap:6px}' +
-    '.sk-dg{display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:18px}' +
+    '.sk-dg{display:inline-block;padding:0 7px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px}' +
     '.sk-dg-tt{background:var(--nen,#F4F4F4);color:var(--chu-mo,#666666)}' +
     '.sk-dg-tot{background:var(--xanh-nen,#E8F5EC);color:var(--xanh-dam,#08602A)}' +
     '.sk-dg-xau{background:var(--do-nen-2,#FDECEC);color:var(--do-dam,#A50F15)}' +
