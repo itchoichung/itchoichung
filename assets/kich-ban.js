@@ -289,7 +289,7 @@
       var RONG_TRUC = 78;   // trục giá mọi khung cùng độ rộng để các nến thẳng hàng
       var chart = LightweightCharts.createChart(elBD, {
         autoSize: true,
-        layout: { background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 12 },
+        layout: { background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
         grid: { vertLines: { visible: false }, horzLines: { color: '#F2F2F2' } },
         rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: 0.12, bottom: 0.18 }, minimumWidth: RONG_TRUC },
         timeScale: { borderColor: '#E5E5E5', rightOffset: 2, tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } }, crosshair: { mode: 0 },
@@ -694,7 +694,7 @@
         elPhu.appendChild(el);
         var ch = LightweightCharts.createChart(el, {
           autoSize: true,
-          layout: { attributionLogo: false, background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 11 },
+          layout: { attributionLogo: false, background: { color: '#FFFFFF' }, textColor: '#555555', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 11 },
           grid: { vertLines: { visible: false }, horzLines: { visible: false } },
           rightPriceScale: { borderColor: '#E5E5E5', minimumWidth: RONG_TRUC, scaleMargins: { top: 0.22, bottom: 0.06 } },
           timeScale: { borderColor: '#E5E5E5', rightOffset: 2, visible: false, tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Tháng ' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); } }, crosshair: { mode: 0 },
@@ -912,7 +912,7 @@
         if (!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
         if (!document.getElementById('kb-go-css')) { var st = document.createElement('style'); st.id = 'kb-go-css';
           st.textContent = '.kb-go-gy{position:absolute;top:6px;right:86px;z-index:5;font-size:11px;color:#8A8A8A;background:rgba(255,255,255,.9);padding:1px 4px;border-radius:4px;pointer-events:none}' +
-            '.kb-go-o{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:6;font:700 34px \'Be Vietnam Pro\',system-ui,sans-serif;letter-spacing:2px;color:#111111;background:rgba(255,255,255,.95);border:1px solid #E5E5E5;border-radius:12px;padding:10px 26px;box-shadow:0 6px 24px rgba(0,0,0,.15);pointer-events:none}' +
+            '.kb-go-o{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:6;font:700 34px var(--phong);letter-spacing:2px;color:#111111;background:rgba(255,255,255,.95);border:1px solid #E5E5E5;border-radius:12px;padding:10px 26px;box-shadow:0 6px 24px rgba(0,0,0,.15);pointer-events:none}' +
             '.kb-go-o.loi{color:#D71920;border-color:#D71920;font-size:18px;letter-spacing:0}.kb-go-o[hidden],.kb-go-gy[hidden]{display:none}';
           document.head.appendChild(st); }
         var chonBD = false, go = '', hen = 0;
