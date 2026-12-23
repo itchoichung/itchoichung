@@ -598,7 +598,7 @@
     var hep = window.innerWidth < 600;
     chart = LightweightCharts.createChart(khung, {
       autoSize: true,
-      layout: { attributionLogo: false, background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif", fontSize: 12 },
+      layout: { attributionLogo: false, background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
       grid: { vertLines: { color: '#F1F1F1' }, horzLines: { color: '#F1F1F1' } },
       rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: 0.1, bottom: 0.22 } },
       timeScale: { borderColor: '#E5E5E5', rightOffset: NHUNG ? 2 : hep ? 6 : 10,

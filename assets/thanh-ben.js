@@ -1,5 +1,5 @@
 /* Thanh bên phải: Watchlist + Sự kiện và tin + Nhật ký nhận định (đặc tả dac-ta/nhat-ky-nhan-dinh.md trong repo công cụ, Hưng duyệt 13/12/2026).
-   build/web_extra.py gắn file này (và thanh-ben.css) vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc cổ phiếu, VN-Index, trang ngành, Vĩ mô.
+   build/web_extra.py gắn file này (và thanh-ben.css) vào mọi trang, trừ đăng nhập, 404 và trang chuyển hướng (Hưng 23/12/2026: một thanh dùng chung).
    - Hưng 14/12/2026: bố trí theo kiểu watchlist FireAnt. Cột biểu tượng dính mép phải, hết chiều cao màn hình (40 px; điện thoại 34 px),
      trang luôn chừa lề phải bằng cột (html.tb-co). Bấm biểu tượng: ngăn 300 px cạnh cột, ĐẨY nội dung sang trái (html.tb-dang-mo);
      điện thoại (≤ 767 px) ngăn chiếm hết phần còn lại. Bấm lại biểu tượng hoặc ✕ để đóng.
@@ -12,9 +12,9 @@
      + tín hiệu (chỉ admin, bảng kich_ban): nút "Tín hiệu" cạnh ô chọn danh sách, mặc định TẮT, nhớ trong tab (sessionStorage.itcc_tb_tin_hieu).
        Bật: dòng 3 nhãn theo phương pháp + cách cắt lỗ, chấm đỏ mã có tín hiệu mới phiên gần nhất (xếp lên đầu).
      Link/nút có data-mo-ngan="wl" (vd ô trang chủ) mở ngăn ngay tại trang thay vì sang watchlist.html (trang chuyển hướng). Mã xem gần đây: localStorage.itcc_ma_gan_day (15 mã, ghi khi mở trang mã).
-   - Sự kiện và tin (công khai): trang mã có khung #su-kien do build/su_kien.py nhúng ẩn, assets/su-kien.js vẽ; trang chủ có khung [data-tb-khung="sk"]
-     (build/trangchu_thitruong.html, tab Thị trường / Cổ phiếu). File này chuyển khung vào ngăn.
-   - Hưng 19/12/2026, trang chủ: Tín hiệu (chỉ admin) là ngăn riêng từ khung [data-tb-khung="th"]; nút [data-tb-duoi] (Bố cục trang chủ) nằm ở đáy cột.
+   - Sự kiện và tin (công khai): trang mã có khung #su-kien do build/su_kien.py nhúng ẩn, assets/su-kien.js vẽ; mọi trang khác hiện tin chung
+     (tab Thị trường / Cổ phiếu, veTin() vẽ từ tin-tuc.json, tin-ma.json).
+   - Tín hiệu (chỉ admin, veTH() vẽ từ kich_ban) có ở mọi trang; nút [data-tb-duoi] (Bố cục trang chủ) nằm ở đáy cột.
      Bấm dấu trên biểu đồ: su-kien.js phát 'itcc-mo-ngan' {ngan:'sk'}.
    - Hưng 23/12/2026: ngăn Thông tin doanh nghiệp (tt) ở trang mã, khung [data-tb-khung="tt"] do build/tab_ma.py dựng, tab-ma.js điền số.
    - Nhật ký: bảng nhan_dinh, chỉ admin (RLS la_admin); sửa/xóa trong 24 giờ. % và Đúng/Sai tự tính từ assets/data/<mã>.json
@@ -27,7 +27,7 @@
   var goc = document.getElementById('bd-goc');
   var MA = (document.body.getAttribute('data-ma') || (goc && goc.getAttribute('data-ma')) || '').toUpperCase();
   if (!/^[A-Z0-9]{3,5}$/.test(MA)) MA = '';
-  var KHUNG_SK = document.getElementById('su-kien') || document.querySelector('[data-tb-khung="sk"]'), KHUNG_TH = document.querySelector('[data-tb-khung="th"]'), KHUNG_TT = document.querySelector('[data-tb-khung="tt"]');
+  var KHUNG_SK = document.getElementById('su-kien'), KHUNG_TT = document.querySelector('[data-tb-khung="tt"]');
   var S = { tok: null, dn: false, admin: false, ngan: 'wl', mo: false, giaNap: null, tc: null, song: {}, bars: {}, nk: null, chiMa: !!MA, sua: null, form: false, tai: { wl: false, nk: false } };
 
   // ---------- tiện ích ----------
@@ -72,7 +72,7 @@
       '<button type="button" class="tb-ic" data-ngan="wl" aria-pressed="false" aria-controls="tb-ngan" data-tip="Watchlist" aria-label="Watchlist">' + SAO + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="tt" aria-pressed="false" aria-controls="tb-ngan" data-tip="Thông tin doanh nghiệp" aria-label="Thông tin doanh nghiệp"' + (KHUNG_TT ? '' : ' hidden') + '>' + NHA + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="th" aria-pressed="false" aria-controls="tb-ngan" data-tip="Tín hiệu" aria-label="Tín hiệu" hidden>' + CHOP + '</button>' +
-      '<button type="button" class="tb-ic" data-ngan="sk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Sự kiện và tin" aria-label="Sự kiện và tin"' + (KHUNG_SK ? '' : ' hidden') + '>' + LICH + '</button>' +
+      '<button type="button" class="tb-ic" data-ngan="sk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Sự kiện và tin" aria-label="Sự kiện và tin">' + LICH + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="nk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Nhật ký nhận định" aria-label="Nhật ký nhận định" hidden>' + SO + '</button>' +
     '</nav>' +
     '<section class="tb-ngan" id="tb-ngan" aria-labelledby="tb-tieu" hidden>' +
@@ -91,17 +91,16 @@
   var menu = tb.querySelector('.tb-menu');
   if (KHUNG_SK) { thanSK.appendChild(KHUNG_SK); KHUNG_SK.hidden = false; }
   if (KHUNG_TT) { thanTT.appendChild(KHUNG_TT); KHUNG_TT.hidden = false; }
-  if (KHUNG_TH) { thanTH.appendChild(KHUNG_TH); KHUNG_TH.hidden = false; }
   var duoi = document.querySelectorAll('[data-tb-duoi]');   // nút riêng của trang (vd Bố cục trang chủ): đáy cột
   if (duoi.length) { var cd = document.createElement('div'); cd.className = 'tb-cot-duoi'; Array.prototype.forEach.call(duoi, function (b) { cd.appendChild(b); }); cot.appendChild(cd); }
 
-  function hopLe(k) { return k === 'wl' || (k === 'sk' && !!KHUNG_SK) || (k === 'tt' && !!KHUNG_TT) || ((k === 'nk' || (k === 'th' && !!KHUNG_TH)) && S.admin); }
+  function hopLe(k) { return k === 'wl' || k === 'sk' || (k === 'tt' && !!KHUNG_TT) || ((k === 'nk' || k === 'th') && S.admin); }
   function veDau() {
     tieu.textContent = TEN[S.ngan];
     thanWL.hidden = S.ngan !== 'wl'; thanSK.hidden = S.ngan !== 'sk'; thanNK.hidden = S.ngan !== 'nk'; thanTH.hidden = S.ngan !== 'th'; thanTT.hidden = S.ngan !== 'tt';
     cot.querySelectorAll('.tb-ic').forEach(function (b) { b.setAttribute('aria-pressed', S.mo && b.getAttribute('data-ngan') === S.ngan ? 'true' : 'false'); });
     cot.querySelector('[data-ngan="nk"]').hidden = !S.admin;
-    cot.querySelector('[data-ngan="th"]').hidden = !(S.admin && KHUNG_TH);
+    cot.querySelector('[data-ngan="th"]').hidden = !S.admin;
     ngan.hidden = !S.mo;
     var doi = html.classList.contains('tb-dang-mo') !== S.mo;
     html.classList.toggle('tb-dang-mo', S.mo);
@@ -177,7 +176,7 @@
   // ---------- Watchlist: nhiều danh sách ----------
   var KIEU = ['tang', 'giam', 'az', 'them'], TEN_KIEU = { tang: 'Tăng giá', giam: 'Giảm giá', az: 'Mã A–Z', them: 'Thứ tự thêm' };
   var W = { ds: [], ma: {}, chon: null, ten: {}, gia: {}, metaNap: null };
-  function napNgan() { if (S.ngan === 'nk') napNK(); else if (S.ngan === 'wl') napWL(); }
+  function napNgan() { if (S.ngan === 'nk') napNK(); else if (S.ngan === 'wl') napWL(); else if (S.ngan === 'th') napTH(); else if (S.ngan === 'sk' && !KHUNG_SK) napTin(); }
   function napMeta() {
     if (W.metaNap) return W.metaNap;
     W.metaNap = Promise.all([json('assets/data/loc-ma.json'), napGia()]).then(function (r) {
@@ -814,6 +813,7 @@
     if (!S.mo || document.hidden || !trongGio() || !S.tok || thanNK.querySelector('.tb-form')) return;
     var cu = {}; Object.keys(W.gia).forEach(function (m) { cu[m] = W.gia[m].gia; });
     giaSong().then(function () {
+      if (S.ngan === 'th' && S.th) veTH(S.th);
       if (S.tai.wl && S.ngan === 'wl' && dsChon()) {
         var a = W.ma[dsChon().id] || [], nhay = {};
         a.forEach(function (x) { var g = giaMa(x.ma, null); if (!g) return; if (cu[x.ma] != null && g.gia !== cu[x.ma]) nhay[x.ma] = g.gia > cu[x.ma] ? 'tb-nhay-tang' : 'tb-nhay-giam'; W.gia[x.ma] = g; });
@@ -827,9 +827,86 @@
     });
   }, 60 * 1000);
 
+  // ---------- Tín hiệu (chỉ admin; RLS kich_ban trả rỗng cho người khác) ----------
+  function linkMa(m, c) { var u = trang(m); return u ? '<a class="' + c + '" href="' + u + '">' + esc(m) + '</a>' : '<b class="' + c + '">' + esc(m) + '</b>'; }
+  function ngayThang(iso) { return dmy(iso).slice(0, 5); }
+  function veTH(r) {
+    r = r.filter(function (x) { return TK.indexOf(x.phuong_phap) < 0; });
+    var moiNhat = '', nh = { mua: {}, ban: {}, giu: {} };
+    r.forEach(function (x) { if (/^MUA/.test(x.trang_thai) && x.ngay_tin_hieu > moiNhat) moiNhat = x.ngay_tin_hieu; });
+    r.forEach(function (x) {
+      var k = /^MUA/.test(x.trang_thai) ? (x.ngay_tin_hieu === moiNhat ? 'mua' : null) : x.vt ? (x.trang_thai === 'BAN' ? 'ban' : 'giu') : null;
+      if (!k) return;
+      var o = nh[k][x.ma] = nh[k][x.ma] || { ma: x.ma, pp: [], vt: x.vt, ngay: x.ngay_tin_hieu };
+      if (o.pp.indexOf(x.phuong_phap) < 0) o.pp.push(x.phuong_phap);
+    });
+    Object.keys(nh.ban).forEach(function (m) { delete nh.giu[m]; });
+    function lai(o) {
+      if (!o.vt || !o.vt.gia_von) return '';
+      var g = giaMa(o.ma, null), v = g ? g.gia / o.vt.gia_von - 1 : o.vt.lai;
+      return v == null ? '' : ' <b class="' + lop(v) + '">' + pct(v) + '</b>';
+    }
+    function nhom(ten, o, chu, sap) {
+      var a = Object.keys(o).map(function (m) { return o[m]; }); if (!a.length) return '';
+      if (sap) a.sort(sap);
+      return '<h3>' + ten + ' <small>' + a.length + '</small></h3>' + a.map(function (x) {
+        var g = giaMa(x.ma, null);
+        return '<div class="tb-dg">' + linkMa(x.ma, 'tb-dg-m') + '<span class="tb-dg-g">' + x.pp.map(function (p) { return '<i>' + esc(p) + '</i>'; }).join('') + ' ' + chu(x) + '</span>' +
+          (g && g.pct != null ? '<span class="' + lop(g.pct) + '">' + pct(g.pct) + '</span>' : '') + '</div>'; }).join('');
+    }
+    var h = nhom('Báo mua phiên tới', nh.mua, function (x) { return 'báo ' + ngayThang(x.ngay); }) +
+      nhom('Cần bán phiên tới', nh.ban, lai) +
+      nhom('Đang giữ', nh.giu, function (x) { return 'từ ' + ngayThang(x.vt.ngay_mua) + lai(x); }, function (a, b) { return (a.vt.ngay_mua || '') < (b.vt.ngay_mua || '') ? 1 : -1; });
+    thanTH.innerHTML = '<p class="tb-mo-chu">Chỉ admin thấy. Không phải khuyến nghị đầu tư. <a href="tin-hieu.html">Mở trang Tín hiệu →</a></p>' + (h || '<p class="tb-mo-chu">Chưa có mã nào đang có tín hiệu.</p>');
+  }
+  function napTH() {
+    if (!S.admin || S.tai.th) return;
+    S.tai.th = true; thanTH.innerHTML = '<p class="tb-mo-chu">Đang tải…</p>';
+    Promise.all([api('/rest/v1/kich_ban?select=ma,phuong_phap,trang_thai,ngay,ngay_tin_hieu,vt:them->vt&or=(trang_thai.like.MUA*,them->vt.not.is.null)'), napGia()])
+      .then(function (r) { S.th = r[0] || []; veTH(S.th); })
+      .catch(function () { S.tai.th = false; thanTH.innerHTML = '<p class="tb-mo-chu">Chưa tải được tín hiệu. Mở lại ngăn để thử lại.</p>'; });
+  }
+
+  // ---------- Sự kiện và tin (trang không có khung riêng của mã) ----------
+  var TIN = { tab: 'tt', tt: null, cp: null };
+  function docTin(k, d) {
+    if (!d) return null;
+    var ds = [];
+    if (k === 'tt') ds = (d.tin || []).map(function (x) { return { t: x.t, u: x.u, bao: x.bao, nhan: x.nhom, ma: x.ma || [], luc: String(x.luc || '').replace('T', ' ').slice(0, 16) }; });
+    else {   // tin-ma.json xếp theo mã: gộp tin trùng của nhiều mã
+      var u = {};
+      Object.keys(d.ma || {}).forEach(function (m) { (d.ma[m] || []).forEach(function (x) {
+        var o = u[x.u] = u[x.u] || { t: x.t, u: x.u, bao: x.bao, ma: [], luc: String(x.luc || '').slice(0, 16) }; if (o.ma.indexOf(m) < 0) o.ma.push(m); }); });
+      ds = Object.keys(u).map(function (x) { return u[x]; });
+    }
+    ds.sort(function (a, b) { return a.luc < b.luc ? 1 : -1; });
+    return { ds: ds.slice(0, 60), cn: d.cap_nhat };
+  }
+  function veTin() {
+    var o = TIN[TIN.tab], hn = homNay();
+    thanSK.innerHTML = '<div class="tb-doan" role="group" aria-label="Loại tin">' + [['tt', 'Thị trường'], ['cp', 'Cổ phiếu']].map(function (x) {
+      return '<button type="button" data-tin="' + x[0] + '" aria-pressed="' + (TIN.tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      (!o ? '<p class="tb-mo-chu">Chưa tải được tin. Mở lại ngăn để thử lại.</p>' : !o.ds.length ? '<p class="tb-mo-chu">Chưa có tin.</p>' : '<ul class="tb-tin">' + o.ds.map(function (x) {
+        var u = /^https?:\/\//.test(x.u || '') ? x.u : null;
+        return '<li>' + (u ? '<a class="tb-tin-t" href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + esc(x.t) + '</a>' : '<span class="tb-tin-t">' + esc(x.t) + '</span>') +
+          '<div><span>' + (x.luc.slice(0, 10) === hn ? x.luc.slice(11, 16) : ngayThang(x.luc)) + '</span>' + (x.bao ? '<span>' + esc(x.bao) + '</span>' : '') + (x.nhan ? '<span>' + esc(x.nhan) + '</span>' : '') +
+          x.ma.slice(0, 4).map(function (m) { return linkMa(m, 'tb-tin-m'); }).join('') + '</div></li>'; }).join('') + '</ul>' +
+        (o.cn ? '<p class="tb-mien">Cập nhật ' + esc(o.cn) + '. Bấm tiêu đề mở bài gốc.</p>' : ''));
+  }
+  function napTin() {
+    if (TIN.tt && TIN.cp) return;
+    if (!thanSK.firstChild) thanSK.innerHTML = '<p class="tb-mo-chu">Đang tải…</p>';
+    Promise.all([json('assets/data/tin-tuc.json'), json('assets/data/tin-ma.json')]).then(function (r) { TIN.tt = docTin('tt', r[0]); TIN.cp = docTin('cp', r[1]); veTin(); });
+  }
+  thanSK.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tin]'); if (!b) return;
+    TIN.tab = b.getAttribute('data-tin'); veTin(); thanSK.scrollTop = 0;
+    thanSK.querySelector('[data-tin="' + TIN.tab + '"]').focus({ preventScroll: true });
+  });
+
   // ---------- khởi động ----------
   var luuCu = doc();
-  S.ngan = luuCu.ngan === 'nk' ? 'nk' : luuCu.ngan === 'th' && KHUNG_TH ? 'th' : luuCu.ngan === 'sk' && KHUNG_SK ? 'sk' : luuCu.ngan === 'tt' && KHUNG_TT ? 'tt' : 'wl';
+  S.ngan = TEN[luuCu.ngan] && (luuCu.ngan !== 'tt' || KHUNG_TT) ? luuCu.ngan : 'wl';
   W.chon = typeof luuCu.ds === 'number' ? luuCu.ds : null;
   S.mo = !!luuCu.mo;   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
   veDau();
