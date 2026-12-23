@@ -143,8 +143,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 }
 /*cdt-gm*/:root[data-theme="dark"] :is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]){color-scheme:light;--do:#D71920;--do-dam:#A50F15;--do-tuoi:#FF3B3F;--do-vua:#E5585E;--do-nhat:#EE9A9E;--do-vien:#F6CBCD;--do-nen:#FDF3F3;--do-nen-2:#FDECEC;--do-nen-3:#FEE2E2;--do-vien-2:#FECACA;--chu:#0E1A2B;--chu-2:#222222;--chu-3:#333333;--chu-4:#444444;--chu-5:#4D4D4D;--chu-phu:#5B6677;--chu-mo:#666666;--chu-mo-2:#6B6B6B;--chu-mo-3:#8A8A8A;--chu-mo-4:#999999;--xam-dam:#BDBDBD;--xam:#D4D4D4;--vien-dam:#E0E0E0;--vien:#E3E6EB;--vien-nhat:#EEEEEE;--vien-nhat-2:#F0F0F0;--nen:#F5F6F8;--nen-2:#F7F7F7;--trang:#FFFFFF;--xanh-dam:#08602A;--xanh:#0B7A35;--xanh-nen:#E8F5EC;--xanh-tuoi:#00A651;--xanh-2:#00873F;--xanh-3:#007A3D;--xanh-reu:#0A3B2C;--xanh-xam:#5B6A63;--xanh-vien:#D6E9DD;--xanh-vien-2:#E3EFE7;--xanh-nen-2:#EEF6F1;--facebook:#1877F2;--duong:#0B5FA5;--duong-2:#1458C4;--duong-3:#0F4AA8;--duong-nen:#EEF3FE;--duong-vien:#E1EAFD;--vang:#FFB81C;--vang-2:#E0B000;--vang-dam:#8A5A00;--vang-dam-2:#9A6700;--vang-chu:#3A2A06;--vang-nen:#FFF8E6;--vang-vien:#F2D58A;--cam-nen:#FFEEDD;--tu-6b6b6b:#6B6B6B}:where(:root[data-theme="dark"] :is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]):not(:is(.kt-yt,.kt-yt span,.kt-yt:hover span,.kt-lt,.kt-lt a span,.kt-the a[aria-current="true"]) *,[data-gm] *)){color:var(--chu,#111111)}/*cdt-het*/</style>
 <link rel="stylesheet" href="assets/site.css?v=79da6bac">
-<link rel="stylesheet" href="assets/thanh-ben.css?v=442aae82">
-<script>(function(h){h.classList.add("tb-co");try{if(JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}").mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
+<link rel="stylesheet" href="assets/thanh-ben.css?v=5564f060">
+<script>(function(h){h.classList.add("tb-co");try{var o=JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}");if(o.rong>0&&o.rong<1e4)h.style.setProperty("--tb-keo",+o.rong+"px");if(o.mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
 </head>
 <body>
 <div style="font-family: var(--phong,'Be Vietnam Pro', system-ui, sans-serif); color: var(--chu,#111111)">
@@ -247,6 +247,6 @@ var o=new IntersectionObserver(function(x){if(!x[0].isIntersecting)return;o.disc
 </div>
 <script src="assets/site.js?v=8081dd6d"></script>
 <script src="assets/auth.js?v=545baa8a"></script>
-<script src="assets/thanh-ben.js?v=a0d4018b"></script>
+<script src="assets/thanh-ben.js?v=ddeb297f"></script>
 </body>
 </html>
