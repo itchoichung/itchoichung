@@ -38,6 +38,7 @@
     }
     panes.forEach(function (p) { p.hidden = !(p.getAttribute('data-tm-t') === x.t && p.getAttribute('data-tm-s') === s); });
     if (x.t === 'doanh-nghiep' && s === 'su-kien') muonSK();
+    document.querySelectorAll('.tm-pane:not([hidden]) [data-tc]:not([data-tc-mo])').forEach(moTC);
     // Bấm tab / mục phụ / link: pushState để nút Back quay về tab trước; phím tắt: replaceState (không chất lịch sử)
     if (ghi !== false) {
       var h = '#' + x.t + (s ? '/' + s : '');
@@ -79,6 +80,15 @@
     }
     if (k === 't' || k === 'T') document.body.classList.toggle('tm-chieu');
   });
+
+  // Biểu đồ BCTC (dac-ta/phan-tich-tai-chinh.md): file vẽ, CSS và số chỉ tải khi mở mục
+  var tcSan = null;
+  function moTC(o) {
+    o.setAttribute('data-tc-mo', '');
+    var nap = function (ten, thuoc) { return new Promise(function (ok, hong) { var x = document.createElement(ten); for (var k in thuoc) x[k] = thuoc[k]; x.onload = ok; x.onerror = hong; document.head.appendChild(x); }); };
+    tcSan = tcSan || Promise.all([nap('link', { rel: 'stylesheet', href: o.getAttribute('data-css') }), nap('script', { src: o.getAttribute('data-js') })]);
+    tcSan.then(function () { window.ITCC_TC.mo(o); }, function () { tcSan = null; o.removeAttribute('data-tc-mo'); o.textContent = 'Không tải được. Mở lại mục này để thử lại.'; });
+  }
 
   // Mượn khung Sự kiện và tin của thanh bên
   function muonSK() {
