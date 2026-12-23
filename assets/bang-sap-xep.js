@@ -58,7 +58,7 @@
 
   var st = document.createElement('style');
   st.textContent = '.tbl th.sx{cursor:pointer;user-select:none;white-space:nowrap}.tbl th.sx:hover{color:var(--chu,#111111)}'
-    + '.tbl th.sx::after{content:"\\2195";margin-left:3px;font-size:10px;opacity:.45}'
+    + '.tbl th.sx::after{content:"\\2195";margin-left:3px;font-size:12px;opacity:.45}'
     + '.tbl th.sx[aria-sort="ascending"]::after{content:"\\25B2";opacity:1}.tbl th.sx[aria-sort="descending"]::after{content:"\\25BC";opacity:1}'
     + '.tbl th.sx:focus-visible{outline:2px solid var(--do,#D71920);outline-offset:-2px}';
   document.head.appendChild(st);
