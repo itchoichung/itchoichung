@@ -152,7 +152,7 @@
 
   /* bong bóng: c.diem [{ten, x, y, r2 (cỡ), ma, link, mau, phu}], truc {x:{ten,hau_to,le}, y}, vach_x, vach_y, goc [trên trái, trên phải, dưới trái, dưới phải], khung {x:[a,b], y:[a,b]} */
   Bieu.prototype.tan_xa = function () {
-    var c = this.c, W = this.ve.clientWidth || 600, hep = W < 520, H = c.cao || Math.round(Math.min(480, Math.max(340, W * .58))), L = 46, R = 14, T = 28, B = 40, pw = W - L - R, ph = H - T - B;
+    var c = this.c, W = this.ve.clientWidth || 600, hep = W < 520, H = c.cao || Math.round(Math.min(480, Math.max(340, W * .58))), L = 52, R = 20, T = 28, B = 40, pw = W - L - R, ph = H - T - B;
     c.diem = c.diem || (c.diem_ds || []);
     var D0 = c.diem.map(function (d) { return Array.isArray(d) ? { ten: d[0], x: d[1], y: d[2], ma: d[0] } : d; });
     var kx = D0.map(function (d) { return d.x; }), ky = D0.map(function (d) { return d.y; }), mx = Math.max.apply(0, D0.map(function (d) { return d.r2 || 0; })), max = Math.max, min = Math.min;
@@ -185,11 +185,11 @@
     [['Hạ nhiệt', 'var(--bn-4)', L, T, 'start', L + 12, T + 24], ['Thịnh vượng', 'var(--bn-tot)', x0, T, 'end', W - R - 12, T + 24], ['Khó khăn', 'var(--bn-xau)', L, y0, 'start', L + 12, T + ph - 12], ['Phục hồi', 'var(--bn-1)', x0, y0, 'end', W - R - 12, T + ph - 12]].forEach(function (q, i) {
       if (i === dang) {   // tên pha đặt ở góc xa vệt chấm nhất trong ô
         var xa = -1; [[q[5], q[6], q[4]], [i % 2 ? x0 + 12 : x0 - 12, q[6], i % 2 ? 'start' : 'end'], [q[5], i < 2 ? y0 - 14 : y0 + 28, q[4]], [i % 2 ? x0 + 12 : x0 - 12, i < 2 ? y0 - 14 : y0 + 28, i % 2 ? 'start' : 'end']].forEach(function (g) {
-          var gx = g[0] + (g[2] === 'start' ? 52 : -52), d = Math.min.apply(0, P.map(function (p, j) { var a = X(p[1]), b = Y(p[2]), n = P[j + 1] || p; return Math.min(Math.hypot((a - gx) / 2, b - g[1] + 6), Math.hypot(((a + X(n[1])) / 2 - gx) / 2, (b + Y(n[2])) / 2 - g[1] + 6)); }));
+          var gx = g[0] + (g[2] === 'start' ? 1 : -1) * (hep ? 34 : 52), d = Math.min.apply(0, P.map(function (p, j) { var a = X(p[1]), b = Y(p[2]), n = P[j + 1] || p; return Math.min(Math.hypot((a - gx) / 2, b - g[1] + 6), Math.hypot(((a + X(n[1])) / 2 - gx) / 2, (b + Y(n[2])) / 2 - g[1] + 6)); }));
           if (d > xa + 6) { xa = d; q[5] = g[0]; q[6] = g[1]; q[4] = g[2]; } });
       }
       el('rect', { x: q[2] + 1.5, y: q[3] + 1.5, width: pw / 2 - 3, height: ph / 2 - 3, rx: 12, fill: q[1], opacity: i === dang ? .2 : .07 }, svg);
-      chu(svg, q[5], q[6], q[0], 'bdn-pha' + (i === dang ? ' dang' : ''), q[4]);
+      chu(svg, q[5], q[6], q[0], 'bdn-pha' + (i === dang ? ' dang' : ''), q[4], hep && i === dang ? { style: 'font-size:15px' } : null);
     });
     el('line', { x1: L, x2: W - R, y1: y0, y2: y0, class: 'bdn-0' }, svg); el('line', { x1: x0, x2: x0, y1: T, y2: T + ph, class: 'bdn-0' }, svg);
     chu(svg, L, H - 6, '← lợi nhuận giảm', 'bdn-dv'); chu(svg, W - R, H - 6, 'lợi nhuận tăng →', 'bdn-dv', 'end'); chu(svg, x0, 14, '↑ ' + (hep ? 'sinh lời' : c.ten_doc) + ' cao hơn bình quân 5 năm', 'bdn-dv', 'middle');
@@ -278,9 +278,9 @@
     var khung = ['trai', 'phai'].filter(function (k) { return S.some(function (s) { return (s.truc || 'trai') === k; }); }); if (!khung.length) khung = ['trai'];
     var leCan = khung.reduce(function (m, k) {   // lề trái đủ chỗ cho số dài nhất của trục
       var T = {}; S.forEach(function (s) { if ((s.truc || 'trai') !== k) return; s.du_lieu.forEach(function (v, i) { if (v === null || isNaN(v)) return; var o = (s.chong || s.ten) + i + (v < 0); T[o] = (T[o] || 0) + v; }); });
-var d = Object.keys(T).map(function (o) { return T[o]; }), mx = Math.max.apply(0, d.map(Math.abs)) * 2.1, am = d.some(function (v) { return v < 0; }); return mx < 1000 ? m : Math.max(m, vn(am ? -mx : mx, 0).length * 6.7 + ((cf[k] || {}).hau_to || '').length * 7 + 10);
+var d = Object.keys(T).map(function (o) { return T[o]; }), mx = Math.max.apply(0, d.map(Math.abs)) * 2.1, am = d.some(function (v) { return v < 0; }); return mx < 1000 ? m : Math.max(m, vn(am ? -mx : mx, 0).length * 7.4 + ((cf[k] || {}).hau_to || '').length * 7 + 10);
     }, 0);
-    var hai = khung.length > 1, L = c.le_trai || Math.max(hep ? 42 : 50, Math.round(leCan)), nhieuMa = c.kieu === 'ma' && (W - L - 10) / N < 30, soLe = nhieuMa && (W - L - 12) / N < 13, B = soLe ? 66 : nhieuMa ? 40 : 26, H1 = c.cao || (hep ? 220 : 240), H2 = hai ? (hep ? 122 : 132) : 0, H = H1 + H2 + B, pw = W - L - 12;
+    var hai = khung.length > 1, L = c.le_trai || Math.max(hep ? 48 : 54, Math.round(leCan)), nhieuMa = c.kieu === 'ma' && (W - L - 10) / N < 30, soLe = nhieuMa && (W - L - 12) / N < 13, B = soLe ? 66 : nhieuMa ? 40 : 26, H1 = c.cao || (hep ? 220 : 240), H2 = hai ? (hep ? 122 : 132) : 0, H = H1 + H2 + B, pw = W - L - 12;
     var bw = pw / N, x = function (i) { return L + bw * i + bw / 2; }; if (c.kieu === 'ngay') { bw = pw / Math.max(1, N - 1); x = function (i) { return L + bw * i; }; }
     var svg = this.svg(W, H), defs = el('defs', {}, svg), g = el('g', {}, svg), nhan = [];
     if (hu) { var cid = this.id + 'c', cp = el('clipPath', { id: cid }, defs), cr = el('rect', { x: 0, y: 0, width: 0, height: H }, cp); g.setAttribute('clip-path', 'url(#' + cid + ')'); var t0 = 0; requestAnimationFrame(function b(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / 800); cr.setAttribute('width', W * (1 - Math.pow(1 - k, 3)) + 1); if (k < 1) requestAnimationFrame(b); else g.removeAttribute('clip-path'); }); }
