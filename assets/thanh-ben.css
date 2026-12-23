@@ -195,7 +195,7 @@ html.tb-dang-keo-ngan,html.tb-dang-keo-ngan *{cursor:ew-resize!important;-webkit
 .tb-tin div{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;font-size:12px;color:var(--chu-mo,#666666)}
 .tb-tin-m{color:var(--chu,#111111)!important;font-weight:700;text-decoration:none}a.tb-tin-m:hover{text-decoration:underline}
 /* Ngăn Thông tin doanh nghiệp (assets/thong-tin.js; dac-ta/thong-tin-ma.md) */
-[data-than="tt"]{font-variant-numeric:tabular-nums}
+[data-than="tt"]{container-type:inline-size;font-variant-numeric:tabular-nums}
 [data-than="tt"] section{margin-top:18px}
 [data-than="tt"] h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 4px;font-size:var(--co-12,12px);font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--chu,#111111)}
 [data-than="tt"] h3 small{font-size:var(--co-12,12px);font-weight:400;letter-spacing:0;text-transform:none;color:var(--chu-phu,#555555)}
@@ -232,7 +232,7 @@ html.tb-dang-keo-ngan,html.tb-dang-keo-ngan *{cursor:ew-resize!important;-webkit
 .tt-ngay{display:flex;justify-content:space-between;margin:8px 44px 0 0;font-size:var(--co-12,12px);color:var(--chu-phu,#555555)}
 .tt-hop{position:fixed;z-index:80;padding:7px 10px;border-radius:8px;background:var(--chu,#111111);color:var(--trang,#FFFFFF);font-size:var(--co-12,12px);line-height:1.5;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
 .tt-hop[hidden]{display:none}
-.tt-ky{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 10px}
+.tt-ky{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 10px}@container (max-width:240px){.tt-ky{grid-template-columns:repeat(3,1fr)}}
 .tt-ky div{padding:6px 0;border-radius:6px;background:var(--nen,#F4F4F4);text-align:center;font-size:var(--co-12,12px);color:var(--chu-phu,#555555)}
 .tt-ky b{display:block;white-space:nowrap;letter-spacing:-.2px;color:var(--chu,#111111)}
 .tt-ky .tt-tang{background:var(--xanh-nen,#E8F5EC)}.tt-ky .tt-tang b{color:var(--xanh-dam,#08602A)}

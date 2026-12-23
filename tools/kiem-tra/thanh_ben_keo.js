@@ -44,11 +44,11 @@ const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng
     await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 160, y, { steps: 6 }); await p.mouse.up();
     assert.strictEqual(await rong(p), 420, 'kéo ở ngăn có link');
     // mức nhỏ nhất: không ngăn nào của trang mã tràn ngang, kể cả khi % biến động dài
-    await p.goto(`http://localhost:${sv.address().port}/hpg.html`); await p.waitForSelector('.tb-ngan .tm-ky b', { state: 'attached' });
+    await p.goto(`http://localhost:${sv.address().port}/hpg.html`);
     for (const n of ['tt', 'sk', 'wl']) {
-      await p.click(`.tb-ic[data-ngan=${n}]`);
+      await p.click(`.tb-ic[data-ngan=${n}]`); if (n === 'tt') await p.waitForSelector('.tt-ky b');
       const thua = await p.evaluate(n => {
-        document.documentElement.style.setProperty('--tb-keo', '260px'); document.querySelectorAll('.tb-ngan .tm-ky b').forEach(b => { b.textContent = '+115,3%'; });
+        document.documentElement.style.setProperty('--tb-keo', '260px'); document.querySelectorAll('.tb-ngan .tt-ky b').forEach(b => { b.textContent = '+115,3%'; });
         const e = document.querySelector(`[data-than=${n}]`); return e.scrollWidth - e.clientWidth;
       }, n);
       assert.strictEqual(thua, 0, `ngăn ${n} tràn ngang ở 260 px`);

@@ -101,7 +101,7 @@
 
   function bienDong(D, o) {
     var b = D.b, h = '', nam = luiThang(o.ngay, 12), t = o.thap, c = o.cao;
-    var ky = function (ten, v) { h += '<div class="' + (v > 0 ? 'tt-tang' : v < 0 ? 'tt-giam' : '') + '"><span>' + ten + '</span><b>' + pt(v) + '</b></div>'; };
+    var ky = function (ten, v) { h += '<div class="' + (v > 0 ? 'tt-tang' : v < 0 ? 'tt-giam' : '') + '"><span>' + ten + '</span><b>' + pt(v, Math.abs(v) >= 1 ? 0 : 1) + '</b></div>'; };
     if (o.tc) ky('1T', o.gia / o.tc - 1);
     [[1, '1Th'], [3, '3Th'], [6, '6Th'], [12, '1N']].forEach(function (k) {
       var m = luiThang(o.ngay, k[0]);
