@@ -26,14 +26,16 @@ const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng
     if (w >= 768 && Math.abs(le - r - 40) > 1) loi.push(`màn ${w}, lưu ${JSON.stringify(luu)}: lề trang ${le} không khớp ngăn ${r}`);
     if (w < 768 && await p.isVisible('.tb-tay')) loi.push('điện thoại vẫn hiện tay kéo');
   }));
+  const vach = p => p.$eval('.tb-tay', e => ['::before', '::after'].filter(x => getComputedStyle(e, x).content !== 'none').length);
   const p = await mo(1366), keo = async dx => {
     const k = await p.locator('.tb-tay').boundingBox(), x = k.x + k.width / 2;
-    await p.mouse.move(x, 300); await p.mouse.down(); await p.mouse.move(x + dx / 2, 320); await p.mouse.move(x + dx, 340); await p.mouse.up();
+    await p.mouse.move(x, 300); await p.mouse.down(); await p.mouse.move(x + dx / 2, 320); await p.mouse.move(x + dx, 340);
+    if (await vach(p)) loi.push('hiện vạch ở mép khi kéo bằng chuột'); await p.mouse.up();
   };
   try {
     await keo(-120); assert.strictEqual(await rong(p), 420, 'kéo chuột 120 px');
     assert.strictEqual(await p.evaluate(() => String(getSelection())), '', 'kéo làm bôi đen chữ');
-    await p.focus('.tb-tay'); await p.keyboard.press('ArrowLeft'); assert.strictEqual(await rong(p), 440, 'phím ←');
+    await p.focus('.tb-dong'); await p.keyboard.press('Shift+Tab'); assert.strictEqual(await vach(p), 1, 'bàn phím phải thấy viền tiêu điểm'); await p.keyboard.press('ArrowLeft'); assert.strictEqual(await rong(p), 440, 'phím ←');
     await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); assert.strictEqual(await rong(p), 400, 'phím →');
     assert.strictEqual(await p.getAttribute('.tb-tay', 'aria-valuenow'), '400', 'aria-valuenow');
     await p.reload(); await p.waitForSelector('.tb-ngan'); assert.strictEqual(await rong(p), 400, 'tải lại trang');
@@ -53,6 +55,14 @@ const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng
       }, n);
       assert.strictEqual(thua, 0, `ngăn ${n} tràn ngang ở 260 px`);
     }
+    // ngăn Tín hiệu (chỉ admin): giả lập quyền và số liệu, không có dữ liệu thật
+    const q = await (await b.newContext({ viewport: { width: 1366, height: 768 } })).newPage(); q.on('pageerror', e => loi.push('tín hiệu: ' + e.message));
+    const KB = ['HPG', 'VCB', 'FPT'].flatMap(ma => ['PPA', 'PPB', 'PPCD', 'PPDD'].map(phuong_phap => ({ ma, phuong_phap, trang_thai: 'GIU', ngay: '2026-12-01', ngay_tin_hieu: '2026-12-01', vt: { ngay_mua: '2026-12-01', gia_von: 1, lai: 1.282 } })));
+    await q.route('**/assets/data/trang-chu.json*', r => r.fulfill({ json: { asof: '23/12/2026', nganh: [], ma: [] } }));
+    await q.route('**/*.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('la_admin') ? true : u.includes('/kich_ban') ? KB : [] }); });
+    await q.addInitScript(() => { Object.defineProperty(window, 'ITCC_PHIEN', { get: () => () => Promise.resolve({ access_token: 'gia' }), set() {} }); localStorage.itcc_thanh_ben = JSON.stringify({ mo: true, ngan: 'wl', rong: 260 }); });
+    await q.goto(`http://localhost:${sv.address().port}/gioi-thieu.html`); await q.click('.tb-ic[data-ngan=th]'); await q.waitForSelector('.tb-bang tr.dau');
+    assert.strictEqual(await q.$eval('[data-than=th]', e => e.scrollWidth - e.clientWidth), 0, 'ngăn Tín hiệu tràn ngang ở 260 px');
   } catch (e) { loi.push(e.message); }
   await b.close(); sv.close();
   if (loi.length) { console.error(loi.join('\n')); process.exit(1); }

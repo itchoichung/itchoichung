@@ -130,7 +130,7 @@
     keoNgan = { id: e.pointerId, x: e.clientX, rong: ngan.offsetWidth };
     tay.setPointerCapture(e.pointerId); html.classList.add('tb-dang-keo-ngan');
   });
-  tay.addEventListener('mousedown', function (e) { e.preventDefault(); tay.focus({ preventScroll: true }); });   // không để trình duyệt kéo link hay bôi đen chữ trôi vào dưới chuột
+  tay.addEventListener('mousedown', function (e) { e.preventDefault(); });   // không để trình duyệt kéo link hay bôi đen chữ trôi vào dưới chuột
   tay.addEventListener('pointermove', function (e) { if (keoNgan && e.pointerId === keoNgan.id) datRong(keoNgan.rong + keoNgan.x - e.clientX); });
   tay.addEventListener('lostpointercapture', function () {   // thả tay hoặc bị ngắt
     if (!keoNgan) return;
