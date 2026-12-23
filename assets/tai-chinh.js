@@ -3,62 +3,62 @@
    Hai đại lượng khác đơn vị không vẽ chung một khung hai trục: tỷ lệ nằm ở dải riêng ngay dưới, chung trục quý. */
 (function () {
   'use strict';
-  // Màu theo khoản mục, lấy từ biến của build/token_css.py. Chuỗi: [khóa, tên, màu, {d: đường, an: ẩn sẵn, m: nét mảnh}]
+  // Màu theo khoản mục, lấy từ biến của build/token_css.py. Chuỗi: [khóa, tên, màu, {d: đường, an: ẩn sẵn, m: nét đứt}]
   var CHU = 'chu', DO = 'do', HONG = 'do-nhat', DUONG = 'duong', VANG = 'vang', XAM = 'chu-mo-3', NHAT = 'xam-dam';
   var LNST = ['lnst', 'LNST công ty mẹ', DUONG, { d: 1 }];
   var THUONG = {
     'buc-tranh': [
-      { id: 'tai-san', ten: 'Tài sản', hoi: 'Tiền của công ty đang nằm ở đâu?', kieu: 'chong', tong: ['ts', 'Tổng tài sản'],
+      { id: 'tai-san', ten: 'Tài sản', kieu: 'chong', tong: ['ts', 'Tổng tài sản'],
         c: [['tien', 'Tiền, tiền gửi', CHU], ['phai_thu', 'Phải thu', HONG], ['ton_kho', 'Tồn kho', DO], ['dau_tu', 'Đầu tư tài chính', DUONG], ['do_dang', 'Xây dựng dở dang', VANG], ['tscd', 'Tài sản cố định', XAM], ['ts_khac', 'Khác', NHAT]],
         dai: { ten: 'Tiền / tổng tài sản', c: [['r_tien', 'Tiền / tổng tài sản', CHU, { d: 1 }]] } },
-      { id: 'nguon-von', ten: 'Nguồn vốn', hoi: 'Tài sản được mua bằng nợ hay vốn của chủ?', kieu: 'chong', tong: ['ts', 'Tổng nguồn vốn'],
+      { id: 'nguon-von', ten: 'Nguồn vốn', kieu: 'chong', tong: ['ts', 'Tổng nguồn vốn'],
         c: [['vay', 'Nợ vay', DO], ['no_khac', 'Nợ chiếm dụng', HONG], ['von_dl', 'Vốn điều lệ', CHU], ['giu_lai', 'Lợi nhuận giữ lại, thặng dư, quỹ', XAM], ['kks', 'Cổ đông không kiểm soát', NHAT]],
         dai: { ten: 'Nợ vay / tổng nguồn vốn', c: [['r_vay', 'Nợ vay / tổng nguồn vốn', DO, { d: 1 }]] } },
-      { id: 'ket-qua', ten: 'Kết quả kinh doanh', hoi: 'Doanh thu và lợi nhuận mỗi quý tăng hay giảm?', kieu: 'chong', moc: ['dt', 'Doanh thu'],
+      { id: 'ket-qua', ten: 'Kết quả kinh doanh', kieu: 'chong', moc: ['dt', 'Doanh thu'],
         c: [['dt', 'Doanh thu thuần', CHU]], dai: { ten: 'LNST công ty mẹ', dv: 'ty', cao: 96, c: [['lnst', 'LNST công ty mẹ', DO]] } },
-      { id: 'loi-nhuan', ten: 'Cơ cấu lợi nhuận', hoi: 'Lãi đến từ kinh doanh chính hay từ khoản khác?', kieu: 'chong', tong: ['lntt', 'Lợi nhuận trước thuế'],
+      { id: 'loi-nhuan', ten: 'Cơ cấu lợi nhuận', kieu: 'chong', tong: ['lntt', 'Lợi nhuận trước thuế'],
         c: [['ln_kd', 'Kinh doanh chính', CHU], ['ln_tc', 'Tài chính ròng', DO], ['ln_ld', 'Liên doanh, liên kết', HONG], ['ln_khac', 'Khác', NHAT], LNST] },
-      { id: 'chi-phi', ten: 'Cơ cấu chi phí', hoi: 'Chi phí nào đang ăn vào lợi nhuận?', kieu: 'chong', tong: [null, 'Tổng chi phí'],
+      { id: 'chi-phi', ten: 'Cơ cấu chi phí', kieu: 'chong', tong: [null, 'Tổng chi phí'],
         c: [['gia_von', 'Giá vốn', CHU], ['cp_bh', 'Bán hàng', DO], ['cp_ql', 'Quản lý', HONG], ['lai_vay', 'Lãi vay', DUONG], ['cp_tc', 'Tài chính khác', NHAT]],
         dai: { ten: 'Bán hàng, quản lý / doanh thu', c: [['r_cpbq', 'Bán hàng, quản lý / doanh thu', DO, { d: 1 }]] } },
-      { id: 'dong-tien', ten: 'Lưu chuyển tiền tệ', hoi: 'Kinh doanh có tạo ra tiền thật không?', kieu: 'chong', moc: ['lc_kd', 'Tiền từ kinh doanh'],
+      { id: 'dong-tien', ten: 'Lưu chuyển tiền tệ', kieu: 'chong', moc: ['lc_kd', 'Tiền từ kinh doanh'],
         c: [['lc_kd', 'Kinh doanh', CHU], ['lc_dt', 'Đầu tư', NHAT], ['lc_tc', 'Tài chính', DO], ['tien_ck', 'Tiền cuối kỳ', DUONG, { d: 1 }]] }],
     'tang-truong': [
-      { id: 'bien', ten: 'Biên lợi nhuận', hoi: 'Mỗi đồng doanh thu giữ lại được bao nhiêu?', dv: '%', moc: ['bg4', 'Biên gộp 12 tháng'],
-        c: [['bg4', 'Biên gộp 12 tháng', CHU, { d: 1 }], ['br4', 'Biên ròng 12 tháng', DO, { d: 1 }], ['bg', 'Biên gộp từng quý', CHU, { d: 1, m: 1 }], ['br', 'Biên ròng từng quý', DO, { d: 1, m: 1 }]] },
-      { id: 'lai-tang', ten: 'Các tầng lợi nhuận', hoi: 'Lãi tăng từ bán hàng hay nhờ giảm chi phí, lãi vay?', kieu: 'nhom', moc: ['gop', 'Lãi gộp'],
+      { id: 'bien', ten: 'Biên lợi nhuận', dv: '%', moc: ['bg4', 'Biên gộp 12 tháng'],
+        c: [['bg4', 'Biên gộp 12 tháng', CHU, { d: 1 }], ['br4', 'Biên ròng 12 tháng', DO, { d: 1 }], ['bg', 'Biên gộp từng quý', DUONG, { d: 1, m: 1 }], ['br', 'Biên ròng từng quý', VANG, { d: 1, m: 1 }]] },
+      { id: 'lai-tang', ten: 'Các tầng lợi nhuận', kieu: 'nhom', moc: ['gop', 'Lãi gộp'],
         c: [['gop', 'Lãi gộp', CHU], ['ebitda', 'EBITDA', DO], ['ebit', 'EBIT', HONG, { an: 1 }], ['lntt', 'Lợi nhuận trước thuế', NHAT, { an: 1 }]] },
-      { id: 'sinh-loi', ten: 'Hiệu suất sinh lời', hoi: 'Vốn bỏ vào sinh lời bao nhiêu một năm?', dv: '%', moc: ['roe', 'ROE 12 tháng'],
+      { id: 'sinh-loi', ten: 'Hiệu suất sinh lời', dv: '%', moc: ['roe', 'ROE 12 tháng'],
         c: [['roe', 'ROE 12 tháng', DO, { d: 1 }], ['roa', 'ROA 12 tháng', CHU, { d: 1 }]] },
-      { id: 'ton-kho', ten: 'Tồn kho và tiền khách trả trước', hoi: 'Hàng chất đống hay đã có người đặt tiền?', kieu: 'nhom', moc: ['ton_kho', 'Tồn kho'],
+      { id: 'ton-kho', ten: 'Tồn kho và tiền khách trả trước', kieu: 'nhom', moc: ['ton_kho', 'Tồn kho'],
         c: [['ton_kho', 'Tồn kho', CHU], ['tra_truoc', 'Người mua trả tiền trước', DO]],
         dai: { ten: 'Tồn kho / tổng tài sản', c: [['r_ton', 'Tồn kho / tổng tài sản', CHU, { d: 1 }]] } }]
   };
   var NGAN_HANG = {
     'buc-tranh': [
-      { id: 'tai-san', ten: 'Tài sản', hoi: 'Tiền đang cho vay hay nằm ở đâu?', kieu: 'chong', tong: ['ts', 'Tổng tài sản'],
+      { id: 'tai-san', ten: 'Tài sản', kieu: 'chong', tong: ['ts', 'Tổng tài sản'],
         c: [['cho_vay', 'Cho vay khách hàng', CHU], ['ck', 'Chứng khoán', DO], ['tctd', 'Gửi, cho vay ngân hàng khác', HONG], ['tien_nhnn', 'Tiền mặt, gửi NHNN', DUONG], ['ts_khac', 'Khác', NHAT]] },
-      { id: 'nguon-von', ten: 'Nguồn vốn', hoi: 'Vốn huy động từ đâu, rẻ hay đắt?', kieu: 'chong', tong: ['ts', 'Tổng nguồn vốn'],
+      { id: 'nguon-von', ten: 'Nguồn vốn', kieu: 'chong', tong: ['ts', 'Tổng nguồn vốn'],
         c: [['tg_kh', 'Tiền gửi khách hàng', CHU], ['gtcg', 'Giấy tờ có giá', HONG], ['vay_tctd', 'Gửi, vay ngân hàng khác', DO], ['no_khac', 'Nợ khác, NHNN', NHAT], ['von', 'Vốn chủ', DUONG]],
         dai: { ten: 'Vốn chủ / tổng tài sản', c: [['r_von', 'Vốn chủ / tổng tài sản', DUONG, { d: 1 }]] } },
-      { id: 'ket-qua', ten: 'Kết quả kinh doanh', hoi: 'Thu nhập và lợi nhuận mỗi quý tăng hay giảm?', kieu: 'chong', moc: ['toi', 'Tổng thu nhập'],
+      { id: 'ket-qua', ten: 'Kết quả kinh doanh', kieu: 'chong', moc: ['toi', 'Tổng thu nhập'],
         c: [['toi', 'Tổng thu nhập hoạt động', CHU]], dai: { ten: 'LNST công ty mẹ', dv: 'ty', cao: 96, c: [['lnst', 'LNST công ty mẹ', DO]] } },
-      { id: 'loi-nhuan', ten: 'Cơ cấu thu nhập', hoi: 'Sống nhờ lãi cho vay hay có nguồn thu khác?', kieu: 'chong', tong: ['toi', 'Tổng thu nhập'],
+      { id: 'loi-nhuan', ten: 'Cơ cấu thu nhập', kieu: 'chong', tong: ['toi', 'Tổng thu nhập'],
         c: [['lai_thuan', 'Lãi thuần', CHU], ['dich_vu', 'Dịch vụ', DO], ['ngoai_hoi', 'Ngoại hối, vàng', HONG], ['ln_ck', 'Chứng khoán', DUONG], ['tn_khac', 'Khác', NHAT]] },
-      { id: 'chi-phi', ten: 'Thu nhập đi đâu', hoi: 'Chi phí và dự phòng lấy đi bao nhiêu?', kieu: 'chong', tong: ['toi', 'Tổng thu nhập'],
+      { id: 'chi-phi', ten: 'Thu nhập đi đâu', kieu: 'chong', tong: ['toi', 'Tổng thu nhập'],
         c: [['cp_hd', 'Chi phí hoạt động', CHU], ['du_phong', 'Dự phòng rủi ro', DO], ['lntt', 'Lợi nhuận trước thuế', NHAT]],
         dai: { ten: 'Chi phí / thu nhập (CIR)', c: [['cir', 'Chi phí / thu nhập (CIR)', CHU, { d: 1 }]] } }],
     'tang-truong': [
-      { id: 'nim', ten: 'Biên lãi (NIM)', hoi: 'Chênh lệch lãi vay và lãi gửi rộng hay hẹp?', dv: '%', moc: ['nim', 'NIM 12 tháng'],
-        c: [['nim', 'NIM', DO, { d: 1 }], ['loi_suat', 'Lợi suất tài sản sinh lãi', CHU, { d: 1 }], ['cp_von', 'Chi phí vốn', XAM, { d: 1 }]] },
-      { id: 'no-xau', ten: 'Nợ xấu', hoi: 'Khoản vay xấu tăng không, đã dự phòng đủ chưa?', kieu: 'chong', dv: '%', tong: ['npl', 'Tỷ lệ nợ xấu'],
+      { id: 'nim', ten: 'Biên lãi (NIM)', dv: '%', moc: ['nim', 'NIM 12 tháng'],
+        c: [['nim', 'NIM', DO, { d: 1 }], ['loi_suat', 'Lợi suất tài sản sinh lãi', CHU, { d: 1 }], ['cp_von', 'Chi phí vốn', DUONG, { d: 1 }]] },
+      { id: 'no-xau', ten: 'Nợ xấu', kieu: 'chong', dv: '%', tong: ['npl', 'Tỷ lệ nợ xấu'],
         c: [['n3', 'Nhóm 3', HONG], ['n4', 'Nhóm 4', DO], ['n5', 'Nhóm 5', CHU], ['n2', 'Nợ cần chú ý (nhóm 2)', DUONG, { d: 1 }]],
         dai: { ten: 'Dự phòng / nợ xấu', c: [['bao_phu', 'Dự phòng / nợ xấu', CHU, { d: 1 }]] } },
-      { id: 'tin-dung', ten: 'Dư nợ cho vay', hoi: 'Cho vay có đang tăng nhanh?', kieu: 'chong', moc: ['du_no', 'Dư nợ'],
+      { id: 'tin-dung', ten: 'Dư nợ cho vay', kieu: 'chong', moc: ['du_no', 'Dư nợ'],
         c: [['du_no', 'Dư nợ khách hàng', CHU]], dai: { ten: 'Tăng so cùng kỳ', c: [['tang_no', 'Tăng so cùng kỳ', DO, { d: 1 }]] } },
-      { id: 'casa', ten: 'Tiền gửi và CASA', hoi: 'Có giữ được nguồn tiền rẻ không?', kieu: 'chong', moc: ['tg_kh', 'Tiền gửi'],
+      { id: 'casa', ten: 'Tiền gửi và CASA', kieu: 'chong', moc: ['tg_kh', 'Tiền gửi'],
         c: [['tg_kh', 'Tiền gửi khách hàng', CHU]], dai: { ten: 'Tỷ lệ CASA', c: [['casa', 'Tỷ lệ CASA', DO, { d: 1 }]] } },
-      { id: 'sinh-loi', ten: 'Hiệu suất sinh lời', hoi: 'Vốn chủ sinh lời bao nhiêu một năm?', dv: '%', moc: ['roe', 'ROE 12 tháng'],
+      { id: 'sinh-loi', ten: 'Hiệu suất sinh lời', dv: '%', moc: ['roe', 'ROE 12 tháng'],
         c: [['roe', 'ROE 12 tháng', DO, { d: 1 }]], dai: { ten: 'ROA 12 tháng', c: [['roa', 'ROA 12 tháng', CHU, { d: 1 }]] } }]
   };
 
@@ -151,7 +151,7 @@
       var t = tongCua(b, S, cur);
       hop.innerHTML = '<b>' + S.quy[cur].replace('/', '/20') + '</b>' + (b.dv === '%' ? '' : '<small>tỷ đồng</small>') +
         dong(b).filter(function (c) { return !an[c[0]]; }).map(function (c) {
-          return '<div><i class="' + (o3(c).d ? 'tc-net' : '') + '" style="background:' + mau(c[2]) + '"></i><span>' + c[1] + '</span><b>' + so(S.s[c[0]][cur], dvCua(b, c)) + '</b></div>'; }).join('') +
+          return '<div><i class="' + (o3(c).d ? 'tc-net' : '') + (o3(c).m ? ' tc-manh' : '') + '" style="background:' + mau(c[2]) + '"></i><span>' + c[1] + '</span><b>' + so(S.s[c[0]][cur], dvCua(b, c)) + '</b></div>'; }).join('') +
         (t !== null ? '<div class="tc-tong"><span>' + b.tong[1] + '</span><b>' + so(t, b.dv) + '</b></div>' : '');
       hop.hidden = false;
       var px = x0 + bw * (cur + .5), rong = hop.offsetWidth, trai = px > W / 2 ? px - rong - bw / 2 - 6 : px + bw / 2 + 6;
@@ -202,7 +202,7 @@
   // Tải ảnh PNG: SVG với màu đã tính sẵn, thêm tiêu đề, chú giải, tên web
   function taiAnh(o, b, S, an) {
     var svg = o.querySelector('.tc-ve svg'), k = svg.cloneNode(true), W = svg.clientWidth, H = svg.clientHeight, g = svg.querySelectorAll('*'), h = k.querySelectorAll('*'), i;
-    for (i = 0; i < g.length; i++) { var s = getComputedStyle(g[i]); h[i].setAttribute('style', 'fill:' + s.fill + ';stroke:' + s.stroke + ';stroke-width:' + s.strokeWidth + ';opacity:' + s.opacity + ';font:' + s.fontWeight + ' ' + s.fontSize + ' system-ui,sans-serif'); }
+    for (i = 0; i < g.length; i++) { var s = getComputedStyle(g[i]); h[i].setAttribute('style', 'fill:' + s.fill + ';stroke:' + s.stroke + ';stroke-width:' + s.strokeWidth + ';stroke-dasharray:' + s.strokeDasharray + ';opacity:' + s.opacity + ';font:' + s.fontWeight + ' ' + s.fontSize + ' system-ui,sans-serif'); }
     k.firstChild.remove(); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     var cv = the('canvas'), c = cv.getContext('2d'), R = getComputedStyle(document.documentElement), m = function (x) { return R.getPropertyValue('--' + x).trim(); }, le = 20, ph = R.getPropertyValue('--phong');
     c.font = '500 12px ' + ph;
@@ -214,7 +214,7 @@
       c.fillStyle = m('chu'); c.font = '700 18px ' + ph; c.fillText(S.ma + ' · ' + b.ten, le, 34);
       c.drawImage(img, le, 52, W, H);
       c.font = '500 12px ' + ph;
-      cg.forEach(function (q) { c.fillStyle = m(q[0][2]); c.fillRect(q[1], H + 70 + q[2] - (o3(q[0]).d ? 5 : 9), 10, o3(q[0]).d ? 3 : 10); c.fillStyle = m('chu-3'); c.fillText(q[0][1], q[1] + 15, H + 70 + q[2]); });
+      cg.forEach(function (q) { c.fillStyle = m(q[0][2]); c.fillRect(q[1], H + 70 + q[2] - (o3(q[0]).d ? 5 : 9), o3(q[0]).m ? 4 : 10, o3(q[0]).d ? 3 : 10); if (o3(q[0]).m) c.fillRect(q[1] + 7, H + 65 + q[2], 4, 3); c.fillStyle = m('chu-3'); c.fillText(q[0][1], q[1] + 15, H + 70 + q[2]); });
       c.fillStyle = m('do'); c.font = '700 13px ' + ph; c.fillText('itchoichung', le, H + y + 102);
       c.fillStyle = m('chu-phu'); c.font = '400 12px ' + ph; c.fillText('Số theo BCTC hợp nhất quý, đến ' + S.quy[S.quy.length - 1], le + 92, H + y + 102);
       cv.toBlob(function (bl) { var a = the('a'); a.href = URL.createObjectURL(bl); a.download = S.ma + '-' + b.id + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); });
@@ -227,7 +227,7 @@
 
   function dungO(b, S, an, to) {
     var o = the('section', to ? 'tc-o' : 'card tc-o'), d = the('div', 'tc-dau'), t = the('div'), nn = the('div', 'tc-nuts');
-    t.innerHTML = '<h3>' + b.ten + '</h3><p>' + b.hoi + '</p>'; d.appendChild(t); d.appendChild(nn); o.appendChild(d);
+    t.innerHTML = '<h3>' + b.ten + '</h3>'; d.appendChild(t); d.appendChild(nn); o.appendChild(d);
     var m = the('p', 'tc-moi'); m.innerHTML = moiNhat(b, S); o.appendChild(m);
     o.appendChild(the('div', 'tc-ve')); o.appendChild(the('div', 'tc-cg'));
     if (S.ghi_chu && S.ghi_chu[b.id]) o.appendChild(the('p', 'tc-ghi', S.ghi_chu[b.id]));
@@ -262,8 +262,8 @@
   }
   function bao(o, chu) { o.innerHTML = '<section class="card"><p class="tm-cau tc-bao">' + chu + '</p></section>'; }
   function khoa(o, nhom, dn) {
-    var ds = nhom === 'du-an' ? [['Dự án bất động sản', 'Công ty đang có những dự án nào, giữ bao nhiêu phần?']] : window.ITCC_TC.cauHoi(o.getAttribute('data-loai'), nhom);
-    o.innerHTML = '<section class="card"><p class="tm-nhan">Dành cho thành viên</p><ul class="tm-ds">' + ds.map(function (x) { return '<li><span><b>' + x[0] + '</b><br>' + x[1] + '</span></li>'; }).join('') + '</ul><p class="tc-nut-khoa">' +
+    var ds = nhom === 'du-an' ? ['Dự án bất động sản'] : window.ITCC_TC.tenBieuDo(o.getAttribute('data-loai'), nhom);
+    o.innerHTML = '<section class="card"><p class="tm-nhan">Dành cho thành viên</p><ul class="tm-ds">' + ds.map(function (x) { return '<li><b>' + x + '</b></li>'; }).join('') + '</ul><p class="tc-nut-khoa">' +
       (dn ? 'Mở khi tài khoản được duyệt.</p><a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>' : '</p><a class="khoa-btn" href="dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop()) + '">Đăng nhập để xem</a>') + '</section>';
   }
   function mo(o) {
@@ -275,7 +275,7 @@
         if (!S || nhom === 'du-an' && !S.du_an) { bao(o, 'Chưa có số liệu cho mã này.'); return; }
         if (nhom === 'du-an') { o.innerHTML = S.du_an; return; }
         o.textContent = ''; var k = the('div'); o.appendChild(k); window.ITCC_TC.ve(k, S, nhom);
-        o.appendChild(the('p', 'tc-ghi', 'Số theo báo cáo tài chính hợp nhất từng quý. "12 tháng" là cộng bốn quý gần nhất. Quý thiếu số để trống. Thông tin tham khảo, không phải khuyến nghị đầu tư.'));
+        o.appendChild(the('p', 'tc-ghi', 'Số theo báo cáo tài chính hợp nhất từng quý. "12 tháng" là cộng bốn quý gần nhất. Quý thiếu số để trống.'));
       });
     }).catch(function () {
       bao(o, 'Không tải được số liệu. ');
@@ -296,6 +296,6 @@
       });
     },
     mo: mo,
-    cauHoi: function (loai, nhom) { return (loai === 'ngan_hang' ? NGAN_HANG : THUONG)[nhom].map(function (b) { return [b.ten, b.hoi]; }); }
+    tenBieuDo: function (loai, nhom) { return (loai === 'ngan_hang' ? NGAN_HANG : THUONG)[nhom].map(function (b) { return b.ten; }); }
   };
 })();
