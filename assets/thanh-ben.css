@@ -25,11 +25,10 @@ html.tb-co .zalo-noi{right:calc(var(--tb-cot) + 12px)}
 .tb-ngan{position:fixed;top:0;bottom:0;right:var(--tb-cot);z-index:59;width:var(--tb-ngan);min-width:var(--tb-nho);max-width:var(--tb-lon);box-sizing:border-box;display:flex;flex-direction:column;background:var(--trang,#FFFFFF);color:var(--chu,#111111);border-left:1px solid var(--vien,#E5E5E5);font-size:var(--co-14,14px);line-height:1.45;margin:0;padding:0}
 .tb-ngan[hidden]{display:none}
 .tb-tay{position:absolute;top:0;bottom:0;left:-5px;width:10px;z-index:1;cursor:ew-resize;touch-action:none}
-.tb-tay::before{content:"";position:absolute;top:0;bottom:0;left:4px;width:3px;background:var(--chu,#111111);opacity:0;transition:opacity .15s}
-.tb-tay::after{content:"";position:absolute;top:50%;left:3px;width:5px;height:36px;margin-top:-18px;border-radius:999px;background:var(--chu-mo,#666666)}
-.tb-tay:hover::before,.tb-tay:focus-visible::before,html.tb-dang-keo-ngan .tb-tay::before{opacity:1}
+/* Hưng 23/12/2026: không vẽ vạch ở mép kéo; chỉ hiện khi chọn bằng bàn phím */
+.tb-tay:focus-visible::before{content:"";position:absolute;top:0;bottom:0;left:4px;width:3px;background:var(--chu,#111111)}
 .tb-tay:focus{outline:0}
-@media (pointer:coarse){.tb-tay{left:-12px;width:24px}.tb-tay::before{left:11px}.tb-tay::after{left:10px}}
+@media (pointer:coarse){.tb-tay{left:-12px;width:24px}.tb-tay:focus-visible::before{left:11px}}
 html.tb-dang-keo-ngan,html.tb-dang-keo-ngan *{cursor:ew-resize!important;-webkit-user-select:none!important;user-select:none!important}
 /* z-index 61: nằm trên đầu trang (site.css [role=banner] 60), nếu không tên ngăn và nút ✕ bị che */
 @media (max-width:767px){.tb-ngan{left:0;width:auto;min-width:0;max-width:none;border-left:0;z-index:61}.tb-tay{display:none}}

@@ -26,14 +26,16 @@ const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng
     if (w >= 768 && Math.abs(le - r - 40) > 1) loi.push(`màn ${w}, lưu ${JSON.stringify(luu)}: lề trang ${le} không khớp ngăn ${r}`);
     if (w < 768 && await p.isVisible('.tb-tay')) loi.push('điện thoại vẫn hiện tay kéo');
   }));
+  const vach = p => p.$eval('.tb-tay', e => ['::before', '::after'].filter(x => getComputedStyle(e, x).content !== 'none').length);
   const p = await mo(1366), keo = async dx => {
     const k = await p.locator('.tb-tay').boundingBox(), x = k.x + k.width / 2;
-    await p.mouse.move(x, 300); await p.mouse.down(); await p.mouse.move(x + dx / 2, 320); await p.mouse.move(x + dx, 340); await p.mouse.up();
+    await p.mouse.move(x, 300); await p.mouse.down(); await p.mouse.move(x + dx / 2, 320); await p.mouse.move(x + dx, 340);
+    if (await vach(p)) loi.push('hiện vạch ở mép khi kéo bằng chuột'); await p.mouse.up();
   };
   try {
     await keo(-120); assert.strictEqual(await rong(p), 420, 'kéo chuột 120 px');
     assert.strictEqual(await p.evaluate(() => String(getSelection())), '', 'kéo làm bôi đen chữ');
-    await p.focus('.tb-tay'); await p.keyboard.press('ArrowLeft'); assert.strictEqual(await rong(p), 440, 'phím ←');
+    await p.focus('.tb-dong'); await p.keyboard.press('Shift+Tab'); assert.strictEqual(await vach(p), 1, 'bàn phím phải thấy viền tiêu điểm'); await p.keyboard.press('ArrowLeft'); assert.strictEqual(await rong(p), 440, 'phím ←');
     await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); assert.strictEqual(await rong(p), 400, 'phím →');
     assert.strictEqual(await p.getAttribute('.tb-tay', 'aria-valuenow'), '400', 'aria-valuenow');
     await p.reload(); await p.waitForSelector('.tb-ngan'); assert.strictEqual(await rong(p), 400, 'tải lại trang');
