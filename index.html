@@ -535,6 +535,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
   .ttc-gian{flex:none;height:220px}
   .ttc-vn{flex:none}.ttc-vn-bd{flex:none;height:170px}
 }
+/* 768–1279 px: xếp theo cột (trên xuống, trái rồi phải) để thẻ ngắn không để lại khoảng trắng bên cạnh thẻ dài */
+@media (min-width:768px) and (max-width:1279px){
+  .ttc-luoi{display:block;columns:2;column-gap:var(--khe)}
+  .ttc-khung{break-inside:avoid;margin-bottom:var(--khe)}
+}
 /* ≤ 767 px: một cột, mỗi thẻ một khung, sắp xếp bằng nút "⋯ Bố cục" */
 @media (max-width:767px){
   .ttc{padding:8px 10px 16px}
@@ -1372,7 +1377,7 @@ function ve_trang(D, ND, VK, SYMS){
     var cs = (D.chi_so || []).filter(function(c){ return c.ma === 'VNINDEX'; })[0];
     // Nến ngày (mở, cao, thấp, đóng) từ assets/data/vnindex-nen.json (máy nhà ghi mỗi tối); thiếu file thì vẽ đường như cũ (Hưng 19/12/2026: đổi sang nến)
     var nenJ = fetch('assets/data/vnindex-nen.json', {cache:'no-cache'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
-    Promise.all([fetch('assets/data/vnindex-khong-vic.json', {cache:'no-cache'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }), nenJ]).then(function(kq){
+    Promise.all([VK ? Promise.resolve(VK) : Promise.reject(), nenJ]).then(function(kq){
       var j = kq[0], nenM = {};
       if (kq[1] && kq[1].du_lieu) kq[1].du_lieu.forEach(function(x){ if (x[1] > 0 && x[2] > 0 && x[3] > 0 && x[4] > 0) nenM[x[0]] = [+x[1], +x[2], +x[3], +x[4]]; });
       var rows = (j.du_lieu || []).map(function(r){ return {d:r[0], v:+r[1]}; }).filter(function(r){ return r.v > 0; });
