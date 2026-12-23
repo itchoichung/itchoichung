@@ -192,6 +192,8 @@ html.tb-dang-keo-ngan,html.tb-dang-keo-ngan *{cursor:ew-resize!important;-webkit
 .tb-bang tbody th{padding:14px 0 6px;font-weight:700}.tb-bang tbody th small{color:var(--chu-mo,#666666);font-size:12px;font-weight:500}
 .tb-bang tr.dau td{border-top:1px solid var(--vien-nhat,#EEEEEE)}
 .tb-bang i{display:inline-block;padding:0 5px;border:1px solid var(--chu,#111111);border-radius:4px;background:var(--chu,#111111);color:var(--trang,#FFFFFF);font-style:normal;font-weight:600}
+/* ngăn thu nhỏ nhất: bảng không được tràn ngang */
+[data-than="th"]{container-type:inline-size}@container (max-width:240px){.tb-bang thead th{white-space:normal}.tb-bang td,.tb-bang th{padding-left:4px}}
 .tb-bang i.thu{border-color:var(--vien,#E5E5E5);background:none;color:var(--chu-3,#333333)}
 .tb-tbao{border-bottom:1px solid var(--vien-nhat,#EEEEEE);font-size:var(--co-13,13px)}
 .tb-tbao summary{display:flex;align-items:baseline;gap:8px;padding:9px 0;line-height:1.4;list-style:none;cursor:pointer}.tb-tbao summary::-webkit-details-marker{display:none}

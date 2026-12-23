@@ -55,6 +55,14 @@ const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng
       }, n);
       assert.strictEqual(thua, 0, `ngăn ${n} tràn ngang ở 260 px`);
     }
+    // ngăn Tín hiệu (chỉ admin): giả lập quyền và số liệu, không có dữ liệu thật
+    const q = await (await b.newContext({ viewport: { width: 1366, height: 768 } })).newPage(); q.on('pageerror', e => loi.push('tín hiệu: ' + e.message));
+    const KB = ['HPG', 'VCB', 'FPT'].flatMap(ma => ['PPA', 'PPB', 'PPCD', 'PPDD'].map(phuong_phap => ({ ma, phuong_phap, trang_thai: 'GIU', ngay: '2026-12-01', ngay_tin_hieu: '2026-12-01', vt: { ngay_mua: '2026-12-01', gia_von: 1, lai: 1.282 } })));
+    await q.route('**/assets/data/trang-chu.json*', r => r.fulfill({ json: { asof: '23/12/2026', nganh: [], ma: [] } }));
+    await q.route('**/*.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('la_admin') ? true : u.includes('/kich_ban') ? KB : [] }); });
+    await q.addInitScript(() => { Object.defineProperty(window, 'ITCC_PHIEN', { get: () => () => Promise.resolve({ access_token: 'gia' }), set() {} }); localStorage.itcc_thanh_ben = JSON.stringify({ mo: true, ngan: 'wl', rong: 260 }); });
+    await q.goto(`http://localhost:${sv.address().port}/gioi-thieu.html`); await q.click('.tb-ic[data-ngan=th]'); await q.waitForSelector('.tb-bang tr.dau');
+    assert.strictEqual(await q.$eval('[data-than=th]', e => e.scrollWidth - e.clientWidth), 0, 'ngăn Tín hiệu tràn ngang ở 260 px');
   } catch (e) { loi.push(e.message); }
   await b.close(); sv.close();
   if (loi.length) { console.error(loi.join('\n')); process.exit(1); }
