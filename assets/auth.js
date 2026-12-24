@@ -400,8 +400,6 @@
     var box = document.getElementById('tin-hieu'); if (!box) return;
     if (!tt || tt.role !== 'admin') { box.innerHTML = '<p>Trang này chỉ dành cho quản trị viên. <a href="dang-nhap.html?ve=tin-hieu.html">Đăng nhập</a></p>'; return; }
     if (!document.getElementById('th-css')) { var st = document.createElement('style'); st.id = 'th-css'; st.textContent = window.itccCss ? itccCss(TH_CSS) : TH_CSS; document.head.appendChild(st); }
-    var dau = document.querySelector('[role=banner]');   // đầu trang xuống dòng khác nhau theo máy: đo thật để thanh tab dính ngay bên dưới
-    if (dau && window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty('--cao-dau', dau.offsetHeight + 'px'); }).observe(dau);
     var t = tt.p.access_token, tai = '<p class="sub">Đang tải…</p>';
     box.innerHTML = '<div class="th">' +
       '<div id="th-cu" class="th-cu" role="alert" hidden></div>' +

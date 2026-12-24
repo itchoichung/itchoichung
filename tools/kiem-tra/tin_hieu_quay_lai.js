@@ -28,6 +28,9 @@ const DK = MA.map((ma, i) => ({ ma, thu_tu: i, ngay: '2026-12-23', gia: 20000, p
       const lui = async d => { await p.evaluate(d => history.go(d), d); await p.waitForTimeout(700); return tt(); };
       const bam = async ma => { await p.click(`#dk-box tr[data-ma="${ma}"] b`); await p.waitForTimeout(900); return tt(); };
       const ten = x => `${w} px: ${x}`;
+      // đầu trang phải đứng yên: từng cao thêm mãi vì --cao-dau vừa là chiều cao đo được vừa là chiều cao tối thiểu (24/12/2026)
+      const cao = () => p.evaluate(() => document.querySelector('[role=banner]').offsetHeight), c0 = await cao(); await p.waitForTimeout(500);
+      assert.strictEqual(await cao(), c0, ten('đầu trang cao dần'));
 
       await p.locator('#dk-box tr[data-ma="MWG"]').evaluate(e => scrollTo(0, e.getBoundingClientRect().top + pageYOffset - 300)); await p.waitForTimeout(100);
       const dau = await tt(); assert.ok(dau.tab === 'hom-nay' && dau.y > 100, ten('phải đang ở Hôm nay, đã cuộn xuống: ' + JSON.stringify(dau)));

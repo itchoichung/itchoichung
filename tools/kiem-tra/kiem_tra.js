@@ -1,6 +1,7 @@
 // Kiểm tra toàn bộ web trước khi đưa lên main.
 // Chạy từ thư mục gốc repo:  node tools/kiem-tra/kiem_tra.js
 // Cần Playwright (npm i playwright && npx playwright install chromium).
+// Chỉ đo giao diện chung (chiều cao đầu trang, tiêu đề, nền tối, tương phản…):  thêm --giao-dien (xem giao_dien.js)
 // Thoát với mã 1 nếu có lỗi; cảnh báo không làm hỏng lần chạy.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
@@ -74,6 +75,10 @@ const sv = http.createServer((req, res) => {
 }).listen(0, async () => {
   const goc = `http://localhost:${sv.address().port}/itchoichung/`;
   const b = await chromium.launch();
+  if (process.argv.includes('--giao-dien')) {
+    const l = await require('./giao_dien.js')({ b, goc, GOC }); await b.close(); sv.close();
+    console.log(l.length ? '\nLỗi:\n- ' + l.join('\n- ') : '\nKhông có lỗi.'); process.exit(l.length ? 1 : 0);
+  }
   for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 900 }]) {
     const ctx = await b.newContext({ viewport: vp });
     await ctx.route(u => !u.hostname.endsWith('localhost'), r => r.abort()); // không gọi ra ngoài: kiểm tra phải chạy được khi không có mạng
