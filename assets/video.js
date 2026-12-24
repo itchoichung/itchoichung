@@ -5,6 +5,7 @@
   var chips = document.getElementById('vd-chips'), loc = document.getElementById('vd-loc'), cap = document.getElementById('vd-cap');
   var pop = document.getElementById('vd-pop'), hop = document.getElementById('vd-hop'), khung = document.getElementById('vd-khung');
   var D = null, chon = '', tr = null;
+  var DT = matchMedia('(max-width:600px)'), MOT_LAN = 20, HIEN = MOT_LAN;   // điện thoại: 20 video một lần
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tap(t) { var m = /T[ẬậAa]P\s*(\d+)/i.exec(t); return m ? +m[1] : null; }
   // Từ viết tắt / tên riêng giữ nguyên khi hạ chữ hoa tiêu đề viết HOA toàn bộ
@@ -35,15 +36,17 @@
       '<span class="vd-phat" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#FFFFFF"/></svg></span></span>' +
       '<span class="vd-ten">' + esc(ten) + '</span><span class="vd-ngay">' + ngay(v.ngay) + '</span></button>';
   }
-  function ve() {
-    var q = (loc.value || '').trim().toLocaleLowerCase('vi'), h = '', tong = 0;
+  function ve(tiep) {
+    if (!tiep) HIEN = MOT_LAN;
+    var q = (loc.value || '').trim().toLocaleLowerCase('vi'), h = '', tong = 0, con = DT.matches ? HIEN : 1e9, sau = 0;
     D.nhom.forEach(function (g) {
       if (chon && g.ten !== chon) return;
       var vs = g.video.filter(function (v) { return !q || gon(v.tieu_de).toLocaleLowerCase('vi').indexOf(q) >= 0; });
       if (!vs.length) return; tong += vs.length;
-      h += '<div class="vd-nhom"><h2>' + esc(g.ten) + '</h2><p class="sub">' + esc(gon(g.ten_playlist || '')) + ' · ' + g.video.length + ' video</p><div class="vd-luoi">' + vs.map(the).join('') + '</div></div>';
+      var co = vs.slice(0, con); con -= co.length; sau += vs.length - co.length; if (!co.length) return;
+      h += '<div class="vd-nhom"><h2>' + esc(g.ten) + '</h2><p class="sub">' + esc(gon(g.ten_playlist || '')) + ' · ' + g.video.length + ' video</p><div class="vd-luoi">' + co.map(the).join('') + '</div></div>';
     });
-    ds.innerHTML = tong ? h : '<p class="vd-rong">Không có video khớp “' + esc(loc.value) + '”.</p>';
+    ds.innerHTML = tong ? h + (sau ? '<button type="button" class="vd-them">Xem thêm ' + Math.min(MOT_LAN, sau) + ' video</button>' : '') : '<p class="vd-rong">Không có video khớp “' + esc(loc.value) + '”.</p>';
   }
   function mo(b) {
     var id = b.getAttribute('data-id'), ngang = b.getAttribute('data-short') === '0';
@@ -54,7 +57,11 @@
     tr = b; pop.hidden = false; document.body.classList.add('vd-mo'); pop.querySelector('.vd-x').focus();
   }
   function dong() { if (pop.hidden) return; khung.innerHTML = ''; pop.hidden = true; document.body.classList.remove('vd-mo'); if (tr) tr.focus(); }
-  ds.addEventListener('click', function (e) { var b = e.target.closest('.vd-the'); if (b) mo(b); });
+  ds.addEventListener('click', function (e) {
+    var b = e.target.closest('.vd-the'); if (b) { mo(b); return; }
+    if (e.target.closest('.vd-them')) { var tu = HIEN; HIEN += MOT_LAN; ve(true); var m = ds.querySelectorAll('.vd-the')[tu]; if (m) m.focus({ preventScroll: true }); }
+  });
+  if (DT.addEventListener) DT.addEventListener('change', function () { if (D) ve(true); });
   pop.querySelectorAll('[data-dong]').forEach(function (x) { x.addEventListener('click', dong); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') dong(); });
   loc.addEventListener('input', function () { if (D) ve(); });

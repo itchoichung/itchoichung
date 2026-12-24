@@ -1,5 +1,5 @@
 // Đo giao diện chung (đặc tả nâng cấp giao diện 2027, mục Tiêu chí xong).
-// Chạy từ thư mục gốc repo:  node tools/kiem-tra/kiem_tra.js --giao-dien [--dot=1] [--json=tep.json]
+// Chạy từ thư mục gốc repo:  node tools/kiem-tra/kiem_tra.js --giao-dien [--dot=5] [--json=tep.json]
 // 12 trang mẫu × 3 bề rộng × sáng/tối. --dot=N: tiêu chí thuộc đợt 1..N không đạt thì tính là lỗi, đợt sau chỉ in số đo.
 const fs = require('fs'), path = require('path');
 const TRANG = ['index.html', 'co-phieu.html', 'hpg.html', 'nganh-thep.html', 'vi-mo.html', 'loc-co-phieu.html', 'tin-tuc.html',
@@ -40,7 +40,7 @@ function do_trang() {
 
 module.exports = async function ({ b, goc, GOC }) {
   const doi = (n, md) => { const m = process.argv.find(a => a.startsWith('--' + n + '=')); return m ? m.split('=')[1] : md; };
-  const DOT = +doi('dot', 1), kq = {}, loi = [], viec = [];
+  const DOT = +doi('dot', 5), kq = {}, loi = [], viec = [];
   const sai = (dot, s) => { if (dot <= DOT) loi.push(s); };
   for (const t of TRANG) for (const v of KHUNG) for (const m of ['light', 'dark']) viec.push([t, v, m]);
   const tho = async () => {
@@ -80,13 +80,19 @@ module.exports = async function ({ b, goc, GOC }) {
     if (k.endsWith('tối') && r.phang.length) sai(1, `${k}: thẻ cùng màu nền trang (${r.phang.slice(0, 4).join(', ')})`);
     for (const x of new Set(r.mo)) sai(1, `${k}: tương phản ${x}`);
   }
-  // Kiểu bo góc, đổ bóng viết trong HTML (trừ hình vẽ) và CSS chung
+  // Kiểu bo góc, đổ bóng viết trong HTML (trừ hình vẽ) và CSS chung. Không tính: 0, vạch và ô chú giải ≤ 3 px,
+  // viền giả bằng bóng (độ nhòe 0), bóng trong (inset), bóng mép cột dính (lệch ngang)
   const bo = new Set(), bong = new Set();
-  for (const f of TRANG) {
+  for (const f of TRANG.concat('assets/site.css', 'assets/nganh.css')) {
     const h = fs.readFileSync(path.join(GOC, f), 'utf8').replace(/<script\b[\s\S]*?<\/script>|<svg\b[\s\S]*?<\/svg>/gi, '');
-    for (const m of h.matchAll(/border-radius:\s*([^;}"]+)/g)) bo.add(m[1].replace(/!important/, '').trim());
-    for (const m of h.matchAll(/box-shadow:\s*([^;}"]+)/g)) { const s = m[1].replace(/!important/, '').trim(); if (s !== 'none') bong.add(s); }
+    for (const m of h.matchAll(/border-radius:\s*([^;}"]+)/g)) for (const s of m[1].replace(/!important/, '').trim().split(/\s+(?![^(]*\))/)) if (!/^(0|inherit|[0-3](\.\d+)?px)$/.test(s)) bo.add(s.replace(/,.*(?=\))/, ''));
+    for (const m of h.matchAll(/box-shadow:\s*([^;}"]+)/g)) for (const p of m[1].replace(/!important/, '').split(/,(?![^(]*\))/)) {
+      const s = p.trim(), n = s.match(/^(-?[\d.]+)(?:px)?\s+-?[\d.]+(?:px)?\s+([\d.]+)/);
+      if (!/^(none|inherit)$|inset/.test(s) && !(n && (+n[1] || !+n[2]))) bong.add(s);
+    }
   }
+  if (bo.size > 4) sai(5, `kiểu bo góc: ${bo.size} (${[...bo].join(' | ')})`);
+  if (bong.size > 2) sai(5, `kiểu đổ bóng: ${bong.size} (${[...bong].join(' | ')})`);
   const o = k => kq[k] || {};
   console.log(`Giao diện: ${TRANG.length} trang mẫu, ${Object.keys(kq).length} lượt đo (tính lỗi tới đợt ${DOT}).`);
   console.log('- Chiều cao đầu trang: ' + Object.keys(dd).map(w => `${w}px: ${[...dd[w]].sort().join(', ')}`).join(' · '));
