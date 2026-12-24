@@ -99,7 +99,7 @@
 
   Promise.all([lay('assets/data/loc-ma.json'), lay('assets/data/trang-chu.json'), lay('assets/data/diem-nhan.json')]).then(function (r) {
     var lm = r[0], tc = r[1], dnj = r[2] || {};
-    if (!tc || !tc.ma) { goc.className = ''; goc.innerHTML = '<p class="bd-chu">Chưa tải được giá. Thử tải lại trang.</p>'; ngay(); return; }
+    if (!tc || !tc.ma) { goc.className = ''; goc.innerHTML = '<div class="tt-khung" data-kieu="loi" role="alert" style="min-height:320px"><b>Chưa tải được bảng điện</b><p>Có thể do mạng chập chờn. Vẫn mở được từng mã từ ô tìm ở đầu trang.</p><button type="button" class="btn btn-dark" onclick="location.reload()">Tải lại</button></div>'; ngay(); return; }
     var c = tc.cot || ['ma', 'nganh', 'gia', 'pct', 'gt', 'vh'];
     var iG = c.indexOf('gia'), iP = c.indexOf('pct'), iT = c.indexOf('gt'), iV = c.indexOf('vh'), iK = c.indexOf('kl'), iKt = c.indexOf('kl_truoc');
     tc.ma.forEach(function (x) { R[x[0]] = { ma: x[0], san: 'HOSE', gia: x[iG], pct: x[iP], gt: x[iT], vh: x[iV], trang: '', ten: '' }; dat_kl(R[x[0]], x[iK], x[iKt]); });

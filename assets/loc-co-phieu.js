@@ -517,7 +517,8 @@
     return Promise.all([q, p]);
   })]).then(function (x) {
     KH = x[0];
-    if (!KH || !KH.ma) { $('lc-phu').textContent = 'Chưa có dữ liệu lọc. Thử tải lại trang sau.'; $('lc-so').textContent = '—'; return; }
+    if (!KH || !KH.ma) { $('lc-phu').textContent = 'Chưa có dữ liệu lọc.'; $('lc-so').textContent = '—'; $('lc-rong').hidden = false;
+      $('lc-rong').innerHTML = '<div class="tt-khung" data-kieu="loi" role="alert"><b>Chưa tải được dữ liệu lọc</b><p>Có thể do mạng chập chờn. Tiêu chí đang chọn vẫn được giữ sau khi tải lại.</p><button type="button" class="btn btn-dark" onclick="location.reload()">Tải lại</button></div>'; return; }
     QUYEN = x[2][0] || QUYEN; TOKEN = x[2][1] ? x[2][1].access_token : null;
     goc.classList.toggle('lc-tv', !!(QUYEN.tv && TOKEN));
     NG = KH.nganh || {}; ASOF = KH.asof;
