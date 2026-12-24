@@ -48,11 +48,17 @@
 
   // Hưng 16/12/2026 (khung livestream): biểu đồ cao vừa màn hình dưới đầu trang dính (tm-dau), cả khối hiện trọn kể cả khối lượng;
   // đổi mã (watchlist, gõ mã) thì trang mới giữ khối biểu đồ đúng chỗ cũ trên màn hình thay vì cuộn về đầu.
+  // Hưng 24/12/2026 (dac-ta/nang-cap-giao-dien-2027.md 8.2 B, thay quyết định 16/12): mở trang lần đầu KHÔNG tự cuộn, người xem thấy menu và ô tìm;
+  // khối biểu đồ khi đó cao vừa phần màn hình còn lại dưới menu, đầu trang mã và tab. Chỉ khi đổi mã từ một trang đang cuộn (livestream) mới giữ chỗ và cao trọn màn hình như cũ.
+  var vtCu = null; try { vtCu = JSON.parse(sessionStorage.getItem('itcc_bd_vt') || 'null'); sessionStorage.removeItem('itcc_bd_vt'); } catch (e) {}
+  if (vtCu && (vtCu.m === MA || Date.now() - vtCu.t > 20000)) vtCu = null;
+  var TU_DAU = !vtCu || !(vtCu.s >= 2);                       // trang mở ở đầu (không phải đổi mã từ trang đang cuộn)
   function dauDinh() { var d = document.querySelector('.tm-dau'); return d && getComputedStyle(d).position === 'sticky' ? d.offsetHeight : 0; }
   function coKhung() {
     if (window.innerWidth <= 600) { khung.style.height = ''; return; }
     var vo = goc.offsetHeight - khung.offsetHeight;             // đệm, dòng nguồn, viền của khối
-    khung.style.height = Math.max(420, Math.min(1100, window.innerHeight - dauDinh() - vo - 8)) + 'px';
+    var tren = TU_DAU ? goc.getBoundingClientRect().top + window.scrollY : dauDinh();   // mở ở đầu trang: trừ cả menu, đầu trang mã, tab nằm trên khối
+    khung.style.height = Math.max(420, Math.min(1100, window.innerHeight - tren - vo - 8)) + 'px';
   }
   coKhung();
   var henCo = 0;
@@ -62,15 +68,15 @@
     if (!goc.offsetParent) return;
     try { sessionStorage.setItem('itcc_bd_vt', JSON.stringify({ t: Date.now(), m: MA, y: Math.round(goc.getBoundingClientRect().top), s: window.scrollY })); } catch (e) {}
   });
-  (function () {   // mở trang (cả khi đổi mã): cuộn vừa đủ để cả khối biểu đồ, kể cả khối lượng, nằm trọn trên màn hình (Hưng 16/12/2026)
-    var v; try { v = JSON.parse(sessionStorage.getItem('itcc_bd_vt') || 'null'); sessionStorage.removeItem('itcc_bd_vt'); } catch (e) {}
-    if (v && (v.m === MA || Date.now() - v.t > 20000)) v = null;
+  (function () {   // đổi mã từ trang đang cuộn: giữ chỗ cũ, cuộn vừa đủ để cả khối biểu đồ, kể cả khối lượng, nằm trọn trên màn hình (Hưng 16/12/2026); mở lần đầu chỉ đặt chiều cao
+    var v = vtCu;
     var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     if (nv && nv.type === 'back_forward') return;               // quay lại: để trình duyệt tự giữ chỗ
     if (window.innerWidth <= 600) return;                        // điện thoại: không tự cuộn
     function dat() {
       if (!goc.offsetParent) return;
       coKhung();
+      if (TU_DAU) return;                                         // mở lần đầu, hoặc đổi mã khi trang trước cũng đang ở đầu: không cuộn
       if (v) window.scrollTo(0, Math.max(0, goc.getBoundingClientRect().top + window.scrollY - v.y));   // đổi mã: giữ chỗ cũ
       var r = goc.getBoundingClientRect(), d = dauDinh();
       if (r.bottom > window.innerHeight) window.scrollBy(0, Math.min(r.bottom - window.innerHeight + 4, r.top - d - 4));
