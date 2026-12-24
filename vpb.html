@@ -41,6 +41,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 <link rel="stylesheet" href="assets/site.css?v=c417293e">
 <link rel="stylesheet" href="assets/thanh-ben.css?v=d40dc9ab">
 <script>(function(h){h.classList.add("tb-co");try{var o=JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}");if(o.rong>0&&o.rong<1e4)h.style.setProperty("--tb-keo",+o.rong+"px");if(o.mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
+<style>@view-transition{navigation:auto}</style><link rel="expect" href="#bd-goc" blocking="render">
 </head>
 <body data-ma="VPB">
 <div style="font-family: var(--phong,'Be Vietnam Pro', system-ui, sans-serif); color: var(--chu,#111111)">
@@ -298,7 +299,6 @@ body.tm-chieu .site-header,body.tm-chieu header.site,body.tm-chieu .tb-cot,body.
 .bd-tm .bd-dau-nut{pointer-events:auto}
 .bd-tm #bd-chu-thich{padding:1px 4px;border-radius:4px;background:var(--trang,#FFFFFF)}
 }
-@view-transition{navigation:auto}
 .bd-tm{view-transition-name:bd-khoi}
 ::view-transition-group(*){animation-duration:.14s}
 ::view-transition-old(bd-khoi),::view-transition-new(bd-khoi){height:100%;object-fit:fill}
