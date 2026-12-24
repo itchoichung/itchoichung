@@ -465,14 +465,16 @@
       xongChu(false); anBao();
       S.ma = ma; S.hinh = []; S.chon = -1; S.tam = null; S.hoan_tac = []; S.lam_lai = []; chuKy = '';
       datCongCu('tro'); nutTT(); bao('Đang mở hình của ' + ma + '…');
-      taiHinh();
+      taiHinh(); if (cbg) cbg.doiMa(ma);
     }
     datCongCu('tro'); datMau('#FFD600'); nutTT();
     napBars(); taiHinh(); requestAnimationFrame(theoDoi);
+    // Cảnh báo giá (assets/canh-bao.js, chỉ admin): chuột phải lên biểu đồ để đặt mức; cùng bảng canh_bao_gia với trang mã
+    var cbg = window.ITCC_CANH_BAO ? ITCC_CANH_BAO.gan({ chart: chart, nen: nen, vung: vung, ma: S.ma, bars: function () { return bars; }, ban: function () { return !!(S.tam || keo || oChu || S.cc !== 'tro'); } }) : null;
     return {
       doiMa: doiMa,
       napLai: function () { napBars(); chuKy = ''; veLai(); },   // gọi sau khi trang đặt lại dữ liệu nến
-      dangBan: function () { return !!(S.tam || keo || oChu || S.cc !== 'tro' || S.chon >= 0); }
+      dangBan: function () { return !!(S.tam || keo || oChu || S.cc !== 'tro' || S.chon >= 0 || (cbg && cbg.dangBan())); }
     };
   };
 })();

@@ -415,7 +415,7 @@
     var t = tt.p.access_token, tai = '<p class="sub">Đang tải…</p>';
     box.innerHTML = '<div class="th">' +
       '<div id="th-cu" class="th-cu" role="alert" hidden></div>' +
-      '<div class="th-tab" role="tablist" aria-label="Trang tín hiệu"><button type="button" role="tab" id="tab-hn" data-tab="hom-nay" aria-controls="th-p1">Hôm nay <b id="dem-viec">…</b></button><button type="button" role="tab" id="tab-bd" data-tab="bieu-do" aria-controls="th-p2">Biểu đồ &amp; soi mã</button></div>' +
+      '<div class="th-tab" role="tablist" aria-label="Trang tín hiệu"><button type="button" role="tab" id="tab-hn" data-tab="hom-nay" aria-controls="th-p1">Hôm nay <b id="dem-viec">…</b></button><button type="button" role="tab" id="tab-bd" data-tab="bieu-do" aria-controls="th-p2">Biểu đồ &amp; soi mã</button><button type="button" role="tab" id="tab-cbg" data-tab="canh-bao" aria-controls="th-p3">Cảnh báo giá</button></div>' +
       '<div class="th-p" id="th-p1" role="tabpanel" aria-labelledby="tab-hn">' +
       '<section id="th-viec" aria-labelledby="h-viec"><div id="th-tt"></div><h2 id="h-viec">Việc hôm nay</h2><p class="sub" id="vh-sub" style="margin:0">Đang tải…</p><div class="vh" id="vh"></div></section>' +
       '<section id="th-dk" aria-labelledby="h-dk"><h2 id="h-dk">Danh mục khách <small id="dem-dk"></small></h2><div class="sap"><div id="dk-box">' + tai + '</div></div></section>' +
@@ -433,9 +433,12 @@
       '<div id="soi-box" aria-live="polite"></div></div></section>' +
       '<section id="th-hq" aria-labelledby="h-hq"><h2 id="h-hq">Hiệu quả</h2><div id="ls-box">' + tai + '</div><div id="th-bot"></div>' +
       '<details id="bt-chi-tiet"><summary>Chi tiết backtest từng bước <small>kết quả kiểm tra luật trên dữ liệu quá khứ</small></summary><div id="bt-box" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + tai + '</div></details></section>' +
-      '</div></div>';
+      '</div>' +
+      '<div class="th-p" id="th-p3" role="tabpanel" aria-labelledby="tab-cbg" hidden><section id="th-cbg" aria-labelledby="h-cbg"><h2 id="h-cbg">Cảnh báo giá</h2><div id="cbg-box">' + tai + '</div></section></div>' +
+      '</div>';
+    // Tab thứ ba Cảnh báo giá (dac-ta/canh-bao-gia.md, 25/12/2026): bảng do assets/canh-bao.js dựng.
     // Hai tab (Hưng 10/12/2026): Hôm nay / Biểu đồ & soi mã. Giữ trên địa chỉ trang: #hom-nay hoặc #bieu-do, phần ma=&pp=&k= của biểu đồ đi sau
-    var TAB = { 'hom-nay': 'th-p1', 'bieu-do': 'th-p2' }, nutTab = box.querySelectorAll('.th-tab [role=tab]');
+    var TAB = { 'hom-nay': 'th-p1', 'bieu-do': 'th-p2', 'canh-bao': 'th-p3' }, nutTab = box.querySelectorAll('.th-tab [role=tab]');
     var tabDC = function () { var a = location.hash.replace(/^#/, '').split('&')[0]; return TAB[a] ? a : /(^#|&)ma=/.test(location.hash) ? 'bieu-do' : 'hom-nay'; };
     // Đổi tab do người dùng bấm tạo một mục lịch sử (ghi = 'moi') để Quay lại về đúng tab và chỗ đang đọc; lúc mở trang chỉ ghi đè.
     // Đổi mã trong tab Biểu đồ chỉ ghi đè (kich-ban.js), không chất lịch sử.
@@ -716,8 +719,9 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/ve-lop.js?v=fa8a30a6', 'assets/kich-ban.js?v=848149b7']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=120cc7d1', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=848149b7']).then(function () {
       var kbb = document.getElementById('kb-box');
+      if (window.ITCC_CANH_BAO) ITCC_CANH_BAO.bang(document.getElementById('cbg-box'), function (ma) { var P = window.ITCC_PAGES || {}; if (P[ma]) location.href = P[ma]; else moBieuDo(ma, 'BOT'); });
       ITCC_KB.khiDoi = function (ma, pp) { KB_DANG = ma + pp; elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
       ITCC_KB(kbb, api, t);
       var doi = function () { var l = kbb.querySelector('.kb-loc'); if (!l) return false; var d = document.createElement('details');

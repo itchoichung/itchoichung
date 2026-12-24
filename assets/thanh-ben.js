@@ -349,11 +349,27 @@
       (c != null ? '<span class="tb-th-cat' + (c < 0.03 ? ' sat' : '') + '">' + (c < 0 ? 'Đã dưới cắt lỗ ' + so(-c * 100, 1) + '%' : 'Cách cắt lỗ ' + so(c * 100, 1) + '%') + '</span>' : '') + '</div>';
   }
   var BUT = '<svg class="tb-gc" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+  // Chuông cảnh báo giá (dac-ta/canh-bao-gia.md, chỉ admin): mã có cảnh báo đang chờ hiện chuông cạnh giá, đã chạm mức hôm nay thì chuông đỏ.
+  var CBG = {}, CHUONG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:4px"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+  function napCBG() {
+    if (!S.admin) return;
+    var d = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10) + 'T00:00:00+07:00';
+    api('/rest/v1/canh_bao_gia?select=ma,muc,chieu,trang_thai,bao_luc&or=(trang_thai.eq.cho,bao_luc.gte.' + encodeURIComponent(d) + ')&order=muc').then(function (a) {
+      var m = {}; (a || []).forEach(function (c) { var o = m[c.ma] = m[c.ma] || { cho: [], cham: [] }; (c.trang_thai === 'cho' ? o.cho : o.cham).push(so(c.muc, 2) + (c.chieu === 'len' ? ' (vượt lên)' : ' (cắt xuống)')); });
+      var doi = JSON.stringify(m) !== JSON.stringify(CBG); CBG = m; if (doi && S.tai.wl && thanWL.querySelector('.tb-wl-ds')) veDsMa();
+    }).catch(function () {});   // bảng chưa có hoặc mất mạng: không hiện chuông
+  }
+  document.addEventListener('itcc-canh-bao', napCBG);
+  function chuongMa(ma) {
+    var o = CBG[ma]; if (!o) return '';
+    var chu = (o.cham.length ? 'Đã chạm mức hôm nay: ' + o.cham.join('; ') + '. ' : '') + (o.cho.length ? 'Cảnh báo đang chờ: ' + o.cho.join('; ') : '');
+    return '<i class="tb-cbg" style="font-style:normal;color:var(' + (o.cham.length ? '--do,#D71920' : '--chu-mo,#666666') + ')" title="' + esc(chu) + '">' + CHUONG + '</i><span class="tb-an-chu">' + esc(chu) + '. </span>';
+  }
   function dongMa(x) {
     var g = W.gia[x.ma], p = trang(x.ma), ten = tenMa(x.ma), th = thBat() ? tinHieu(x.ma) : null;
     var trai = '<span class="tb-r-t"><b>' + (th && th.moi ? '<i class="tb-cham" title="Có tín hiệu mới phiên ' + dmy(TH.ngay) + '"></i><span class="tb-an-chu">Có tín hiệu mới. </span>' : '') + x.ma +
       (x.ghi_chu ? BUT + '<span class="tb-an-chu"> (có ghi chú)</span>' : '') + '</b><small>' + esc(ten || ' ') + '</small></span>';
-    var phai = '<span class="tb-r-p" data-gia="' + (g ? g.gia : '') + '">' + (g ? '<b>' + so(g.gia / 1000, 2) + '</b><small class="' + (g.pct == null ? '' : lop(g.pct)) + '">' + (soDoi(g) || ' ') + '</small>'
+    var phai = '<span class="tb-r-p" data-gia="' + (g ? g.gia : '') + '">' + (g ? '<b>' + chuongMa(x.ma) + so(g.gia / 1000, 2) + '</b><small class="' + (g.pct == null ? '' : lop(g.pct)) + '">' + (soDoi(g) || ' ') + '</small>'
       : '<small class="tb-mo-chu">Chưa có giá</small>') + '</span>';
     var o = trai + phai;
     return '<li class="tb-r' + (x.ma === MA ? ' tb-r-dang' : '') + '" data-ma="' + x.ma + '">' +
@@ -1082,7 +1098,7 @@
     // auth.js đã hỏi quyền rồi thì dùng chung, khỏi gọi thêm la_admin mỗi trang (dữ liệu vẫn do RLS chặn)
     var ad = !S.tok ? Promise.resolve(false) : window.ITCC_VAI ? window.ITCC_VAI.then(function (v) { return v === 'admin'; }) : api('/rest/v1/rpc/la_admin', { method: 'POST', body: '{}' }).then(function (v) { return v === true; }).catch(function () { return false; });
     return ad.then(function (a) {
-      S.admin = a;
+      S.admin = a; napCBG();
       if ((S.ngan === 'nk' || S.ngan === 'th') && !a) S.ngan = 'wl';
       veDau();
       if (S.mo) mo();
