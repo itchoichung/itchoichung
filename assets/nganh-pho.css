@@ -288,3 +288,8 @@
 .tp:not(.ds) .tp-bg{margin:4px 12px 8px}.tp:not(.rong) .hud{margin:8px}
 .tp.rong .hud.duoi{top:auto;bottom:8px}.tp.rong .hud.duoi.trai{right:auto;left:8px;bottom:36px}
 }
+/* ---- thị trấn của một ngành (dac-ta/thi-tran-nganh.md): bộ màu tường luân phiên theo mã, lấy từ các màu sẵn có ---- */
+.tp .pv1{--a1:var(--k1);--a2:var(--k2);--a3:var(--k3)}
+.tp .pv2{--a1:var(--b1);--a2:var(--b2);--a3:var(--b3);--b1:var(--v1);--b2:var(--v2);--b3:var(--v3)}
+.tp .pv3{--a1:var(--v1);--a2:var(--v2);--a3:var(--v3)}
+.tp .bn.ma{fill:#fff;stroke:#1B1F27;stroke-width:.8}.tp .bt.ma{fill:#1B1F27;font-size:9px}
