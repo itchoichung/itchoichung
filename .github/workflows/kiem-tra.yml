@@ -27,6 +27,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Kiểm tra
         run: node tools/kiem-tra/kiem_tra.js
+      - name: Câu hỏi trò chơi Đoán nến
+        run: node tools/kiem-tra/doan_nen.js
       - name: Dấu khối lượng Bảng điện
         run: node tools/kiem-tra/bang_dien_kl.js
       - name: Kéo bề rộng ngăn thanh bên
