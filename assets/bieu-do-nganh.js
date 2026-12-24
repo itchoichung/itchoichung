@@ -192,12 +192,12 @@
       chu(svg, q[5], q[6], q[0], 'bdn-pha' + (i === dang ? ' dang' : ''), q[4], hep && i === dang ? { style: 'font-size:15px' } : null);
     });
     el('line', { x1: L, x2: W - R, y1: y0, y2: y0, class: 'bdn-0' }, svg); el('line', { x1: x0, x2: x0, y1: T, y2: T + ph, class: 'bdn-0' }, svg);
-    chu(svg, L, H - 6, '← lợi nhuận giảm', 'bdn-dv'); chu(svg, W - R, H - 6, 'lợi nhuận tăng →', 'bdn-dv', 'end'); chu(svg, x0, 14, '↑ ' + (hep ? 'sinh lời' : c.ten_doc) + ' cao hơn bình quân 5 năm', 'bdn-dv', 'middle');
+    var tn = c.ten_ngang || 'lợi nhuận'; chu(svg, L, H - 6, '← ' + tn + ' giảm', 'bdn-dv'); chu(svg, W - R, H - 6, tn + ' tăng →', 'bdn-dv', 'end'); chu(svg, x0, 14, '↑ ' + (hep ? 'sinh lời' : c.ten_doc) + ' cao hơn bình quân 5 năm', 'bdn-dv', 'middle');
     var pt = P.map(function (p, i) { return { x: X(p[1]), y: Y(p[2]), r: i === P.length - 1 ? 9 : 3.5 + i * .35, p: p }; });
     pt.forEach(function (p, i) { if (i) el('line', { x1: pt[i - 1].x.toFixed(1), y1: pt[i - 1].y.toFixed(1), x2: p.x.toFixed(1), y2: p.y.toFixed(1), class: 'bdn-duoi', opacity: .25 + .6 * i / pt.length, 'stroke-width': 1.6 + i * .28 }, svg); });
     pt.forEach(function (p, i) { if (i === pt.length - 1) { if (!GIAM) el('circle', { cx: p.x, cy: p.y, r: 9, class: 'bdn-nhip' }, svg); } el('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: p.r, class: 'bdn-moc' + (i === pt.length - 1 ? ' cuoi' : ''), opacity: .45 + .55 * i / pt.length, 'data-d': i }, svg); });
     nhanDiem(svg, [pt[0], pt[pt.length - 1]].map(function (p, i) { return { x: p.x, y: p.y, r: p.r, ten: p.p[0], uu: i }; }), [L, T + 30, W - R, T + ph - 26]);
-    this.gan(svg, W, pt, function (p) { return '<b>' + p.p[0] + '</b>' + dongTip('', 'Lợi nhuận 4 quý so cùng kỳ', p.p[3] === false ? (p.p[1] > 0 ? 'từ lỗ sang lãi' : 'lỗ thêm') : dau(p.p[1], 1) + '%') + dongTip('', c.ten_doc + ' so bình quân', dau(p.p[2], 2) + ' điểm %'); });
+    this.gan(svg, W, pt, function (p) { return '<b>' + p.p[0] + '</b>' + dongTip('', tn.charAt(0).toUpperCase() + tn.slice(1) + ' 4 quý so cùng kỳ', p.p[3] === false ? (p.p[1] > 0 ? 'từ lỗ sang lãi' : 'lỗ thêm') : dau(p.p[1], 1) + '%') + dongTip('', c.ten_doc + ' so bình quân', dau(p.p[2], 2) + ' điểm %'); });
   };
 
   /* 100 đồng doanh thu: c.nguon [[tên, đồng, màu]] (tùy chọn), c.buoc [[tên, đồng, 'tru'|'cong', màu]], c.dich tên phần còn lại, c.dau tên cột đầu */
