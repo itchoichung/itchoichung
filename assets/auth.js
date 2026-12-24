@@ -138,6 +138,13 @@
       if (o(/phuong-phap\.html$/)) { p.setAttribute('aria-current', 'page'); var nb = cc.parentNode.querySelector('.nav-dd-btn'); if (nb) nb.classList.add('is-active'); }
       cc.appendChild(p);
     }
+    // Slide đào tạo Kỹ năng giao tiếp (slide-giao-tiep.html): chỉ admin, cuối nhóm Học (Hưng 24/12/2026).
+    var hoc = nav.querySelector('.nav-dd[data-nhom="hoc"] .nav-dd-menu');
+    if (admin && hoc && !hoc.querySelector('[data-slide]')) {
+      var sl = document.createElement('a'); sl.href = 'slide-giao-tiep.html'; sl.textContent = 'Kỹ năng giao tiếp'; sl.setAttribute('data-slide', '');
+      if (o(/slide-giao-tiep\.html$/)) sl.setAttribute('aria-current', 'page');
+      hoc.appendChild(sl);
+    }
     if (!tt) {
       var b = document.createElement('a'); b.className = 'nut-dang-nhap'; b.textContent = 'Đăng nhập';
       b.href = 'dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html');

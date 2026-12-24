@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /itchoichung/dang-nhap.html
+Disallow: /itchoichung/phuong-phap.html
+Disallow: /itchoichung/slide-giao-tiep.html
 Disallow: /itchoichung/thanh-vien.html
 Disallow: /itchoichung/tin-hieu.html
 Disallow: /itchoichung/watchlist.html
