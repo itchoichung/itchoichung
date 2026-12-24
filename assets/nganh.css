@@ -2,8 +2,6 @@
 :root[data-theme="dark"]{--bn-1:#338CED;--bn-2:#E76624;--bn-3:#00A888;--bn-4:#D28E05;--bn-5:#E24D8B;--bn-6:#0AAC23;--bn-7:#9887EF;--bn-8:#EB6263;--bn-nhat:#2C4A70;--bn-xam:#5E6877;--bn-den:#EDEDED;--bn-noi:#FFFFFF;--bn-tot:#2FCB6B;--bn-xau:#FF5A5F;--bn-o-trong:#3A4250;--bn-o-tang:#0A8A42;--bn-o-giam:#CF343A;--bn-o-giua:#4A5360}
 /* Trang ngành bản 3 (dac-ta/nganh-v3.md). build.py thêm khối biến --bn-* (token_css.MAU_NGANH) lên đầu và chép sang assets/nganh.css.
    File CSS ngoài không qua bước đổi màu tự động nên màu chữ, nền, viền phải dùng biến; vùng .nv-dau luôn nền tối ở cả hai chế độ. */
-/* Đầu trang ngành không có ô tìm nên thấp hơn; html:root để thắng :root của site.css (nạp sau) */
-html:root{--cao-dau:61px}@media (min-width:901px){html:root{--cao-dau:69px}}
 /* ---- đầu trang ---- */
 main:has(.nv-dau){overflow-x:clip}
 .nv-dau{position:relative;color:#FFFFFF;padding:30px 0 26px;margin:-28px 0 -20px;background:#0B1424;box-shadow:0 0 0 100vmax #0B1424;clip-path:inset(0 -100vmax);display:flex;flex-direction:column;gap:22px;min-width:0}
@@ -100,7 +98,7 @@ main:has(.nv-dau){overflow-x:clip}
 .nv-mv-t{position:relative;flex:1 1 auto;width:100%;max-width:88px}.nv-mv-t i{position:absolute;left:0;right:0;bottom:0;border-radius:6px 6px 0 0;background:var(--bn-nhat)}.nv-mv-c.cao i{background:var(--bn-1)}.nv-mv-t u{position:absolute;left:50%;width:3px;margin-left:-1.5px;background:var(--chu);opacity:.55;border-radius:2px}
 .nv-lich{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.nv-lich li{display:grid;grid-template-columns:62px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--vien-nhat);align-items:center}.nv-lich li:last-child{border:0}
 .nv-lich time{font-size:16px;font-weight:800;text-align:center;border-radius:8px;background:var(--nen);padding:6px 4px;font-variant-numeric:tabular-nums;line-height:1.2}.nv-lich small{display:block;font-size:12px;font-weight:500;color:var(--chu-mo)}
-.nv-lich b{display:block;font-size:14px;line-height:1.4;font-weight:600}.nv-lich span{font-size:13px;color:var(--chu-mo);line-height:1.4;display:block}.nv-lich .bctc time{background:var(--bn-1);color:#FFFFFF}.nv-lich .bctc small{color:#FFFFFF}.nv-lich .ct time{background:color-mix(in srgb,var(--bn-tot) 14%,var(--trang));color:var(--bn-tot)}
+.nv-lich b{display:block;font-size:14px;line-height:1.4;font-weight:600}.nv-lich span{font-size:13px;color:var(--chu-mo);line-height:1.4;display:block}.nv-lich .bctc time{background:var(--bn-1);color:#FFFFFF}.nv-lich .bctc small{color:#FFFFFF}.nv-lich .ct time{background:color-mix(in srgb,var(--bn-tot) 11%,var(--trang));color:var(--bn-tot)}
 .nt-luoi>.nt-o:last-child:nth-child(odd) .nv-lich{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 34px}
 /* ---- xếp hạng, vùng giá ---- */
 .nv-chip{display:flex;flex-wrap:wrap;gap:6px}.nv-chip button{font:inherit;font-size:13px;font-weight:600;padding:8px 13px;min-height:36px;border-radius:999px;border:1px solid var(--vien);background:var(--trang);color:var(--chu-3);cursor:pointer}.nv-chip button:hover{border-color:var(--xam-dam)}.nv-chip button[aria-pressed="true"]{background:var(--chu);border-color:var(--chu);color:var(--trang)}
