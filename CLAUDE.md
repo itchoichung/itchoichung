@@ -26,6 +26,7 @@ Kho **công khai**: không commit token, mật khẩu, khóa service_role, thôn
 | `assets/site.js` | Ô tìm mã: bảng `PAGES` (mã → trang) | sửa tay |
 | `assets/auth.js` | Supabase: đăng nhập (mục 1–2, 5), menu (3), mở khóa nội dung (4, 4b–4d), trang Tín hiệu (6), Thành viên (7), theo dõi (8, 8b) | sửa tay |
 | `assets/giamoi.js` | Quy đổi giá, vốn hóa, P/E, P/B theo giá mới nhất | sửa tay |
+| `assets/canh-bao.js` | Cảnh báo giá đặt bằng chuột phải trên biểu đồ (chỉ admin; trang mã và trang Tín hiệu dùng chung). Đổi file thì đổi `canh-bao.js?v=` trong `auth.js` và trong `build/bieu_do_ve.js` ở kho công cụ | sửa tay |
 | `assets/kich-ban.js`, `chi-bao.js` | Biểu đồ trang Tín hiệu (chỉ vẽ; số tính ở máy nhà) | sửa tay |
 | `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, bảng lọc trang Cổ phiếu | sửa tay |
 | `assets/thanh-ben.js`, `thanh-ben.css` | Thanh bên phải Watchlist (nhiều danh sách, ghi chú từng mã, tín hiệu admin bật tay) + Sự kiện và tin (trang mã) + Nhật ký nhận định (chỉ admin); `build/web_extra.py` gắn vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc, VN-Index, ngành, Vĩ mô | sửa tay |

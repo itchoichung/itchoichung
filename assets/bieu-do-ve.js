@@ -502,6 +502,14 @@
       });
     }).catch(function () { bao('Chưa lưu được (mất kết nối?). Hình vẫn còn trên trang, sẽ thử lại ở lần vẽ tiếp theo.', 'loi'); });
   }
+  // Cảnh báo giá (dac-ta/canh-bao-gia.md, chỉ admin): chuột phải lên biểu đồ để đặt mức, máy nhà nhắn Telegram khi giá đi qua.
+  // Lớp dùng chung với trang Tín hiệu ở assets/canh-bao.js (sửa tay ở kho web); đổi file đó thì đổi ?v= ở đây và trong auth.js.
+  function napCanhBao() {
+    if (napCanhBao.da) return; napCanhBao.da = true;
+    var s = document.createElement('script'); s.src = 'assets/canh-bao.js?v=148363b3';
+    s.onload = function () { if (window.ITCC_CANH_BAO) ITCC_CANH_BAO.gan({ chart: chart, nen: nen, vung: vung, ma: MA, bars: function () { return bars; }, ban: function () { return S.cc !== 'tro' || !!S.tam; } }); };
+    document.head.appendChild(s);
+  }
   function taiHinh() {
     return phien().then(function (p) {
       if (!p) return null;
@@ -513,6 +521,7 @@
         if (m && Array.isArray(m.hinh) && !S.hinh.length) S.hinh = m.hinh.filter(hinhDung);
         S.da_tai = true; veLai(); nutTrangThai(); return;
       }
+      napCanhBao();
       return api('/rest/v1/hinh_ve?select=du_lieu,cap_nhat&ma=eq.' + MA, {}, p.access_token).then(function (r) {
         var d = r && r[0] && r[0].du_lieu;
         S.hinh = (d && Array.isArray(d.hinh)) ? d.hinh.filter(function (h) { return h && CONG_CU[h.k] && Array.isArray(h.a); }) : [];

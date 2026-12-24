@@ -308,7 +308,7 @@
       var h = '<p class="cbg-ghi">' + (a.length ? cho + ' cảnh báo đang chờ' + (a.length > cho ? ', ' + (a.length - cho) + ' đã xong' : '') + '. ' : '') +
         'Đặt cảnh báo bằng chuột phải (điện thoại: nhấn giữ) lên biểu đồ giá của mã, ở tab Biểu đồ hoặc trang mã. Máy nhà kiểm mỗi 5 phút trong phiên, giá đi qua mức thì nhắn Telegram một lần.</p>';
       if (!a.length) { el.innerHTML = h + '<p class="sub">Chưa có cảnh báo nào.</p>'; return; }
-      h += '<div class="cbg-cuon"><table class="cbg-bang"><thead><tr><th>Mã</th><th class="so">Mức</th><th>Chiều</th><th class="so">Giá hiện tại</th><th class="so">Còn cách</th><th>Ghi chú</th><th>Đặt ngày</th><th>Trạng thái</th><th><span class="tb-an-chu" style="position:absolute;clip:rect(0 0 0 0)">Thao tác</span></th></tr></thead><tbody>';
+      h += '<div class="cbg-cuon"><table class="cbg-bang"><thead><tr><th>Mã</th><th class="so">Mức</th><th>Chiều</th><th class="so">Giá hiện tại</th><th class="so">Còn cách</th><th>Ghi chú</th><th>Đặt ngày</th><th>Trạng thái</th><th aria-label="Thao tác"></th></tr></thead><tbody>';
       a.forEach(function (c) {
         var x = g(c), k = cach(c), cho1 = c.trang_thai === 'cho';
         h += '<tr class="' + (cho1 ? '' : 'xong') + '"><td><button type="button" class="ma" data-ma="' + esc(c.ma) + '" title="Mở biểu đồ ' + esc(c.ma) + '">' + esc(c.ma) + '</button></td><td class="so">' + so2(c.muc) + '</td><td>' + chieuChu(c.chieu) + '</td>' +
