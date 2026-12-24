@@ -183,6 +183,9 @@
   }
   if (bd && MA) { new MutationObserver(bdLoi).observe(bd, { attributes: true, attributeFilter: ['style'] }); bdLoi(); }
 
+  // Thành viên quay lại: thẻ mời đổi thành câu chờ để không nháy nút Đăng nhập trước khi auth.js mở khóa
+  try { if (localStorage.getItem('itcc_tv') === '1') document.querySelectorAll('.tm-moi-nut').forEach(function (o) { o.innerHTML = '<p>Đang mở nội dung…</p>'; }); } catch (e) {}
+
   // Khối ngoại + thanh khoản. Dòng: [KL khớp, giá trị khớp, NN mua, NN bán], tỷ đồng
   function ty(v) { return f0(Math.abs(v), Math.abs(v) >= 100 ? 1 : 2) + ' tỷ'; }
   function giaoDich(d, m) {

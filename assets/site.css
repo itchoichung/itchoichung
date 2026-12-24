@@ -316,13 +316,10 @@ body :is(p,li) > a:not([class]):hover{text-decoration-color:currentColor}
 :root :where(a,button,summary,select,textarea,input,[tabindex]:not([tabindex="-1"]),[role=button]):focus-visible,:root :is(a,button,input):focus-visible{outline-color:var(--chu)}
 :root label:focus-within,:root .nf-tim:focus-within{outline-color:var(--chu);border-color:var(--chu)}
 /* tab trong trang */
-:root .tm-tabs button[aria-selected="true"],:root .ttc-tabs button.on,:root .ttc-raytab button.on,:root .dn-tab button[aria-selected="true"]{border-bottom-color:var(--chu)}
-:root .tm-sub button[aria-selected="true"]{color:var(--chu)}
+:root .ttc-tabs button.on,:root .ttc-raytab button.on,:root .dn-tab button[aria-selected="true"]{border-bottom-color:var(--chu)}
 /* tiêu đề khối, nhãn nhỏ: mực, không đỏ */
 :root .eyebrow{color:var(--chu-phu)}
 :root p[style*="font-weight: 700"][style*="var(--do,"]{color:var(--chu)!important}
-/* trang mã: luận điểm, nút và liên kết So sánh */
-:root .tm-luan{border-left-color:var(--chu)}
 /* Vĩ mô: chữ "Chi tiết →" trong thẻ (JS vẽ) */
 :root span[style*="font-weight: 600; white-space: nowrap; margin-left: 8px"]{color:var(--chu)!important}
 /* VN-Index: khối Góc nhìn của Hưng */
@@ -402,9 +399,8 @@ html{scroll-padding-top:calc(var(--cao-dau) + 8px)}
 :root[data-theme="dark"] main section[style*="background: var(--nen,"]:not(.card){background:var(--nen-trang)!important}
 :root :is(.card,.ttc-khung,.dn-the,.lc-the,.lc-khung,.ct-bao,.lm-bao,.nt-o,.nt-the>div,.tile,.ss-lk,.bv-the){border-radius:var(--bo-the);box-shadow:var(--bong-the)}
 :root[data-theme="dark"] :is(.card,.ttc-khung,.dn-the,.lc-the,.lc-khung,.ct-bao,.lm-bao,.nt-o,.nt-the>div,.tile,.ss-lk,.bv-the):not([data-gm],[data-gm] *){--trang:var(--mat);--nen:var(--mat-2);--nen-2:var(--mat-2)}
-/* tiêu đề trang. Trang mã, ngành: đợt 3, 4 */
+/* tiêu đề trang. Trang mã: build/tab_ma.py; ngành: đợt 4 */
 :root main h1:not(.tm-dau h1,.nv-dau h1){font-size:var(--c-trang)!important;font-weight:700!important;line-height:1.25}
-:root .tm-dau{background:var(--nen-trang)}
 /* tab: gạch chân mực */
 :root .nt-tabs button[aria-selected="true"]{border-bottom-color:var(--chu)}
 /* nút chính (đỏ), phụ (nền thẻ, viền) */
