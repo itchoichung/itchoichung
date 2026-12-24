@@ -158,6 +158,12 @@
       if (o(/phuong-phap\.html$/)) { p.setAttribute('aria-current', 'page'); var nb = cc.parentNode.querySelector('.nav-dd-btn'); if (nb) nb.classList.add('is-active'); }
       cc.appendChild(p);
     }
+    // Tổng kết phiên (tong-ket-phien.html): xuất hình A4 gửi khách, chỉ admin, trong nhóm Công cụ (Hưng 24/12/2026, dac-ta/tong-ket-phien-a4.md).
+    if (admin && cc && !cc.querySelector('[data-tkp]')) {
+      var tk = document.createElement('a'); tk.href = 'tong-ket-phien.html'; tk.textContent = 'Tổng kết phiên'; tk.setAttribute('data-tkp', '');
+      if (o(/tong-ket-phien\.html$/)) { tk.setAttribute('aria-current', 'page'); var nt = cc.parentNode.querySelector('.nav-dd-btn'); if (nt) nt.classList.add('is-active'); }
+      cc.appendChild(tk);
+    }
     // Slide đào tạo Kỹ năng giao tiếp (slide-giao-tiep.html): chỉ admin, cuối nhóm Học (Hưng 24/12/2026).
     var hoc = nav.querySelector('.nav-dd[data-nhom="hoc"] .nav-dd-menu');
     if (admin && hoc && !hoc.querySelector('[data-slide]')) {
