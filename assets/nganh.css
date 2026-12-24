@@ -131,9 +131,9 @@ main:has(.nv-dau){overflow-x:clip}
 .nv-cham{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--bn-tot)}.nv-cham.ph{background:var(--bn-1)}.nv-cham.hn{background:var(--bn-4)}.nv-cham.kk{background:var(--bn-xau)}
 .nv-kpi small{font-size:12px;color:rgba(255,255,255,.62)}.nv-pha-tv{border-top:3px solid #2FCB6B}.nv-pha-ph{border-top:3px solid #5AA2F5}.nv-pha-hn{border-top:3px solid #F2B33D}.nv-pha-kk{border-top:3px solid #FF6B6F}
 .bdn-o-ng{font-size:12px;font-weight:700;fill:var(--chu)}.bdn-svg a:hover .bdn-o-ng{text-decoration:underline}
-.nv-xep-cuon{overflow-x:auto}.nv-xep{width:100%;min-width:980px;border-collapse:separate;border-spacing:0 3px;font-size:14px;font-variant-numeric:tabular-nums}.nv-xep td,.nv-xep th{text-align:right;padding:9px 10px;white-space:nowrap}
+.nv-xep-cuon{overflow-x:auto}.nv-xep{width:100%;min-width:1080px;border-collapse:separate;border-spacing:0 3px;font-size:14px;font-variant-numeric:tabular-nums}.nv-xep td,.nv-xep th{text-align:right;padding:9px 10px;white-space:nowrap}
 .nv-xep thead th{padding:0;vertical-align:bottom;white-space:normal}.nv-xep thead button{font:inherit;font-size:12px;font-weight:600;line-height:1.35;color:var(--chu-phu);background:none;border:0;padding:8px 10px;min-height:44px;width:100%;text-align:inherit;cursor:pointer}.nv-xep thead [aria-sort] button{color:var(--chu);font-weight:700}.nv-xep [aria-sort=descending] button::after{content:' ▼'}.nv-xep [aria-sort=ascending] button::after{content:' ▲'}
-.nv-xep th:first-child{text-align:left;position:sticky;left:0;background:var(--trang);z-index:1}.nv-xep td:nth-child(2){text-align:left}.nv-xep tbody a{color:var(--chu);font-weight:700}.nv-xep td{border-bottom:1px solid var(--vien-nhat)}
+.nv-xep th:first-child{text-align:left;position:sticky;left:0;background:var(--trang);z-index:1}.nv-xep td:nth-child(2),.nv-xep td:nth-child(3){text-align:left}.nv-xep tbody a{color:var(--chu);font-weight:700}.nv-xep td{border-bottom:1px solid var(--vien-nhat)}
 .nv-mua{min-width:460px}.nv-mua a{color:var(--chu)}
 .nv-hang-nn .nv-hang-o{grid-template-columns:minmax(118px,150px) minmax(0,1fr) 84px}
 /* thẻ hẹp (thanh bên đang mở): % lãi xuống dòng riêng */.nv-18 li{container-type:inline-size}@container (max-width:190px){.nv-18 a{grid-template-columns:1fr}}
