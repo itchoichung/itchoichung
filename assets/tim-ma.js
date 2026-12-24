@@ -1,6 +1,7 @@
 /* Ô tìm mã: gợi ý theo mã, tên công ty, ngành; có giá và % phiên gần nhất; phím ↑ ↓ Enter Esc.
    site.js tải file này khi người dùng chạm vào ô tìm (trang không phải tải thêm gì lúc mở).
-   Dữ liệu: assets/data/loc-ma.json (mã có hồ sơ: tên, ngành, trang) + assets/data/trang-chu.json (mọi mã HOSE: giá, %). */
+   Dữ liệu: assets/data/loc-ma.json (mã có hồ sơ: tên, ngành, trang) + assets/data/trang-chu.json (mọi mã HOSE: giá, %)
+   + assets/data/ma-them.json (mã thanh khoản cao chưa có hồ sơ, kể cả HNX, UPCoM; giá lấy từ assets/data/<mã>.json khi mã hiện ra). */
 (function () {
   if (window.ITCC_TIM_MA) return; window.ITCC_TIM_MA = true;
   var DS = null, DANG_TAI = null;
@@ -10,7 +11,7 @@
   function tai() {
     if (DANG_TAI) return DANG_TAI;
     var j = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    DANG_TAI = Promise.all([j('assets/data/loc-ma.json'), j('assets/data/trang-chu.json')]).then(function (r) {
+    DANG_TAI = Promise.all([j('assets/data/loc-ma.json'), j('assets/data/trang-chu.json'), j('assets/data/ma-them.json')]).then(function (r) {
       var lm = r[0], tc = r[1], theo = {}, ds = [];
       if (tc && tc.ma) {
         var ng = tc.nganh || {};
@@ -24,6 +25,10 @@
           theo[m] = o;
         });
       }
+      ((r[2] && r[2].ma) || []).forEach(function (x) {
+        var o = theo[x[0]] || (theo[x[0]] = { ma: x[0] });
+        o.ten = o.ten || x[1]; o.san = o.san || x[2]; o.them = true;
+      });
       var P = window.ITCC_PAGES || {};
       Object.keys(P).forEach(function (m) { if (!theo[m]) theo[m] = { ma: m }; theo[m].trang = theo[m].trang || P[m]; });
       Object.keys(theo).forEach(function (m) { var o = theo[m]; if (typeof o.nganh !== 'string') o.nganh = ''; o.k_ma = m.toLowerCase(); o.k_ten = bo_dau(o.ten); o.k_ng = bo_dau(o.nganh); ds.push(o); });
@@ -48,6 +53,17 @@
     kq.sort(function (a, b) { return b[0] - a[0] || a[1].ma.localeCompare(b[1].ma); });
     return kq.slice(0, 8).map(function (x) { return x[1]; });
   }
+  // Mã ngoài trang-chu.json: lấy giá, % từ file giá riêng, chỉ khi mã được gợi ý. Chưa có file thì để trống.
+  function giaRieng(o) {
+    if (o.gia != null || !o.them || o.hoi_gia) return null;
+    o.hoi_gia = true;
+    return fetch('assets/data/' + o.ma.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var b = (d && d.bars) || [], n = b.length;
+      if (n < 2) return false;
+      o.gia = b[n - 1][4]; o.pct = (b[n - 1][4] / b[n - 2][4] - 1) * 100;
+      return true;
+    }).catch(function () { return false; });
+  }
   function gan(inp, so_thu) {
     if (inp.dataset.timMa) return; inp.dataset.timMa = '1';
     var hop = inp.closest('label') || inp.parentNode; if (getComputedStyle(hop).position === 'static') hop.style.position = 'relative';
@@ -64,6 +80,7 @@
       if (!q) { dong(); return; }
       if (!DS) { ds.innerHTML = '<li class="tm-trong">Đang tải danh sách mã…</li>'; ds.hidden = false; return; }
       kq = tim(q); chon = kq.length ? 0 : -1;
+      kq.forEach(function (o) { var p = giaRieng(o); if (p) p.then(function (co) { if (co && !ds.hidden) ve(); }); });
       ds.innerHTML = kq.length ? kq.map(function (o, i) {
         var gia = o.gia != null ? '<span class="tm-gia"><b>' + so(o.gia) + '</b><i class="' + (o.pct > 0 ? 'tm-tang' : o.pct < 0 ? 'tm-giam' : 'tm-dung') + '">' + pt(o.pct || 0) + '</i></span>' : '';
         var phu = [o.ten, o.nganh].filter(Boolean).join(' · ') || (o.trang ? '' : 'Chưa có hồ sơ');
