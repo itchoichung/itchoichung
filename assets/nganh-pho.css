@@ -225,9 +225,9 @@
 .tp .tp-bg{margin-top:4px;font-size:var(--co-12)}
 .tp .tp-bg>summary{cursor:pointer;font-weight:600;padding:4px 0;color:var(--muc-2)}
 /* ---- bản đồ: màn từ 1.200 px có thêm vùng biển bên phải cho tấm chỉ số ---- */
-.tp .tp-ve{position:relative;margin-top:10px;aspect-ratio:1212/620}
-.tp.rong .tp-ve{aspect-ratio:1438/620}
+.tp .tp-ve{position:relative;margin-top:10px;aspect-ratio:1212/600}
 @media (max-width:899px){.tp .tp-ve{aspect-ratio:auto}.tp .hud{display:none}.tp .tp-nut{min-height:36px;min-width:44px}}
+.tp.ds .tp-ve{aspect-ratio:auto}.tp.ds .hud{display:none}
 .tp .nhua{fill:var(--tp-nhua)}
 .tp .lan{fill:none;stroke:var(--tp-vach);stroke-width:.9;stroke-dasharray:5 5;opacity:.9}
 .tp .bx{fill:#15181E}
@@ -249,7 +249,7 @@
 .tp .tt{display:grid;grid-template-columns:82px minmax(0,1fr) 70px;gap:8px;align-items:center;padding:2px 0}
 .tp .hud-ma{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0;font-variant-numeric:tabular-nums}
 .tp .hud-mo{display:inline-block;background:var(--do);color:#fff;font-weight:700;text-decoration:none;border-radius:var(--bo-tron);padding:6px 14px}
-.tp.rong .hud{position:absolute;top:20px;right:10px;width:264px;margin:0;display:block;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tp.rong .hud-c{margin-top:8px;padding-top:6px;border-top:1px solid var(--vien)}
+.tp.rong .hud{position:absolute;top:8px;right:8px;width:264px;margin:0;display:block;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tp.rong .hud-c{margin-top:8px;padding-top:6px;border-top:1px solid var(--vien)}
 @media (prefers-reduced-motion:reduce){.tp .xe{animation:none}}
 .tp .mg{stroke:var(--tp-net);stroke-width:.5;stroke-linejoin:round}
 .tp .mg.t{fill:var(--m1)}
@@ -277,3 +277,14 @@
 .tp .mt-con{fill:none;stroke:var(--mt-sm-s);stroke-width:2.4;stroke-linecap:round;opacity:.8}
 .tp .mt-l{pointer-events:none}.tp .mt-l .tp-chim{pointer-events:auto;cursor:help}
 .tp .tp-mt{position:absolute;left:10px;bottom:8px;margin:0;max-width:70%;font-size:11px;font-weight:500;line-height:1.3;padding:3px 9px;border-radius:999px;background:var(--mat);color:var(--muc-2);border:1px solid var(--vien);cursor:help}
+/* chế độ bản đồ (từ 900 px): bỏ hàng tiêu đề để thành phố có thêm chỗ. Tiêu đề chỉ còn cho trình đọc màn hình; cụm 1D 1W 1M 3M, nút "?" và dòng ngày số liệu nổi ở góc trên trái bản đồ */
+@media (min-width:900px){
+.tp:not(.ds){padding:0}.tp:not(.ds) .tp-ve{margin-top:0}
+.tp:not(.ds) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tp:not(.ds) .tp-tren{position:absolute;left:8px;top:8px;z-index:5;flex-wrap:nowrap;gap:6px;max-width:calc(100% - 16px)}
+.tp:not(.ds) .tp-khung{order:1;background:var(--mat);box-shadow:0 1px 4px rgba(0,0,0,.12)}.tp:not(.ds) .tp-hd{order:2}.tp:not(.ds) .tp-hd>summary{background:var(--mat);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.tp:not(.ds) .tp-phu{order:3;flex:0 1 auto;font-size:11px;line-height:1.3;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--mat) 84%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp:not(.ds) .tp-hd-n{left:0;right:auto;width:min(440px,calc(100vw - 48px))}
+.tp:not(.ds) .tp-bg{margin:4px 12px 8px}.tp:not(.rong) .hud{margin:8px}
+.tp.rong .hud.duoi{top:auto;bottom:8px}.tp.rong .hud.duoi.trai{right:auto;left:8px;bottom:36px}
+}
