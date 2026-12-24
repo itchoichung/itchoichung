@@ -2,12 +2,12 @@
 (function () {
   var URL_SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co';
   var KEY = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc'; // khóa công khai; dữ liệu được bảo vệ bằng phân quyền trong Supabase
-  var LS = 'itcc_phien';
+  var LS = 'itcc_phien', LS_TT = 'itcc_tt';
   var BASE = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
 
   function luu(p) { try { localStorage.setItem(LS, JSON.stringify(p)); } catch (e) {} }
   function doc() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
-  function xoa() { try { localStorage.removeItem(LS); } catch (e) {} }
+  function xoa() { try { localStorage.removeItem(LS); localStorage.removeItem(LS_TT); } catch (e) {} }
   function api(path, opt, token) {
     opt = opt || {};
     var h = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, opt.headers || {});
@@ -42,12 +42,31 @@
       .catch(function () { xoa(); return null; });
   }
   window.ITCC_PHIEN = phien; // trang chủ dùng để đọc gói trong phiên của thành viên và nghe Realtime
+  // Quyền của lần tải trước (itcc_tt: {id, role, luc}, tối đa 12 giờ, đúng người đang đăng nhập): menu và nội dung thành viên hiện ngay,
+  // không chờ hai lượt hỏi máy chủ mỗi lần đổi trang. Vẫn hỏi lại ở nền; quyền đổi hoặc phiên hỏng thì tải lại trang một lần.
+  // Chỉ là gợi ý giao diện: dữ liệu do RLS của Supabase chặn theo token, sửa itcc_tt không đọc thêm được gì.
+  function nguoi(p) {   // {id, email} đọc từ token
+    try { var j = JSON.parse(decodeURIComponent(escape(atob(p.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); return j.sub ? { id: j.sub, email: j.email || '' } : null; } catch (e) { return null; }
+  }
+  function hoiTT(p) {
+    return api('/auth/v1/user', {}, p.access_token).then(function (u) {
+      return api('/rest/v1/members?select=role,email&user_id=eq.' + u.id, {}, p.access_token).then(function (rows) {
+        var r = (rows && rows[0] && rows[0].role) || 'cho_duyet';
+        try { localStorage.setItem(LS_TT, JSON.stringify({ id: u.id, role: r, luc: Date.now() })); } catch (e) {}
+        return { p: p, u: u, role: r };
+      });
+    });
+  }
   function thongTin(p) {
     if (!p) return Promise.resolve(null);
-    return api('/auth/v1/user', {}, p.access_token).then(function (u) {
-      return api('/rest/v1/members?select=role,email&user_id=eq.' + u.id, {}, p.access_token)
-        .then(function (rows) { return { p: p, u: u, role: (rows && rows[0] && rows[0].role) || 'cho_duyet' }; });
-    }).catch(function () { return null; });
+    var n = nguoi(p), d = null;
+    try { d = JSON.parse(localStorage.getItem(LS_TT) || 'null'); } catch (e) {}
+    if (!n || !d || d.id !== n.id || !d.role || !(Date.now() - d.luc < 432e5)) return hoiTT(p).catch(function () { return null; });
+    hoiTT(p).then(function (m) { if (m.role !== d.role) location.reload(); }, function (e) {
+      var ma = e && +(e.code || e.status);   // chỉ khi máy chủ từ chối phiên; mất mạng thì giữ nguyên
+      if (ma === 401 || ma === 403) { try { localStorage.removeItem(LS_TT); } catch (x) {} location.reload(); }
+    });
+    return Promise.resolve({ p: p, u: n, role: d.role });
   }
 
   function dangXuat() {
@@ -1167,6 +1186,7 @@
   // 4c) Quyền xem các khối khóa mức 1 trên trang công khai (dac-ta/khach-thanh-vien.md): {tv: thành viên/admin, dn: đã đăng nhập}.
   //     Ghi gợi ý itcc_tv để lần tải sau thành viên không bị nháy ô khóa. Tài khoản chưa duyệt xem như khách.
   var TT = phien().then(thongTin);
+  window.ITCC_VAI = TT.then(function (tt) { return tt ? tt.role : null; });   // thanh-ben.js dùng
   window.ITCC_QUYEN = TT.then(function (tt) {
     var q = { tv: !!tt && (tt.role === 'thanh_vien' || tt.role === 'admin'), dn: !!tt };
     try { localStorage.setItem('itcc_tv', q.tv ? '1' : '0'); } catch (e) {}
@@ -1174,7 +1194,8 @@
   }, function () { return { tv: false, dn: false }; });
   // 4d) Giá mục tiêu CTCK trung vị theo mã (dòng _NGANH của noi_dung_ma: {MÃ: [giá, số CTCK]}), chỉ thành viên/admin; khách nhận null.
   //     Trang ngành (nganhGmt) và trang So sánh (so-sanh.js) dùng chung, tải một lần.
-  window.ITCC_GMT = TT.then(function (tt) {
+  // Chỉ hỏi ở trang có dùng (trước đây mọi trang đều tải).
+  window.ITCC_GMT = !document.querySelector('[data-gmt],script[src*="so-sanh.js"]') ? Promise.resolve(null) : TT.then(function (tt) {
     if (!tt || (tt.role !== 'thanh_vien' && tt.role !== 'admin')) return null;
     return api('/rest/v1/noi_dung_ma?select=noi_dung&ma=eq._NGANH', {}, tt.p.access_token).then(function (rows) {
       return (rows && rows[0] && rows[0].noi_dung && rows[0].noi_dung.gmt) || {};

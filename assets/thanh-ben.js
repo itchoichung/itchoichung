@@ -107,13 +107,14 @@
     html.classList.toggle('tb-dang-mo', S.mo);
     // bề ngang trang đổi: báo cho các khối chỉ nghe window resize (biểu đồ trang mã tự co nhờ autoSize)
     if (doi) baoCo();
-    docTay();
+    if (S.mo) requestAnimationFrame(docTay);
   }
   function baoCo() { setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 0); }
 
   // ---------- kéo mép trái đổi bề rộng ngăn (CSS giữ trong giới hạn, đọc lại bề rộng thật để lưu) ----------
   var tay = tb.querySelector('.tb-tay'), keoNgan = null;
   function docTay() {
+    if (!S.mo) return;   // ngăn đóng thì không đo: đọc kích thước buộc trình duyệt dựng cả trang ngay lúc đang tải
     var c = getComputedStyle(ngan);
     tay.setAttribute('aria-valuemin', Math.round(parseFloat(c.minWidth)) || 0);
     tay.setAttribute('aria-valuemax', Math.round(parseFloat(c.maxWidth)) || 0);
@@ -1014,7 +1015,8 @@
   veDau();
   function batDau(p) {
     S.tok = p && p.access_token; S.dn = !!S.tok;
-    var ad = S.tok ? api('/rest/v1/rpc/la_admin', { method: 'POST', body: '{}' }).then(function (v) { return v === true; }).catch(function () { return false; }) : Promise.resolve(false);
+    // auth.js đã hỏi quyền rồi thì dùng chung, khỏi gọi thêm la_admin mỗi trang (dữ liệu vẫn do RLS chặn)
+    var ad = !S.tok ? Promise.resolve(false) : window.ITCC_VAI ? window.ITCC_VAI.then(function (v) { return v === 'admin'; }) : api('/rest/v1/rpc/la_admin', { method: 'POST', body: '{}' }).then(function (v) { return v === true; }).catch(function () { return false; });
     return ad.then(function (a) {
       S.admin = a;
       if ((S.ngan === 'nk' || S.ngan === 'th') && !a) S.ngan = 'wl';
