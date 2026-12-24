@@ -932,7 +932,7 @@
   }
   function chuThich(b) {
     b = b || bars[bars.length - 1];
-    var m = mocPct(b), ch = m ? (b.close / m - 1) * 100 : null, c = ch === null ? '#8A8A8A' : ch >= 0 ? mauNen().up : mauNen().dn;
+    var m = mocPct(b), ch = m ? (b.close / m - 1) * 100 : null, c = ch === null ? '#8A8A8A' : ch >= 0 ? 'var(--xanh,#0B7A35)' : 'var(--do,#D71920)';   // theo biến màu của web: đổi chế độ sáng tối là đổi theo ngay (trước đây giữ màu lúc vẽ, ở chế độ tối ra đỏ đậm khó đọc)
     if (NHUNG) {
       var k = function (t, v) { return '<span class="bd-ct">' + t + ' <b style="color:' + c + '">' + nf2.format(v / 1000) + '</b></span> '; };
       $('bd-chu-thich').innerHTML = k('O', b.open) + k('H', b.high) + k('L', b.low) + k('C', b.close) +
