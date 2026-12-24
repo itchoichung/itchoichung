@@ -400,8 +400,6 @@
     var box = document.getElementById('tin-hieu'); if (!box) return;
     if (!tt || tt.role !== 'admin') { box.innerHTML = '<p>Trang này chỉ dành cho quản trị viên. <a href="dang-nhap.html?ve=tin-hieu.html">Đăng nhập</a></p>'; return; }
     if (!document.getElementById('th-css')) { var st = document.createElement('style'); st.id = 'th-css'; st.textContent = window.itccCss ? itccCss(TH_CSS) : TH_CSS; document.head.appendChild(st); }
-    var dau = document.querySelector('[role=banner]');   // đầu trang xuống dòng khác nhau theo máy: đo thật để thanh tab dính ngay bên dưới
-    if (dau && window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty('--cao-dau', dau.offsetHeight + 'px'); }).observe(dau);
     var t = tt.p.access_token, tai = '<p class="sub">Đang tải…</p>';
     box.innerHTML = '<div class="th">' +
       '<div id="th-cu" class="th-cu" role="alert" hidden></div>' +
@@ -427,16 +425,28 @@
     // Hai tab (Hưng 10/12/2026): Hôm nay / Biểu đồ & soi mã. Giữ trên địa chỉ trang: #hom-nay hoặc #bieu-do, phần ma=&pp=&k= của biểu đồ đi sau
     var TAB = { 'hom-nay': 'th-p1', 'bieu-do': 'th-p2' }, nutTab = box.querySelectorAll('.th-tab [role=tab]');
     var tabDC = function () { var a = location.hash.replace(/^#/, '').split('&')[0]; return TAB[a] ? a : /(^#|&)ma=/.test(location.hash) ? 'bieu-do' : 'hom-nay'; };
+    // Đổi tab do người dùng bấm tạo một mục lịch sử (ghi = 'moi') để Quay lại về đúng tab và chỗ đang đọc; lúc mở trang chỉ ghi đè.
+    // Đổi mã trong tab Biểu đồ chỉ ghi đè (kich-ban.js), không chất lịch sử.
+    var KB_DANG = '';
     thDoiTab = function (k, ghi) {
+      if (ghi === 'moi') {
+        if (!document.getElementById(TAB[k]).hidden) return;   // đang ở tab này rồi
+        history.replaceState(Object.assign({}, history.state, { y: window.pageYOffset }), '');
+      }
       nutTab.forEach(function (b) { var on = b.getAttribute('data-tab') === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; document.getElementById(TAB[b.getAttribute('data-tab')]).hidden = !on; });
-      if (ghi) { var con = location.hash.replace(/^#/, '').split('&').filter(function (x) { return x.indexOf('=') > 0; }).join('&'); history.replaceState(null, '', location.pathname + location.search + '#' + k + (con ? '&' + con : '')); }
+      if (ghi) { var con = location.hash.replace(/^#/, '').split('&').filter(function (x) { return x.indexOf('=') > 0; }).join('&'); history[ghi === 'moi' ? 'pushState' : 'replaceState'](ghi === 'moi' ? {} : history.state, '', location.pathname + location.search + '#' + k + (con ? '&' + con : '')); }
     };
     thDoiTab(tabDC(), true);
     nutTab.forEach(function (b, i) {
-      b.addEventListener('click', function () { thDoiTab(b.getAttribute('data-tab'), true); var y = box.getBoundingClientRect().top; if (y < 0) window.scrollTo(0, window.pageYOffset + y - 8); });
+      b.addEventListener('click', function () { thDoiTab(b.getAttribute('data-tab'), 'moi'); var y = box.getBoundingClientRect().top; if (y < 0) window.scrollTo(0, window.pageYOffset + y - 8); });
       b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var n = nutTab[(i + (e.key === 'ArrowRight' ? 1 : nutTab.length - 1)) % nutTab.length]; n.focus(); n.click(); });
     });
-    window.addEventListener('hashchange', function () { thDoiTab(tabDC()); });
+    window.addEventListener('popstate', function (e) {   // Quay lại, Tiến tới, sửa tay phần # trên địa chỉ
+      var k = tabDC(), m = {}; thDoiTab(k);
+      location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var a = kv.split('='); if (a[1]) m[a[0]] = decodeURIComponent(a[1]); });
+      if (k === 'bieu-do' && m.ma && m.ma + m.pp !== KB_DANG && window.ITCC_KB && ITCC_KB.chonMa) ITCC_KB.chonMa(m.ma, m.pp);
+      if (e.state && e.state.y != null) window.scrollTo(0, e.state.y);
+    });
     var V = { kb: null, cb: null };
     var veV = function () { if (V.kb && V.cb) veViec(V.kb, V.cb, V.sap || [], t); }; window.ITCC_VE_VIEC = veV;
     var loi = function (id) { return function () { var e = document.getElementById(id); if (e) e.innerHTML = '<p class="sub">Không tải được. Thử tải lại trang.</p>'; }; };
@@ -546,7 +556,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') elCG.querySelectorAll('details[open]').forEach(function (x) { x.open = false; }); });
 
     // ===== Sắp có tín hiệu mua (9.2): máy nhà ghi them.sap (câu còn thiếu + độ gần), web chỉ xếp và vẽ =====
-    var moBieuDo = function (ma, pp) { thDoiTab('bieu-do', true); if (window.ITCC_KB && ITCC_KB.chonMa) ITCC_KB.chonMa(ma, pp); else location.hash = 'ma=' + ma + '&pp=' + pp; };
+    var moBieuDo = function (ma, pp) { thDoiTab('bieu-do', 'moi'); if (window.ITCC_KB && ITCC_KB.chonMa) ITCC_KB.chonMa(ma, pp); else history.replaceState(history.state, '', '#bieu-do&ma=' + ma + '&pp=' + pp); };   // biểu đồ chưa nạp xong: kich-ban.js đọc mã từ địa chỉ
     var SAP = [], sapLoc = '', SAP_TP = {};
     // Nhóm (Hưng 10/12/2026, TPB): mọi mã thẻ ghi "Sắp có tín hiệu mua" đều hiện, không giới hạn số mã. BOT chia nhóm:
     // 0 Có thể cắt hôm nay (giá trong phiên ≥ giá để EMA9 cắt lên EMA26, tạm tính), 1 Vừa cắt, 2 Sắp cắt · đủ điều kiện, 3 Sắp cắt · còn thiếu điều kiện; phương pháp khác: 4
@@ -694,9 +704,9 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/ve-lop.js?v=fa8a30a6', 'assets/kich-ban.js?v=a4132cc5']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/ve-lop.js?v=fa8a30a6', 'assets/kich-ban.js?v=848149b7']).then(function () {
       var kbb = document.getElementById('kb-box');
-      ITCC_KB.khiDoi = function (ma, pp) { elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
+      ITCC_KB.khiDoi = function (ma, pp) { KB_DANG = ma + pp; elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
       ITCC_KB(kbb, api, t);
       var doi = function () { var l = kbb.querySelector('.kb-loc'); if (!l) return false; var d = document.createElement('details');
         var tt0 = kbb.querySelector('.kb-ttt'); if (tt0 && tt0.style.display !== 'none') document.getElementById('th-tt').appendChild(tt0);   // trạng thái thị trường ở đầu tab Hôm nay
@@ -705,7 +715,7 @@
       if (!doi()) { var mo = new MutationObserver(function () { if (doi()) mo.disconnect(); }); mo.observe(kbb, { childList: true, subtree: true }); }
     }).catch(function () { document.getElementById('kb-box').innerHTML = '<p class="sub">Không tải được thư viện biểu đồ.</p>'; });
     // bấm (hoặc Enter) một dòng ở bảng vị thế, lịch sử: mở biểu đồ mã đó theo đúng phương pháp; rê chuột: tải trước nến
-    function moDong(tr) { var b = tr && tr.querySelector('b'); if (b && window.ITCC_KB && ITCC_KB.chonMa) { thDoiTab('bieu-do', true); ITCC_KB.chonMa(b.textContent.trim(), tr.getAttribute('data-pp')); } }
+    function moDong(tr) { var b = tr && tr.querySelector('b'); if (b && window.ITCC_KB && ITCC_KB.chonMa) { thDoiTab('bieu-do', 'moi'); ITCC_KB.chonMa(b.textContent.trim(), tr.getAttribute('data-pp')); } }
     box.addEventListener('click', function (e) { if (e.target.closest('#kb-box')) return; var tr = e.target.closest('tr[data-pp]'); if (tr) moDong(tr); });
     box.addEventListener('keydown', function (e) { if (e.target.closest('#kb-box') || (e.key !== 'Enter' && e.key !== ' ')) return; var tr = e.target.closest('tr[data-pp]'); if (tr) { e.preventDefault(); moDong(tr); } });
     box.addEventListener('mouseover', function (e) { if (e.target.closest('#kb-box')) return; var tr = e.target.closest('tr[data-pp]'), b = tr && tr.querySelector('b'); if (b && window.ITCC_KB && ITCC_KB.giaoTruoc) ITCC_KB.giaoTruoc(b.textContent.trim()); });
@@ -731,7 +741,7 @@
   function mauV(x) { return x == null ? '' : ' style="color:' + (x >= 0 ? '#08602A' : '#A50F15') + '"'; }
   function moMaV(ma, pp) {
     if (!window.ITCC_KB || !ITCC_KB.chonMa) return;
-    thDoiTab('bieu-do', true);
+    thDoiTab('bieu-do', 'moi');
     ITCC_KB.chonMa(ma, pp);
     document.querySelectorAll('.vh-d').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ma') === ma)); });
     document.getElementById('th-kb').scrollIntoView({ behavior: 'smooth', block: 'start' });
