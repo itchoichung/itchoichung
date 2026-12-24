@@ -7,7 +7,7 @@ var SO=JSON.parse(kho.textContent), DS=SO.ds, NGAY=SO.ngay, WEB='';
 /* DS: mỗi ngành {ten, trang, canh, o:[cột,hàng trên lưới đảo], pha, lv: lãi cốt lõi 4 quý so cùng kỳ (%), p: % giá 1 phiên, 1 tuần, 1 tháng, 3 tháng,
    vh: vốn hóa (tỷ đồng), gt: giá trị giao dịch phiên (tỷ đồng), tk: giao dịch phiên so bình quân 20 phiên trước (%), nn5: khối ngoại mua trừ bán 5 phiên (tỷ đồng), ma: 3 mã lớn nhất và % phiên} */
 var PHA={tv:['Thịnh vượng','var(--bn-tot)',2],ph:['Phục hồi','var(--bn-1)',1],hn:['Hạ nhiệt','var(--bn-4)',-1],kk:['Khó khăn','var(--bn-xau)',-2]}, THU_PHA=['kk','hn','ph','tv'];
-var KHUNG=[['1 phiên','phiên '+NGAY,3],['1 tuần','1 tuần đến '+NGAY,7],['1 tháng','1 tháng đến '+NGAY,12],['3 tháng','3 tháng đến '+NGAY,20]];
+var KHUNG; function datNgay(n){ NGAY=n; KHUNG=[['1 phiên','phiên '+NGAY,3],['1 tuần','1 tuần đến '+NGAY,7],['1 tháng','1 tháng đến '+NGAY,12],['3 tháng','3 tháng đến '+NGAY,20]]; } datNgay(NGAY);
 var BAC=[['Bùng nổ','từ +5 điểm','M0 -6.2l1.8 4l4.4 .5l-3.3 3l.9 4.3l-3.8 -2.2l-3.8 2.2l.9 -4.3l-3.3 -3l4.4 -.5z'],['Khỏe','+2 đến +4','M-4.6 1.2l4.6 -5.6l4.6 5.6h-2.8v4h-3.6v-4z'],['Bình thường','−1 đến +1','M-4.6 -1.5h9.2v3h-9.2z'],['Suy yếu','−4 đến −2','M-4.6 -1.2l4.6 5.6l4.6 -5.6h-2.8v-4h-3.6v4z'],['Khủng hoảng','từ −5 điểm','M1.4 -6.4l-5.4 7.2h3.2l-1.4 5.6l6 -7.8h-3.5z']];
 var MO_TA={ngan_hang:['Khách xếp hàng gửi tiền, vàng chất trước sảnh','Tên trộm vác bao tiền, xe cảnh sát vây'],san_gd:['Bảng điện xanh, bò vàng, pháo giấy','Thiên nga đen đậu trước sàn, bảng điện đỏ'],bao_hiem:['Trời nắng, cầu vồng, khách xếp hàng dưới ô','Bão lũ, sét đánh, xuồng cứu hộ'],
 chung_cu:['Cẩu xây thêm tầng, biển Mở bán, khách xếp hàng','Tòa xong mà tối đèn, băng rôn Bán gấp, cỏ mọc'],kcn:['Xe tải nối đuôi vào cổng, dựng xưởng mới','Cổng khóa, biển Cho thuê, lô đất cỏ mọc'],cong_trinh:['Hai cần cẩu, xe bồn xếp hàng, thợ đông','Cẩu gục, công trình trùm bạt, biển Tạm dừng'],
@@ -413,7 +413,7 @@ ao_ca:function(H,b){ TAT=b===4?1:0; var s='';
 };
 
 /* ---------- một khu ---------- */
-var VMAX=Math.max.apply(0,DS.map(function(d){ return d.vh; }));
+var VMAX; function datVmax(){ VMAX=Math.max.apply(0,DS.map(function(d){ return d.vh; })); } datVmax();
 function cao(d){ return 2.6+6.4*Math.sqrt(d.vh/VMAX); }
 function soXe(tk){ return tk<60?1:tk<80?2:tk<100?3:tk<130?4:5; }
 function xeKhu(d,i){ var n=soXe(d.tk),s='',mau=['','b','d','v','x'];
@@ -525,4 +525,21 @@ var hen; addEventListener('resize',function(){ clearTimeout(hen); hen=setTimeout
 var m=/[?&]pho=([0-4])\b/.exec(location.search); if(m){ THU=+m[1]; DS.forEach(function(d,k){ st.ep[k]=THU; }); }
 function soDo(){ window.ITCC_PHO={kieu:st.kieu,phan_tu:ve.querySelectorAll('svg *').length,ve_ms:+T_VE.toFixed(1)}; }
 dung();
+/* ---------- số hằng ngày: assets/data/nganh-pho.json (máy nhà đẩy mỗi tối) mới hơn số lúc dựng trang thì gộp lại theo nhóm rồi vẽ lại ----------
+   File: {ngay:'yyyy-mm-dd', ma:{MÃ:[% 1 phiên, 5, 21, 63 phiên, vốn hóa, GTGD phiên, GTGD bình quân 20 phiên, khối ngoại 5 phiên]}}.
+   Gộp như lúc dựng (nganh_pho.so_pho): % ngành = tổng vốn hóa hôm nay chia tổng vốn hóa quy về mốc, trên các mã d.nhom có số ở mốc đó. */
+function gopNgay(F){
+  if(!F||!F.ngay||!F.ma||!(F.ngay>SO.iso)) return false; var doi=0;
+  DS.forEach(function(d){ var T=(d.nhom||[]).filter(function(m){ return F.ma[m]&&F.ma[m][4]>0; }); if(!T.length) return;
+    var p=[0,1,2,3].map(function(k){ var a=0,b=0; T.forEach(function(m){ var r=F.ma[m]; if(r[k]===null||r[k]===undefined||r[k]<=-100) return; a+=r[4]; b+=r[4]/(1+r[k]/100); }); return b?Math.round((a/b-1)*1e4)/100:d.p[k]; });
+    var tong=function(i){ return T.reduce(function(t,m){ return t+(F.ma[m][i]||0); },0); }, gt=tong(5), g20=tong(6);
+    d.p=p; d.vh=Math.round(tong(4)); d.gt=Math.round(gt*10)/10; d.tk=g20?Math.round(gt/g20*100):100; d.nn5=Math.round(tong(7)*10)/10;
+    d.ma=T.slice().sort(function(x,y){ return F.ma[y][4]-F.ma[x][4]; }).slice(0,3).map(function(m){ return [m,F.ma[m][0]||0]; }); d.x=xepBac(d); doi++; });
+  if(!doi) return false;
+  SO.iso=F.ngay; datNgay(F.ngay.slice(8,10)+'/'+F.ngay.slice(5,7)+'/'+F.ngay.slice(0,4)); datVmax();
+  var e=document.getElementById('tp-ngay'); if(e) e.textContent=NGAY;
+  bang(); dung(1); return true;
+}
+window.ITCC_PHO_GOP=gopNgay;
+if(window.fetch) fetch('assets/data/nganh-pho.json?t='+Math.floor(Date.now()/6e5)).then(function(r){ return r.ok?r.json():null; }).then(gopNgay).catch(function(){});
 })();
