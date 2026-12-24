@@ -9,7 +9,7 @@ const sv = http.createServer((q, r) => fs.readFile(path.join(process.cwd(), deco
 })).listen(0);
 const T = [   // bề ngang màn hình, giá trị `rong` đã lưu, bề rộng ngăn phải có
   [1366, undefined, 300], [1366, 420, 420], [1366, 100, 260], [1366, 5000, 546], [1920, 5000, 600], [1024, 5000, 364], [768, 5000, 300],
-  [1366, 'hỏng', 300], [1366, null, 300], [1366, -50, 300], [1366, { a: 1 }, 300], [375, 5000, 341],
+  [1366, 'hỏng', 300], [1366, null, 300], [1366, -50, 300], [1366, { a: 1 }, 300], [375, 5000, 375],
 ];
 (async () => {
   const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), loi = [];
