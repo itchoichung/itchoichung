@@ -78,6 +78,15 @@ try {
     for (const d of ds) if (!(d.nhom || []).some(k => (f.ma || {})[k])) loi.push(`assets/data/nganh-pho.json: không có mã nào của ngành ${d.ten}`);
     if (f.ngay < so.iso) canh.push(`nganh-pho.json phiên ${f.ngay} cũ hơn số dựng sẵn trong nganh.html (${so.iso})`);
     if ((Date.now() - Date.parse(f.ngay)) / 864e5 > 7) canh.push(`nganh-pho.json: số cũ, phiên ${f.ngay}`);
+    // mục mt (môi trường quanh thành phố): thiếu thì trang về Biển xanh (chỉ cảnh báo); có thì phải đúng dạng và là môi trường khối biết vẽ.
+    if (f.mt === undefined) canh.push('nganh-pho.json: không có mục mt (môi trường), khối Thành phố hiện Biển xanh');
+    else {
+      const MT = ['binh_thuong', 'hung_phan', 'mua_bao', 'chien_tranh', 'sa_mac', 'zombie', 'thue_quan'], js = fs.readFileSync(path.join(GOC, 'assets/nganh-pho.js'), 'utf8');
+      if (!f.mt || !MT.includes(f.mt.ma)) loi.push(`assets/data/nganh-pho.json: mt.ma lạ (${f.mt && f.mt.ma})`);
+      else if (f.mt.ma !== 'binh_thuong' && !new RegExp('\\b' + f.mt.ma + ":'").test(js)) loi.push(`assets/nganh-pho.js không có môi trường ${f.mt.ma}`);
+      const fd = f.mt && f.mt.fed;
+      if (fd && !(Number.isInteger(fd.n) && Math.abs(fd.n) <= 5 && typeof fd.ls === 'number')) loi.push('assets/data/nganh-pho.json: mt.fed sai dạng');
+    }
   }
 } catch (e) { loi.push('Khối Thành phố 18 ngành: không kiểm được (' + e.message + ')'); }
 
