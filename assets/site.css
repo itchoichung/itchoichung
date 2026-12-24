@@ -263,6 +263,12 @@ td a::after,th a::after,.src a::after{content:"";position:absolute;left:-4px;rig
 /* 16/12/2026: màn hẹp xếp nút theo bề rộng chữ (flex-wrap), chữ liên hệ không xuống dòng giữa cụm, không cắt */
 @media (max-width:420px){div.lh-luoi{display:flex;flex-wrap:wrap;width:100%}.lh-luoi .lh-nut{flex:1 1 110px;padding:9px 9px;gap:8px}.lh-luoi .lh-nut span{min-width:auto}.lh-luoi .lh-nut b{white-space:nowrap}.lh-luoi .lh-nut small{font-size:var(--co-11,11px);white-space:nowrap;overflow:visible;text-overflow:clip}section.lh-ma{padding:20px 16px}}
 
+/* Điện thoại: nút nhỏ giữ nguyên hình, vùng chạm cao 44 px (giao diện 2027, mục 5) */
+@media (max-width:767px){
+:is(.ttc-ktab,.ttc-vn-k,.ttc-seg,.lc-chip,.lc-trai,.lc-trang,.vml-kb,.ss-chip,.ss-ky)>button,.nv-ma>a,:is(.ttc-ic,.khoa-btn,.tm-mo-tt,.nv-lui,.vm-them,.ss-khoa,.tt-ma,.nut-dang-nhap){position:relative}
+:is(:is(.ttc-ktab,.ttc-vn-k,.ttc-seg,.lc-chip,.lc-trai,.lc-trang,.vml-kb,.ss-chip,.ss-ky)>button,.nv-ma>a,:is(.ttc-ic,.khoa-btn,.tm-mo-tt,.nv-lui,.vm-them,.ss-khoa,.tt-ma,.nut-dang-nhap))::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.ttc-chon select,main label>select,:is(.lc-chip,.lc-trai)>button,main th>button{min-height:44px!important}
+}
 /* Thẻ, nút, nền trang: khai một lần ở đây, build.py bỏ bản khai lại trong từng trang (token_css.hinh_khoi) */
 body{margin:0;background:var(--nen-trang)}
 .card{background:var(--mat);border:1px solid var(--vien);border-radius:var(--bo-the);padding:24px}
