@@ -47,9 +47,13 @@
     opt = opt || {};
     var h = Object.assign({ apikey: SBK, 'Content-Type': 'application/json' }, opt.headers || {});
     if (S.tok) h.Authorization = 'Bearer ' + S.tok;
-    return fetch(SB + path, Object.assign({}, opt, { headers: h, cache: 'no-store' })).then(function (r) {
+    var sua = opt.method && /^\/rest\/v1\/(watchlist|theo_doi)\b/.test(path);   // sửa danh sách: bản nhớ và lượt đọc đang chờ không còn đúng
+    if (sua) boNhoWL();
+    var kq = fetch(SB + path, Object.assign({}, opt, { headers: h, cache: 'no-store' })).then(function (r) {
       return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw (j || { status: r.status }); return j; });
     });
+    if (sua) kq.then(boNhoWL, boNhoWL);
+    return kq;
   }
   function json(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
 
@@ -210,13 +214,27 @@
 
   // ---------- Watchlist: nhiều danh sách ----------
   var KIEU = ['tang', 'giam', 'az', 'them'], TEN_KIEU = { tang: 'Tăng giá', giam: 'Giảm giá', az: 'Mã A–Z', them: 'Thứ tự thêm' };
-  var W = { ds: [], ma: {}, chon: null, ten: {}, gia: {}, metaNap: null };
+  var W = { ds: [], ma: {}, chon: null, ten: {}, gia: {}, metaNap: null, doi: 0, luc: 0 };
+  // Nhớ danh sách, tên, giá giữa hai trang (localStorage.itcc_tb_wl, theo đúng tài khoản, auth.js xóa khi đăng xuất): bấm đổi mã thì ngăn hiện
+  // ngay, không về "Đang tải…". Dưới 1 phút: dùng luôn, không hỏi lại. 1–30 phút: hiện bản nhớ rồi hỏi lại ở nền, chỉ vẽ khi khác.
+  var LS_WL = 'itcc_tb_wl';
+  function chuTK() { try { return JSON.parse(atob(S.tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } }
+  function boNhoWL() { W.doi++; try { localStorage.removeItem(LS_WL); } catch (e) {} }
+  function docNhoWL() {
+    try { var o = JSON.parse(localStorage.getItem(LS_WL) || 'null'), t = o ? Date.now() - o.luc : -1; return o && o.id && o.id === chuTK() && t >= 0 && t < 18e5 && o.ds.length && o.ma ? o : null; } catch (e) { return null; }
+  }
+  function ghiNhoWL() {
+    var id = chuTK(); if (!id || !W.luc || W.lucDoi !== W.doi) return;   // vừa sửa mà chưa đọc lại thì không nhớ
+    var ten = {}; Object.keys(W.ma).forEach(function (k) { W.ma[k].forEach(function (x) { ten[x.ma] = tenMa(x.ma); }); });
+    try { localStorage.setItem(LS_WL, JSON.stringify({ id: id, luc: W.luc, ds: W.ds, ma: W.ma, ten: ten, gia: W.gia })); } catch (e) {}
+  }
   function napNgan() { if (S.ngan === 'nk') napNK(); else if (S.ngan === 'wl') napWL(); else if (S.ngan === 'th') napTH(); else if (S.ngan === 'tt') napTT(); else if (S.ngan === 'sk' && !KHUNG_SK) napTin(); }
   function napMeta() {
     if (W.metaNap) return W.metaNap;
     W.metaNap = Promise.all([json('assets/data/loc-ma.json'), napGia()]).then(function (r) {
       var lm = r[0];
       if (lm && lm.ma) { var c = lm.cot || [], i = c.indexOf('ma'), t = c.indexOf('ten'); lm.ma.forEach(function (x) { W.ten[x[i < 0 ? 0 : i]] = x[t < 0 ? 1 : t] || ''; }); }
+      W.metaXong = true;
     });
     return W.metaNap;
   }
@@ -224,10 +242,12 @@
   function dsChon() { return W.ds.filter(function (d) { return d.id === W.chon; })[0] || W.ds[0] || null; }
   function laMacDinh(d) { return d && d.mac_dinh; }
   function napDsWL(lan) {
+    var doi = W.doi, luc = Date.now();
     return Promise.all([
       api('/rest/v1/watchlist?select=id,ten,thu_tu,sap_xep,mac_dinh&order=thu_tu,id'),
       api('/rest/v1/theo_doi?select=ds_id,ma,them_luc,ghi_chu&order=them_luc,ma')
     ]).then(function (r) {
+      if (doi !== W.doi) return napDsWL(lan);   // người dùng vừa sửa trong lúc chờ: kết quả này đã cũ
       var ds = r[0] || [];
       if (!ds.some(laMacDinh) && !lan) return api('/rest/v1/rpc/watchlist_mac_dinh', { method: 'POST', body: '{}' }).then(function () { return napDsWL(1); });
       ds.sort(function (a, b) { return (b.mac_dinh - a.mac_dinh) || (a.thu_tu - b.thu_tu) || (a.id - b.id); });
@@ -235,12 +255,18 @@
       ds.forEach(function (d) { W.ma[d.id] = []; });
       (r[1] || []).forEach(function (x) { if (W.ma[x.ds_id]) W.ma[x.ds_id].push(x); });
       if (!W.ma[W.chon]) W.chon = ds.length ? ds[0].id : null;
+      W.luc = luc; W.lucDoi = doi;
     });
   }
   function giaWL(ds) {   // giá cho các mã của danh sách đang xem; mã ngoài trang-chu.json đọc file giá riêng
+    if (!W.metaXong) {   // đang dùng bản nhớ, chưa tải bảng giá
+      if (ds.some(function (x) { return !W.gia[x.ma]; })) napMeta().then(function () { giaWL(ds); veDsMa(); });
+      return;
+    }
     var thieu = [];
     ds.forEach(function (x) { var g = giaMa(x.ma, null); if (g) W.gia[x.ma] = g; else thieu.push(x.ma); });
-    if (thieu.length) Promise.all(thieu.map(function (m) { return bars(m).then(function (bs) { var g = giaMa(m, bs); if (g) W.gia[m] = g; }); })).then(veDsMa);
+    if (thieu.length) Promise.all(thieu.map(function (m) { return bars(m).then(function (bs) { var g = giaMa(m, bs); if (g) W.gia[m] = g; }); })).then(function () { veDsMa(); ghiNhoWL(); });
+    else ghiNhoWL();
   }
   function xep(a, kieu) {
     a = a.slice();
@@ -317,9 +343,9 @@
     var cuon = ul.scrollTop;
     var b = xep(a, d.sap_xep);
     if (thBat()) { var moi = b.filter(function (x) { return tinHieu(x.ma).moi; }); b = moi.concat(b.filter(function (x) { return moi.indexOf(x) < 0; })); }
-    ul.innerHTML = a.length ? b.map(dongMa).join('')
+    var h = a.length ? b.map(dongMa).join('')
       : '<li class="tb-wl-rong">Danh sách đang trống. Bấm <b>+ Thêm mã CK</b> bên dưới' + '' + '.</li>';
-    ul.scrollTop = cuon;
+    if (ul.itccH !== h) { ul.innerHTML = ul.itccH = h; ul.scrollTop = cuon; }   // không khác thì không vẽ lại
     var x = thanWL.querySelector('[data-tb-xep]'); if (x) x.textContent = 'Sắp xếp: ' + TEN_KIEU[d.sap_xep || 'them'];
     var t = thanWL.querySelector('[data-tb-th]'); if (t) t.setAttribute('aria-pressed', thBat() ? 'true' : 'false');
   }
@@ -344,15 +370,30 @@
     }
     if (S.tai.wl && !lai) return;
     S.tai.wl = true;
-    Promise.all([napDsWL(), napMeta()]).then(veWL).catch(function () {
-      S.tai.wl = false; thanWL.innerHTML = '<p class="tb-mo-chu tb-dem">Chưa tải được danh sách. Mở lại ngăn để thử lại.</p>';
+    var nho = lai ? null : docNhoWL(), cu = '';
+    function dang() { return JSON.stringify([W.ds, W.ma, W.chon]); }
+    if (nho) {
+      W.ds = nho.ds; W.ma = nho.ma; W.luc = nho.luc; W.lucDoi = W.doi; W.ten = Object.assign({}, nho.ten, W.ten); W.gia = Object.assign({}, nho.gia, W.gia);
+      if (!W.ma[W.chon]) W.chon = W.ds[0].id;
+      veWL(); cu = dang();
+      if (Date.now() - nho.luc < 6e4) return;
+    }
+    Promise.all([napDsWL(), napMeta()]).then(function () {
+      if (cu && cu === dang()) { giaWL(W.ma[W.chon] || []); veDsMa(); } else veWL();
+    }).catch(function () {
+      S.tai.wl = false; if (nho) return;   // giữ bản nhớ đang hiện, mở lại ngăn thì thử lại
+      thanWL.innerHTML = '<p class="tb-mo-chu tb-dem">Chưa tải được danh sách. Mở lại ngăn để thử lại.</p>';
     });
   }
   function baoMacDinh(d) {   // danh sách "Theo dõi" đổi: nút ☆ trang mã, bảng lọc cập nhật theo
     if (!laMacDinh(d) || !window.ITCC_THEO_DOI || !window.ITCC_THEO_DOI.lai) return;
     S.boQuaBao = true; window.ITCC_THEO_DOI.lai().then(function () { S.boQuaBao = false; }, function () { S.boQuaBao = false; });
   }
-  document.addEventListener('itcc-theo-doi', function () { if (S.tai.wl && !S.boQuaBao) napWL(true); });
+  document.addEventListener('itcc-theo-doi', function (e) {
+    if (e.detail && e.detail.dau) return;   // auth.js vừa tải xong danh mục lúc mở trang, không phải danh mục đổi (trước đây ngăn bị tải và dựng lại lần hai ở mọi trang)
+    if (S.boQuaBao) return;
+    boNhoWL(); if (S.tai.wl) napWL(true);
+  });
 
   function themMa(d, mas) {
     var body = mas.map(function (m) { return { ma: m, ds_id: d.id }; });
@@ -847,7 +888,7 @@
   setInterval(function () {
     if (!S.mo || document.hidden || !trongGio() || !S.tok || thanNK.querySelector('.tb-form')) return;
     var cu = {}; Object.keys(W.gia).forEach(function (m) { cu[m] = W.gia[m].gia; });
-    giaSong().then(function () {
+    (S.tc ? giaSong() : napGia()).then(function () {   // đang dùng bản nhớ thì chưa có bảng giá ngày
       if (S.ngan === 'th') { if (S.th && TH.tab === 'th') veTH(S.th); napTB(); }
       if (S.tai.wl && S.ngan === 'wl' && dsChon()) {
         var a = W.ma[dsChon().id] || [], nhay = {};
