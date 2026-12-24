@@ -3,6 +3,7 @@
   var ds = document.getElementById('tt-ds'); if (!ds) return;
   var cn = document.getElementById('tt-cn'), loc = document.getElementById('tt-loc');
   var TIN = [], NHOM = '';
+  var DT = matchMedia('(max-width:600px)'), MOT_LAN = 20, HIEN = MOT_LAN;   // điện thoại: 20 tin một lần, bấm "Xem thêm" mở tiếp
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function bo_dau(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
   function hai(n) { return (n < 10 ? '0' : '') + n; }
@@ -16,7 +17,8 @@
     if (k === f(hq)) return 'Hôm qua, ' + chu;
     return chu;
   }
-  function ve() {
+  function ve(tiep) {
+    if (!tiep) HIEN = MOT_LAN;
     var q = bo_dau((loc && loc.value || '').trim());
     var a = TIN.filter(function (x) {
       if (NHOM === 'ma') { if (!x.ma) return false; }
@@ -24,8 +26,8 @@
       return !q || bo_dau(x.t + ' ' + (x.ma || []).join(' ') + ' ' + x.bao).indexOf(q) >= 0;
     });
     if (!a.length) { ds.innerHTML = '<p class="tt-rong">' + (TIN.length ? 'Không có tin khớp bộ lọc.' : 'Chưa có tin. Thử tải lại trang sau.') + '</p>'; return; }
-    var h = '', cu = '';
-    a.forEach(function (x) {
+    var h = '', cu = '', con = DT.matches ? Math.max(0, a.length - HIEN) : 0;
+    (con ? a.slice(0, HIEN) : a).forEach(function (x) {
       var k = khoa_ngay(x.luc);
       if (k !== cu) { h += (cu ? '</ul>' : '') + '<h2 class="tt-ngay">' + e(ten_ngay(k)) + '</h2><ul class="tt-ds">'; cu = k; }
       var ma = (x.ma || []).map(function (m) { return '<a class="tt-ma" href="' + m.toLowerCase() + '.html" title="Hồ sơ ' + e(m) + '">' + e(m) + '</a>'; }).join('');
@@ -33,8 +35,14 @@
         '<a class="tt-t" href="' + e(x.u) + '" target="_blank" rel="noopener nofollow">' + e(x.t) + '</a>' +
         '<div class="tt-phu"><span>' + e(x.bao) + '</span><span class="tt-nhan">' + e(x.nhom) + '</span>' + ma + '</div></div></li>';
     });
-    ds.innerHTML = h + '</ul>';
+    ds.innerHTML = h + '</ul>' + (con ? '<button type="button" class="tt-them">Xem thêm ' + Math.min(MOT_LAN, con) + ' tin</button>' : '');
   }
+  ds.addEventListener('click', function (ev) {
+    if (!ev.target.closest('.tt-them')) return;
+    var tu = HIEN; HIEN += MOT_LAN; ve(true);
+    var moi = ds.querySelectorAll('.tt-t')[tu]; if (moi) moi.focus({ preventScroll: true });
+  });
+  if (DT.addEventListener) DT.addEventListener('change', function () { if (TIN.length) ve(true); });
   document.querySelectorAll('.tt-chip').forEach(function (b) {
     b.addEventListener('click', function () {
       NHOM = b.getAttribute('data-nhom');
@@ -42,7 +50,7 @@
       ve();
     });
   });
-  if (loc) loc.addEventListener('input', ve);
+  if (loc) loc.addEventListener('input', function () { ve(); });
   fetch('assets/data/tin-tuc.json?t=' + Math.floor(Date.now() / 6e5)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
     TIN = (d && d.tin) || [];
     var p = String(d.cap_nhat || '').match(/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)/);

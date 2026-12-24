@@ -8,7 +8,7 @@
    và tính lại giá, MA, cách đỉnh bằng giá đang khớp. Khách: ô "Thành viên xem", không có số kỹ thuật. */
 (function () {
   var box = document.getElementById('so-sanh'); if (!box) return;
-  var MAU = ['#D71920', '#111111', '#0B5FA5', '#7A3EB1'], TOI_DA = 4;
+  var MAU = ['var(--do)', 'var(--chu)', 'var(--duong)', 'var(--tim)'], TOI_DA = 4;
   var KY = [['3T', 63], ['6T', 126], ['1N', 252], ['2N', 504]], ky = 252;
   var LM = null, chon = [], gia = {}, theoMa = {}, DUOI = {}, VH = {};   // VH: {MÃ: [vốn hóa tỷ, giá đồng]} từ loc-co-phieu.json
   var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
