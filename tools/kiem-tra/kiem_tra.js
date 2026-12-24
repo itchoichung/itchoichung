@@ -55,6 +55,22 @@ try {
 } catch (e) { loi.push('assets/data/loc-ma.json: không đọc được (' + e.message + ')'); }
 
 // Khối "Thành phố 18 ngành" (nganh.html): số dựng sẵn trong trang phải đủ 18 ngành, mỗi ngành có danh sách mã;
+// thị trấn của từng ngành (khối #tp trên nganh-<ten>.html, kieu "tt"): mỗi mã một lô, trỏ tới trang mã có thật, đủ số để xếp bậc.
+try {
+  for (const t of fs.readdirSync(GOC).filter(x => /^nganh-.+\.html$/.test(x))) {
+    const m = /<script type="application\/json" id="tp-so">([\s\S]*?)<\/script>/.exec(fs.readFileSync(path.join(GOC, t), 'utf8'));
+    if (!m) continue;
+    const so = JSON.parse(m[1].replace(/<\\\//g, '</')), ds = so.ds || [];
+    if (so.kieu !== 'tt' || !ds.length) { loi.push(`${t}: khối thị trấn sai dạng hoặc không có mã`); continue; }
+    const o = new Set();
+    for (const d of ds) {
+      if (!/^[A-Z0-9]{3}$/.test(d.ten || '') || !fs.existsSync(path.join(GOC, d.trang || ''))) loi.push(`${t}: thị trấn có lô trỏ tới trang không có (${d.ten}, ${d.trang})`);
+      if (!Array.isArray(d.p) || d.p.length !== 4 || d.p.some(v => typeof v !== 'number' || !isFinite(v))) loi.push(`${t}: mã ${d.ten} thiếu % giá 4 khung`);
+      if (![-2, -1, 0, 1, 2].includes(d.dl) || !(d.vh > 0)) loi.push(`${t}: mã ${d.ten} thiếu điểm lợi nhuận hoặc vốn hóa`);
+      const k = (d.o || []).join('_'); if (!Array.isArray(d.o) || d.o.length !== 2 || o.has(k)) loi.push(`${t}: mã ${d.ten} thiếu ô hoặc trùng ô trên lưới`); o.add(k);
+    }
+  }
+} catch (e) { loi.push('Không kiểm tra được khối thị trấn ngành: ' + e.message); }
 // file số hằng ngày assets/data/nganh-pho.json phải đọc được, đúng dạng và phủ các mã của khối.
 try {
   const h = fs.readFileSync(path.join(GOC, 'nganh.html'), 'utf8'), m = /<script type="application\/json" id="tp-so">([\s\S]*?)<\/script>/.exec(h);
