@@ -150,7 +150,12 @@
   }
   if (MA) {
     var gd = fetch('assets/data/giao-dich.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return null; });
-    gd.then(function (d) { if (d) giaoDich(d, d.ma[MA]); });
+    gd.then(function (d) {
+      if (d && d.ma && d.ma[MA]) return giaoDich(d, d.ma[MA]);
+      var o = document.getElementById('tm-gd'); if (!o) return;       // hai thẻ trống: mã không có số thì bỏ, tải lỗi thì nói rõ
+      if (d) o.style.display = 'none';
+      else o.outerHTML = '<section class="card tm-the"><p class="tm-nhan">Khối ngoại, thanh khoản</p><p class="tm-gd-doc">Chưa tải được số liệu. Bấm tải lại trang để thử lại.</p></section>';
+    });
     Promise.all([fetch('assets/data/' + MA.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }), gd]).then(function (x) {
       var b = x[0].bars, g = x[1] && x[1].ma[MA] && x[1].ma[MA].g, a = b[b.length - 1], p = b[b.length - 2];
       // giá tham chiếu thật của phiên (UPCoM là giá bình quân phiên trước, không phải giá đóng cửa); chưa có thì dùng giá đóng cửa trước
@@ -166,6 +171,17 @@
       });
     }).catch(function () {});
   }
+
+  // Biểu đồ giá không có dữ liệu thì tự ẩn (bieu_do_ve.js): đặt khung báo và nút Tải lại vào chỗ đó
+  var bd = document.getElementById('bd-goc');
+  function khungLoi(tua, chu, cao) {
+    return '<div class="card tt-khung" data-kieu="loi" role="alert" style="min-height:' + cao + 'px"><b>' + tua + '</b><p>' + chu + '</p><button type="button" class="btn btn-dark" onclick="location.reload()">Tải lại</button></div>';
+  }
+  function bdLoi() {
+    if (bd.style.display !== 'none' || bd.__loi) return;
+    bd.__loi = 1; bd.insertAdjacentHTML('afterend', khungLoi('Chưa tải được biểu đồ giá ' + MA, 'Có thể do mạng chập chờn. Các tab khác vẫn xem được.', 320));
+  }
+  if (bd && MA) { new MutationObserver(bdLoi).observe(bd, { attributes: true, attributeFilter: ['style'] }); bdLoi(); }
 
   // Khối ngoại + thanh khoản. Dòng: [KL khớp, giá trị khớp, NN mua, NN bán], tỷ đồng
   function ty(v) { return f0(Math.abs(v), Math.abs(v) >= 100 ? 1 : 2) + ' tỷ'; }

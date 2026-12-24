@@ -55,6 +55,19 @@ module.exports = async function ({ b, goc, GOC }) {
     }
   };
   await Promise.all([1, 2, 3, 4].map(tho));
+  // Chặn mọi tệp số liệu: phải có khung báo lỗi và nút Tải lại bấm được
+  let baoLoi = 0; const CHAN = ['index.html', 'hpg.html', 'co-phieu.html', 'loc-co-phieu.html'];
+  for (const t of CHAN) for (const w of [1366, 375]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 800 } }), pg = await ctx.newPage(), js = []; pg.on('pageerror', e => js.push(e.message.slice(0, 140)));
+    await ctx.route(u => !u.hostname.endsWith('localhost') || u.pathname.includes('/assets/data/'), r => r.abort());
+    try {
+      await pg.goto(goc + t, { waitUntil: 'load', timeout: 30000 });
+      await pg.locator('.tt-khung[data-kieu="loi"] button:visible').first().waitFor({ timeout: 8000 }); baoLoi++;
+      const tr = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (tr > 0) loi.push(`${t} ${w} chặn số liệu: tràn ngang ${tr}px`);
+    } catch (e) { loi.push(`${t} ${w}: chặn số liệu mà không có khung báo và nút Tải lại`); }
+    if (js.length) loi.push(`${t} ${w} chặn số liệu: lỗi JS ${js[0]}`);
+    await ctx.close();
+  }
   const co = {}, dd = {};
   for (const k of Object.keys(kq).sort()) {
     const r = kq[k], [t, w] = k.split(' '), dt = +w < 500;
@@ -79,6 +92,7 @@ module.exports = async function ({ b, goc, GOC }) {
   console.log('- Chiều cao đầu trang: ' + Object.keys(dd).map(w => `${w}px: ${[...dd[w]].sort().join(', ')}`).join(' · '));
   console.log('- Cỡ tiêu đề ở 1366px: ' + Object.keys(co).map(c => `${c} (${[...co[c]].join(', ')})`).join(' · '));
   console.log(`- Kiểu bo góc trong HTML: ${bo.size} (đích ≤ 4) · kiểu đổ bóng: ${bong.size} (đích ≤ 2)`);
+  console.log(`- Chặn số liệu: ${baoLoi}/${CHAN.length * 2} lượt có khung báo và nút Tải lại`);
   console.log(`- Chỗ chữ tương phản thấp: ${new Set(Object.keys(kq).flatMap(k => kq[k].mo.map(x => k.split(' ')[0] + k.split(' ')[2] + x))).size}`);
   console.log(`- Thanh tab ở 1366×768: ngành ${o('nganh-thep.html 1366 sáng').tab}px, mã ${o('hpg.html 1366 sáng').tab}px (tự cuộn ${o('hpg.html 1366 sáng').cuon}px)`);
   if (doi('json')) fs.writeFileSync(doi('json'), JSON.stringify(kq, null, 1));
