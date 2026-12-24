@@ -642,7 +642,7 @@
         box.querySelectorAll('.kb-chip').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ma') === tt.ma && b.getAttribute('data-pp') === tt.pp); });
         elTim.value = tt.ma;
         var dau = location.hash.replace(/^#/, '').split('&')[0]; dau = dau && dau.indexOf('=') < 0 ? dau + '&' : '';   // giữ tab của trang (#hom-nay / #bieu-do)
-        history.replaceState(null, '', location.pathname + location.search + '#' + dau + 'ma=' + tt.ma + '&pp=' + tt.pp + '&k=' + tt.k);
+        history.replaceState(history.state, '', location.pathname + location.search + '#' + dau + 'ma=' + tt.ma + '&pp=' + tt.pp + '&k=' + tt.k);
         if (ITCC_KB.khiDoi) ITCC_KB.khiDoi(tt.ma, tt.pp);
       }
 
