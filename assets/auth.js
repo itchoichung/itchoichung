@@ -7,7 +7,7 @@
 
   function luu(p) { try { localStorage.setItem(LS, JSON.stringify(p)); } catch (e) {} }
   function doc() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
-  function xoa() { try { localStorage.removeItem(LS); localStorage.removeItem(LS_TT); } catch (e) {} }
+  function xoa() { try { localStorage.removeItem(LS); localStorage.removeItem(LS_TT); localStorage.removeItem('itcc_tb_wl'); } catch (e) {} }
   function api(path, opt, token) {
     opt = opt || {};
     var h = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, opt.headers || {});
@@ -62,6 +62,7 @@
     var n = nguoi(p), d = null;
     try { d = JSON.parse(localStorage.getItem(LS_TT) || 'null'); } catch (e) {}
     if (!n || !d || d.id !== n.id || !d.role || !(Date.now() - d.luc < 432e5)) return hoiTT(p).catch(function () { return null; });
+    if (Date.now() - d.luc < 6e4) return Promise.resolve({ p: p, u: n, role: d.role });   // vừa hỏi chưa tới 1 phút (bấm liên tiếp qua nhiều mã): không hỏi lại
     hoiTT(p).then(function (m) { if (m.role !== d.role) location.reload(); }, function (e) {
       var ma = e && +(e.code || e.status);   // chỉ khi máy chủ từ chối phiên; mất mạng thì giữ nguyên
       if (ma === 401 || ma === 403) { try { localStorage.removeItem(LS_TT); } catch (x) {} location.reload(); }
@@ -1139,7 +1140,7 @@
   //    để bảng lọc mã (loc-ma.js) cập nhật.
   function theoDoi(tt) {
     var ds = {}, t = tt && tt.p.access_token, dsId = null;   // dsId: danh sách mặc định "Theo dõi" (bảng watchlist, hàm watchlist_mac_dinh)
-    function bao() { try { document.dispatchEvent(new CustomEvent('itcc-theo-doi')); } catch (e) {} }
+    function bao(dau) { try { document.dispatchEvent(new CustomEvent('itcc-theo-doi', { detail: { dau: dau === true } })); } catch (e) {} }   // dau: mới tải xong lúc mở trang, danh mục không đổi
     var TD = window.ITCC_THEO_DOI = {
       dang_nhap: !!tt, san_sang: false,
       co: function (ma) { return !!ds[ma]; },
@@ -1162,7 +1163,7 @@
     // thanh bên sửa danh sách "Theo dõi" thì gọi lai() để nút ☆ nhỏ, bảng lọc cập nhật
     TD.lai = function () { return tt ? nap().then(bao) : Promise.resolve(); };
     var xong = tt ? nap().catch(function () {}) : Promise.resolve();
-    xong.then(function () { TD.san_sang = true; bao(); });
+    xong.then(function () { TD.san_sang = true; bao(true); });
     saoNho(TD);
   }
   // 8b) Nút ☆ nhỏ trong trang (thẻ mã ở Biểu đồ & soi mã trang Tín hiệu, Soi mã): window.ITCC_SAO(ma) trả HTML nút data-td;
