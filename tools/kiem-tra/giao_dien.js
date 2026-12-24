@@ -1,5 +1,5 @@
 // Đo giao diện chung (đặc tả nâng cấp giao diện 2027, mục Tiêu chí xong).
-// Chạy từ thư mục gốc repo:  node tools/kiem-tra/kiem_tra.js --giao-dien [--dot=5] [--json=tep.json]
+// Chạy từ thư mục gốc repo:  node tools/kiem-tra/kiem_tra.js --giao-dien [--dot=6] [--json=tep.json]
 // 12 trang mẫu × 3 bề rộng × sáng/tối. --dot=N: tiêu chí thuộc đợt 1..N không đạt thì tính là lỗi, đợt sau chỉ in số đo.
 const fs = require('fs'), path = require('path');
 const TRANG = ['index.html', 'co-phieu.html', 'hpg.html', 'nganh-thep.html', 'vi-mo.html', 'loc-co-phieu.html', 'tin-tuc.html',
@@ -35,12 +35,14 @@ function do_trang() {
   const nt = nen(document.body), tab = [...document.querySelectorAll('.nt-tabs,.tm-tabs')].find(hien);
   const phang = the.filter(e => mau(kieu(e).backgroundColor).slice(0, 3).join() === (nt || []).slice(0, 3).join()).map(ten);
   return { dau: dau ? Math.round(dau.getBoundingClientRect().height) : null, h1: h1 ? parseFloat(kieu(h1).fontSize) : null, the: the.length, phang: [...new Set(phang)], mo,
-    tran: goc.scrollWidth - innerWidth, tab: tab ? Math.round(tab.getBoundingClientRect().top) : null, cuon: Math.round(scrollY) };
+    tran: goc.scrollWidth - innerWidth, tab: tab ? Math.round(tab.getBoundingClientRect().top) : null, cuon: Math.round(scrollY),
+    ngang: Math.round(document.body.clientWidth - parseFloat(kieu(document.body).paddingRight)),
+    day: (() => { const c = document.querySelector('.tb-cot'); return c ? { o: [...c.children].filter(hien).map(e => Math.round(e.getBoundingClientRect().height)), duoi: Math.round(innerHeight - c.getBoundingClientRect().bottom) } : null; })() };
 }
 
 module.exports = async function ({ b, goc, GOC }) {
   const doi = (n, md) => { const m = process.argv.find(a => a.startsWith('--' + n + '=')); return m ? m.split('=')[1] : md; };
-  const DOT = +doi('dot', 5), kq = {}, loi = [], viec = [];
+  const DOT = +doi('dot', 6), kq = {}, loi = [], viec = [];
   const sai = (dot, s) => { if (dot <= DOT) loi.push(s); };
   for (const t of TRANG) for (const v of KHUNG) for (const m of ['light', 'dark']) viec.push([t, v, m]);
   const tho = async () => {
@@ -77,6 +79,8 @@ module.exports = async function ({ b, goc, GOC }) {
     if (r.dau !== (dt ? 57 : 53)) sai(1, `${k}: đầu trang cao ${r.dau}px, cần ${dt ? 57 : 53}`);
     if (w === '1366' && r.h1) (co[r.h1] = co[r.h1] || new Set()).add(t);
     if (w === '1366' && r.h1 && r.h1 !== 28) sai(TIEU_DE_SAU[t] || 1, `${k}: tiêu đề trang ${r.h1}px, cần 28`);
+    if (dt && r.ngang !== +w) sai(6, `${k}: nội dung rộng ${r.ngang}px, cần ${w}`);
+    if (dt && r.day && (r.day.o.length !== 5 || r.day.o.some(h => h < 44) || r.day.duoi)) sai(6, `${k}: thanh dưới cần 5 ô cao ≥ 44px sát đáy (${JSON.stringify(r.day)})`);
     if (k.endsWith('tối') && r.phang.length) sai(1, `${k}: thẻ cùng màu nền trang (${r.phang.slice(0, 4).join(', ')})`);
     for (const x of new Set(r.mo)) sai(1, `${k}: tương phản ${x}`);
   }
@@ -101,6 +105,7 @@ module.exports = async function ({ b, goc, GOC }) {
   console.log(`- Chặn số liệu: ${baoLoi}/${CHAN.length * 2} lượt có khung báo và nút Tải lại`);
   console.log(`- Chỗ chữ tương phản thấp: ${new Set(Object.keys(kq).flatMap(k => kq[k].mo.map(x => k.split(' ')[0] + k.split(' ')[2] + x))).size}`);
   console.log(`- Thanh tab ở 1366×768: ngành ${o('nganh-thep.html 1366 sáng').tab}px, mã ${o('hpg.html 1366 sáng').tab}px (tự cuộn ${o('hpg.html 1366 sáng').cuon}px)`);
+  console.log(`- Bề ngang nội dung ở 375px: ${o('index.html 375 sáng').ngang}px`);
   if (doi('json')) fs.writeFileSync(doi('json'), JSON.stringify(kq, null, 1));
   return loi;
 };

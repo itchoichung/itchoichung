@@ -1,10 +1,13 @@
 /* Thanh bên phải: Watchlist + Sự kiện và tin + Nhật ký nhận định (đặc tả dac-ta/nhat-ky-nhan-dinh.md trong repo công cụ, Hưng duyệt 13/12/2026).
    build/web_extra.py gắn file này (và thanh-ben.css) vào mọi trang, trừ đăng nhập, 404 và trang chuyển hướng (Hưng 23/12/2026: một thanh dùng chung).
    - Hưng 14/12/2026: bố trí theo kiểu watchlist FireAnt. Cột biểu tượng dính mép phải, hết chiều cao màn hình (40 px; điện thoại 34 px),
-     trang luôn chừa lề phải bằng cột (html.tb-co). Bấm biểu tượng: ngăn 300 px cạnh cột, ĐẨY nội dung sang trái (html.tb-dang-mo);
+     trang luôn chừa lề phải bằng cột (html.tb-co; từ 24/12/2026 chỉ máy tính). Bấm biểu tượng: ngăn 300 px cạnh cột, ĐẨY nội dung sang trái (html.tb-dang-mo);
      điện thoại (≤ 767 px) ngăn chiếm hết phần còn lại. Bấm lại biểu tượng hoặc ✕ để đóng.
      Kéo mép trái ngăn (chuột, cảm ứng, phím ← →) đổi bề rộng, chung cho mọi ngăn; giới hạn nằm ở thanh-ben.css (Hưng 23/12/2026).
      Nhớ mở/đóng + ngăn + danh sách đang chọn + bề rộng (rong) trong localStorage.itcc_thanh_ben. Biểu đồ trang mã (autoSize) tự co theo bề ngang mới.
+   - Hưng 24/12/2026 (dac-ta/nang-cap-giao-dien-2027.md 8.1 B, thay quyết định 14/12 cho điện thoại): ≤ 767 px cột thành THANH DƯỚI 5 mục:
+     Trang chủ, Bảng điện, Ngành (link), Watchlist, Sự kiện (mở ngăn, ngăn dừng ngay trên thanh). Các ngăn khác (Thông tin, Tín hiệu, Nhật ký)
+     chọn ở hàng nút đầu ngăn (.tb-chuyen). Nút riêng của trang [data-tb-duoi] ở lại chỗ của nó trong trang. Máy tính giữ cột phải.
    - Watchlist (Hưng 14/12/2026, theo ảnh watchlist FireAnt lúc đăng nhập): nhiều danh sách (bảng watchlist + theo_doi.ds_id, chính chủ),
      ô chọn danh sách, mỗi mã 2 dòng (mã, tên | giá nghìn đồng, thay đổi / %), nháy nền khi giá trong phiên đổi, menu chuột phải / nhấn giữ,
      thanh đáy "+ Thêm mã CK" và "Sắp xếp". Danh sách mặc định "Theo dõi" dùng chung với nút ☆ trang mã.
@@ -70,19 +73,29 @@
   var CHOP = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>';
   var TEN = { tt: 'Thông tin doanh nghiệp', wl: 'Watchlist', th: 'Tín hiệu', sk: 'Sự kiện và tin', nk: 'Nhật ký nhận định' };
   var html = document.documentElement;
+  // Thanh dưới điện thoại
+  function icD(d) { return '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
+  var TEP = location.pathname.split('/').pop() || 'index.html';
+  function lk(u, ten, ic, dang) { return '<a class="tb-lk" href="' + u + '"' + (dang ? (TEP === u ? ' aria-current="page"' : ' aria-current="true"') : '') + '>' + icD(ic) + '<span class="tb-ch">' + ten + '</span></a>'; }
+  function ch(s) { return '<span class="tb-ch" aria-hidden="true">' + s + '</span>'; }
   var tb = document.createElement('div');
   tb.className = 'tb';
   tb.innerHTML =
-    '<nav class="tb-cot" aria-label="Thanh bên">' +
-      '<button type="button" class="tb-ic" data-ngan="wl" aria-pressed="false" aria-controls="tb-ngan" data-tip="Watchlist" aria-label="Watchlist">' + SAO + '</button>' +
+    '<nav class="tb-cot" aria-label="Thanh công cụ">' +
+      lk('index.html', 'Trang chủ', '<path d="M4 11l8-7 8 7v8.5a1 1 0 01-1 1h-4.5V15h-5v5.5H5a1 1 0 01-1-1z"/>', TEP === 'index.html') +
+      lk('co-phieu.html', 'Bảng điện', '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M10 4.5v15"/>', TEP === 'co-phieu.html' || !!MA) +
+      lk('nganh.html', 'Ngành', '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', /^nganh/.test(TEP)) +
+      '<button type="button" class="tb-ic" data-ngan="wl" aria-pressed="false" aria-controls="tb-ngan" data-tip="Watchlist" aria-label="Watchlist">' + SAO + ch('Watchlist') + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="tt" aria-pressed="false" aria-controls="tb-ngan" data-tip="Thông tin doanh nghiệp" aria-label="Thông tin doanh nghiệp">' + NHA + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="th" aria-pressed="false" aria-controls="tb-ngan" data-tip="Tín hiệu" aria-label="Tín hiệu" hidden>' + CHOP + '</button>' +
-      '<button type="button" class="tb-ic" data-ngan="sk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Sự kiện và tin" aria-label="Sự kiện và tin">' + LICH + '</button>' +
+      '<button type="button" class="tb-ic" data-ngan="sk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Sự kiện và tin" aria-label="Sự kiện và tin">' + LICH + ch('Sự kiện') + '</button>' +
       '<button type="button" class="tb-ic" data-ngan="nk" aria-pressed="false" aria-controls="tb-ngan" data-tip="Nhật ký nhận định" aria-label="Nhật ký nhận định" hidden>' + SO + '</button>' +
     '</nav>' +
     '<section class="tb-ngan" id="tb-ngan" aria-labelledby="tb-tieu" hidden>' +
       '<div class="tb-tay" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="tb-ngan" aria-label="Bề rộng ngăn" title="Kéo để đổi bề rộng"></div>' +
       '<div class="tb-dau"><h2 class="tb-tieu" id="tb-tieu">Watchlist</h2><button type="button" class="tb-dong" aria-label="Đóng ngăn" title="Đóng">✕</button></div>' +
+      '<div class="tb-chuyen" role="group" aria-label="Chọn ngăn">' + [['tt', 'Thông tin'], ['wl', 'Watchlist'], ['sk', 'Sự kiện'], ['th', 'Tín hiệu'], ['nk', 'Nhật ký']].map(function (x) {
+        return '<button type="button" data-sang="' + x[0] + '" aria-pressed="false">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="tb-than tb-than-wl" data-than="wl"><p class="tb-mo-chu tb-dem">Đang tải…</p></div>' +
       '<div class="tb-than" data-than="tt" hidden></div>' +
       '<div class="tb-than" data-than="sk" hidden></div>' +
@@ -97,7 +110,13 @@
   var menu = tb.querySelector('.tb-menu');
   if (KHUNG_SK) { thanSK.appendChild(KHUNG_SK); KHUNG_SK.hidden = false; }
   var duoi = document.querySelectorAll('[data-tb-duoi]');   // nút riêng của trang (vd Bố cục trang chủ): đáy cột
-  if (duoi.length) { var cd = document.createElement('div'); cd.className = 'tb-cot-duoi'; Array.prototype.forEach.call(duoi, function (b) { cd.appendChild(b); }); cot.appendChild(cd); }
+  var DT = matchMedia('(max-width:767px)');
+  if (duoi.length) {
+    var cd = document.createElement('div'), cho = Array.prototype.map.call(duoi, function (b) { var m = document.createComment('tb-duoi'); b.parentNode.insertBefore(m, b); return m; });
+    cd.className = 'tb-cot-duoi'; cot.appendChild(cd);
+    var xepDuoi = function () { Array.prototype.forEach.call(duoi, function (b, i) { if (DT.matches) cho[i].parentNode.insertBefore(b, cho[i]); else cd.appendChild(b); }); };
+    xepDuoi(); if (DT.addEventListener) DT.addEventListener('change', xepDuoi);
+  }
 
   function hopLe(k) { return k === 'wl' || k === 'sk' || k === 'tt' || ((k === 'nk' || k === 'th') && S.admin); }
   function veDau() {
@@ -106,6 +125,7 @@
     cot.querySelectorAll('.tb-ic').forEach(function (b) { b.setAttribute('aria-pressed', S.mo && b.getAttribute('data-ngan') === S.ngan ? 'true' : 'false'); });
     cot.querySelector('[data-ngan="nk"]').hidden = !S.admin;
     cot.querySelector('[data-ngan="th"]').hidden = !S.admin;
+    ngan.querySelectorAll('[data-sang]').forEach(function (b) { var k = b.getAttribute('data-sang'); b.hidden = !hopLe(k); b.setAttribute('aria-pressed', k === S.ngan ? 'true' : 'false'); });
     ngan.hidden = !S.mo;
     var doi = html.classList.contains('tb-dang-mo') !== S.mo;
     html.classList.toggle('tb-dang-mo', S.mo);
@@ -157,14 +177,17 @@
     if (!S.mo) return;
     var trongNgan = ngan.contains(document.activeElement);
     S.mo = false; dongMenu(); veDau(); luu();
-    if (trongNgan) { var b = cot.querySelector('[data-ngan="' + S.ngan + '"]'); try { b.focus({ preventScroll: true }); } catch (e) {} }
+    if (trongNgan) { var b = cot.querySelector('[data-ngan="' + S.ngan + '"]'); if (b && !b.offsetWidth) b = cot.querySelector('[data-ngan="wl"]'); try { b.focus({ preventScroll: true }); } catch (e) {} }
   }
   cot.addEventListener('click', function (e) {
+    var l = e.target.closest('.tb-lk');
+    if (l) { if (S.mo && l.getAttribute('aria-current') === 'page') e.preventDefault(); dongNgan(); return; }   // ngăn đang che trang: đóng rồi mới sang trang, để trang mới không mở ngăn sẵn
     var b = e.target.closest('.tb-ic'); if (!b) return;
     var k = b.getAttribute('data-ngan');
     if (S.mo && S.ngan === k) dongNgan(); else mo(k, true);
   });
   dong.addEventListener('click', dongNgan);
+  ngan.querySelector('.tb-chuyen').addEventListener('click', function (e) { var b = e.target.closest('[data-sang]'); if (b) mo(b.getAttribute('data-sang')); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (!menu.hidden) { dongMenu(true); return; }
