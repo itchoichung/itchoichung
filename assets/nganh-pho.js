@@ -519,7 +519,7 @@ function chuGiai(){ var n=[0,0,0,0,0]; DS.forEach(function(d,i){ n[bac(i)]++; })
   document.getElementById('tp-chu').innerHTML='<h3>5 bậc trạng thái (điểm −7 đến +7)</h3><ul>'+BAC.map(function(b,i){ return '<li>'+chip(i)+'<span>'+b[1]+' · <b>'+n[i]+'</b> ngành</span></li>'; }).join('')+'</ul><p class="tp-cochu">Cờ trên nóc, pha lợi nhuận: <i class="tp-co" style="--c:var(--bn-tot)"></i>Thịnh vượng <i class="tp-co" style="--c:var(--bn-1)"></i>Phục hồi <i class="tp-co" style="--c:var(--bn-4)"></i>Hạ nhiệt <i class="tp-co" style="--c:var(--bn-xau)"></i>Khó khăn</p>'; return n; }
 function theSo(){
   chuGiai(); var d=DS[st.chon]; hud.classList.toggle('trong',!d);
-  if(!d){ hud.innerHTML='<p class="hud-goi">Rê chuột hoặc Tab vào một khu để xem chỉ số</p>'; return; }
+  if(!d){ hud.innerHTML=''; return; }
   var i=st.chon,b=bac(i),x=d.x,ep=st.ep[i]!==undefined,c=x.ct,tk5=d.nn5/(d.gt*5)*100;
   hud.innerHTML='<div class="hud-a"><div class="hud-dau"><h3>'+d.ten+'</h3><span class="chip b'+b+'">'+ic(b)+BAC[b][0]+'</span></div>'+diemThanh(x.s)
     +'<p class="hud-ly">1W '+dau(c[0],0)+' · 1M '+dau(c[1],0)+' · 3M '+dau(c[2],0)+' · Pha '+dau(c[3],0)+' = <b>'+dau(x.s,0)+' điểm</b></p>'

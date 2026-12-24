@@ -222,7 +222,6 @@
 .tp .tp-hd-n{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:min(440px,100%);background:var(--mat);border:1px solid var(--vien);border-radius:var(--bo-the);padding:12px;font-size:var(--co-12);color:var(--muc-2);box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .tp .tp-hd-n p{margin:8px 0 0}
 .tp .tp-hd-n p b{color:var(--muc)}
-.tp .tp-ghi{margin:8px 0 0;font-size:var(--co-12);color:var(--muc-2)}
 .tp .tp-bg{margin-top:4px;font-size:var(--co-12)}
 .tp .tp-bg>summary{cursor:pointer;font-weight:600;padding:4px 0;color:var(--muc-2)}
 /* ---- bản đồ: màn từ 1.200 px có thêm vùng biển bên phải cho tấm chỉ số ---- */
@@ -241,8 +240,7 @@
 .tp .hud-a{grid-area:a}
 .tp .hud-c{grid-area:c}
 .tp .hud-d{grid-area:d}
-.tp .hud.trong{display:block;border-style:dashed;background:none}
-.tp .hud-goi{margin:0;color:var(--muc-2)}
+.tp .hud.trong{display:none}
 .tp .hud-dau{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .tp .hud h3{margin:0;font-size:var(--co-15);line-height:1.2}
 .tp .hud-ly{margin:5px 0 0;color:var(--muc-2);font-variant-numeric:tabular-nums}
@@ -251,7 +249,7 @@
 .tp .tt{display:grid;grid-template-columns:82px minmax(0,1fr) 70px;gap:8px;align-items:center;padding:2px 0}
 .tp .hud-ma{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0;font-variant-numeric:tabular-nums}
 .tp .hud-mo{display:inline-block;background:var(--do);color:#fff;font-weight:700;text-decoration:none;border-radius:var(--bo-tron);padding:6px 14px}
-.tp.rong .hud{position:absolute;top:20px;right:10px;width:264px;margin:0;display:block;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tp.rong .hud-c{margin-top:8px;padding-top:6px;border-top:1px solid var(--vien)}.tp.rong .hud.trong{width:auto;box-shadow:none;border:0;background:color-mix(in srgb,var(--mat) 82%,transparent);padding:6px 10px;border-radius:var(--bo-tron)}
+.tp.rong .hud{position:absolute;top:20px;right:10px;width:264px;margin:0;display:block;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tp.rong .hud-c{margin-top:8px;padding-top:6px;border-top:1px solid var(--vien)}
 @media (prefers-reduced-motion:reduce){.tp .xe{animation:none}}
 .tp .mg{stroke:var(--tp-net);stroke-width:.5;stroke-linejoin:round}
 .tp .mg.t{fill:var(--m1)}
