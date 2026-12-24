@@ -437,6 +437,9 @@
     b.innerHTML = '<span></span><button type="button">Hoàn tác</button>'; b.firstChild.textContent = chu; b.hidden = false;
     clearTimeout(henBao); henBao = setTimeout(anBao, 6000);
   }
+  function baoChu(chu) { // dòng báo 6 giây, không kèm nút
+    baoTam(chu); var n = vung.querySelector('.bd-bao button'); if (n) n.remove();
+  }
   function anBao() { clearTimeout(henBao); var b = vung.querySelector('.bd-bao'); if (b) b.hidden = true; }
   function nutTrangThai() {
     var sc = $('bd-sua-chu'); if (sc) sc.disabled = !(S.chon >= 0 && S.hinh[S.chon].k === 'chu');
@@ -533,12 +536,27 @@
 
   // ---------- chỉ báo (nút Fx; Hưng 23/12/2026: danh sách đường, mỗi loại MA/EMA thêm được nhiều đường; dac-ta/bieu-do-tradingview.md mục 2b) ----------
   // ts: tham số mặc định; tsTen: nhãn ô nhập; tsGh: [nhỏ nhất, lớn nhất, bước] (dac-ta/bieu-do-gia-nang-cap.md 2a mục 1)
+  // nhom: tb (đường trung bình), muc (dải và mức giá), phu (khung phụ); mo: câu giải thích trong bảng Chỉ báo (cùng câu với trang Tín hiệu)
+  // cb: cần công thức dùng chung assets/chi-bao.js (window.ITCC_CB), thiếu thì không hiện trong bảng (dac-ta/bieu-do-gia-nang-cap.md 2a)
+  var CB = window.ITCC_CB || null, KY1 = [2, 400, 1];
   var LOAI = {
-    ma: { ten: 'MA', ky: 1 }, ema: { ten: 'EMA', ky: 1 },
-    bb: { ten: 'Bollinger', mau: '#8E8E93', w: 1, ts: [20, 2], tsTen: ['Kỳ', 'Độ lệch'], tsGh: [[2, 400, 1], [0.5, 5, 0.1]] },
-    rsi: { ten: 'RSI', mau: '#7E57C2', w: 2, duoi: 1, ts: [14], tsTen: ['Kỳ'], tsGh: [[2, 400, 1]] },
-    macd: { ten: 'MACD', mau: '#2962FF', w: 2, duoi: 1, ts: [12, 26, 9], tsTen: ['Nhanh', 'Chậm', 'Tín hiệu'], tsGh: [[2, 400, 1], [2, 400, 1], [2, 400, 1]] }
+    ma: { ten: 'MA', ky: 1, nhom: 'tb', mo: 'Trung bình cộng giá đóng cửa, kỳ tự chọn' },
+    ema: { ten: 'EMA', ky: 1, nhom: 'tb', mo: 'Trung bình hàm mũ, bám giá nhanh hơn MA' },
+    bb: { ten: 'Bollinger', mau: '#8E8E93', w: 1, ts: [20, 2], tsTen: ['Kỳ', 'Độ lệch'], tsGh: [KY1, [0.5, 5, 0.1]], nhom: 'muc', mo: 'MA20 ± 2 độ lệch chuẩn: dải hẹp lại thường báo trước một nhịp biến động mạnh' },
+    st: { ten: 'Supertrend', mau: '#0B7A35', w: 2, ts: [10, 3], tsTen: ['Kỳ', 'Hệ số'], tsGh: [KY1, [0.5, 10, 0.1]], nhom: 'muc', cb: 1, mo: 'Đường xanh dưới giá là xu hướng tăng, đường đỏ trên giá là xu hướng giảm' },
+    d52: { ten: 'Đỉnh, đáy 52 tuần', mau: '#8D6E63', w: 1, nhom: 'muc', cb: 1, mo: 'Giá cao nhất và thấp nhất 250 phiên gần nhất' },
+    klma: { ten: 'TB khối lượng', mau: '#E08A00', w: 1, ts: [20], tsTen: ['Kỳ'], tsGh: [KY1], nhom: 'muc', cb: 1, mo: 'Trung bình khối lượng 20 phiên, vẽ trên cột khối lượng: cột vượt đường là khối lượng đột biến' },
+    rsi: { ten: 'RSI', mau: '#7E57C2', w: 2, duoi: 1, ts: [14], tsTen: ['Kỳ'], tsGh: [KY1], nhom: 'phu', mo: 'Sức mạnh giá: trên 70 là quá mua, dưới 30 là quá bán' },
+    macd: { ten: 'MACD', mau: '#2962FF', w: 2, duoi: 1, ts: [12, 26, 9], tsTen: ['Nhanh', 'Chậm', 'Tín hiệu'], tsGh: [KY1, KY1, KY1], nhom: 'phu', mo: 'Động lượng: MACD cắt lên đường tín hiệu là động lượng tăng' },
+    stoch: { ten: 'Stochastic', mau: '#2962FF', w: 2, duoi: 1, ts: [14, 3, 3], tsTen: ['Kỳ', '%K', '%D'], tsGh: [KY1, [1, 50, 1], [1, 50, 1]], nhom: 'phu', cb: 1, mo: 'Vị trí giá trong biên 14 phiên: trên 80 quá mua, dưới 20 quá bán' },
+    adx: { ten: 'ADX', mau: '#E08A00', w: 2, duoi: 1, ts: [14], tsTen: ['Kỳ'], tsGh: [KY1], nhom: 'phu', cb: 1, mo: 'Độ mạnh xu hướng: ADX trên 20–25 là có xu hướng; +DI trên −DI là xu hướng tăng' },
+    mfi: { ten: 'MFI', mau: '#22AB94', w: 2, duoi: 1, ts: [14], tsTen: ['Kỳ'], tsGh: [KY1], nhom: 'phu', cb: 1, mo: 'RSI có tính khối lượng: trên 80 quá mua, dưới 20 quá bán' },
+    obv: { ten: 'OBV', mau: '#2962FF', w: 2, duoi: 1, nhom: 'phu', cb: 1, mo: 'Dòng tiền theo khối lượng: OBV đi lên cùng giá là xu hướng được xác nhận' }
   };
+  if (!CB) Object.keys(LOAI).forEach(function (k) { if (LOAI[k].cb) delete LOAI[k]; });
+  var NHOM_CB = [['tb', 'Đường trung bình'], ['muc', 'Dải và mức giá'], ['phu', 'Khung phụ (bên dưới biểu đồ)']];
+  function soKhungPhu() { return DS.filter(function (x) { return LOAI[x.loai].duoi; }).length; }
+  function khungPhuToiDa() { return window.innerWidth <= 600 ? 2 : 3; }
   function tsDung(L, i, v) { var g = L.tsGh[i]; v = +String(v).replace(',', '.'); if (!isFinite(v)) return null; v = g[2] === 1 ? Math.round(v) : Math.round(v * 10) / 10; return v >= g[0] && v <= g[1] ? v : null; }
   function cbLuu(x) { return { loai: x.loai, ky: x.ky, mau: x.mau, w: x.w, gon: x.gon, cao: x.cao, ts: x.ts, an: x.an, net: x.net }; }
   // Đường thêm mới lấy lần lượt kỳ và màu ở đây (không có đỏ: đỏ chỉ để báo giảm, he-thong-giao-dien.md 2.3)
@@ -608,8 +626,8 @@
     var c = popCB && timCB(popCB), sr = c && LOAI[c.loai].ky && SR[popCB][0], d = sr && sr.data(), cuoi = d && d[d.length - 1];
     if (cuoi) vachGia = { sr: sr, v: sr.createPriceLine({ price: cuoi.value, color: c.mau, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: tenCB(c) }) };
   }
-  function sma(c, n) { var o = [], s = 0; for (var i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; o.push(i >= n - 1 ? s / n : null); } return o; }
-  function ema(c, n) { var o = [], k = 2 / (n + 1), e = null; for (var i = 0; i < c.length; i++) { if (i === n - 1) { var s = 0; for (var j = 0; j < n; j++) s += c[j]; e = s / n; } else if (i >= n) e = c[i] * k + e * (1 - k); o.push(i >= n - 1 ? e : null); } return o; }
+  function sma(c, n) { if (CB) return CB.sma(c, n); var o = [], s = 0; for (var i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; o.push(i >= n - 1 ? s / n : null); } return o; }
+  function ema(c, n) { if (CB) return CB.ema(c, n); var o = [], k = 2 / (n + 1), e = null; for (var i = 0; i < c.length; i++) { if (i === n - 1) { var s = 0; for (var j = 0; j < n; j++) s += c[j]; e = s / n; } else if (i >= n) e = c[i] * k + e * (1 - k); o.push(i >= n - 1 ? e : null); } return o; }
   function rsi(c, n) {
     var o = [null], g = 0, l = 0;
     for (var i = 1; i < c.length; i++) {
@@ -619,7 +637,8 @@
     }
     return o;
   }
-  function chuoi() { return { c: bars.map(function (b) { return b.close; }), t: bars.map(function (b) { return b.time; }) }; }
+  function nenCB(a) { return a.map(function (b) { return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, value: b.vol }; }); }   // dạng nến của chi-bao.js
+  function chuoi() { return { c: bars.map(function (b) { return b.close; }), t: bars.map(function (b) { return b.time; }), b: nenCB(bars) }; }
   function taoDuong(G, k, v, o) { // một đường của chỉ báo k (trong DS); o.pane: khung phụ
     var pn = o && o.pane || 0; if (o) { o = Object.assign({}, o); delete o.pane; }
     var x = chart.addSeries(LightweightCharts.LineSeries, o = Object.assign({ color: k.mau, lineWidth: k.w, priceFormat: PF, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: !!pn || !(AN || k.an) }, o || {}), pn);
@@ -635,6 +654,22 @@
     (SR[k.id] || []).forEach(function (x) { chart.removeSeries(x); }); delete SR[k.id]; vachGia = null;
     var c = G.c;
     if (LOAI[k.loai].ky) { taoDuong(G, k, (k.loai === 'ma' ? sma : ema)(c, k.ky), { lineStyle: k.net || 0 }); return; }
+    if (k.loai === 'st') { // đường đổi màu theo hướng: xanh khi tăng (dưới giá), đỏ khi giảm (trên giá)
+      var st = CB.supertrend(G.b, k.ts[0], k.ts[1]), mn = mauNen(), x = taoDuong(G, k, st.gia), dl = [];
+      st.gia.forEach(function (y, i) { if (y !== null && isFinite(y)) dl.push({ time: G.t[i], value: y, color: st.huong[i] > 0 ? mn.up : mn.dn }); });
+      x.setData(dl); return;
+    }
+    if (k.loai === 'd52') { // tính trên nến ngày (250 phiên) dù đang xem tuần hay tháng; kẻ từ phiên lập đỉnh, đáy tới nay
+      var dd = CB.dinhDay52(nenCB(ngay.slice(-250)));
+      [[dd.dinh, 'Đỉnh 52 tuần'], [dd.day, 'Đáy 52 tuần']].forEach(function (a) {
+        if (!a[0]) return;
+        var tu = G.t.length - 1; for (var i = 0; i < G.t.length; i++) if (G.t[i] >= a[0].time) { tu = i; break; }
+        if (G.t.length - tu < 2) tu = Math.max(0, G.t.length - 2);
+        taoDuong(G, k, G.t.map(function (t, i) { return i >= tu ? a[0].gia : null; }), { lineStyle: 2, lastValueVisible: true, title: a[1] });
+      });
+      return;
+    }
+    if (k.loai === 'klma') { taoDuong(G, k, CB.sma(bars.map(function (b) { return b.vol; }), k.ts[0]), { priceScaleId: 'kl', priceFormat: { type: 'volume' } }); return; }
     var n = k.ts[0], hs = k.ts[1], m = sma(c, n), sd = m.map(function (x, i) { if (x === null) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += (c[j] - x) * (c[j] - x); return Math.sqrt(s / n); });
     taoDuong(G, k, m, { lineStyle: 2, lineWidth: 1 });
     taoDuong(G, k, m.map(function (x, i) { return x === null ? null : x + hs * sd[i]; }));
@@ -647,19 +682,33 @@
     duoi.forEach(function (k, j) {
       var o = { pane: j + 1, lastValueVisible: true };
       if (k.gon) { SR[k.id] = [chart.addSeries(LightweightCharts.LineSeries, { priceLineVisible: false, lastValueVisible: false }, j + 1)]; return; }   // thu gọn: giữ khung trống làm chỗ đặt nút mở lại
-      if (k.loai === 'rsi') {
-        o.autoscaleInfoProvider = function (goc) { var a = goc(), g = a && a.priceRange; if (g) { g.minValue = Math.min(g.minValue, 22); g.maxValue = Math.max(g.maxValue, 78); } return a; };   // luôn thấy đủ vạch 30, 50, 70
-        o.priceFormat = PF_RSI;
-        var r = taoDuong(G, k, rsi(c, k.ts[0]), o);
-        [70, 50, 30].forEach(function (v) { r.createPriceLine({ price: v, title: '', color: k.mau, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, axisLabelColor: toi() ? '#222226' : '#F1F1F1', axisLabelTextColor: toi() ? '#F1F1F1' : '#333333' }); });
+      var mucNgang = function (sr, ds) { // vạch mức (70/30, 80/20…) và trục chỉ ghi các mức đó
+        ds.forEach(function (v) { sr.createPriceLine({ price: v, title: '', color: k.mau, lineWidth: 2, lineStyle: 2, axisLabelVisible: true, axisLabelColor: toi() ? '#222226' : '#F1F1F1', axisLabelTextColor: toi() ? '#F1F1F1' : '#333333' }); });
+      };
+      var oMuc = function (lo, hi) { // luôn thấy đủ các vạch mức
+        return Object.assign({}, o, { priceFormat: PF_RSI, autoscaleInfoProvider: function (goc) { var a = goc(), g = a && a.priceRange; if (g) { g.minValue = Math.min(g.minValue, lo); g.maxValue = Math.max(g.maxValue, hi); } return a; } });
+      };
+      var phu = { color: '#FF9800', lastValueVisible: false }, mn = mauNen();
+      if (k.loai === 'rsi') mucNgang(taoDuong(G, k, CB ? CB.rsi(G.b, k.ts[0]) : rsi(c, k.ts[0]), oMuc(22, 78)), [70, 50, 30]);
+      else if (k.loai === 'stoch') {
+        var sk = CB.stochastic(G.b, k.ts[0], k.ts[1], k.ts[2]);
+        mucNgang(taoDuong(G, k, sk.k, oMuc(12, 88)), [80, 50, 20]); taoDuong(G, k, sk.d, Object.assign({}, oMuc(12, 88), phu));
+      } else if (k.loai === 'mfi') mucNgang(taoDuong(G, k, CB.mfi(G.b, k.ts[0]), oMuc(12, 88)), [80, 50, 20]);
+      else if (k.loai === 'adx') {
+        var ad = CB.adx(G.b, k.ts[0]), sa = taoDuong(G, k, ad.adx, o);
+        sa.createPriceLine({ price: 20, title: '', color: k.mau, lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+        taoDuong(G, k, ad.pdi, Object.assign({}, o, { color: mn.up, lineWidth: 1, lastValueVisible: false }));
+        taoDuong(G, k, ad.mdi, Object.assign({}, o, { color: mn.dn, lineWidth: 1, lastValueVisible: false }));
+      } else if (k.loai === 'obv') {
+        var ob = CB.obv(G.b), oKL = Object.assign({}, o, { priceFormat: { type: 'volume' } });
+        taoDuong(G, k, ob, oKL); taoDuong(G, k, CB.sma(ob, 20), Object.assign({}, oKL, phu, { lineWidth: 1 }));
       } else {
         var e12 = ema(c, k.ts[0]), e26 = ema(c, k.ts[1]), md = e12.map(function (x, i) { return x === null || e26[i] === null ? null : x - e26[i]; });
         var bd = md.findIndex(function (x) { return x !== null; }), sg = bd < 0 ? md.map(function () { return null; }) : md.slice(0, bd).concat(ema(md.slice(bd), k.ts[2]));
         var hs = chart.addSeries(LightweightCharts.HistogramSeries, { priceFormat: PF, priceLineVisible: false, lastValueVisible: false }, j + 1);
-        var mn = mauNen();
         hs.setData(md.map(function (x, i) { return x === null || sg[i] === null ? null : { time: t[i], value: x - sg[i], color: x - sg[i] >= 0 ? mn.up : mn.dn }; }).filter(Boolean));
         (SR[k.id] = SR[k.id] || []).push(hs);
-        taoDuong(G, k, md, o); taoDuong(G, k, sg, Object.assign({}, o, { color: '#FF9800', lastValueVisible: false }));
+        taoDuong(G, k, md, o); taoDuong(G, k, sg, Object.assign({}, o, phu));
       }
     });
     if (duoi.length) { // khối giữ nguyên chiều cao: mỗi khung chỉ báo ~20% (tối thiểu 90px, đủ chỗ cho nhãn 30, 50, 70 và RSI hiện tại) hoặc cỡ người xem đã kéo, khung giá nhường chỗ
@@ -849,6 +898,7 @@
       var moi = null, tieu = null, d = b.dataset;
       if (d.them) {
         var l = d.them, co = timLoai(l);
+        if (LOAI[l].duoi && !co && soKhungPhu() >= khungPhuToiDa()) { baoChu('Tắt bớt một khung phụ để thêm (tối đa ' + khungPhuToiDa() + ' khung)'); return; }
         ghiHoanTac();
         if (!LOAI[l].ky && co) DS.splice(DS.indexOf(co), 1);     // Bollinger, RSI, MACD: mỗi loại một bản, bấm lại là tắt
         else {
@@ -1007,11 +1057,14 @@
     tam.querySelectorAll('[data-cc]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cc === S.cc ? 'true' : 'false'); });
     tam.querySelector('input').checked = S.giu; tam.hidden = false; tam.querySelector('[aria-pressed="true"]').focus();
   }
-  function veBang() { // bảng Chỉ báo: chỉ để thêm (xem, sửa, ẩn, xóa ở bảng Đối tượng và thanh sửa)
+  function veBang() { // bảng Chỉ báo: chỉ để thêm (xem, sửa, ẩn, xóa ở bảng Đối tượng và thanh sửa); 3 nhóm như trang Tín hiệu
     var b = $('bd-fx-bang'); if (!b) return;
-    b.innerHTML = '<p class="bd-fx-tieu">Thêm chỉ báo</p><div class="bd-fx-loai">' + Object.keys(LOAI).map(function (k) {
-      return '<button type="button" data-them="' + k + '"' + (LOAI[k].ky ? ' title="Thêm một đường ' + LOAI[k].ten + '">+ ' : ' aria-pressed="' + !!timLoai(k) + '" title="' + LOAI[k].ten + '">') + LOAI[k].ten + '</button>';
-    }).join('') + '</div>';
+    b.innerHTML = NHOM_CB.map(function (n) {
+      return '<p class="bd-fx-tieu">' + n[1] + (n[0] === 'phu' ? ' · ' + soKhungPhu() + '/' + khungPhuToiDa() : '') + '</p><div class="bd-fx-ds">' + Object.keys(LOAI).filter(function (k) { return LOAI[k].nhom === n[0]; }).map(function (k) {
+        var L = LOAI[k], bat = !L.ky && !!timLoai(k);
+        return '<button type="button" data-them="' + k + '"' + (L.ky ? '' : ' aria-pressed="' + bat + '"') + '><b>' + (L.ky ? '+ ' : '') + L.ten + (bat ? ' <i>đang bật</i>' : '') + '</b><small>' + L.mo + '</small></button>';
+      }).join('') + '</div>';
+    }).join('');
   }
   function tenHinh(h) { return CONG_CU[h.k].ten + (h.k === 'chu' && h.s ? ': ' + h.s : ''); }
   function demDT() { // số đối tượng trên nút, và dựng lại bảng nếu đang mở
