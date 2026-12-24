@@ -1,5 +1,5 @@
-.tp{--c0:#0B7A35;--c1:#4FA35B;--c2:#66717F;--c3:#D98B00;--c4:#D71920;--tp-dat:#E9EDF2;--tp-de:#C9CFD9;--tp-de2:#B3BAC6;--tp-duong:#CDD3DC;--tp-nhua:#8D97A8;--tp-vach:#FFFFFF;--tp-nuoc:#A9CDEE;--tp-nuoc2:#86B2DE;--tp-song:#FFFFFF;--tp-net:rgba(14,26,43,.22);--tp-co:#CFE3C5;--a1:#FFFFFF;--a2:#E3E8EF;--a3:#C2CAD7;--b1:#4A566A;--b2:#364152;--b3:#232C3A;--k1:#BFD9F5;--k2:#8FB9E8;--k3:#6C9AD1;--v1:#F9C953;--v2:#F2A600;--v3:#C98600;--g1:#7DB58F;--g2:#4E8C68;--n1:#B98A62;--n2:#94694A;--n3:#6F4D36;--w:#FFD873;--wt:#56627A;--khoi:#FFFFFF;--bang:#0E1A2B;--da:#F2C7A2;--tp-n-ngan-hang:#B8860B;--tp-n-san-gd:#6741D9;--tp-n-bao-hiem:#0C8599;--tp-n-chung-cu:#C2255C;--tp-n-kcn:#5C6F82;--tp-n-cong-trinh:#E08A00;--tp-n-can-thep:#9A4A2A;--tp-n-hoa-chat:#5C940D;--tp-n-gian-khoan:#343A40;--tp-n-tai-tao:#1C7ED6;--tp-n-rung-cs:#2B8A3E;--tp-n-trai-heo:#D6598E;--tp-n-cua-hang:#E8590C;--tp-n-nha-may-tp:#3B8FD9;--tp-n-dc:#3B5BDB;--tp-n-may-bay:#1098AD;--tp-n-cang:#1864AB;--tp-n-ao-ca:#AE3EC9}
-:root[data-theme="dark"] .tp{--c0:#2FCB6B;--c1:#6FBF7A;--c2:#8A93A0;--c3:#E5A21A;--c4:#FF5A5F;--tp-dat:#272B33;--tp-de:#1A1C21;--tp-de2:#131519;--tp-duong:#33373F;--tp-nhua:#3B404A;--tp-vach:#767D8A;--tp-nuoc:#17365A;--tp-nuoc2:#1F4A7A;--tp-song:#5C8FC4;--tp-net:rgba(0,0,0,.45);--tp-co:#2C3A30;--a1:#98A2B3;--a2:#727C8F;--a3:#525B6D;--b1:#3F4859;--b2:#2D3442;--b3:#1D222B;--k1:#5E8FCB;--k2:#3F6FA9;--k3:#2C5384;--v1:#F0B840;--v2:#D99A0B;--v3:#A87400;--g1:#4E7A66;--g2:#35594A;--n1:#8A6548;--n2:#6C4E38;--n3:#4E3828;--w:#FFD470;--wt:#20242C;--khoi:#C9D2DE;--bang:#0B0D12;--da:#E0B48E;--tp-n-ngan-hang:#B8860B;--tp-n-san-gd:#6741D9;--tp-n-bao-hiem:#0C8599;--tp-n-chung-cu:#C2255C;--tp-n-kcn:#5C6F82;--tp-n-cong-trinh:#E08A00;--tp-n-can-thep:#9A4A2A;--tp-n-hoa-chat:#5C940D;--tp-n-gian-khoan:#343A40;--tp-n-tai-tao:#1C7ED6;--tp-n-rung-cs:#2B8A3E;--tp-n-trai-heo:#D6598E;--tp-n-cua-hang:#E8590C;--tp-n-nha-may-tp:#3B8FD9;--tp-n-dc:#3B5BDB;--tp-n-may-bay:#1098AD;--tp-n-cang:#1864AB;--tp-n-ao-ca:#AE3EC9}
+.tp{--c0:#0B7A35;--c1:#4FA35B;--c2:#66717F;--c3:#D98B00;--c4:#D71920;--tp-dat:#E9EDF2;--tp-de:#C9CFD9;--tp-de2:#B3BAC6;--tp-duong:#CDD3DC;--tp-nhua:#A7AFBD;--m1:#C58A7C;--m2:#AD7164;--m3:#8E5A50;--tp-vach:#FFFFFF;--tp-nuoc:#A9CDEE;--tp-nuoc2:#86B2DE;--tp-song:#FFFFFF;--tp-net:rgba(14,26,43,.22);--tp-co:#CFE3C5;--a1:#FFFFFF;--a2:#E3E8EF;--a3:#C2CAD7;--b1:#4A566A;--b2:#364152;--b3:#232C3A;--k1:#BFD9F5;--k2:#8FB9E8;--k3:#6C9AD1;--v1:#F9C953;--v2:#F2A600;--v3:#C98600;--g1:#7DB58F;--g2:#4E8C68;--n1:#B98A62;--n2:#94694A;--n3:#6F4D36;--w:#FFD873;--wt:#56627A;--khoi:#FFFFFF;--bang:#0E1A2B;--da:#F2C7A2;--tp-n-ngan-hang:#B8860B;--tp-n-san-gd:#6741D9;--tp-n-bao-hiem:#0C8599;--tp-n-chung-cu:#C2255C;--tp-n-kcn:#5C6F82;--tp-n-cong-trinh:#E08A00;--tp-n-can-thep:#9A4A2A;--tp-n-hoa-chat:#5C940D;--tp-n-gian-khoan:#343A40;--tp-n-tai-tao:#1C7ED6;--tp-n-rung-cs:#2B8A3E;--tp-n-trai-heo:#D6598E;--tp-n-cua-hang:#E8590C;--tp-n-nha-may-tp:#3B8FD9;--tp-n-dc:#3B5BDB;--tp-n-may-bay:#1098AD;--tp-n-cang:#1864AB;--tp-n-ao-ca:#AE3EC9}
+:root[data-theme="dark"] .tp{--c0:#2FCB6B;--c1:#6FBF7A;--c2:#8A93A0;--c3:#E5A21A;--c4:#FF5A5F;--tp-dat:#272B33;--tp-de:#1A1C21;--tp-de2:#131519;--tp-duong:#33373F;--tp-nhua:#3B404A;--m1:#A8766A;--m2:#8F5F54;--m3:#734A41;--tp-vach:#767D8A;--tp-nuoc:#17365A;--tp-nuoc2:#1F4A7A;--tp-song:#5C8FC4;--tp-net:rgba(0,0,0,.45);--tp-co:#2C3A30;--a1:#98A2B3;--a2:#727C8F;--a3:#525B6D;--b1:#3F4859;--b2:#2D3442;--b3:#1D222B;--k1:#5E8FCB;--k2:#3F6FA9;--k3:#2C5384;--v1:#F0B840;--v2:#D99A0B;--v3:#A87400;--g1:#4E7A66;--g2:#35594A;--n1:#8A6548;--n2:#6C4E38;--n3:#4E3828;--w:#FFD470;--wt:#20242C;--khoi:#C9D2DE;--bang:#0B0D12;--da:#E0B48E;--tp-n-ngan-hang:#B8860B;--tp-n-san-gd:#6741D9;--tp-n-bao-hiem:#0C8599;--tp-n-chung-cu:#C2255C;--tp-n-kcn:#5C6F82;--tp-n-cong-trinh:#E08A00;--tp-n-can-thep:#9A4A2A;--tp-n-hoa-chat:#5C940D;--tp-n-gian-khoan:#343A40;--tp-n-tai-tao:#1C7ED6;--tp-n-rung-cs:#2B8A3E;--tp-n-trai-heo:#D6598E;--tp-n-cua-hang:#E8590C;--tp-n-nha-may-tp:#3B8FD9;--tp-n-dc:#3B5BDB;--tp-n-may-bay:#1098AD;--tp-n-cang:#1864AB;--tp-n-ao-ca:#AE3EC9}
 /* Khối "Thành phố ngành" trên nganh.html (dac-ta/thanh-pho-nganh.md). File này do build/nganh_pho.py chép sang assets/nganh-pho.css,
    nối sau bảng biến màu sinh từ token_css.pho_css(). Mọi luật nằm trong .tp. Màu ghi thẳng ở đây là màu tranh minh họa (như nganh_canh.py). */
 .tp .tp-nut:focus-visible,.tp a:focus-visible{outline:2px solid var(--do);outline-offset:2px}
@@ -67,7 +67,7 @@
 :root[data-theme="dark"] .tp .bai{fill:#4A4638}
 .tp .le.l{fill:var(--tp-de)}
 .tp .le.r{fill:var(--tp-de2)}
-.tp .bg{fill:#0E1A2B;opacity:.13}
+.tp .bg{fill:#0E1A2B;opacity:.2}
 .tp .a,.tp .b,.tp .k,.tp .v,.tp .d,.tp .nau,.tp .x,.tp .dn{stroke:var(--tp-net);stroke-width:.5;stroke-linejoin:round}
 .tp .a.t{fill:var(--a1)}
 .tp .a.l{fill:var(--a2)}
@@ -253,3 +253,16 @@
 .tp .hud-mo{display:inline-block;background:var(--do);color:#fff;font-weight:700;text-decoration:none;border-radius:var(--bo-tron);padding:6px 14px}
 @media (min-width:1200px){.tp .hud{position:absolute;top:20px;right:10px;width:264px;margin:0;display:block;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tp .hud-c{margin-top:8px;padding-top:6px;border-top:1px solid var(--vien)}.tp .hud.trong{width:auto;box-shadow:none;border:0;background:color-mix(in srgb,var(--mat) 82%,transparent);padding:6px 10px;border-radius:var(--bo-tron)}}
 @media (prefers-reduced-motion:reduce){.tp .xe{animation:none}}
+.tp .mg{stroke:var(--tp-net);stroke-width:.5;stroke-linejoin:round}
+.tp .mg.t{fill:var(--m1)}
+.tp .mg.l{fill:var(--m2)}
+.tp .mg.r{fill:var(--m3)}
+.tp .tt3{fill:#5B6472;opacity:.14}
+.tp .tt4{fill:#14171D;opacity:.36}
+.tp .nut{fill:none;stroke:#14171D;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.tp .ngap{fill:#3F7FD0;opacity:.55}
+.tp .vd{fill:#B4D334;opacity:.6}
+.tp .may.den{fill:#23272F;opacity:.96}
+.tp .may.xam{fill:#8A93A0;opacity:.92}
+.tp .khoi.bui{fill:#B9B2A6;opacity:.85}
+.tp a.b4 .canh{filter:brightness(.8) saturate(.72)}
