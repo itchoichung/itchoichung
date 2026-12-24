@@ -111,6 +111,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .kt-muc>.kt-ch:first-child{margin-top:18px}
 .kt-muc-dau h2{margin:0 0 4px;font-size:var(--co-26,26px);letter-spacing:-0.5px}
 .kt-muc-dau p{margin:0;font-size:var(--co-15,15px);color:var(--chu-phu,#555555)}
+/* thẻ dẫn tới trò chơi Đoán nến (dac-ta/doan-nen.md) */
+.kt-choi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;border:1px solid var(--vien,#E5E5E5);border-radius:12px;padding:14px 18px;margin:18px 0 0;color:var(--chu,#111111)}
+.kt-choi:hover{border-color:var(--do,#D71920);color:var(--chu,#111111);text-decoration:none}
+.kt-choi b{font-size:var(--co-15,15px)}.kt-choi span{flex:1 1 260px;font-size:var(--co-13,13px);color:var(--chu-phu,#555555)}.kt-choi i{font-style:normal;font-size:var(--co-15,15px);font-weight:600;color:var(--do,#D71920)}
 /* tự kiểm tra, máy tính khối lượng, đã đọc (dac-ta/kien-thuc.md mục 9) */
 .kt-hoi{border:1px solid var(--vien,#E5E5E5);border-radius:14px;padding:4px 18px 16px;margin:26px 0}
 .kt-hoi h2{margin:14px 0 4px}
@@ -171,6 +175,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <div class="kt-tiep" id="kt-tiep" hidden><span></span><progress max="61" value="0" aria-label="Số bài đã đọc"></progress><a href="kien-thuc.html"></a></div>
 </div>
 <div class="kt-than">
+<a class="kt-choi" href="doan-nen.html"><b>Trò chơi Đoán nến</b><span>Xem 60 phiên giấu tên mã, đoán 10 phiên sau tăng hay giảm. Mỗi ván 10 câu.</span><i>Chơi thử →</i></a>
 <p class="kt-khong" id="kt-khong">Chưa có bài nào khớp. Thử từ khóa ngắn hơn.</p>
 <div class="kt-muc" data-muc="nhap-mon"><div class="kt-muc-dau"><h2>Nhập môn</h2><p>Cổ phiếu là gì, mở tài khoản, đặt lệnh, phí, margin; cùng cách giữ vốn và giữ cái đầu lạnh.</p></div>
 <section class="kt-lt" id="kt-lt"><b class="t">MỚI BẮT ĐẦU?</b><h2>Đọc theo thứ tự này</h2><ol><li><a href="kien-thuc-co-phieu-la-gi.html"><span>1</span>Cổ phiếu là gì?</a></li><li><a href="kien-thuc-mo-tai-khoan.html"><span>2</span>Mở tài khoản và nộp tiền</a></li><li><a href="kien-thuc-gio-giao-dich.html"><span>3</span>Giờ giao dịch, ATO, ATC</a></li><li><a href="kien-thuc-ba-bao-cao-tai-chinh.html"><span>4</span>Ba báo cáo chính</a></li><li><a href="kien-thuc-loi-nhuan-co-dong-me.html"><span>5</span>Lợi nhuận sau thuế cổ đông mẹ</a></li><li><a href="kien-thuc-pe-la-gi.html"><span>6</span>P/E là gì?</a></li><li><a href="kien-thuc-nen-nhat.html"><span>7</span>Biểu đồ nến Nhật</a></li><li><a href="kien-thuc-cat-lo-truoc-khi-mua.html"><span>8</span>Cắt lỗ trước khi mua</a></li></ol></section>
@@ -226,7 +231,7 @@ var l=t.querySelector('a');if(sau){l.href=sau.getAttribute('href');l.textContent
 <div class="wrap chan-cuoi"><nav aria-label="Liên kết cuối trang"><a href="co-phieu.html">Cổ phiếu</a><a href="nganh.html">Ngành</a><a href="vnindex.html">VNINDEX</a><a href="vi-mo.html">Vĩ mô</a><a href="tin-tuc.html">Tin tức</a><a href="video.html">Video</a><a href="kien-thuc.html">Kiến thức</a><a href="blog.html">Blog</a><a href="san-pham.html">Sản phẩm</a><a href="gioi-thieu.html">Giới thiệu</a></nav><p>© 2026 itchoichung · Không phải khuyến nghị đầu tư</p></div><style>.chan-cuoi{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:var(--co-13,13px)}.chan-cuoi nav{display:flex;flex-wrap:wrap;gap:6px 18px}.chan-cuoi a{color:rgba(255,255,255,.78);text-decoration:none}.chan-cuoi a:hover{color:#FFFFFF;text-decoration:underline}.chan-cuoi p{margin:0;color:rgba(255,255,255,.6)}</style></footer>
 </div>
 <script src="assets/site.js?v=96658ba1"></script>
-<script src="assets/auth.js?v=f9dcc736"></script>
+<script src="assets/auth.js?v=612d9833"></script>
 <script src="assets/thanh-ben.js?v=c9bcad6e" data-tt="8b457ceb" data-tp="3c6291bf"></script>
 </body>
 </html>
