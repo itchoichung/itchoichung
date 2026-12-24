@@ -226,8 +226,8 @@
 .tp .tp-bg{margin-top:4px;font-size:var(--co-12)}
 .tp .tp-bg>summary{cursor:pointer;font-weight:600;padding:4px 0;color:var(--muc-2)}
 /* ---- bản đồ: màn từ 1.200 px có thêm vùng biển bên phải cho tấm chỉ số ---- */
-.tp .tp-ve{position:relative;margin-top:10px;aspect-ratio:1180/620}
-@media (min-width:1200px){.tp .tp-ve{aspect-ratio:1402/620}}
+.tp .tp-ve{position:relative;margin-top:10px;aspect-ratio:1212/620}
+.tp.rong .tp-ve{aspect-ratio:1438/620}
 @media (max-width:899px){.tp .tp-ve{aspect-ratio:auto}.tp .hud{display:none}.tp .tp-nut{min-height:36px;min-width:44px}}
 .tp .nhua{fill:var(--tp-nhua)}
 .tp .lan{fill:none;stroke:var(--tp-vach);stroke-width:.9;stroke-dasharray:5 5;opacity:.9}
@@ -251,7 +251,7 @@
 .tp .tt{display:grid;grid-template-columns:82px minmax(0,1fr) 70px;gap:8px;align-items:center;padding:2px 0}
 .tp .hud-ma{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0;font-variant-numeric:tabular-nums}
 .tp .hud-mo{display:inline-block;background:var(--do);color:#fff;font-weight:700;text-decoration:none;border-radius:var(--bo-tron);padding:6px 14px}
-@media (min-width:1200px){.tp .hud{position:absolute;top:20px;right:10px;width:264px;margin:0;display:block;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tp .hud-c{margin-top:8px;padding-top:6px;border-top:1px solid var(--vien)}.tp .hud.trong{width:auto;box-shadow:none;border:0;background:color-mix(in srgb,var(--mat) 82%,transparent);padding:6px 10px;border-radius:var(--bo-tron)}}
+.tp.rong .hud{position:absolute;top:20px;right:10px;width:264px;margin:0;display:block;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tp.rong .hud-c{margin-top:8px;padding-top:6px;border-top:1px solid var(--vien)}.tp.rong .hud.trong{width:auto;box-shadow:none;border:0;background:color-mix(in srgb,var(--mat) 82%,transparent);padding:6px 10px;border-radius:var(--bo-tron)}
 @media (prefers-reduced-motion:reduce){.tp .xe{animation:none}}
 .tp .mg{stroke:var(--tp-net);stroke-width:.5;stroke-linejoin:round}
 .tp .mg.t{fill:var(--m1)}

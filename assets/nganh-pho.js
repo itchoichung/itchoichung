@@ -10,7 +10,7 @@ var PHA={tv:['Thịnh vượng','var(--bn-tot)',2],ph:['Phục hồi','var(--bn-
 var KHUNG; function datNgay(n){ NGAY=n; KHUNG=[['1 phiên','Phiên '+NGAY,3],['1 tuần','1 tuần đến '+NGAY,7],['1 tháng','1 tháng đến '+NGAY,12],['3 tháng','3 tháng đến '+NGAY,20]]; } datNgay(NGAY);
 var BAC=[['Bùng nổ','từ +5 điểm','M0 -6.2l1.8 4l4.4 .5l-3.3 3l.9 4.3l-3.8 -2.2l-3.8 2.2l.9 -4.3l-3.3 -3l4.4 -.5z'],['Khỏe','+2 đến +4','M-4.6 1.2l4.6 -5.6l4.6 5.6h-2.8v4h-3.6v-4z'],['Bình thường','−1 đến +1','M-4.6 -1.5h9.2v3h-9.2z'],['Suy yếu','−4 đến −2','M-4.6 -1.2l4.6 5.6l4.6 -5.6h-2.8v-4h-3.6v4z'],['Khủng hoảng','từ −5 điểm','M1.4 -6.4l-5.4 7.2h3.2l-1.4 5.6l6 -7.8h-3.5z']];
 var PP=13, G=3, LE=.45, NANG=.6, BIEN_N=0, BIEN_MAX=9, KB4={gian_khoan:1,bao_hiem:1,rung_cs:1,san_gd:1,ngan_hang:1,trai_heo:1,tai_tao:1};
-var st={k:1,chon:-1,kieu:'',rong:null,ep:{}}, KB=[-590,20,1402,620], KN=['1D','1W','1M','3M'], GIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var st={k:1,chon:-1,kieu:'',rong:null,ep:{}}, KB=[-606,20,1438,620], KN=['1D','1W','1M','3M'], GIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- số ---------- */
 function so(v,n){ return Math.abs(v).toFixed(n).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
@@ -494,7 +494,7 @@ function veDs(){
 
 /* ---------- số % và màu nền theo khung ---------- */
 function mauKhu(v,ng){ if(Math.abs(v)<.05) return 'var(--tp-dat)'; var t=Math.min(1,Math.abs(v)/ng); return 'color-mix(in srgb,var(--bn-o-'+(v>0?'tang':'giam')+') '+Math.round(6+24*t)+'%,var(--tp-dat))'; }
-var ve=document.getElementById('tp-ve'), hud=document.getElementById('tp-hud'), RONG=matchMedia('(min-width:900px)'), RONG2=matchMedia('(min-width:1200px)');
+var ve=document.getElementById('tp-ve'), hud=document.getElementById('tp-hud'), RONG=matchMedia('(min-width:900px)');
 /* Nhãn tự giãn theo nội dung: huy hiệu, tên, khoảng cách cố định 7, số % */
 /* chữ nhãn 9 đơn vị bản vẽ: 12 px khi bản đồ rộng 1.240 px; bản đồ hẹp thì phóng nhãn để chữ không dưới 10 px */
 function canNhan(){ var sc=ve.clientWidth/KB[2]; if(sc) ve.style.setProperty('--k',Math.max(1,10/(9*sc)).toFixed(3)); [].forEach.call(document.querySelectorAll('#tp .nhan .nk'),function(g){ var tn=g.querySelector(".tnh"), pt=g.querySelector('.pt'); if(!tn||!tn.getComputedTextLength) return;
@@ -538,8 +538,8 @@ function chon(i){ if(st.chon===i) return; st.chon=i;
 /* ---------- dựng, đổi kiểu theo bề rộng ---------- */
 var T_VE=0, THU=-1;
 function dung(lai){
-  var kieu=RONG.matches?'pho':'ds', rong=RONG2.matches;
-  if(kieu!==st.kieu||rong!==st.rong||lai){ var t=performance.now(),c=st.chon; st.kieu=kieu; st.rong=rong; KB=[-590,20,rong?1402:1180,620];
+  var kieu=RONG.matches?'pho':'ds', rong=goc.clientWidth>=1100;
+  if(kieu!==st.kieu||rong!==st.rong||lai){ var t=performance.now(),c=st.chon; st.kieu=kieu; st.rong=rong; goc.classList.toggle('rong',rong&&kieu==='pho'); KB=[-606,20,rong?1438:1212,620];
     ve.innerHTML=kieu==='pho'?vePho():veDs(); ve.style.aspectRatio=kieu==='pho'?KB[2]+'/'+KB[3]:'auto'; hud.style.display=kieu==='pho'?'':'none'; st.chon=-1; to(); ve.getBoundingClientRect(); T_VE=performance.now()-t; if(lai&&c>=0&&kieu==='pho') chon(c); }
   soDo();
 }
@@ -555,7 +555,7 @@ bang();
 var hd=goc.querySelector('.tp-hd'); if(hd){ document.addEventListener('click',function(e){ if(hd.open&&!hd.contains(e.target)) hd.open=false; }); hd.addEventListener('keydown',function(e){ if(e.key==='Escape'){ hd.open=false; hd.querySelector('summary').focus(); } }); }
 if('IntersectionObserver' in window) new IntersectionObserver(function(e){ goc.classList.toggle('ngu',!e[0].isIntersecting); }).observe(ve);
 document.addEventListener('visibilitychange',function(){ if(document.hidden) goc.classList.add('ngu'); });
-var hen; addEventListener('resize',function(){ clearTimeout(hen); hen=setTimeout(function(){ dung(); canNhan(); },120); });
+var hen; function doiCo(){ clearTimeout(hen); hen=setTimeout(function(){ dung(); canNhan(); },120); } addEventListener('resize',doiCo); if(window.ResizeObserver) new ResizeObserver(doiCo).observe(goc);
 /* ?pho=0..4: xem thử cảnh của một bậc cho cả thành phố (bảng thuộc tính ghi rõ bậc thật) */
 var m=/[?&]pho=([0-4])\b/.exec(location.search); if(m){ THU=+m[1]; DS.forEach(function(d,k){ st.ep[k]=THU; }); }
 function soDo(){ window.ITCC_PHO={kieu:st.kieu,phan_tu:ve.querySelectorAll('svg *').length,ve_ms:+T_VE.toFixed(1)}; }
