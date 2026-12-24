@@ -14,7 +14,7 @@ DIR = os.path.dirname(os.path.abspath(__file__))
 F_DAM = os.path.join(DIR, 'font', 'BeVietnamPro-ExtraBold.ttf')
 F_VUA = os.path.join(DIR, 'font', 'BeVietnamPro-Medium.ttf')
 CL2027 = {f for f in os.listdir(GOC) if f.startswith('chien-luoc-2027')}  # ai có link cũng đọc được, noindex
-AN = {'dang-nhap.html', 'tin-hieu.html', 'thanh-vien.html', 'watchlist.html', 'phuong-phap.html', 'slide-giao-tiep.html', '404.html'} | CL2027  # không đưa vào sitemap (trang noindex)
+AN = {'dang-nhap.html', 'tin-hieu.html', 'thanh-vien.html', 'watchlist.html', 'phuong-phap.html', 'slide-giao-tiep.html', 'tong-ket-phien.html', '404.html'} | CL2027  # không đưa vào sitemap (trang noindex)
 DO, DEN, XAM = (215, 25, 32), (17, 17, 17), (85, 85, 85)
 W, H = 1200, 630
 # Mô tả riêng cho trang chung (thẻ description, og:description). Trang mã và trang ngành tự sinh trong thong_tin().

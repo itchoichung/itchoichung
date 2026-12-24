@@ -4,6 +4,7 @@ Disallow: /itchoichung/phuong-phap.html
 Disallow: /itchoichung/slide-giao-tiep.html
 Disallow: /itchoichung/thanh-vien.html
 Disallow: /itchoichung/tin-hieu.html
+Disallow: /itchoichung/tong-ket-phien.html
 Disallow: /itchoichung/watchlist.html
 
 Sitemap: https://itchoichung.github.io/itchoichung/sitemap.xml
