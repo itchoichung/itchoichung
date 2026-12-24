@@ -46,6 +46,7 @@
           t1 = setInterval(function () { gui('phoenix', 'heartbeat', {}); }, 25000);
           t2 = setInterval(function () { phien().then(function (q) { if (q) gui(TOP, 'access_token', { access_token: q.access_token }); }); }, 10 * 6e4);
         };
+        window.addEventListener('pagehide', function () { if (ws) ws.close(); }, { once: true });   // còn kết nối thì trình duyệt không giữ trang để Quay lại tức thì; onclose tự nối lại
         ws.onmessage = function (e) {
           var m; try { m = JSON.parse(e.data); } catch (x) { return; }
           if (m.topic !== TOP) return;

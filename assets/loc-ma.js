@@ -14,9 +14,7 @@
   var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
   var BIEN = { HOSE: 7, HNX: 10, UPCOM: 15 };
 
-  var css = '.bd-dau{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}' +
-    '.bd-tieu-de{margin:0;font-size:var(--co-22,22px);font-weight:800;letter-spacing:.3px;text-transform:uppercase;padding-left:10px;border-left:4px solid var(--do,#D71920);line-height:1.15}' +
-    '.bd-cc{display:flex;flex-wrap:wrap;flex:1 1 auto;gap:8px 16px;align-items:center;justify-content:space-between}' +
+  var css = '.bd-cc{display:flex;flex-wrap:wrap;flex:1 1 auto;gap:8px 16px;align-items:center;justify-content:space-between}' +
     '.bd-cc label{display:inline-flex;align-items:center;gap:8px;font-size:var(--co-14,14px);font-weight:600;color:var(--chu-3,#333333)}' +
     '.bd-cc select{min-height:34px;padding:0 10px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;font:inherit;font-size:var(--co-14,14px);background:var(--trang,#FFFFFF);color:var(--chu,#111111);max-width:180px}' +
     '.bd-cg{display:flex;flex-wrap:wrap;gap:6px;font-size:var(--co-12,12px);color:var(--chu-phu,#555555);align-items:center}' +
@@ -101,7 +99,7 @@
 
   Promise.all([lay('assets/data/loc-ma.json'), lay('assets/data/trang-chu.json'), lay('assets/data/diem-nhan.json')]).then(function (r) {
     var lm = r[0], tc = r[1], dnj = r[2] || {};
-    if (!tc || !tc.ma) { goc.innerHTML = '<p class="bd-chu">Chưa tải được giá. Thử tải lại trang.</p>'; ngay(); return; }
+    if (!tc || !tc.ma) { goc.className = ''; goc.innerHTML = '<p class="bd-chu">Chưa tải được giá. Thử tải lại trang.</p>'; ngay(); return; }
     var c = tc.cot || ['ma', 'nganh', 'gia', 'pct', 'gt', 'vh'];
     var iG = c.indexOf('gia'), iP = c.indexOf('pct'), iT = c.indexOf('gt'), iV = c.indexOf('vh'), iK = c.indexOf('kl'), iKt = c.indexOf('kl_truoc');
     tc.ma.forEach(function (x) { R[x[0]] = { ma: x[0], san: 'HOSE', gia: x[iG], pct: x[iP], gt: x[iT], vh: x[iV], trang: '', ten: '' }; dat_kl(R[x[0]], x[iK], x[iKt]); });
@@ -218,6 +216,7 @@
     ngay();
   }
   function ngay() {
+    cc.parentNode.classList.remove('bd-cho');   // hết giữ chỗ (build/cophieu_block.html)
     var e = document.getElementById('bd-ngay'); if (!e) return;
     e.textContent = TP && trong_gio() ? 'Trong phiên, cập nhật ' + TP + (TV ? ' (5 phút/lần)' : '') : TP && PH ? 'Giá cuối phiên ' + PH : NGAY ? 'Giá cuối phiên ' + NGAY : '';
   }

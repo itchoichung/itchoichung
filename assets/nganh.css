@@ -2,6 +2,8 @@
 :root[data-theme="dark"]{--bn-1:#338CED;--bn-2:#E76624;--bn-3:#00A888;--bn-4:#D28E05;--bn-5:#E24D8B;--bn-6:#0AAC23;--bn-7:#9887EF;--bn-8:#EB6263;--bn-nhat:#2C4A70;--bn-xam:#5E6877;--bn-den:#EDEDED;--bn-noi:#FFFFFF;--bn-tot:#2FCB6B;--bn-xau:#FF5A5F;--bn-o-trong:#3A4250;--bn-o-tang:#0A8A42;--bn-o-giam:#CF343A;--bn-o-giua:#4A5360}
 /* Trang ngành bản 3 (dac-ta/nganh-v3.md). build.py thêm khối biến --bn-* (token_css.MAU_NGANH) lên đầu và chép sang assets/nganh.css.
    File CSS ngoài không qua bước đổi màu tự động nên màu chữ, nền, viền phải dùng biến; vùng .nv-dau luôn nền tối ở cả hai chế độ. */
+/* Đầu trang ngành không có ô tìm nên thấp hơn; html:root để thắng :root của site.css (nạp sau) */
+html:root{--cao-dau:61px}@media (min-width:901px){html:root{--cao-dau:69px}}
 /* ---- đầu trang ---- */
 main:has(.nv-dau){overflow-x:clip}
 .nv-dau{position:relative;color:#FFFFFF;padding:30px 0 26px;margin:-28px 0 -20px;background:#0B1424;box-shadow:0 0 0 100vmax #0B1424;clip-path:inset(0 -100vmax);display:flex;flex-direction:column;gap:22px;min-width:0}

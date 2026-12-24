@@ -38,7 +38,7 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 .src{font-size:var(--co-12,12px);color:var(--chu-phu,#555555)}
 .nav a{color:var(--chu-3,#333333);font-weight:500;font-size:var(--co-15,15px);padding:10px 4px}
 </style>
-<link rel="stylesheet" href="assets/site.css?v=f8641278">
+<link rel="stylesheet" href="assets/site.css?v=c417293e">
 <link rel="stylesheet" href="assets/thanh-ben.css?v=d40dc9ab">
 <script>(function(h){h.classList.add("tb-co");try{var o=JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}");if(o.rong>0&&o.rong<1e4)h.style.setProperty("--tb-keo",+o.rong+"px");if(o.mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
 </head>
@@ -64,8 +64,10 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
 
 <style>
+:root{scroll-padding-top:auto}
 .tm-dau{position:sticky;top:0;z-index:30;background:var(--nen,#F4F4F4);margin:-8px -4px 0;padding:8px 4px 0}
 .tm-dau>header{border-bottom:0!important;padding-bottom:0!important}
+.tm-dgia:has(>small:empty){min-width:296px}
 .tm-dgia{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hs-gon>.tm-dgia{order:1}.hs-gon>span:not(.tm-dgia){order:2}.hs-gon>.tm-mo-tt{order:3}.hs-gon>p{order:4}
 .tm-dgia b{font-size:var(--co-20,20px)}
@@ -171,12 +173,12 @@ a{color:var(--do,#D71920);text-decoration:none}a:hover{color:var(--do-dam,#A50F1
 #tm-sk-cho .sk-khoi{display:flex}
 body.tm-chieu{font-size:118%}
 body.tm-chieu .site-header,body.tm-chieu header.site,body.tm-chieu .tb-cot,body.tm-chieu .nut-zalo{display:none!important}
-@media (max-width:1180px){.tm-g2.tm-32{grid-template-columns:1fr}}
+@media (max-width:1180px){.tm-g2.tm-32{grid-template-columns:1fr}.tm-dgia:has(>small:empty){min-width:278px}}
 @media (max-width:860px){.tm-g2,.tm-g2.tm-32{grid-template-columns:1fr}.tm-g3{grid-template-columns:1fr}.tm-g4{grid-template-columns:1fr 1fr}.tm-tabs kbd{display:none}
  .tm-tabs button{padding:10px 10px}.tm-nhay{grid-template-columns:96px 1fr 80px}.tm-kb{grid-template-columns:48px 1fr 118px}}
 @media (max-width:600px){
  .tm-tabs{gap:0}.tm-tabs button{font-size:12.5px;padding:10px 3px;flex:1 0 auto;justify-content:center}.tm-tabs .tm-khoa,.tm-di{display:none}.tm-cau,.tm-cau.tm-to{font-size:var(--co-15,15px)}
- .tm-dgia{gap:5px;margin-left:-4px}.tm-dgia span{font-size:var(--co-13,13px)}.hs-gon>.tm-mo-tt{flex:1 0 100%;min-height:40px}
+ .tm-dgia{gap:5px;margin-left:-4px}.tm-dgia:has(>small:empty){min-width:257px}.tm-dgia span{font-size:var(--co-13,13px)}.hs-gon>.tm-mo-tt{flex:1 0 100%;min-height:40px}
  [data-gd="tk"] .tm-gd-dau{flex-direction:column-reverse;align-items:stretch;gap:8px}[data-gd="tk"] .tm-gd-dau>div:first-child{flex:none!important}[data-gd="tk"] .tm-gd-to{text-align:left}.tm-g4{grid-template-columns:1fr}
  .tm-phai{white-space:normal;max-width:58%;flex:none}
  .tm-cdg th:nth-child(2),.tm-cdg td:nth-child(2),.tm-cdg th:nth-child(5),.tm-cdg td:nth-child(5){display:none}
@@ -394,9 +396,9 @@ b.closest('.sd2').querySelectorAll('[data-sd-mo]').forEach(function(x){var o=x==
 
 </div>
 </div></main>
-<script src="assets/site.js?v=8081dd6d"></script>
+<script src="assets/site.js?v=43db4556"></script>
 <script data-giamoi-cho data-sym="VCG"></script>
-<script src="assets/auth.js?v=4413a120"></script>
-<script src="assets/thanh-ben.js?v=9e0a4b81" data-tt="8b457ceb" data-tp="8b46db93"></script>
+<script src="assets/auth.js?v=fb98a994"></script>
+<script src="assets/thanh-ben.js?v=4a93b8e7" data-tt="8b457ceb" data-tp="3c6291bf"></script>
 </body>
 </html>
