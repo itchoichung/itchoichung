@@ -397,7 +397,7 @@
     '.soi tr.it5 td{color:#888888;background:#F5F5F5}.soi .bt small.ct{display:block;font-size:12px;color:#666666;font-weight:400}.th .soi .bt tr.it5 td.ghi5{font-size:12px;white-space:normal;min-width:0}' +
     '.th-cg-nhan{margin:0;font-size:13px;color:#555555}.th .th-cg details.chon summary{background:#111111;border-color:#111111;color:#FFFFFF}.th .th-cg details.chon summary b{color:inherit}' +
     '.soi-nhap{gap:12px}.soi-nhap label{font-size:13px}.soi-nhap input{height:44px;font-size:16px;width:150px}.soi-nhap .gv input{width:240px}.soi-nhap button{height:44px;padding:0 26px;font-size:15px}.soi-2{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px}@media(min-width:1200px){.soi-2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.soi-2.mot{grid-template-columns:minmax(0,1fr)}}' +
-    '@media (max-width:640px){.th-tab button{flex:1 1 0;justify-content:center;padding:0 8px;font-size:15px}.soi-nhap label{flex:1 1 40%}.soi-nhap input,.soi-nhap .gv input{width:100%}.soi-nhap button{flex:1 1 100%}}' +
+    '@media (max-width:640px){.th-tab button{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:13px}.soi-nhap label{flex:1 1 40%}.soi-nhap input,.soi-nhap .gv input{width:100%}.soi-nhap button{flex:1 1 100%}}' +
     '.th details .th-cuon{border:0}.th .kb-phai{top:64px}.th .sub{font-size:13px}' +
     // khối Danh mục khách
     '.dk td{vertical-align:middle}.dk .tag{font-size:12px;background:#F0F0F0;color:#444444}.dk .tag.neg{background:#FDECEC;color:#A50F15}.dk .tag.mid{background:#FFEEDD;color:#8A4A00}.dk .tag.pos{background:#E8F5EC;color:#08602A}.dk-t{position:relative;display:block;height:8px;margin:4px 0 8px;min-width:150px;max-width:260px;border-radius:4px;background:#EEEEEE}.dk-t i{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1px;border-radius:2px}.dk-t .v,.dk-cg .v{background:#BDBDBD}.dk-t .v{top:0;height:8px;margin:0}.dk-t .r,.dk-cg .r{background:#D71920}.dk-t .m,.dk-cg .m{background:#0B7A35}.dk-t .g,.dk-cg .g{background:#111111}.dk-t .g{top:-2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid #FFFFFF;box-sizing:border-box}' +
@@ -415,7 +415,7 @@
     var t = tt.p.access_token, tai = '<p class="sub">Đang tải…</p>';
     box.innerHTML = '<div class="th">' +
       '<div id="th-cu" class="th-cu" role="alert" hidden></div>' +
-      '<div class="th-tab" role="tablist" aria-label="Trang tín hiệu"><button type="button" role="tab" id="tab-hn" data-tab="hom-nay" aria-controls="th-p1">Hôm nay <b id="dem-viec">…</b></button><button type="button" role="tab" id="tab-bd" data-tab="bieu-do" aria-controls="th-p2">Biểu đồ &amp; soi mã</button></div>' +
+      '<div class="th-tab" role="tablist" aria-label="Trang tín hiệu"><button type="button" role="tab" id="tab-hn" data-tab="hom-nay" aria-controls="th-p1">Hôm nay <b id="dem-viec">…</b></button><button type="button" role="tab" id="tab-bd" data-tab="bieu-do" aria-controls="th-p2">Biểu đồ &amp; soi mã</button><button type="button" role="tab" id="tab-cbg" data-tab="canh-bao" aria-controls="th-p3">Cảnh báo giá</button></div>' +
       '<div class="th-p" id="th-p1" role="tabpanel" aria-labelledby="tab-hn">' +
       '<section id="th-viec" aria-labelledby="h-viec"><div id="th-tt"></div><h2 id="h-viec">Việc hôm nay</h2><p class="sub" id="vh-sub" style="margin:0">Đang tải…</p><div class="vh" id="vh"></div></section>' +
       '<section id="th-dk" aria-labelledby="h-dk"><h2 id="h-dk">Danh mục khách <small id="dem-dk"></small></h2><div class="sap"><div id="dk-box">' + tai + '</div></div></section>' +
@@ -433,9 +433,12 @@
       '<div id="soi-box" aria-live="polite"></div></div></section>' +
       '<section id="th-hq" aria-labelledby="h-hq"><h2 id="h-hq">Hiệu quả</h2><div id="ls-box">' + tai + '</div><div id="th-bot"></div>' +
       '<details id="bt-chi-tiet"><summary>Chi tiết backtest từng bước <small>kết quả kiểm tra luật trên dữ liệu quá khứ</small></summary><div id="bt-box" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + tai + '</div></details></section>' +
-      '</div></div>';
+      '</div>' +
+      '<div class="th-p" id="th-p3" role="tabpanel" aria-labelledby="tab-cbg" hidden><section id="th-cbg" aria-labelledby="h-cbg"><h2 id="h-cbg">Cảnh báo giá</h2><div id="cbg-box">' + tai + '</div></section></div>' +
+      '</div>';
+    // Tab thứ ba Cảnh báo giá (dac-ta/canh-bao-gia.md, 25/12/2026): bảng do assets/canh-bao.js dựng.
     // Hai tab (Hưng 10/12/2026): Hôm nay / Biểu đồ & soi mã. Giữ trên địa chỉ trang: #hom-nay hoặc #bieu-do, phần ma=&pp=&k= của biểu đồ đi sau
-    var TAB = { 'hom-nay': 'th-p1', 'bieu-do': 'th-p2' }, nutTab = box.querySelectorAll('.th-tab [role=tab]');
+    var TAB = { 'hom-nay': 'th-p1', 'bieu-do': 'th-p2', 'canh-bao': 'th-p3' }, nutTab = box.querySelectorAll('.th-tab [role=tab]');
     var tabDC = function () { var a = location.hash.replace(/^#/, '').split('&')[0]; return TAB[a] ? a : /(^#|&)ma=/.test(location.hash) ? 'bieu-do' : 'hom-nay'; };
     // Đổi tab do người dùng bấm tạo một mục lịch sử (ghi = 'moi') để Quay lại về đúng tab và chỗ đang đọc; lúc mở trang chỉ ghi đè.
     // Đổi mã trong tab Biểu đồ chỉ ghi đè (kich-ban.js), không chất lịch sử.
@@ -716,8 +719,9 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/ve-lop.js?v=fa8a30a6', 'assets/kich-ban.js?v=848149b7']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=148363b3', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=848149b7']).then(function () {
       var kbb = document.getElementById('kb-box');
+      if (window.ITCC_CANH_BAO) ITCC_CANH_BAO.bang(document.getElementById('cbg-box'), function (ma) { var P = window.ITCC_PAGES || {}; if (P[ma]) location.href = P[ma]; else moBieuDo(ma, 'BOT'); });
       ITCC_KB.khiDoi = function (ma, pp) { KB_DANG = ma + pp; elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
       ITCC_KB(kbb, api, t);
       var doi = function () { var l = kbb.querySelector('.kb-loc'); if (!l) return false; var d = document.createElement('details');
