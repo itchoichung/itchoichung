@@ -117,9 +117,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="ttc-than"><div class="ttc-ds ttc-lk" id="ttc-lk"></div><p class="ttc-chu">Giờ Việt Nam. Dự báo là mức thị trường kỳ vọng, có cho tuần này; các tuần sau là lịch công bố đã định trước.</p></div>
   </section>
 
-  <section class="ttc-the" data-the="ct" data-ten="Cổ tức">
-    <div class="ttc-dau"><h2>Lịch cổ tức</h2><div class="ttc-cc"></div></div>
-    <div class="ttc-than"><div class="ttc-ds ttc-ct" id="ttc-ct"></div><p class="ttc-chu">Xếp theo ngày giao dịch không hưởng quyền (GDKHQ): mua từ ngày đó không còn nhận cổ tức. Tỷ suất = tiền mặt chia giá hiện tại. Không phải khuyến nghị đầu tư.</p></div>
+  <!-- Sự kiện doanh nghiệp (dac-ta/su-kien-doanh-nghiep.md, 25/12/2026): thẻ Lịch cổ tức cũ + 3 tab Phát hành, Nội bộ, Tin; khóa thẻ vẫn là ct -->
+  <section class="ttc-the" data-the="ct" data-ten="Sự kiện DN">
+    <div class="ttc-dau"><h2>Sự kiện doanh nghiệp</h2><div class="ttc-cc"><label class="ttc-chon"><small>Phạm vi</small><select id="ttc-skPv"><option value="hs">Mã có hồ sơ</option><option value="hose">Toàn HOSE</option></select></label></div></div>
+    <div class="ttc-than">
+      <div class="ttc-seg nho ttc-sktab" id="ttc-skTab" role="group" aria-label="Loại sự kiện"><button type="button" data-v="ct">Cổ tức</button><button type="button" data-v="ph">Phát hành</button><button type="button" data-v="nb">Nội bộ</button><button type="button" data-v="tin">Tin</button></div>
+      <div class="ttc-ds ttc-ct" id="ttc-ct"></div><p class="ttc-chu" id="ttc-skChu"></p></div>
   </section>
 
   <section class="ttc-the" data-the="hm" data-ten="Bản đồ nhiệt" id="ttc-theHm">
@@ -447,6 +450,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-ct .hg:not(.dau)>.p{font-weight:600;color:var(--xanh,#0B7A35)}
 .ttc-ct .hg>.g>i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:var(--bo-tron,50%);background:var(--tu-9ca3af,#9CA3AF)}
 .ttc-ct .g>i.tien{background:var(--xanh,#0B7A35)}.ttc-ct .g>i.cp{background:var(--duong,#0B5FA5)}.ttc-ct .g>i.thuong{background:var(--tu-d9a21b,#D9A21B)}
+/* Sự kiện doanh nghiệp: hàng tab nhỏ + dòng tiêu đề (mã · chữ nhiều dòng · ngày) */
+.ttc-the[data-the=ct]>.ttc-than{container-type:inline-size}
+.ttc-sktab{display:grid;grid-template-columns:repeat(4,auto);max-width:100%;margin:0 0 8px}
+@container (max-width:340px){.ttc-sktab button small{display:none}}
+@container (max-width:240px){.ttc-sktab{grid-template-columns:1fr 1fr}}
+.ttc-sktab button{min-width:0;padding-left:4px;padding-right:4px}
+.ttc-sktab button small{margin-left:4px;font-size:inherit;font-weight:500;opacity:.7}
+.ttc-ct .hg.q,.ttc-ct .hg.dau.q{grid-template-columns:42px minmax(0,1fr) auto 64px}
+.ttc-ct .hg.q:not(.dau)>.p{color:var(--chu,#111)}
+.ttc-ct .hg.sk{grid-template-columns:42px minmax(0,1fr) auto;align-items:start;padding:5px 0;color:inherit;text-decoration:none}
+.ttc-ct .hg.sk.hai{grid-template-columns:42px minmax(0,1fr)}
+.ttc-ct a.hg.sk:hover,.ttc-ct a.hg.sk:focus-visible{background:var(--tu-f6f6f6,#F6F6F6);outline:none}
+.ttc-ct a.hg.sk:hover>.m{text-decoration:underline}
+.ttc-ct .hg.sk>.g{white-space:normal;overflow:visible;color:var(--chu,#111);line-height:1.35}
+.ttc-ct .hg.sk>.g>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ttc-ct .hg.sk>.g>small{display:block;margin-top:1px;font-size:var(--co-12,12px);color:var(--chu-mo,#666)}
+.ttc-ct .hg.sk>.n{flex:none;font-size:var(--co-12,12px);color:var(--chu-mo,#666);text-align:right;white-space:nowrap}
+.ttc-ct .sk-muc{margin:14px 0 2px;font-size:var(--co-12,12px);font-weight:700;color:var(--chu-mo,#666);text-transform:uppercase;letter-spacing:.04em}
+.ttc-ct .sk-muc:first-child{margin-top:0}
 @media (max-width:1279px){#ttc .ttc-the[data-the=ct]>.ttc-than,#ttc .ttc-the[data-the=lk]>.ttc-than{max-height:440px}}
 .lk-xa{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--vien,#E5E5E5);font-size:var(--co-13,13px);font-weight:700;color:var(--chu,#111)}
 .ttc-lk h3.nay{color:var(--chu,#111)}
@@ -629,13 +651,13 @@ function ghep0(g){
   return o;
 }
 function ban(){ var g = document.getElementById('ttc'); return document.fullscreenElement || (g && (g.classList.contains('dang-keo') || g.classList.contains('doi-co') || g.querySelector('.toan, .ttc-pop-nen'))); }
-// Cổ tức (co-tuc.json), Lịch kinh tế (lich-kinh-te.json tuần này + mốc xa hơn ở vi-mo.json). Tín hiệu, Sự kiện: ngăn chung của thanh bên (thanh-ben .js) từ 23/12/2026
-var PHU = {ct:null, lk:null, vm:null}, PHU_DA = 0;
+// Sự kiện doanh nghiệp (su-kien-dn.json; thiếu thì tab Cổ tức dùng co-tuc.json), Lịch kinh tế (lich-kinh-te.json tuần này + mốc xa hơn ở vi-mo.json). Tín hiệu, Sự kiện: ngăn chung của thanh bên (thanh-ben .js) từ 23/12/2026
+var PHU = {ct:null, sk:null, lk:null, vm:null}, PHU_DA = 0;
 function napPhu(){
   if (PHU_DA) return; PHU_DA = 1;
   var veP = function(){ if (window.__ttcVeP) window.__ttcVeP(); };
   var j = function(f, k){ return fetch('assets/data/' + f, {cache:'no-cache'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(x){ PHU[k] = x; }, function(){ PHU[k] = false; }); };
-  Promise.all([j('co-tuc.json', 'ct'), j('lich-kinh-te.json', 'lk'), j('vi-mo.json', 'vm')]).then(veP);
+  Promise.all([j('co-tuc.json', 'ct'), j('su-kien-dn.json', 'sk'), j('lich-kinh-te.json', 'lk'), j('vi-mo.json', 'vm')]).then(veP);
 }
 function ve(D, cu){
   if (cu){
@@ -1640,26 +1662,76 @@ function ve_trang(D, ND, VK, SYMS){
         el.innerHTML = h || '<p class="ttc-mo">Chưa có lịch sự kiện.</p>';
       }
     }
+    // Sự kiện doanh nghiệp (dac-ta/su-kien-doanh-nghiep.md): 4 tab Cổ tức · Phát hành · Nội bộ · Tin, phạm vi mã có hồ sơ / toàn HOSE
     el = $('ct');
     if (el){
-      if (!PHU.ct){ el.innerHTML = '<p class="ttc-mo">' + (PHU.ct === null ? 'Đang tải…' : 'Chưa có lịch cổ tức.') + '</p>'; return; }
-      var hn = gioVN().ngay, cot = {}; (PHU.ct.cot || []).forEach(function(k, i){ cot[k] = i; });
-      var all = (PHU.ct.ds || []).map(function(r){ return {ma:r[cot.ma], loai:r[cot.loai], muc:r[cot.muc], gd:r[cot.gdkhq]}; });
-      var toi = all.filter(function(x){ return x.gd >= hn; }).sort(function(a, b){ return a.gd < b.gd ? -1 : a.gd > b.gd ? 1 : 0; });
-      var qua = all.filter(function(x){ return x.gd < hn; }).sort(function(a, b){ return a.gd < b.gd ? 1 : -1; }).slice(0, 5);
-      var THU2 = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'], LOAI = {tien:'Tiền mặt', cp:'Cổ phiếu', thuong:'Thưởng cổ phiếu'};
+      var SK = PHU.sk, skPv = CH.skPv === 'hose' ? 'hose' : 'hs', skTab = {ct:1, ph:1, nb:1, tin:1}[CH.skTab] ? CH.skTab : 'ct';
+      var oPv = $('skPv'), chuSk = $('skChu');
+      if (oPv){ oPv.value = skPv; oPv.onchange = function(){ CH.skPv = oPv.value; luu(); veP(); }; }
+      var nutTab = Q('#ttc-skTab button');
+      nutTab.forEach(function(b){ b.classList.toggle('on', b.dataset.v === skTab); b.setAttribute('aria-pressed', b.dataset.v === skTab);
+        b.onclick = function(){ CH.skTab = b.dataset.v; luu(); veP(); el.parentNode.scrollTop = 0; }; });
+      if (SK === null && PHU.ct === null){ el.innerHTML = '<p class="ttc-mo">Đang tải…</p>'; return; }
+      var bang = function(o){ var c = (o && o.cot) || []; return ((o && o.ds) || []).map(function(r){ var x = {}; c.forEach(function(k, i){ x[k] = r[i]; }); return x; }); };
+      var trongPv = function(x){ return skPv === 'hose' || !!hoSo[x.ma]; };
+      var hn = gioVN().ngay, tang = function(a, b){ return a.gdkhq < b.gdkhq ? -1 : a.gdkhq > b.gdkhq ? 1 : a.ma < b.ma ? -1 : 1; };
+      var lich = bang(SK ? SK.lich : PHU.ct).filter(trongPv), cb = SK ? bang(SK.cbtt).filter(trongPv) : [], tinBao = SK ? bang(SK.tin).filter(trongPv) : [];
+      var coTuc = lich.filter(function(x){ return x.loai !== 'quyen'; }), quyen = lich.filter(function(x){ return x.loai === 'quyen' && x.gdkhq >= hn; }).sort(tang);
+      var toi = coTuc.filter(function(x){ return x.gdkhq >= hn; }).sort(tang);
+      var qua = coTuc.filter(function(x){ return x.gdkhq < hn; }).sort(function(a, b){ return -tang(a, b); }).slice(0, 5);
+      var phat = cb.filter(function(x){ return x.nhom === 'ph'; }), noiBo = cb.filter(function(x){ return x.nhom === 'nb'; });
+      var tin = cb.filter(function(x){ return x.nhom === 'cb'; }).map(function(x){ return {ma:x.ma, t:x.t, phu:'Công bố thông tin', ngay:x.ngay}; })
+        .concat(tinBao.map(function(x){ return {ma:x.ma, t:x.t, phu:x.bao, ngay:x.ngay}; }))
+        .sort(function(a, b){ return a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : 0; });
+      var dem = {ct:toi.length, ph:quyen.length + phat.length, nb:noiBo.length, tin:tin.length};
+      nutTab.forEach(function(b){ var n = dem[b.dataset.v], sm = b.querySelector('small');
+        if (!sm){ sm = document.createElement('small'); b.appendChild(sm); }
+        sm.textContent = SK || b.dataset.v === 'ct' ? n : ''; sm.hidden = !sm.textContent;
+        b.title = sm.textContent ? n + ' dòng trong phạm vi đang chọn' : ''; });
+      var THU2 = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'], LOAI = {tien:'Tiền mặt', cp:'Cổ phiếu', thuong:'Thưởng cổ phiếu', quyen:'Quyền mua'};
+      var thuNg = function(ng){ return THU2[new Date(ng + 'T00:00:00Z').getUTCDay()] + ' ' + ngD(ng); };
+      var maS = function(ma){ var u = link(ma); return u ? '<a href="' + u + '">' + ma + '</a>' : ma; };
+      var trong = function(ten){ return '<p class="ttc-mo">' + (SK || skTab === 'ct' ? 'Chưa có ' + ten + ' trong phạm vi này.' + (skPv === 'hs' ? ' Chọn phạm vi “Toàn HOSE” để xem thêm.' : '') : 'Chưa có số liệu.') + '</p>'; };
+      // Dòng lịch chốt quyền: cổ tức (mức · tỷ suất theo giá hiện tại) hoặc quyền mua (tỷ lệ · giá phát hành)
       var dongCt = function(x, cu){
-        var g = theoMa[x.ma] && theoMa[x.ma].gia, u = link(x.ma), ts = x.loai === 'tien' && g ? x.muc / g * 100 : null;
+        var g = theoMa[x.ma] && theoMa[x.ma].gia, q = x.loai === 'quyen', ts = x.loai === 'tien' && g ? x.muc / g * 100 : null;
         var muc = x.loai === 'tien' ? fmt(x.muc) + ' đ' : fmt(x.muc, x.muc % 1 ? 1 : 0) + '%';
-        return '<div class="hg"><span class="m">' + (u ? '<a href="' + u + '">' + x.ma + '</a>' : x.ma) + '</span><span class="g"><i class="' + x.loai + '"></i>' + LOAI[x.loai] + (cu ? ' · ' + ngD(x.gd) : '') + '</span><span class="s">' + muc + '</span><span class="p">' + (ts != null ? fmt(ts, 1) + '%' : '') + '</span></div>'; };
-      var ngCt = '', hCt = toi.map(function(x){
-        var dau = '';
-        if (x.gd !== ngCt){ ngCt = x.gd; var con = Math.round((Date.parse(x.gd) - Date.parse(hn)) / 864e5);
-          dau = '<h3' + (con ? '' : ' class="nay"') + '><span>' + THU2[new Date(x.gd + 'T00:00:00Z').getUTCDay()] + ' ' + ngD(x.gd) + '</span><small>' + (con ? 'còn ' + con + ' ngày' : 'Hôm nay') + '</small></h3>'; }
-        return dau + dongCt(x); }).join('');
-      el.innerHTML = '<div class="hg dau"><span class="m">Mã</span><span class="g">Hình thức</span><span class="s">Mức</span><span class="p">Tỷ suất</span></div>'
-        + (hCt || '<p class="ttc-mo">Chưa có lịch chốt quyền sắp tới.</p>')
-        + (qua.length ? '<h3><span>Vừa qua</span></h3><div class="qua">' + qua.map(function(x){ return dongCt(x, 1); }).join('') + '</div>' : '');
+        return '<div class="hg' + (q ? ' q' : '') + '"><span class="m">' + maS(x.ma) + '</span><span class="g"><i class="' + x.loai + '"></i>' + LOAI[x.loai] + (cu ? ' · ' + ngD(x.gdkhq) : '') + '</span><span class="s">' + muc + '</span><span class="p">'
+          + (q ? (x.gia ? fmt(x.gia) + ' đ' : '') : ts != null ? fmt(ts, 1) + '%' : '') + '</span></div>'; };
+      var theoNgay = function(ds){ var ng = ''; return ds.map(function(x){ var dau = '';
+        if (x.gdkhq !== ng){ ng = x.gdkhq; var con = Math.round((Date.parse(x.gdkhq) - Date.parse(hn)) / 864e5);
+          dau = '<h3' + (con ? '' : ' class="nay"') + '><span>' + thuNg(x.gdkhq) + '</span><small>' + (con ? 'còn ' + con + ' ngày' : 'Hôm nay') + '</small></h3>'; }
+        return dau + dongCt(x); }).join(''); };
+      // Dòng tiêu đề: mã · chữ (tối đa 3 dòng) + dòng phụ · ngày; mã có hồ sơ thì cả dòng mở trang mã
+      var dongSk = function(ma, chinh, phu, ngay){
+        var u = link(ma), the = u ? 'a' : 'div';
+        return '<' + the + ' class="hg sk' + (ngay ? '' : ' hai') + '"' + (u ? ' href="' + u + '"' : '') + '><span class="m">' + ma + '</span><span class="g"><span title="' + esc(chinh) + '">' + esc(chinh) + '</span>'
+          + (phu ? '<small>' + esc(phu) + '</small>' : '') + '</span>' + (ngay ? '<span class="n">' + ngD(ngay) + '</span>' : '') + '</' + the + '>'; };
+      var h = '', chu = '';
+      if (skTab === 'ct'){
+        h = '<div class="hg dau"><span class="m">Mã</span><span class="g">Hình thức</span><span class="s">Mức</span><span class="p">Tỷ suất</span></div>'
+          + (theoNgay(toi) || trong('lịch chốt quyền cổ tức sắp tới'))
+          + (qua.length ? '<h3><span>Vừa qua</span></h3><div class="qua">' + qua.map(function(x){ return dongCt(x, 1); }).join('') + '</div>' : '');
+        chu = 'Xếp theo ngày giao dịch không hưởng quyền (GDKHQ): mua từ ngày đó không còn nhận cổ tức. Tỷ suất = tiền mặt chia giá hiện tại.';
+      } else if (skTab === 'ph'){
+        if (quyen.length) h += '<p class="sk-muc">Sắp chốt quyền mua</p><div class="hg dau q"><span class="m">Mã</span><span class="g">Hình thức</span><span class="s">Tỷ lệ</span><span class="p">Giá mua</span></div>' + theoNgay(quyen);
+        if (phat.length) h += '<p class="sk-muc">Công bố gần đây</p>' + phat.map(function(x){ return dongSk(x.ma, x.t, '', x.ngay); }).join('');
+        h = h || trong('sự kiện phát hành, tăng vốn');
+        chu = 'Quyền mua: tỷ lệ % là số cổ phiếu được mua trên 100 cổ phiếu đang giữ, mua từ ngày GDKHQ không còn quyền. Công bố gần đây ghi nguyên tiêu đề công bố thông tin của doanh nghiệp.';
+      } else if (skTab === 'nb'){
+        var VAI = {nb:'Người nội bộ', lq:'Người liên quan', cdl:'Cổ đông lớn'}, VIEC = {dk:'Đăng ký giao dịch', kq:'Báo cáo kết quả giao dịch', cdl:'Thay đổi sở hữu', cdl_vao:'Trở thành cổ đông lớn', cdl_ra:'Không còn là cổ đông lớn'};
+        var ngNb = '';
+        h = noiBo.map(function(x){ var dau = '';
+          if (x.ngay !== ngNb){ ngNb = x.ngay; dau = '<h3' + (x.ngay === hn ? ' class="nay"' : '') + '><span>' + thuNg(x.ngay) + '</span><small>' + (x.ngay === hn ? 'Hôm nay' : 'công bố') + '</small></h3>'; }
+          var viec = x.vai === 'cdl' && x.loai !== 'cdl' ? VIEC[x.loai] : VAI[x.vai] + ' · ' + VIEC[x.loai];
+          return dau + dongSk(x.ma, x.ten || viec, x.ten ? viec : '', ''); }).join('') || trong('công bố giao dịch của người nội bộ, cổ đông lớn');
+        chu = 'Tiêu đề công bố thông tin của doanh nghiệp niêm yết trên HOSE. Số cổ phiếu và chiều mua bán nằm trong văn bản công bố, thẻ không ghi.';
+      } else {
+        h = tin.map(function(x){ return dongSk(x.ma, x.t, x.phu, x.ngay); }).join('') || trong('tin cảnh báo, kiểm soát, đình chỉ hay tin pháp lý');
+        chu = 'Diện cảnh báo, kiểm soát, hạn chế, đình chỉ giao dịch, hủy niêm yết và tin pháp lý. Tiêu đề giữ nguyên văn từ công bố thông tin và báo chí, không kèm bình luận.';
+      }
+      el.innerHTML = h;
+      if (chuSk) chuSk.textContent = chu + ' Không phải khuyến nghị đầu tư.';
     }
   }
   // Mở thẻ Lịch kinh tế: cuộn tới hôm nay (một lần mỗi lần tải trang / đổi chế độ)
