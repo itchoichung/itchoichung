@@ -54,6 +54,33 @@ try {
   for (const m of ma) if (!lm.includes(m) && !duoi.includes(m)) loi.push(`${m}: thiếu trong bảng lọc (assets/data/loc-ma.json); chạy python3 tools/loc-ma/tao_loc_ma.py`);
 } catch (e) { loi.push('assets/data/loc-ma.json: không đọc được (' + e.message + ')'); }
 
+// Khối "Thành phố 18 ngành" (nganh.html): số dựng sẵn trong trang phải đủ 18 ngành, mỗi ngành có danh sách mã;
+// file số hằng ngày assets/data/nganh-pho.json phải đọc được, đúng dạng và phủ các mã của khối.
+try {
+  const h = fs.readFileSync(path.join(GOC, 'nganh.html'), 'utf8'), m = /<script type="application\/json" id="tp-so">([\s\S]*?)<\/script>/.exec(h);
+  if (!m) loi.push('nganh.html: thiếu khối Thành phố 18 ngành (#tp-so)');
+  else {
+    const so = JSON.parse(m[1].replace(/<\\\//g, '</')), ds = so.ds || [];
+    if (ds.length !== 18) loi.push(`nganh.html: khối Thành phố có ${ds.length} ngành, phải là 18`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(so.iso || '') || !/^\d{2}\/\d{2}\/\d{4}$/.test(so.ngay || '')) loi.push('nganh.html: khối Thành phố thiếu ngày phiên');
+    for (const d of ds) {
+      if (!(d.nhom || []).length) loi.push(`nganh.html: ngành ${d.ten} trong khối Thành phố không có mã nào`);
+      if (!Array.isArray(d.p) || d.p.length !== 4 || d.p.some(v => typeof v !== 'number' || !isFinite(v))) loi.push(`nganh.html: ngành ${d.ten} thiếu % giá 4 khung`);
+      if (!fs.existsSync(path.join(GOC, d.trang || ''))) loi.push(`nganh.html: khối Thành phố trỏ tới trang không có (${d.trang})`);
+    }
+    const f = JSON.parse(fs.readFileSync(path.join(GOC, 'assets/data/nganh-pho.json'), 'utf8'));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.ngay || '')) loi.push('assets/data/nganh-pho.json: thiếu ngày phiên');
+    const sai = Object.keys(f.ma || {}).filter(k => !Array.isArray(f.ma[k]) || f.ma[k].length !== 8);
+    if (sai.length) loi.push(`assets/data/nganh-pho.json: ${sai.length} mã sai số cột (${sai.slice(0, 5).join(', ')})`);
+    const can = [...new Set(ds.flatMap(d => d.nhom || []))], thieu = can.filter(k => !(f.ma || {})[k]);
+    if (thieu.length > can.length * 0.2) loi.push(`assets/data/nganh-pho.json: thiếu ${thieu.length}/${can.length} mã của khối Thành phố (${thieu.slice(0, 8).join(', ')})`);
+    else if (thieu.length) canh.push(`nganh-pho.json: thiếu ${thieu.length} mã của khối Thành phố (${thieu.slice(0, 8).join(', ')})`);
+    for (const d of ds) if (!(d.nhom || []).some(k => (f.ma || {})[k])) loi.push(`assets/data/nganh-pho.json: không có mã nào của ngành ${d.ten}`);
+    if (f.ngay < so.iso) canh.push(`nganh-pho.json phiên ${f.ngay} cũ hơn số dựng sẵn trong nganh.html (${so.iso})`);
+    if ((Date.now() - Date.parse(f.ngay)) / 864e5 > 7) canh.push(`nganh-pho.json: số cũ, phiên ${f.ngay}`);
+  }
+} catch (e) { loi.push('Khối Thành phố 18 ngành: không kiểm được (' + e.message + ')'); }
+
 // Phông chữ chỉ khai báo một chỗ (biến --phong, sinh từ build/token_css.py): không ghi thẳng tên phông trong trang.
 // Ngoài <script>; tên trong @font-face (không có phông dự phòng) không tính.
 const PHONG_THANG = /font(?:-family)?\s*:[^;"}]*?(['"])Be Vietnam Pro\1\s*,/g;
