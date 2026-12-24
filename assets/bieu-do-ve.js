@@ -254,6 +254,7 @@
     if (S.tam) veHinh(S.tam, false, true);
     viTriPop(); veMat();
     if (window.ITCC_BD && ITCC_BD.ve) ITCC_BD.ve();               // dấu sự kiện (assets/su-kien.js) vẽ lại theo khung nhìn
+    if (window.ITCC_BD && ITCC_BD.ve2) ITCC_BD.ve2();             // dải tô của Đọc vùng giá (assets/doc-vung.js)
   }
   function theoDoiKhung() { // vẽ lại khi khung nhìn hoặc thang giá đổi (kéo trục giá không có sự kiện riêng)
     if (bars.length) {
@@ -1403,6 +1404,16 @@
     };
     ITCC_BD.day = function () { return chart.panes().length > 1 ? caoNen() : cao() - chart.timeScale().height(); };
     ITCC_BD.congCu = function () { return S.cc; };
+    // Điểm nối cho Đọc vùng giá (dac-ta/doc-vung-gia.md): nến khung đang xem, nến ngày, đổi chỉ số nến <-> tọa độ x
+    ITCC_BD.doc = { ma: MA, nganh: goc.dataset.nganh || '', nganhTen: goc.dataset.nganhTen || '', vung: vung, bars: function () { return bars; }, ngay: function () { return ngay; },
+      xL: function (l) { return chart.timeScale().logicalToCoordinate(l); }, lX: function (x) { return chart.timeScale().coordinateToLogical(x); }, rong: rong, day: ITCC_BD.day };
+    (function () { // nút Đọc vùng: file chỉ tải khi bấm lần đầu
+      var n = $('bd-doc-vung'), khungBang = $('bd-doc-bang'), tai = null; if (!n || !khungBang || n._gan) return; n._gan = 1;
+      n.addEventListener('click', function () {
+        (tai || (tai = new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'assets/doc-vung.js?v=bb1897a5'; s.onload = ok; s.onerror = function () { tai = null; loi(); }; document.head.appendChild(s); })))
+          .then(function () { ITCC_DOC_VUNG.bat(ITCC_BD.doc, n, khungBang); }).catch(function () {});
+      });
+    })();
     try { document.dispatchEvent(new CustomEvent('itcc-bd')); } catch (e) {}
     taiHinh();
     trongPhien();
