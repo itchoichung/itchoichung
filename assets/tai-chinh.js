@@ -263,8 +263,9 @@
   function bao(o, chu) { o.innerHTML = '<section class="card"><p class="tm-cau tc-bao">' + chu + '</p></section>'; }
   function khoa(o, nhom, dn) {
     var ds = nhom === 'du-an' ? ['Dự án bất động sản'] : window.ITCC_TC.tenBieuDo(o.getAttribute('data-loai'), nhom);
-    o.innerHTML = '<section class="card"><p class="tm-nhan">Dành cho thành viên</p><ul class="tm-ds">' + ds.map(function (x) { return '<li><b>' + x + '</b></li>'; }).join('') + '</ul><p class="tc-nut-khoa">' +
-      (dn ? 'Mở khi tài khoản được duyệt.</p><a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>' : '</p><a class="khoa-btn" href="dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop()) + '">Đăng nhập để xem</a>') + '</section>';
+    var bt = document.querySelector('.tm-tabs .tm-khoa');   // cùng kiểu thẻ mời với các tab khác (build/tab_ma.py _moi)
+    o.innerHTML = '<section class="card tm-moi"><div><p class="tm-nhan">' + (bt ? bt.outerHTML : '') + 'Dành cho thành viên</p><ul>' + ds.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div><div class="tm-moi-nut">' +
+      (dn ? '<p>Mở khi tài khoản được duyệt.</p><a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>' : '<a class="khoa-btn" href="dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop()) + '">Đăng nhập để xem</a>') + '</div></section>';
   }
   function mo(o) {
     var nhom = o.getAttribute('data-tc');
