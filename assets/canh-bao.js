@@ -6,6 +6,8 @@
      var cb = ITCC_CANH_BAO.gan({ chart, nen, vung, ma, bars, ban })   — vung: phần tử chứa biểu đồ (position:relative),
         bars(): mảng nến hiện tại (giá đồng), ban(): true khi trang đang vẽ hình dở (khi đó không mở menu).
      cb.doiMa(ma) khi đổi mã.   ITCC_CANH_BAO.bang(el, moMa): bảng mọi cảnh báo (tab "Cảnh báo giá" trang Tín hiệu).
+   Chỉ số (CHI_SO, hiện chỉ VNINDEX; dac-ta/vnindex-trong-bieu-do.md đợt 2): mức lưu bằng ĐIỂM trong cùng cột muc (không đổi bảng); biểu đồ vẽ điểm nhân 1.000
+   nên mọi phép đổi muc × 1000 giữ nguyên. Khác với mã: bước 0,01 điểm, chữ ghi "điểm" / "chỉ số", không có cảnh báo theo phương pháp.
    Mỗi lần danh sách đổi phát sự kiện 'itcc-canh-bao' trên document (thanh bên Watchlist vẽ lại chuông). */
 (function () {
   'use strict';
@@ -44,6 +46,8 @@
   function ngay(iso, gio) { var d = new Date(iso); if (isNaN(d)) return ''; var v = new Date(d.getTime() + 7 * 36e5); return hai(v.getUTCDate()) + '/' + hai(v.getUTCMonth() + 1) + '/' + v.getUTCFullYear() + (gio ? ' ' + hai(v.getUTCHours()) + ':' + hai(v.getUTCMinutes()) : ''); }
   function buoc(d) { return d < 10000 ? 10 : d < 50000 ? 50 : 100; }                       // bước giá theo đồng (HOSE)
   function tron(d) { var b = buoc(d); return Math.round(d / b) * b; }
+  var CHI_SO = { VNINDEX: 1 };
+  function laCS(ma) { return CHI_SO[ma] === 1; }
   function docSo(s) { s = String(s || '').trim().replace(/\s/g, ''); if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, ''); var x = parseFloat(s.replace(',', '.')); return isFinite(x) ? x : NaN; }
   function chieuChu(c) { return c === 'len' ? 'vượt lên' : 'cắt xuống'; }
   function toi() { return !!(window.itccToi && itccToi()); }
@@ -105,6 +109,12 @@
     var chart = o.chart, nen = o.nen, vung = o.vung, bars = o.bars, ban = o.ban || function () { return false; };
     var S = { ma: o.ma, bat: false, ds: [], vt: [], coGia: false, lan: 0, dong: [], keo: null, khoa: '' };
     css();
+    function cs() { return laCS(S.ma); }
+    function buocM(d) { return cs() ? 10 : buoc(d); }                         // chỉ số: 0,01 điểm
+    function tronM(d) { var b = buocM(d); return Math.round(d / b) * b; }
+    function chuGia() { return cs() ? 'chỉ số' : 'giá'; }
+    function nhanMuc() { return cs() ? 'Mức (điểm)' : 'Mức giá (nghìn đồng)'; }
+    function viDu() { return cs() ? 'Mức chưa đúng. Ví dụ: 1.550,00' : 'Mức giá chưa đúng. Ví dụ: 18,30'; }
     function giaHT() { var b = bars(); return b && b.length ? +b[b.length - 1].close : null; }
     function mucDong(c) { if (c.nguon === 'pp' && c.trang_thai === 'cho') { var v = S.vt.filter(function (x) { return x.pp === c.pp; })[0]; if (v) return v.cat; } return c.muc * 1000; }
     function soCho() { return S.ds.filter(function (c) { return c.trang_thai === 'cho'; }).length; }
@@ -124,7 +134,7 @@
       return h;
     }
     function moTa(c, d) {
-      return 'Cảnh báo ' + (c.nguon === 'pp' ? 'theo cắt lỗ ' + c.pp + ' ' : '') + so2(d / 1000) + ', báo khi giá ' + chieuChu(c.chieu) + (c.trang_thai === 'cho' ? '' : c.trang_thai === 'da_bao' ? ', đã báo' : ', đã đóng vị thế') +
+      return 'Cảnh báo ' + (c.nguon === 'pp' ? 'theo cắt lỗ ' + c.pp + ' ' : '') + so2(d / 1000) + ', báo khi ' + chuGia() + ' ' + chieuChu(c.chieu) + (c.trang_thai === 'cho' ? '' : c.trang_thai === 'da_bao' ? ', đã báo' : ', đã đóng vị thế') +
         (c.nguon === 'tay' && c.trang_thai === 'cho' ? '. Kéo để đổi mức, bấm để sửa.' : '. Bấm để sửa.');
     }
     function xoaDong() { S.dong.forEach(function (x) { try { nen.removePriceLine(x.line); } catch (e) {} if (x.el.parentNode) x.el.parentNode.removeChild(x.el); }); S.dong = []; }
@@ -167,7 +177,7 @@
         if (!k.da && Math.abs(ev.clientY - k.y0) < 4) return;
         k.da = true; dongMenu();
         var p = nen.coordinateToPrice(Math.max(4, Math.min(caoNen() - 4, ev.clientY - k.top))); if (p === null || !(p > 0)) return;
-        k.d = Math.max(buoc(p), tron(p)); x.d = k.d; x.line.applyOptions({ price: k.d });
+        k.d = Math.max(buocM(p), tronM(p)); x.d = k.d; x.line.applyOptions({ price: k.d });
         var g = giaHT(), c2 = Object.assign({}, x.c, { muc: k.d / 1000, chieu: g && k.d < g ? 'xuong' : 'len' }); el.innerHTML = chuNhan(c2, k.d); dat();
       });
       var tha = function (ev) {
@@ -176,7 +186,7 @@
         if (!k.da) { if (ev.type === 'pointerup') moSua(x, ev.clientX, ev.clientY); return; }
         var g = giaHT(), muc = k.d / 1000, cu = x.c.muc;
         if (muc === cu) { dung(); return; }
-        sua(x.c.id, { muc: muc, chieu: g && k.d < g ? 'xuong' : 'len' }).then(function (r) { if (r) Object.assign(x.c, r); dung(); bao('Đã đổi mức thành ' + so2(muc) + ', báo khi giá ' + chieuChu(x.c.chieu) + '.'); })
+        sua(x.c.id, { muc: muc, chieu: g && k.d < g ? 'xuong' : 'len' }).then(function (r) { if (r) Object.assign(x.c, r); dung(); bao('Đã đổi mức thành ' + so2(muc) + ', báo khi ' + chuGia() + ' ' + chieuChu(x.c.chieu) + '.'); })
           .catch(function (e) { x.c.muc = cu; dung(); bao(loiChu(e), true); });
       };
       el.addEventListener('pointerup', tha); el.addEventListener('pointercancel', tha);
@@ -186,8 +196,8 @@
     function moSua(x, px, py) {
       var c = x.c, tay = c.nguon === 'tay', cho = c.trang_thai === 'cho';
       var h = '<h3>' + esc(S.ma) + ' · cảnh báo ' + (tay ? so2(c.muc) : 'theo cắt lỗ ' + esc(c.pp) + ' ' + so2(x.d / 1000)) + '</h3>';
-      if (!cho) h += '<p>' + (c.trang_thai === 'da_bao' ? 'Đã báo lúc ' + ngay(c.bao_luc, true) + (c.gia_bao ? ', giá ' + so2(c.gia_bao) : '') + '.' : 'Vị thế của phương pháp đã đóng, cảnh báo không còn chạy.') + '</p>';
-      if (tay) h += '<form><label>Mức giá (nghìn đồng)<input name="muc" inputmode="decimal" autocomplete="off" value="' + so2(c.muc) + '"></label><label>Ghi chú (không bắt buộc)<input name="gc" maxlength="60" autocomplete="off" placeholder="VD: cắt lỗ, chốt 1/3" value="' + esc(c.ghi_chu || '') + '"></label>' +
+      if (!cho) h += '<p>' + (c.trang_thai === 'da_bao' ? 'Đã báo lúc ' + ngay(c.bao_luc, true) + (c.gia_bao ? ', ' + chuGia() + ' ' + so2(c.gia_bao) : '') + '.' : 'Vị thế của phương pháp đã đóng, cảnh báo không còn chạy.') + '</p>';
+      if (tay) h += '<form><label>' + nhanMuc() + '<input name="muc" inputmode="decimal" autocomplete="off" value="' + so2(c.muc) + '"></label><label>Ghi chú (không bắt buộc)<input name="gc" maxlength="60" autocomplete="off" placeholder="' + (cs() ? 'VD: hỗ trợ, đỉnh cũ' : 'VD: cắt lỗ, chốt 1/3') + '" value="' + esc(c.ghi_chu || '') + '"></label>' +
         '<p class="loi" hidden></p><div class="hang"><button type="submit" class="nut chinh">' + (cho ? 'Lưu' : 'Lưu và đặt lại') + '</button><button type="button" class="nut do" data-xoa>Xóa</button></div></form>';
       else h += '<p>Mức tự đổi theo cắt lỗ của phương pháp ' + esc(c.pp) + ', không sửa tay được.</p><div class="hang" style="padding:0 6px 6px">' + (c.trang_thai === 'da_bao' ? '<button type="button" class="nut chinh" data-lai>Đặt lại</button>' : '') + '<button type="button" class="nut do" data-xoa>Xóa</button></div>';
       var m = moMenu(px, py, h), f = m.querySelector('form'), loi = m.querySelector('p.loi');
@@ -195,11 +205,11 @@
         f.addEventListener('submit', function (ev) {
           ev.preventDefault();
           var muc = docSo(f.muc.value), g = giaHT();
-          if (!(muc > 0) || muc >= 100000) { loi.textContent = 'Mức giá chưa đúng. Ví dụ: 18,30'; loi.hidden = false; return; }
-          muc = tron(muc * 1000) / 1000;
+          if (!(muc > 0) || muc >= 100000) { loi.textContent = viDu(); loi.hidden = false; return; }
+          muc = tronM(muc * 1000) / 1000;
           var d = { muc: muc, chieu: g && muc * 1000 < g ? 'xuong' : 'len', ghi_chu: f.gc.value.trim() || null };
           if (!cho) { d.trang_thai = 'cho'; d.bao_luc = null; d.gia_bao = null; }
-          sua(c.id, d).then(function (r) { if (r) Object.assign(c, r); dongMenu(); dung(); bao('Đã lưu cảnh báo ' + so2(c.muc) + ', báo khi giá ' + chieuChu(c.chieu) + '.'); }).catch(function (e) { loi.textContent = loiChu(e); loi.hidden = false; });
+          sua(c.id, d).then(function (r) { if (r) Object.assign(c, r); dongMenu(); dung(); bao('Đã lưu cảnh báo ' + so2(c.muc) + ', báo khi ' + chuGia() + ' ' + chieuChu(c.chieu) + '.'); }).catch(function (e) { loi.textContent = loiChu(e); loi.hidden = false; });
         });
         if (window.innerWidth > 600) setTimeout(function () { try { f.muc.focus(); f.muc.select(); } catch (e) {} }, 0);
       }
@@ -214,19 +224,19 @@
     function dat1(d, gc) {   // đặt cảnh báo tay tại mức d (đồng)
       var g = giaHT();
       return them({ ma: S.ma, muc: d / 1000, chieu: g && d < g ? 'xuong' : 'len', ghi_chu: gc || null, nguon: 'tay' }).then(function (r) {
-        if (r) { S.ds.push(r); dung(); bao('Đã đặt cảnh báo ' + so2(r.muc) + ': báo Telegram khi giá ' + chieuChu(r.chieu) + '.'); }
+        if (r) { S.ds.push(r); dung(); bao('Đã đặt cảnh báo ' + so2(r.muc) + ': báo Telegram khi ' + chuGia() + ' ' + chieuChu(r.chieu) + '.'); }
       });
     }
     function moDat(px, py, y) {
       if (!S.bat || ban()) return false;
       var p = y == null ? null : nen.coordinateToPrice(y);
       if (y != null && (p === null || !(p > 0) || y > caoNen())) return false;   // ngoài vùng nến (khối chỉ báo phía dưới)
-      var d = p === null ? null : Math.max(buoc(p), tron(p)), g = giaHT(), du = soCho() >= TOI_DA;
-      var h = '<h3>' + esc(S.ma) + ' · cảnh báo giá</h3>';
-      if (!S.coGia) h += '<p>Mã này chưa có giá cập nhật trong phiên nên chưa đặt được cảnh báo.</p>';
+      var d = p === null ? null : Math.max(buocM(p), tronM(p)), g = giaHT(), du = soCho() >= TOI_DA;
+      var h = '<h3>' + esc(S.ma) + (cs() ? ' · cảnh báo theo điểm</h3>' : ' · cảnh báo giá</h3>');
+      if (!S.coGia) h += '<p>' + (cs() ? 'Chỉ số chưa có số cập nhật trong phiên' : 'Mã này chưa có giá cập nhật trong phiên') + ' nên chưa đặt được cảnh báo.</p>';
       else if (du) h += '<p>Mã này đã đủ ' + TOI_DA + ' cảnh báo đang chờ. Xóa bớt rồi đặt thêm.</p>';
       else {
-        if (d) h += '<button type="button" class="mn" data-dat>Đặt cảnh báo tại ' + so2(d / 1000) + '<small>Báo Telegram khi giá ' + chieuChu(g && d < g ? 'xuong' : 'len') + ' mức này</small></button>';
+        if (d) h += '<button type="button" class="mn" data-dat>Đặt cảnh báo tại ' + so2(d / 1000) + '<small>Báo Telegram khi ' + chuGia() + ' ' + chieuChu(g && d < g ? 'xuong' : 'len') + ' mức này</small></button>';
         S.vt.forEach(function (v, i) {
           if (S.ds.some(function (c) { return c.nguon === 'pp' && c.pp === v.pp; })) return;
           h += '<button type="button" class="mn" data-pp="' + i + '">Cảnh báo theo phương pháp (' + esc(v.pp) + ': ' + so2(v.cat / 1000) + ')<small>Tự chạy theo mức cắt lỗ của phương pháp</small></button>';
@@ -240,14 +250,14 @@
         them({ ma: S.ma, muc: v.cat / 1000, chieu: 'xuong', nguon: 'pp', pp: v.pp }).then(function (r) { if (r) { S.ds.push(r); dung(); bao('Đã đặt cảnh báo theo cắt lỗ ' + v.pp + ' (' + so2(v.cat / 1000) + ').'); } }).catch(function (e) { bao(loiChu(e), true); });
       }); });
       var bn = m.querySelector('[data-nhap]'); if (bn) bn.addEventListener('click', function () {
-        m.innerHTML = '<h3>' + esc(S.ma) + ' · nhập mức cảnh báo</h3><form><label>Mức giá (nghìn đồng)<input name="muc" inputmode="decimal" autocomplete="off" value="' + (d ? so2(d / 1000) : '') + '"></label>' +
-          '<label>Ghi chú (không bắt buộc)<input name="gc" maxlength="60" autocomplete="off" placeholder="VD: cắt lỗ, chốt 1/3"></label><p class="loi" hidden></p><div class="hang"><button type="submit" class="nut chinh">Đặt cảnh báo</button></div></form>';
+        m.innerHTML = '<h3>' + esc(S.ma) + ' · nhập mức cảnh báo</h3><form><label>' + nhanMuc() + '<input name="muc" inputmode="decimal" autocomplete="off" value="' + (d ? so2(d / 1000) : '') + '"></label>' +
+          '<label>Ghi chú (không bắt buộc)<input name="gc" maxlength="60" autocomplete="off" placeholder="' + (cs() ? 'VD: hỗ trợ, đỉnh cũ' : 'VD: cắt lỗ, chốt 1/3') + '"></label><p class="loi" hidden></p><div class="hang"><button type="submit" class="nut chinh">Đặt cảnh báo</button></div></form>';
         datMenu(menu._x, menu._y);
         var f = m.querySelector('form'), loi = m.querySelector('p.loi');
         f.addEventListener('submit', function (ev) {
           ev.preventDefault(); var muc = docSo(f.muc.value);
-          if (!(muc > 0) || muc >= 100000) { loi.textContent = 'Mức giá chưa đúng. Ví dụ: 18,30'; loi.hidden = false; return; }
-          dat1(tron(muc * 1000), f.gc.value.trim()).then(dongMenu).catch(function (e) { loi.textContent = loiChu(e); loi.hidden = false; });
+          if (!(muc > 0) || muc >= 100000) { loi.textContent = viDu(); loi.hidden = false; return; }
+          dat1(tronM(muc * 1000), f.gc.value.trim()).then(dongMenu).catch(function (e) { loi.textContent = loiChu(e); loi.hidden = false; });
         });
         setTimeout(function () { try { f.muc.focus(); f.muc.select(); } catch (e) {} }, 0);
       });
@@ -282,7 +292,7 @@
         ]).then(function (r) {
           if (lan !== S.lan) return;
           S.ds = r[0] || []; S.coGia = !!(r[1] && r[1].length && r[1][0].gia);
-          S.vt = (r[2] || []).filter(function (x) { return x.cat_loi1 > 0 && x.vt && x.trang_thai !== 'BAN'; }).map(function (x) { return { pp: x.phuong_phap, cat: +x.cat_loi1 }; });
+          S.vt = cs() ? [] : (r[2] || []).filter(function (x) { return x.cat_loi1 > 0 && x.vt && x.trang_thai !== 'BAN'; }).map(function (x) { return { pp: x.phuong_phap, cat: +x.cat_loi1 }; });
           S.bat = true; dung();
         });
       }).catch(function () { if (lan === S.lan) S.bat = false; });   // bảng chưa có hoặc mất mạng: tắt tính năng, không báo lỗi
@@ -306,12 +316,12 @@
       });
       var cho = a.filter(function (c) { return c.trang_thai === 'cho'; }).length;
       var h = '<p class="cbg-ghi">' + (a.length ? cho + ' cảnh báo đang chờ' + (a.length > cho ? ', ' + (a.length - cho) + ' đã xong' : '') + '. ' : '') +
-        'Đặt cảnh báo bằng chuột phải (điện thoại: nhấn giữ) lên biểu đồ giá của mã, ở tab Biểu đồ hoặc trang mã. Máy nhà kiểm mỗi 5 phút trong phiên, giá đi qua mức thì nhắn Telegram một lần.</p>';
+        'Đặt cảnh báo bằng chuột phải (điện thoại: nhấn giữ) lên biểu đồ giá của mã, ở tab Biểu đồ hoặc trang mã. Máy nhà kiểm mỗi 5 phút trong phiên, giá đi qua mức thì nhắn Telegram một lần. VNINDEX đặt theo điểm.</p>';
       if (!a.length) { el.innerHTML = h + '<p class="sub">Chưa có cảnh báo nào.</p>'; return; }
       h += '<div class="cbg-cuon"><table class="cbg-bang"><thead><tr><th>Mã</th><th class="so">Mức</th><th>Chiều</th><th class="so">Giá hiện tại</th><th class="so">Còn cách</th><th>Ghi chú</th><th>Đặt ngày</th><th>Trạng thái</th><th aria-label="Thao tác"></th></tr></thead><tbody>';
       a.forEach(function (c) {
         var x = g(c), k = cach(c), cho1 = c.trang_thai === 'cho';
-        h += '<tr class="' + (cho1 ? '' : 'xong') + '"><td><button type="button" class="ma" data-ma="' + esc(c.ma) + '" title="Mở biểu đồ ' + esc(c.ma) + '">' + esc(c.ma) + '</button></td><td class="so">' + so2(c.muc) + '</td><td>' + chieuChu(c.chieu) + '</td>' +
+        h += '<tr class="' + (cho1 ? '' : 'xong') + '"><td><button type="button" class="ma" data-ma="' + esc(c.ma) + '" title="Mở biểu đồ ' + esc(c.ma) + '">' + esc(c.ma) + '</button></td><td class="so">' + so2(c.muc) + (laCS(c.ma) ? ' điểm' : '') + '</td><td>' + chieuChu(c.chieu) + '</td>' +
           '<td class="so">' + (x ? so2(x / 1000) : '—') + '</td><td class="so">' + (cho1 && k !== null ? pct(k) : '—') + '</td><td class="gc">' + esc((c.nguon === 'pp' ? 'Theo cắt lỗ ' + c.pp + (c.ghi_chu ? ' · ' : '') : '') + (c.ghi_chu || '')) + '</td>' +
           '<td>' + ngay(c.tao_luc) + '</td><td>' + (cho1 ? 'Đang chờ' : c.trang_thai === 'da_bao' ? 'Đã báo ' + ngay(c.bao_luc, true).replace(/\/\d{4}/, '') : 'Đã đóng vị thế') + '</td>' +
           '<td>' + (c.trang_thai === 'da_bao' ? '<button type="button" class="nut" data-lai="' + c.id + '">Đặt lại</button>' : '') + '<button type="button" class="nut do" data-xoa="' + c.id + '" aria-label="Xóa cảnh báo ' + esc(c.ma) + ' ' + so2(c.muc) + '">Xóa</button></td></tr>';
@@ -324,7 +334,7 @@
         return goi('/rest/v1/canh_bao_gia?select=' + COT + '&order=id').then(function (r) {
           ds = r || []; var mas = ds.map(function (c) { return c.ma; }).filter(function (m, i, a) { return a.indexOf(m) === i; });
           if (!mas.length) return ve();
-          return goi('/rest/v1/gia_hien_tai?select=ma,gia&ma=in.(' + mas.join(',') + ')').catch(function () { return []; }).then(function (g) { gia = {}; (g || []).forEach(function (x) { if (x.gia) gia[x.ma] = +x.gia; }); ve(); });
+          return goi('/rest/v1/gia_hien_tai?select=ma,gia&ma=in.(' + mas.join(',') + ')').catch(function () { return []; }).then(function (g) { gia = {}; (g || []).forEach(function (x) { if (x.gia) gia[x.ma] = +x.gia * (laCS(x.ma) ? 1000 : 1); }); ve(); });
         });
       }).catch(function () { el.innerHTML = '<p class="sub">Chưa tải được danh sách cảnh báo. Mở lại tab để thử lại.</p>'; });
     }

@@ -534,7 +534,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 </div>
 <script src="assets/site.js?v=96658ba1"></script>
 <script src="assets/giamoi.js" data-sym=""></script>
-<script src="assets/auth.js?v=0748f9eb"></script>
+<script src="assets/auth.js?v=4f2b282f"></script>
 <div class="bv-modal" id="bv-modal" hidden role="dialog" aria-modal="true" aria-label="Bài viết">
 <div class="bv-modal-nen" data-dong></div>
 <div class="bv-modal-hop"><button type="button" class="bv-modal-x" data-dong aria-label="Đóng bài viết">✕</button><div class="bv-modal-nd" id="bv-modal-nd"></div></div></div>
@@ -552,6 +552,6 @@ function dong(){if(m.hidden)return;m.hidden=true;document.body.classList.remove(
 document.querySelectorAll('[data-bai]').forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();mo(c.getAttribute('data-bai'))})});
 m.querySelectorAll('[data-dong]').forEach(function(x){x.addEventListener('click',dong)});document.addEventListener('keydown',function(e){if(e.key==='Escape')dong()});
 var h=location.hash.slice(1);if(h&&document.getElementById(h)&&document.getElementById(h).classList.contains('bv'))mo(h,false)})();</script>
-<script src="assets/thanh-ben.js?v=8f83e9ee" data-tt="8b457ceb" data-tp="3c6291bf"></script>
+<script src="assets/thanh-ben.js?v=5a06d831" data-tt="8b457ceb" data-tp="3c6291bf"></script>
 </body>
 </html>
