@@ -59,7 +59,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <section style="padding: 12px 0 64px; background: var(--nen,#F4F4F4)">
 <div class="wrap" style="display: flex; flex-direction: column; gap: 16px">
-<header class="vni-dau" style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--vien,#E5E5E5)"><h1 style="margin: 0; font-size: var(--co-24,24px); font-weight: 700; letter-spacing: -0.3px">VNINDEX</h1><span style="font-size: var(--co-15,15px); font-weight: 500; color: var(--chu-3,#333333)">Chỉ số VN-Index</span><span class="vni-dgia" style="display: inline-flex; align-items: baseline; gap: 2px 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; min-height: 30px"><b id="vnd-diem" style="font-size: var(--co-20,20px); font-weight: 700">–</b> <span id="vnd-doi" style="font-size: var(--co-15,15px); font-weight: 600"></span> <small id="vnd-ngay" style="font-size: var(--co-12,12px); color: var(--chu-phu,#555555)"></small></span></header>
+<style>@media (max-width:600px){.vni-dgia{flex:0 0 100%;min-height:41px!important}}</style><header class="vni-dau" style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--vien,#E5E5E5)"><h1 style="margin: 0; font-size: var(--co-24,24px); font-weight: 700; letter-spacing: -0.3px">VNINDEX</h1><span style="font-size: var(--co-15,15px); font-weight: 500; color: var(--chu-3,#333333)">Chỉ số VN-Index</span><span class="vni-dgia" style="display: inline-flex; align-items: baseline; gap: 2px 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; min-height: 30px"><b id="vnd-diem" style="font-size: var(--co-20,20px); font-weight: 700">–</b> <span id="vnd-doi" style="font-size: var(--co-15,15px); font-weight: 600"></span> <small id="vnd-ngay" style="font-size: var(--co-12,12px); color: var(--chu-phu,#555555)"></small></span></header>
 <link rel="preload" as="script" href="assets/vendor/lightweight-charts-5.4.0.js">
 <script>(function(){var c=0;try{c=sessionStorage.getItem("itcc_gia_"+"vnindex".toUpperCase())}catch(e){}if(!c)window.ITCC_GIA_SOM=fetch("assets/data/vnindex.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})()</script>
 
@@ -645,7 +645,15 @@ if(d.ngay!==s.getAttribute('data-ngay')||(d.gt_ty&&s.getAttribute('data-gt')!=='
     }).join('');
   }
   tuSupabase().catch(tuFile).then(function (d) {
-    var rows = d.du_lieu, LC = LightweightCharts; soLieu(rows);
+    soLieu(d.du_lieu);
+    // Hai biểu đồ nằm sâu dưới trang: chỉ vẽ khi sắp cuộn tới, để lúc mở trang điện thoại không bị khựng (toc-do-25-12.md)
+    return new Promise(function (ok) {
+      if (!('IntersectionObserver' in window)) return ok(d);
+      var o = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { o.disconnect(); ok(d); } }, { rootMargin: '600px 0px' });
+      o.observe(document.getElementById('vni-chart'));
+    });
+  }).then(function (d) {
+    var rows = d.du_lieu, LC = LightweightCharts;
     var opt = { layout: { background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: getComputedStyle(document.body).fontFamily },
       grid: { vertLines: { color: '#F2F2F2' }, horzLines: { color: '#F2F2F2' } }, rightPriceScale: { borderColor: '#E5E5E5' },
       timeScale: { borderColor: '#E5E5E5', tickMarkFormatter: function (t, k) { var s = typeof t === 'number' ? new Date(t * 1000).toISOString().slice(0, 10) : typeof t === 'string' ? t : t.year + '-' + ('0' + t.month).slice(-2) + '-' + ('0' + t.day).slice(-2); return k === 0 ? s.slice(0, 4) : k === 1 ? 'Th' + (+s.slice(5, 7)) : s.slice(8, 10) + '/' + s.slice(5, 7); }, rightOffset: 3 }, autoSize: true,
