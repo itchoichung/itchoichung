@@ -136,6 +136,9 @@
       if (!du || !du.ma || !du.cot) return;
       var i = du.cot.indexOf('rs'); if (i < 0) return;
       Object.keys(du.ma).forEach(function (m) { if (R[m]) R[m].rs = du.ma[m][i]; });
+      // KL trung bình 20 phiên = KL phiên cuối / (KL phiên so TB20), chỉ khi hai nguồn cùng một phiên
+      var iK = du.cot.indexOf('kl_tb20');
+      if (iK >= 0 && du.asof === iso(NGAY)) Object.keys(du.ma).forEach(function (m) { var x = R[m], t = du.ma[m][iK]; if (x && t > 0 && x.kl0 > 0) { x.tb20 = x.kl0 / t; CO_TB = true; } });
       Object.keys(du.sm_them || {}).forEach(function (m) { if (R[m] && R[m].rs == null) R[m].rs = du.sm_them[m]; });   // mã ngoài tập xếp hạng, chấm trên cùng thang
       TV = true; ve();
     });
@@ -150,6 +153,22 @@
   function chu_kl(x) {
     return 'Khối lượng đột biến: ' + (x.kl >= 1e6 ? fmt(x.kl / 1e6, 1) + ' triệu' : fmt(x.kl / 1e3, 0) + ' nghìn') + ' cp phiên ' + (x.kl_ngay || NGAY).slice(0, 5) +
       ', bằng ' + fmt(x.kl / x.klt * 100, 0) + '% cả phiên trước';
+  }
+
+  // ---------------- Khối lượng so TB 20 phiên, dự kiến cuối phiên (dac-ta/bang-dien-khoi-luong.md mục 8; chỉ thành viên) ----------------
+  // Trong phiên (số trước 15:00): KL dự kiến cuối phiên = KL lũy kế × hệ số dự kiến của toàn thị trường (gói trong phiên, tính cho VN-Index),
+  // chỉ từ 10:00 và khi hệ số cùng thời điểm với giá (lệch ≤ 20 phút). Ngoài giờ: KL thật của phiên. Trả về { r: số lần so TB20, dk: là ước tính }.
+  var HS_DK = null, CO_TB = false, COT_KL = false;
+  try { COT_KL = localStorage.getItem('itcc_bd_cot') === 'kl'; } catch (e) { }
+  function kl_tb(x) {
+    if (!(x.tb20 > 0) || !(x.kl > 0)) return null;
+    if (x.phut >= 900) return { r: x.kl / x.tb20, dk: false };
+    if (x.phut < 600 || !HS_DK || !(HS_DK.he_so >= 1) || Math.abs(HS_DK.phut - x.phut) > 20) return null;
+    return { r: x.kl * HS_DK.he_so / x.tb20, dk: true };
+  }
+  function chu_tb(x, t) {
+    return t.dk ? 'KL dự kiến cuối phiên khoảng ' + fmt(t.r, 1) + ' lần trung bình 20 phiên (ước tính theo nhịp khớp toàn thị trường)'
+      : 'KL phiên ' + (x.kl_ngay || NGAY).slice(0, 5) + ' bằng ' + fmt(t.r, 1) + ' lần trung bình 20 phiên';
   }
 
   // ---------------- Vẽ ----------------
@@ -178,11 +197,11 @@
   function the(ten, mas, id, goc) {
     var ds = sx(mas.map(hang)), p = pct_nhom(ds), sm = sm_nhom(ds);
     return '<article class="bd-the" data-id="' + esc(id) + '"><h2><span title="' + esc(goc || ten) + '">' + esc(ten) + '</span><span class="bd-so-nh"><span class="bd-vong' + (sm == null ? '' : sm >= 70 ? ' cao' : sm <= 30 ? ' thap' : '') + '" title="Sức mạnh nhóm: trung bình SM các mã có xếp hạng">' + (sm == null ? '—' : sm) + '</span><b class="' + lopSo(p) + '">' + pct(p) + '</b></span></h2>' +
-      '<table class="bd-bang" aria-label="' + esc(ten) + '"><thead><tr><th scope="col">Mã</th>' + (TV ? '<th scope="col" class="c-sm" title="Sức mạnh giá 0–100: xếp hạng lợi suất 3–12 tháng">SM</th>' : '') + '<th scope="col" title="Nghìn đồng">Giá</th><th scope="col">+/-</th><th scope="col" title="Giá trị giao dịch, tỷ đồng">GT tỷ</th></tr></thead><tbody>' +
+      '<table class="bd-bang" aria-label="' + esc(ten) + '"><thead><tr><th scope="col">Mã</th>' + (TV ? '<th scope="col" class="c-sm" title="Sức mạnh giá 0–100: xếp hạng lợi suất 3–12 tháng">SM</th>' : '') + '<th scope="col" title="Nghìn đồng">Giá</th><th scope="col">+/-</th>' + (COT_KL && CO_TB ? '<th scope="col" title="Khối lượng so với trung bình 20 phiên (lần). Có dấu ~ là ước tính cuối phiên, hiện từ 10:00">×TB20</th>' : '<th scope="col" title="Giá trị giao dịch, tỷ đồng">GT tỷ</th>') + '</tr></thead><tbody>' +
       ds.map(function (x) {
-        var k = kl_manh(x) ? chu_kl(x) : '';
-        var ma = x.trang ? '<a href="' + esc(x.trang) + '" aria-haspopup="dialog" title="' + esc((x.ten || x.ma) + (k ? ' · ' + k : '')) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
-        return '<tr class="' + mau(x) + (k ? ' kl' : '') + '"><td' + (k ? ' class="kl" title="' + esc(k) + '"' : '') + '>' + ma + (k ? '<span class="bd-an"> khối lượng đột biến</span>' : '') + '</td>' + (TV ? '<td class="c-sm">' + (x.rs == null ? '—' : x.rs) + '</td>' : '') + '<td>' + (x.gia ? fmt(x.gia / 1000, 2) : '—') + '</td><td>' + pct(x.pct) + '</td><td>' + (x.gt == null ? '—' : fmt(x.gt, x.gt < 10 ? 1 : 0)) + '</td></tr>';
+        var k = kl_manh(x) ? chu_kl(x) : '', tb = CO_TB ? kl_tb(x) : null;
+        var ma = x.trang ? '<a href="' + esc(x.trang) + '" aria-haspopup="dialog" title="' + esc((x.ten || x.ma) + (k ? ' · ' + k : '') + (tb ? ' · ' + chu_tb(x, tb) : '')) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
+        return '<tr class="' + mau(x) + (k ? ' kl' : '') + '"><td' + (k ? ' class="kl" title="' + esc(k) + '"' : '') + '>' + ma + (k ? '<span class="bd-an"> khối lượng đột biến</span>' : '') + '</td>' + (TV ? '<td class="c-sm">' + (x.rs == null ? '—' : x.rs) + '</td>' : '') + '<td>' + (x.gia ? fmt(x.gia / 1000, 2) : '—') + '</td><td>' + pct(x.pct) + '</td><td' + (COT_KL && CO_TB && tb ? ' title="' + esc(chu_tb(x, tb)) + '"' : '') + '>' + (COT_KL && CO_TB ? (tb ? (tb.dk ? '~' : '') + fmt(tb.r, 1) : '—') : (x.gt == null ? '—' : fmt(x.gt, x.gt < 10 ? 1 : 0))) + '</td></tr>';
       }).join('') + '</tbody></table></article>';
   }
   function ds_theo_doi() {
@@ -205,11 +224,16 @@
     if (chon && !the_all.some(function (t) { return t.id === chon; })) chon = '';
     var sel = '<label>Nhóm <select aria-label="Chọn nhóm"><option value="">Tất cả</option>' +
       the_all.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === chon ? ' selected' : '') + '>' + esc(t.ten) + '</option>'; }).join('') + '</select></label>';
-    var cg = '<div class="bd-cg" aria-label="Chú giải màu"><span><i class="m-tr"></i>Trần</span><span><i class="m-t2"></i>≥ +2%</span><span><i class="m-t1"></i>Tăng</span><span><i class="m-tc"></i>Tham chiếu</span><span><i class="m-g1"></i>Giảm</span><span><i class="m-g2"></i>≤ −2%</span><span><i class="m-sa"></i>Sàn</span><span><b>Hàng in đậm:</b>KL đột biến</span></div>';
+    var cg = '<div class="bd-cg" aria-label="Chú giải màu"><span><i class="m-tr"></i>Trần</span><span><i class="m-t2"></i>≥ +2%</span><span><i class="m-t1"></i>Tăng</span><span><i class="m-tc"></i>Tham chiếu</span><span><i class="m-g1"></i>Giảm</span><span><i class="m-g2"></i>≤ −2%</span><span><i class="m-sa"></i>Sàn</span><span><b>Hàng in đậm:</b>KL đột biến</span>' + (COT_KL && CO_TB ? '<span><b>×TB20:</b>KL so trung bình 20 phiên, dấu ~ là ước tính cuối phiên</span>' : '') + '</div>';
+    var cot = CO_TB ? '<label>Cột cuối <select data-cot aria-label="Chọn cột cuối của bảng"><option value="gt">GT tỷ</option><option value="kl"' + (COT_KL ? ' selected' : '') + '>KL so TB20</option></select></label>' : '';
     var hien = chon ? the_all.filter(function (t) { return t.id === chon; }) : the_all;
     goc.className = TV ? '' : 'bd-khach';
-    cc.innerHTML = sel + cg;
+    cc.innerHTML = sel + cot + cg;
     goc.innerHTML = '<div class="bd-luoi' + (chon ? '' : ' bd-tat') + '">' + hien.map(function (t) { return the(t.ten, t.ma, t.id, t.goc); }).join('') + '</div>';
+    var oc = cc.querySelector('select[data-cot]');
+    var thC = goc.querySelector('.bd-bang thead th:last-child');   // màn hẹp bảng ẩn cột cuối: ẩn luôn ô chọn cột
+    if (oc && thC && getComputedStyle(thC).display === 'none') oc.parentNode.hidden = true;
+    if (oc) oc.addEventListener('change', function (e) { COT_KL = e.target.value === 'kl'; try { localStorage.setItem('itcc_bd_cot', COT_KL ? 'kl' : 'gt'); } catch (x) { } ve(); var m = cc.querySelector('select[data-cot]'); if (m) m.focus(); });
     cc.querySelector('select').addEventListener('change', function (e) {
       chon = e.target.value; try { sessionStorage.setItem('itcc_bd_nhom', chon); } catch (x) { } ve();
     });
@@ -264,7 +288,10 @@
         return fetch(SB + '/rest/v1/' + bang + '?select=ma,phien,tham_chieu,gia,pct,kl,gt,cap_nhat', { headers: h, cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
       }
-      return (tok ? doc('gia_hien_tai') : Promise.resolve([])).then(function (a) { return a && a.length ? a : doc('gia_khach'); });
+      // hệ số dự kiến cuối phiên của toàn thị trường nằm trong gói trong phiên của thành viên (chỉ lấy đúng phần đó)
+      var hs = !tok ? Promise.resolve(null) : fetch(SB + '/rest/v1/trang_chu_goi?select=cap_nhat,du_kien:du_lieu->du_kien&khoa=eq.song', { headers: { apikey: SBK, Authorization: 'Bearer ' + tok }, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : []; }).then(function (g) { g = g && g[0]; HS_DK = g && g.du_kien && g.du_kien.he_so > 0 && g.cap_nhat ? { he_so: +g.du_kien.he_so, phut: phut_vn(g.cap_nhat) } : null; }).catch(function () { HS_DK = null; });
+      return Promise.all([(tok ? doc('gia_hien_tai') : Promise.resolve([])).then(function (a) { return a && a.length ? a : doc('gia_khach'); }), hs]).then(function (x) { return x[0]; });
     }).then(function (a) {
       if (!a || !a.length) return;
       var moi = '', ph = '', mocEod = iso(NGAY), doi = false;
