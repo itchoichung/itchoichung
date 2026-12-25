@@ -181,7 +181,7 @@
       '<table class="bd-bang" aria-label="' + esc(ten) + '"><thead><tr><th scope="col">Mã</th>' + (TV ? '<th scope="col" class="c-sm" title="Sức mạnh giá 0–100: xếp hạng lợi suất 3–12 tháng">SM</th>' : '') + '<th scope="col" title="Nghìn đồng">Giá</th><th scope="col">+/-</th><th scope="col" title="Giá trị giao dịch, tỷ đồng">GT tỷ</th></tr></thead><tbody>' +
       ds.map(function (x) {
         var k = kl_manh(x) ? chu_kl(x) : '';
-        var ma = x.trang ? '<a href="' + esc(x.trang) + '" title="' + esc((x.ten || x.ma) + (k ? ' · ' + k : '')) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
+        var ma = x.trang ? '<a href="' + esc(x.trang) + '" aria-haspopup="dialog" title="' + esc((x.ten || x.ma) + (k ? ' · ' + k : '')) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
         return '<tr class="' + mau(x) + (k ? ' kl' : '') + '"><td' + (k ? ' class="kl" title="' + esc(k) + '"' : '') + '>' + ma + (k ? '<span class="bd-an"> khối lượng đột biến</span>' : '') + '</td>' + (TV ? '<td class="c-sm">' + (x.rs == null ? '—' : x.rs) + '</td>' : '') + '<td>' + (x.gia ? fmt(x.gia / 1000, 2) : '—') + '</td><td>' + pct(x.pct) + '</td><td>' + (x.gt == null ? '—' : fmt(x.gt, x.gt < 10 ? 1 : 0)) + '</td></tr>';
       }).join('') + '</tbody></table></article>';
   }
@@ -221,6 +221,35 @@
     e.textContent = TP && trong_gio() ? 'Trong phiên, cập nhật ' + TP + (TV ? ' (5 phút/lần)' : '') : TP && PH ? 'Giá cuối phiên ' + PH : NGAY ? 'Giá cuối phiên ' + NGAY : '';
   }
   document.addEventListener('itcc-theo-doi', function () { if (HS.length || NGAY) ve(); });
+  // ---------------- Bấm mã: hộp biểu đồ (dac-ta/bang-dien-popup-bieu-do.md) ----------------
+  // Thẻ vẫn là <a href>: Ctrl/Shift/Alt + bấm, bấm giữa, chuột phải sang trang hồ sơ như cũ. File hộp và thư viện biểu đồ chỉ nạp khi bấm lần đầu.
+  var hop_tai = null;
+  function nap_hop() {
+    if (window.ITCC_BD_HOP) return Promise.resolve(window.ITCC_BD_HOP);
+    return hop_tai || (hop_tai = new Promise(function (ok, loi) {
+      var s = document.createElement('script'); s.src = 'assets/bang-dien-bieu-do.js?v=2bba31be';
+      s.onload = function () { if (window.ITCC_BD_HOP) ok(window.ITCC_BD_HOP); else loi(); };
+      s.onerror = function () { hop_tai = null; loi(); };
+      document.head.appendChild(s);
+    }));
+  }
+  function ma_cua_the(t) { return [].map.call(t.querySelectorAll('.bd-bang a[href]'), function (x) { return x.textContent; }); }
+  goc.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.bd-bang a[href]');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !window.HTMLDialogElement) return;
+    var t = a.closest('.bd-the'); if (!t) return;
+    e.preventDefault();
+    var id = t.getAttribute('data-id'), ds = ma_cua_the(t), ten = t.querySelector('h2 span');
+    nap_hop().then(function (H) {
+      H.mo({ ds: ds, i: Math.max(0, ds.indexOf(a.textContent)), nhom: ten ? ten.textContent : '',
+        thong: function (m) { var x = R[m] || {}; return { ten: x.ten, trang: x.trang, gia: x.gia, pct: x.pct }; },
+        tra: function (m) {   // bảng có thể đã vẽ lại (giá 5 phút/lần): tìm lại mã trong đúng thẻ, không có thì ở thẻ khác
+          var the_ = [].filter.call(goc.querySelectorAll('.bd-the'), function (x) { return x.getAttribute('data-id') === id; })[0];
+          var tim = function (g) { return g ? [].filter.call(g.querySelectorAll('.bd-bang a[href]'), function (x) { return x.textContent === m; })[0] : null; };
+          return tim(the_) || tim(goc);
+        } });
+    }, function () { location.href = a.href; });
+  });
   // Giá cho khối Sắp chốt cổ tức (co-tuc.js); gọi lại sau mỗi lần giá trong phiên đổi
   function phat_gia() {
     var g = {}; HS.forEach(function (m) { var x = R[m]; g[m] = { gia: x.gia, ten: x.ten, trang: x.trang }; });
