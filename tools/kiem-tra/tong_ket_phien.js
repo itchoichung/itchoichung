@@ -94,4 +94,63 @@ const toiThieu = T.chonMuc({ tc: { chi_so: [{ ma: 'VNINDEX', ten: 'VN-Index', ng
 assert.ok(toiThieu && !toiThieu.ngoai && !toiThieu.bieuDo && !toiThieu.nganh && !toiThieu.nhanDinh && !toiThieu.coTuc && !toiThieu.loiNhan);
 assert.equal(toiThieu.chiSo[0].doi, 0);
 
-console.log('Tổng kết phiên: đạt (phiên ' + m.ngay + ', ' + ['thanhKhoan', 'doRong', 'ngoai', 'bieuDo', 'nganh', 'tacDong', 'tangGiam', 'nhanDinh', 'coTuc'].filter(k => m[k]).length + '/9 mục có dữ liệu)');
+// 4) Tổng kết tuần (dac-ta/tong-ket-tuan-a4.md): dữ liệu dựng sẵn, biết trước đáp số
+assert.equal(T.thuHai('2026-12-24'), '2026-12-21'); assert.equal(T.thuHai('2026-12-21'), '2026-12-21'); assert.equal(T.thuHai('2026-12-27'), '2026-12-21'); assert.equal(T.thuHai('2027-01-01'), '2026-12-28');
+assert.ok(/không phải khuyến nghị đầu tư/.test(T.MIEN_TRU_TUAN));
+const ngayGD = []; for (let d = new Date(Date.UTC(2026, 10, 2)); ngayGD.length < 40; d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6) ngayGD.push(d.toISOString().slice(0, 10));
+// 40 phiên từ 02/11 tới 25/12/2026 (thứ Sáu); đóng cửa 1000, 1001, ... 1039
+const gia = ngayGD.map((n, i) => [n, 1000 + i - 0.5, 1000 + i + 2, 1000 + i - 3, 1000 + i]);
+const ngan = n => n.slice(8, 10) + '/' + n.slice(5, 7);
+const mauTuan = () => ({
+  tc: { cot: ['ma', 'nganh', 'gia', 'pct', 'gt'], ma: [['AAA', 'x', 1, 1, 9], ['BBB', 'x', 1, 1, 9], ['CCC', 'x', 1, 1, 0.5], ['DDD', 'x', 1, 1, 9]],
+    chi_so: [{ ma: 'VNINDEX', ten: 'VN-Index', ngay: '25/12/2026', diem: 1039, tham_chieu: 1038, spark: gia.map(r => r[4]) }, { ma: 'VN30', ten: 'VN30', ngay: '25/12/2026', diem: 1100, tham_chieu: 1090, spark: gia.map((r, i) => 1000 + i * 2.5) }],
+    khoi_ngoai: { ngay: '2026-12-25', lich_su: ngayGD.map((n, i) => [n, 100 + i, 90, 10 + i]), tich_luy: { 5: { tu: '2026-12-21', den: '2026-12-25', top_mua: [['AAA', 12.5]], top_ban: [['BBB', -7]] } } },
+    mo_rong: { phien: '25/12/2026', thanh_khoan: { ngay: ngayGD.map(ngan), gt: ngayGD.map((n, i) => 1000 + i * 10) },
+      pct_khung: { cot: ['1t', '1th', '3th'], ma: Object.assign({ AAA: [5, 0, 0], BBB: [-4, 0, 0], CCC: [30, 0, 0], DDD: [0, 0, 0] }, Object.fromEntries(Array.from({ length: 60 }, (x, i) => ['Z' + i, [i % 3 - 1, 0, 0]]))) },
+      anh_huong: { '1t': { keo_tang: [['AAA', 1.5]], keo_giam: [['BBB', -2.5]] } },
+      nganh: [{ ten: 'Một', so_ma: 9, pct: { '1p': 9, '1t': 1 } }, { ten: 'Hai', so_ma: 9, pct: { '1p': -9, '1t': 3 } }, { ten: 'Ít mã', so_ma: 2, pct: { '1t': 50 } }] } },
+  nen: { du_lieu: sao(gia) },
+  ct: { ds: [['AAA', 'tien', 1000, '2026-12-28', '2026-12-29'], ['BBB', 'cp', 12.5, '2027-01-03', '2027-01-04'], ['CCC', 'tien', 500, '2027-01-04', '2027-01-05'], ['DDD', 'tien', 500, '2026-12-25', '2026-12-28']] },
+  lk: { cot: ['gio', 'nuoc', 'ten', 'ten_goc', 'muc'], ds: [['2026-12-29T20:30', 'us', 'Chỉ số giá tiêu dùng', 'CPI', 'cao'], ['2026-12-30T20:30', 'us', 'Final GDP', 'Final GDP', 'cao'], ['2026-12-30T08:00', 'cn', 'Tin mức vừa', 'x', 'vua'], ['2026-12-24T08:00', 'us', 'Đã qua', 'y', 'cao'], ['2027-01-01T08:00', 'jp', 'Nghỉ lễ', 'Bank Holiday', 'nghi'], ['2027-01-05T08:00', 'us', 'Quá xa', 'z', 'cao']] },
+  loiNhan: '' });
+const w = T.chonTuan(mauTuan());
+assert.equal(w.kieu, 'tuan'); assert.equal(w.tu, '2026-12-21'); assert.equal(w.soPhien, 5); assert.equal(w.ngay, '21/12 – 25/12/2026'); assert.equal(T.tenFile(w), 'tong-ket-tuan-2026-12-25.png');
+assert.equal(w.chiSo[0].diem, 1039); assert.equal(w.chiSo[0].doi, 5); assert.ok(Math.abs(w.chiSo[0].pct - 5 / 1034 * 100) < 1e-9); assert.equal(w.chiSo[0].cao, 1041); assert.equal(w.chiSo[0].thap, 1032);
+assert.equal(w.chiSo[1].ma, 'VN30'); assert.equal(w.chiSo[1].doi, 12.5);
+assert.equal(w.thanhKhoan.gt, 1370); assert.ok(Math.abs(w.thanhKhoan.soTruoc - (1370 / 1320 - 1) * 100) < 1e-9);   // tuần 1350..1390, tuần trước 1300..1340
+assert.equal(w.ngoai.rong, 45 + 46 + 47 + 48 + 49); assert.equal(w.ngoai.ban, 450); assert.deepEqual(w.ngoai.topMua, [['AAA', 12.5]]);
+assert.equal(w.khung5.trung, true); assert.equal(w.khung5.nhan, 'trong tuần');
+assert.deepEqual([w.doRong.tang, w.doRong.giam, w.doRong.dung], [22, 21, 21]);   // AAA, CCC + 20 mã Z tăng; BBB + 20 giảm; DDD + 20 đứng
+assert.equal(w.tungPhien.length, 5); assert.equal(w.tungPhien[0].thu, 'Thứ Hai'); assert.equal(w.tungPhien[4].doi, 1); assert.equal(w.tungPhien[4].gt, 1390); assert.equal(w.tungPhien[4].ngoai, 49);
+assert.deepEqual(w.nganh, [['Hai', 3], ['Một', 1]]);   // dùng cột 1 tuần, bỏ ngành dưới 5 mã
+assert.deepEqual(w.tacDong, { tang: [['AAA', 1.5]], giam: [['BBB', -2.5]] });
+assert.equal(w.tangGiam.tang[0][0], 'AAA', 'mã giao dịch dưới 5 tỷ (CCC) không vào bảng tăng mạnh'); assert.equal(w.tangGiam.giam[0][0], 'BBB');
+assert.deepEqual(w.lich, [{ ngay: '29/12', moTa: 'Mỹ: Chỉ số giá tiêu dùng' }, { ngay: '01/01', moTa: 'Nhật Bản: Nghỉ lễ' }]);   // bỏ tin chưa dịch, mức vừa, đã qua, quá xa
+assert.deepEqual(w.coTuc.map(r => r.ma), ['AAA', 'BBB']);   // sau phiên cuối tới hết Chủ nhật tuần kế tiếp
+assert.equal(w.bieuDo.ds.length, 40); assert.equal(w.bieuDo.tuTuan, 35); assert.equal(w.nhanDinh, null);
+// tuần thiếu phiên: số theo mã phải ghi rõ là 5 phiên
+const tuan4 = (() => { const d = mauTuan(); d.nen.du_lieu.pop(); d.tc.chi_so.forEach(c => { c.ngay = '24/12/2026'; c.spark.pop(); }); d.tc.mo_rong.phien = '24/12/2026'; d.tc.khoi_ngoai.ngay = '2026-12-24'; d.tc.khoi_ngoai.tich_luy[5].den = '2026-12-24';
+  d.tc.mo_rong.thanh_khoan.ngay.pop(); d.tc.mo_rong.thanh_khoan.gt.pop(); return T.chonTuan(d); })();
+assert.equal(tuan4.soPhien, 4); assert.equal(tuan4.khung5.trung, false); assert.equal(tuan4.khung5.nhan, '5 phiên 18/12 – 24/12'); assert.equal(tuan4.doRong.nhan, 'Số mã tăng giảm 5 phiên'); assert.equal(tuan4.chiSo[0].doi, 4);
+// thiếu, lệch dữ liệu: mục ẩn
+const suaT = f => { const d = mauTuan(); f(d); return T.chonTuan(d); };
+assert.equal(suaT(d => { d.nen = null; }), null, 'không có file nến thì không dựng hình tuần');
+assert.equal(suaT(d => { d.nen.du_lieu.pop(); }), null, 'file nến chưa có phiên gần nhất');
+assert.equal(suaT(d => { d.tc.chi_so[0].spark[38] = 1; }).chiSo.length, 1, 'chuỗi 60 phiên lệch file nến thì bỏ VN30');
+assert.equal(suaT(d => { d.tc.khoi_ngoai.lich_su.splice(37, 1); }).ngoai, null, 'thiếu một phiên khối ngoại thì ẩn');
+assert.equal(suaT(d => { d.tc.khoi_ngoai.tich_luy[5].den = '2026-12-24'; }).ngoai.topMua, null);
+assert.equal(suaT(d => { d.tc.mo_rong.thanh_khoan.ngay[39] = '01/01'; }).thanhKhoan, null);
+const lech = suaT(d => { d.tc.mo_rong.phien = '24/12/2026'; });
+assert.ok(!lech.khung5 && !lech.doRong && !lech.nganh && !lech.tacDong && !lech.tangGiam && lech.ngoai && lech.thanhKhoan, 'số theo mã lệch phiên thì ẩn, số theo chỉ số giữ');
+assert.equal(suaT(d => { d.lk = null; d.ct = null; }).lich, null);
+for (const x of [w, tuan4, lech]) assert.ok(!/NaN|undefined|Infinity/.test(JSON.stringify(x)));
+// dữ liệu thật (các file có lúc lệch ngày nên chỉ kiểm khi dựng được)
+const wt = T.chonTuan({ tc, nen, ct, lk: fs.existsSync('assets/data/lich-kinh-te.json') ? doc('lich-kinh-te.json') : null, loiNhan: '' });
+if (wt) {
+  const dl = nen.du_lieu, i0 = dl.findIndex(r => r[0] >= wt.tu);
+  assert.equal(dl.length - i0, wt.soPhien); assert.equal(wt.chiSo[0].diem, dl[dl.length - 1][4]); assert.ok(Math.abs(wt.chiSo[0].doi - (dl[dl.length - 1][4] - dl[i0 - 1][4])) < 1e-9);
+  if (wt.ngoai) { const ls = tc.khoi_ngoai.lich_su.filter(r => r[0] >= wt.tu); assert.ok(Math.abs(wt.ngoai.rong - ls.reduce((s, r) => s + r[3], 0)) < 1e-6); }
+  assert.ok(!/NaN|undefined|Infinity|fdata/i.test(JSON.stringify(wt)));
+}
+
+console.log('Tổng kết phiên: đạt (phiên ' + m.ngay + ', ' + ['thanhKhoan', 'doRong', 'ngoai', 'bieuDo', 'nganh', 'tacDong', 'tangGiam', 'nhanDinh', 'coTuc'].filter(k => m[k]).length + '/9 mục có dữ liệu); tuần: đạt' + (wt ? ' (' + wt.ngay + ', ' + wt.soPhien + ' phiên)' : ' (dữ liệu thật chưa đủ để dựng)'));
