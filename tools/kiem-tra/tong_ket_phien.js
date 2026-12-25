@@ -153,4 +153,39 @@ if (wt) {
   assert.ok(!/NaN|undefined|Infinity|fdata/i.test(JSON.stringify(wt)));
 }
 
-console.log('Tổng kết phiên: đạt (phiên ' + m.ngay + ', ' + ['thanhKhoan', 'doRong', 'ngoai', 'bieuDo', 'nganh', 'tacDong', 'tangGiam', 'nhanDinh', 'coTuc'].filter(k => m[k]).length + '/9 mục có dữ liệu); tuần: đạt' + (wt ? ' (' + wt.ngay + ', ' + wt.soPhien + ' phiên)' : ' (dữ liệu thật chưa đủ để dựng)'));
+// 5) Phiếu một mã (dac-ta/phieu-mot-ma.md): dữ liệu dựng sẵn, biết trước đáp số
+assert.equal(T.trungVi([3, 1, 2]), 2); assert.equal(T.trungVi([4, 1, 3, 2]), 2.5); assert.equal(T.trungVi([]), null);
+assert.ok(/không phải khuyến nghị đầu tư/.test(T.MIEN_TRU_MA));
+const ngayM = []; for (let d = new Date(Date.UTC(2025, 11, 1)); ngayM.length < 260; d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6) ngayM.push(d.toISOString().slice(0, 10));
+const mauMa = () => ({ ma: 'aaa', gia: { symbol: 'AAA', bars: ngayM.map((n, i) => [n, 10000 + i * 10, 10000 + i * 10 + 50, 10000 + i * 10 - 50, 10000 + i * 10, 1e6 + i]) },   // đóng cửa 10.000 ... 12.590
+  lm: { cot: ['ma', 'ten', 'nganh', 'san', 'gia'], ma: [['AAA', 'Công ty A', 'Thép', 'HOSE', 12000], ['BBB', 'Công ty B', 'Thép', 'HNX', 20000], ['CCC', 'Công ty C', 'Thép', 'HOSE', 30000], ['DDD', 'Công ty D', 'Thép', 'HOSE', 5000]] },
+  tt: { ma: { AAA: { eps: 1259, bvps: 6295, roe: 20, cp: 1e9, quy: 'Q3/26' }, BBB: { eps: 1000, bvps: 10000 }, CCC: { eps: 1000, bvps: 10000 }, DDD: { eps: -5, bvps: 10000 } } },
+  dn: { ma: { AAA: { y: 'Câu điểm nhấn.' } }, nganh: [['Nhóm thép', 'x', 'mid', 'y', ['AAA', 'BBB', 'CCC', 'DDD'], '1']] },
+  tc: { cot: ['ma', 'nganh', 'gia'], ma: [['CCC', 'x', 40000]] },
+  sk: { lich: { ds: [['AAA', 'quyen', 50, '2027-01-20', '2027-01-21', 10000], ['AAA', 'tien', 500, '2026-11-01', '2026-11-02', null], ['BBB', 'tien', 500, '2027-01-20', '2027-01-21', null]] } },
+  ct: { ds: [['AAA', 'tien', 1500, '2027-01-10', '2027-01-11'], ['AAA', 'quyen', 50, '2027-01-20', '2027-01-21']] },
+  ctck: [{ ten: 'CTCK Một', ngay: '03/12', gia: 15000 }, { ten: 'CTCK Hai', ngay: '10/11', gia: 13000 }, { ten: '', ngay: '', gia: 1 }, { ten: 'Hỏng', ngay: '', gia: NaN }], loiNhan: '' });
+const pm = T.chonMa(mauMa()), cuoiM = ngayM[259];
+assert.equal(pm.kieu, 'ma'); assert.equal(pm.ma, 'AAA'); assert.equal(pm.phien, cuoiM); assert.equal(T.tenFile(pm), 'phieu-AAA-' + cuoiM + '.png');
+assert.equal(pm.chiSo[0].diem, 12590); assert.equal(pm.chiSo[0].doi, 10); assert.equal(pm.ten, 'Công ty A'); assert.equal(pm.san, 'HOSE'); assert.equal(pm.diemNhan, 'Câu điểm nhấn.');
+assert.deepEqual(pm.khung.map(k => k.nhan), ['1 tháng', '3 tháng', '6 tháng']); assert.ok(Math.abs(pm.khung[0].pct - (12590 / 12380 - 1) * 100) < 1e-9); assert.ok(Math.abs(pm.khung[2].pct - (12590 / 11330 - 1) * 100) < 1e-9);
+assert.deepEqual(pm.nam, { cao: 12640, thap: 10050 }); assert.equal(pm.kl20, 1e6 + 249.5); assert.equal(pm.bieuDo.ds.length, 126); assert.equal(pm.bieuDo.ds[125][4], 12590);
+assert.equal(pm.dinhGia.pe, 10); assert.equal(pm.dinhGia.pb, 2); assert.equal(pm.dinhGia.vonHoa, 12590); assert.equal(pm.dinhGia.nhom, 'Nhóm thép');
+assert.equal(pm.dinhGia.soPe, 3); assert.equal(pm.dinhGia.tvPe, 20, 'P/E nhóm: AAA 10, BBB 20 (giá gốc), CCC 40 (giá mới); DDD lỗ bị bỏ'); assert.equal(pm.dinhGia.soPb, 4); assert.equal(pm.dinhGia.tvPb, 2);
+assert.deepEqual(pm.suKien, [{ ngay: '10/01', moTa: 'Cổ tức tiền mặt 1.500 đ/cp' }, { ngay: '20/01', moTa: 'Quyền mua cổ phiếu 50%, giá 10.000 đ/cp' }]);   // bỏ dòng đã qua, dòng mã khác, dòng trùng
+assert.deepEqual(pm.ctck, { ds: [{ ten: 'CTCK Một', ngay: '03/12', gia: 15000 }, { ten: 'CTCK Hai', ngay: '10/11', gia: 13000 }], soCtck: 2, trungVi: 14000 });
+const suaM = f => { const d = mauMa(); f(d); return T.chonMa(d); };
+assert.equal(suaM(d => { d.gia = null; }), null); assert.equal(suaM(d => { d.ma = 'AAAA'; }), null); assert.equal(suaM(d => { d.gia.symbol = 'BBB'; }), null, 'file giá của mã khác');
+assert.equal(suaM(d => { d.ctck = null; }).ctck, null); assert.equal(suaM(d => { d.sk = null; d.ct = null; }).suKien, null);
+assert.equal(suaM(d => { d.tt = null; }).dinhGia, null); assert.equal(suaM(d => { d.dn.nganh[0][4] = ['AAA', 'BBB']; }).dinhGia.tvPe, null, 'nhóm dưới 3 mã có số thì không có trung vị');
+const itDL = suaM(d => { d.gia.bars = d.gia.bars.slice(-40); d.lm = null; d.dn = null; });
+assert.deepEqual(itDL.khung.map(k => k.nhan), ['1 tháng']); assert.equal(itDL.nam, null); assert.equal(itDL.diemNhan, null); assert.equal(itDL.ten, null);
+for (const x of [pm, itDL]) assert.ok(!/NaN|undefined|Infinity/.test(JSON.stringify(x)));
+// dữ liệu thật: P/E khớp phép chia giá cho EPS
+const giaT = doc('hpg.json'), ttT = doc('thong-tin-ma.json');
+const pt = T.chonMa({ ma: 'HPG', gia: giaT, lm: doc('loc-ma.json'), tt: ttT, dn: doc('diem-nhan.json'), tc, ct, sk: fs.existsSync('assets/data/su-kien-dn.json') ? doc('su-kien-dn.json') : null });
+assert.ok(pt, 'HPG phải dựng được phiếu'); assert.equal(pt.chiSo[0].diem, giaT.bars[giaT.bars.length - 1][4]); assert.equal(pt.ctck, null, 'không đưa nội dung khóa thì không có mục CTCK');
+if (ttT.ma.HPG && ttT.ma.HPG.eps > 0) assert.ok(Math.abs(pt.dinhGia.pe - pt.chiSo[0].diem / ttT.ma.HPG.eps) < 1e-9);
+assert.ok(!/NaN|undefined|Infinity|fdata/i.test(JSON.stringify(pt)));
+
+console.log('Tổng kết phiên: đạt (phiên ' + m.ngay + ', ' + ['thanhKhoan', 'doRong', 'ngoai', 'bieuDo', 'nganh', 'tacDong', 'tangGiam', 'nhanDinh', 'coTuc'].filter(k => m[k]).length + '/9 mục có dữ liệu); tuần: đạt' + (wt ? ' (' + wt.ngay + ', ' + wt.soPhien + ' phiên)' : ' (dữ liệu thật chưa đủ để dựng)') + '; phiếu một mã: đạt');

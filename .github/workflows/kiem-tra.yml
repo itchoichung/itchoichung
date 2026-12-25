@@ -43,3 +43,5 @@ jobs:
         run: node tools/kiem-tra/tong_ket_phien.js
       - name: Mục Tổng kết phiên trong menu chỉ admin thấy
         run: node tools/kiem-tra/menu_tong_ket_phien.js
+      - name: Phiếu một mã (giả lập quyền)
+        run: node tools/kiem-tra/phieu_ma.js
