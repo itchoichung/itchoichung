@@ -222,25 +222,16 @@
   }
   document.addEventListener('itcc-theo-doi', function () { if (HS.length || NGAY) ve(); });
   // ---------------- Bấm mã: hộp biểu đồ (dac-ta/bang-dien-popup-bieu-do.md) ----------------
-  // Thẻ vẫn là <a href>: Ctrl/Shift/Alt + bấm, bấm giữa, chuột phải sang trang hồ sơ như cũ. File hộp và thư viện biểu đồ chỉ nạp khi bấm lần đầu.
-  var hop_tai = null;
-  function nap_hop() {
-    if (window.ITCC_BD_HOP) return Promise.resolve(window.ITCC_BD_HOP);
-    return hop_tai || (hop_tai = new Promise(function (ok, loi) {
-      var s = document.createElement('script'); s.src = 'assets/bang-dien-bieu-do.js?v=2bba31be';
-      s.onload = function () { if (window.ITCC_BD_HOP) ok(window.ITCC_BD_HOP); else loi(); };
-      s.onerror = function () { hop_tai = null; loi(); };
-      document.head.appendChild(s);
-    }));
-  }
+  // Thẻ vẫn là <a href>: Ctrl/Shift/Alt + bấm, bấm giữa, chuột phải sang trang hồ sơ như cũ. Hộp (assets/hop-bieu-do.js) và thư viện biểu đồ
+  // chỉ nạp khi bấm lần đầu, qua assets/hop-ma.js (file bắt bấm dùng chung; không có nó thì link chạy như cũ).
   function ma_cua_the(t) { return [].map.call(t.querySelectorAll('.bd-bang a[href]'), function (x) { return x.textContent; }); }
   goc.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.bd-bang a[href]');
-    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !window.HTMLDialogElement) return;
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !window.HTMLDialogElement || !window.ITCC_HOP_MA) return;
     var t = a.closest('.bd-the'); if (!t) return;
     e.preventDefault();
     var id = t.getAttribute('data-id'), ds = ma_cua_the(t), ten = t.querySelector('h2 span');
-    nap_hop().then(function (H) {
+    window.ITCC_HOP_MA.nap().then(function (H) {
       H.mo({ ds: ds, i: Math.max(0, ds.indexOf(a.textContent)), nhom: ten ? ten.textContent : '',
         thong: function (m) { var x = R[m] || {}; return { ten: x.ten, trang: x.trang, gia: x.gia, pct: x.pct }; },
         tra: function (m) {   // bảng có thể đã vẽ lại (giá 5 phút/lần): tìm lại mã trong đúng thẻ, không có thì ở thẻ khác
