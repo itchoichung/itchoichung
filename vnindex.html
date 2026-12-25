@@ -108,9 +108,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .bd-tm #bd-doc-vung em{font-style:normal}
 .bd-tm #bd-doc-vung[aria-pressed="true"]{background:var(--chu,#111111);border-color:var(--chu,#111111);color:#FFFFFF}
 .bd-tm #bd-doc-bang[hidden]{display:none}
-@media (max-width:900px){.bd-tm #bd-doc-vung em{display:none}}
+@container bd-dau (max-width:655px){.bd-tm #bd-doc-vung em{display:none}}
 .bd-tm #bd-ss em{font-style:normal}
-@media (max-width:900px){.bd-tm #bd-ss em{display:none}}
+@container bd-dau (max-width:655px){.bd-tm #bd-ss em{display:none}}
 @media (max-width:600px){.bd-tm #bd-ss{display:none}}
 .bd-tm #bd-ss-bang{width:280px;max-width:calc(100vw - 40px)}
 .bd-tm .bd-ss-f{display:flex;gap:6px;margin:8px 0 0}
@@ -185,7 +185,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .bd-tm .bd-cot{width:36px;flex:none}
 .bd-tm .bd-ngang{height:1px;background:var(--vien,#E5E5E5);margin:4px 4px}
 .bd-tm .bd-vung{position:relative;flex:1;min-width:0;overflow:hidden}
-.bd-tm #bd-khung{height:clamp(420px,calc(100vh - 248px),1100px)}@media (max-width:600px){.bd-tm #bd-khung{height:380px}.bd-tm .bd-cot,.bd-tm .bd-chi-pc{display:none}.bd-tm .bd-dau-nut{width:100%;gap:4px}.bd-tm #bd-them{margin-left:auto}.bd-tm .bd-hn{min-height:36px;min-width:36px;justify-content:center;padding:0 7px}.bd-tm #bd-khung-tg button{min-height:36px;min-width:32px;padding:0 6px}.bd-tm .bd-hn-bt{min-width:36px;justify-content:center;padding:0}.bd-tm .bd-fx-bang,.bd-tm .bd-dt-bang{min-width:0;max-width:none;width:100%;left:0}.bd-tm .bd-them-bang{width:auto;left:auto}}
+.bd-tm #bd-khung{height:clamp(420px,calc(100vh - 248px),1100px)}@media (max-width:600px){.bd-tm #bd-khung{height:380px}.bd-tm .bd-cot,.bd-tm .bd-chi-pc{display:none}.bd-tm .bd-dau-nut{width:100%;gap:clamp(2px,1vw - 1.5px,4px)}.bd-tm #bd-them{margin-left:auto}.bd-tm .bd-hn{min-height:36px;min-width:36px;justify-content:center;padding:0 7px}.bd-tm #bd-khung-tg button{min-height:36px;min-width:32px;padding:0 6px}.bd-tm .bd-hn-bt{min-width:36px;justify-content:center;padding:0}.bd-tm .bd-fx-bang,.bd-tm .bd-dt-bang{min-width:0;max-width:none;width:100%;left:0}.bd-tm .bd-them-bang{width:auto;left:auto}}
 @media (min-width:601px){.bd-tm .bd-chi-dt{display:none}}
 .bd-tam{position:fixed;inset:0;z-index:1500}
 .bd-tam[hidden]{display:none}
@@ -236,8 +236,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 /* Hưng 16/12/2026: máy tính để dòng O/H/L/C và nút 1D/1W/1M/Fx nằm trong biểu đồ (góc trên), khối mỏng đệm để biểu đồ to hơn */
 @media (min-width:601px){
 .bd-tm.card{position:relative;padding:10px !important}
-.bd-tm .bd-dau{position:absolute;z-index:9;top:17px;left:65px;right:88px;pointer-events:none}
+/* Đo theo bề rộng thật của hàng nút, không theo màn hình: mở thanh bên phải thì khung hẹp lại mà màn hình vẫn rộng (25/12/2026) */
+.bd-tm .bd-dau{position:absolute;z-index:9;top:17px;left:65px;right:88px;pointer-events:none;container:bd-dau/inline-size}
 .bd-tm .bd-dau-nut{pointer-events:auto}
+@container bd-dau (max-width:540px){.bd-tm .bd-dau-nut{flex-wrap:wrap;gap:4px}}
 .bd-tm #bd-chu-thich{padding:1px 4px;border-radius:var(--bo-nho);background:var(--trang,#FFFFFF)}
 }
 .bd-tm{view-transition-name:bd-khoi}
