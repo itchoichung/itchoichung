@@ -562,8 +562,13 @@
   function soGia(p) { return nf.format(Math.round(p)); }
   function soDiem(p) { return (p / 1000).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }   // chỉ số: file ghi điểm nhân 1.000
   var soTruc = CHI_SO ? soDiem : soGia;
-  var PF = { type: 'custom', minMove: 1, formatter: soTruc };
-  var PF_GIA = { type: 'custom', minMove: 1, formatter: soTruc, tickmarksFormatter: function (a) { return a.map(function (p) { return p < 0 ? '' : soTruc(p); }); } };
+  // So sánh (dac-ta/so-sanh-bieu-do.md): đang chồng đường so sánh thì trục giá ghi % so với giá đóng cửa nến đầu vùng đang xem (SS.goc)
+  var SS = { ds: [], sr: {}, dl: {}, gia: {}, goc: 0, i0: -1, vach: null, hen: 0 };
+  function ssPct(v) { var a = Math.abs(v); return (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '') + (a >= 100 ? nf.format(Math.round(a)) : a.toFixed(1).replace('.', ',')) + '%'; }
+  function trucChu(p) { return SS.goc ? ssPct((p / SS.goc - 1) * 100) : soTruc(p); }
+  var PF0 = { type: 'custom', minMove: 1, formatter: soTruc };   // khung phụ (MACD): không đổi theo So sánh
+  var PF = { type: 'custom', minMove: 1, formatter: trucChu };
+  var PF_GIA = { type: 'custom', minMove: 1, formatter: trucChu, tickmarksFormatter: function (a) { return a.map(function (p) { return p < 0 ? '' : trucChu(p); }); } };
   var PF_RSI = { type: 'custom', minMove: 1, formatter: soGia, tickmarksFormatter: function (a) { return a.map(function () { return ''; }); } };   // trục RSI chỉ ghi 30, 50, 70 (nhãn của vạch) và giá trị hiện tại
   var DS_MA = NHUNG ? [] : [[20, '#E08A00', true], [50, '#1565C0', true], [200, '#7B1FA2', false]];
 
@@ -755,7 +760,7 @@
   var PF_1 = { type: 'custom', minMove: 0.01, formatter: function (p) { return p.toFixed(1).replace('.', ','); } };
   function taoDuong(G, k, v, o) { // một đường của chỉ báo k (trong DS); o.pane: khung phụ
     var pn = o && o.pane || 0; if (o) { o = Object.assign({}, o); delete o.pane; }
-    var x = chart.addSeries(LightweightCharts.LineSeries, o = Object.assign({ color: k.mau, lineWidth: k.w, priceFormat: PF, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: !!pn || !(AN || k.an) }, o || {}), pn);
+    var x = chart.addSeries(LightweightCharts.LineSeries, o = Object.assign({ color: k.mau, lineWidth: k.w, priceFormat: pn ? PF0 : PF, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: !!pn || !(AN || k.an) }, o || {}), pn);
     var d = []; v.forEach(function (y, i) { if (y !== null && isFinite(y)) d.push({ time: G.t[i], value: y }); });
     x.setData(d); x._v = {}; d.forEach(function (p) { x._v[p.time] = p.value; });
     x._o = { color: o.color, lineWidth: o.lineWidth }; (SR[k.id] = SR[k.id] || []).push(x); return x;
@@ -840,7 +845,7 @@
       } else {
         var e12 = ema(c, k.ts[0]), e26 = ema(c, k.ts[1]), md = e12.map(function (x, i) { return x === null || e26[i] === null ? null : x - e26[i]; });
         var bd = md.findIndex(function (x) { return x !== null; }), sg = bd < 0 ? md.map(function () { return null; }) : md.slice(0, bd).concat(ema(md.slice(bd), k.ts[2]));
-        var hs = chart.addSeries(LightweightCharts.HistogramSeries, { priceFormat: PF, priceLineVisible: false, lastValueVisible: false }, j + 1);
+        var hs = chart.addSeries(LightweightCharts.HistogramSeries, { priceFormat: PF0, priceLineVisible: false, lastValueVisible: false }, j + 1);
         hs.setData(md.map(function (x, i) { return x === null || sg[i] === null ? null : { time: t[i], value: x - sg[i], color: x - sg[i] >= 0 ? mn.up : mn.dn }; }).filter(Boolean));
         (SR[k.id] = SR[k.id] || []).push(hs);
         taoDuong(G, k, md, o); taoDuong(G, k, sg, Object.assign({}, o, phu));
@@ -898,6 +903,125 @@
     kl.setData(bars.map(function (b, i) { var a = b.tam ? mn.aT : mn.a; return { time: b.time, value: b.vol, color: ((i && b.close < bars[i - 1].close) ? mn.klD : mn.klU) + a + ')' }; }));
     DS_MA.forEach(function (x) { duongMA[x[0]].setData(trungBinh(x[0])); });
     apDungCB();
+    ssCap();
+  }
+  // ---------- So sánh: chồng tối đa 3 đường (VN-Index, chỉ số ngành của mã, mã khác) ----------
+  var SS_MAU = ['#2962FF', '#9C27B0', '#00ACC1'], SS_MAX = 3, SS_NG = goc.dataset.nganh || '', SS_NGT = goc.dataset.nganhTen || '';
+  function ssDoc() {
+    var d = null, o = []; try { d = JSON.parse(localStorage.getItem('itcc_bd_so_sanh') || 'null'); } catch (e) {}
+    ((d && Array.isArray(d.ds)) ? d.ds : []).forEach(function (k) { if (typeof k === 'string' && /^[A-Z0-9]{3,8}$/.test(k) && o.indexOf(k) < 0 && o.length < SS_MAX) o.push(k); });
+    SS.ds = o;
+  }
+  function ssLuu() { try { localStorage.setItem('itcc_bd_so_sanh', JSON.stringify({ v: 1, ds: SS.ds })); } catch (e) {} }
+  function ssTen(k) { return k === 'NGANH' ? 'Ngành ' + SS_NGT : k; }
+  function ssDung() { return SS.ds.filter(function (k) { return k !== MA && (k !== 'NGANH' || SS_NG); }); }   // đối tượng vẽ được trên trang này
+  function ssJson(u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function ssTai(k) { // bảng ngày -> giá đóng cửa của đối tượng k; nến cũ chỉ tải khi biểu đồ đã ghép nến cũ
+    var d = SS.dl[k] || (SS.dl[k] = { m: {}, ls: 0, san: 0 }), nap = function (j, c) { (j || []).forEach(function (r) { if (r[c] > 0) d.m[r[0]] = r[c]; }); };
+    if (!d.tai) d.tai = (k === 'NGANH' ? ssJson('assets/data/nganh.json').then(function (j) { nap((j.series || {})[SS_NG], 1); })
+      : ssJson('assets/data/' + k.toLowerCase() + '.json').then(function (j) { nap(j.bars, 4); }))
+      .then(function () { d.san = 1; for (var x in d.m) return; throw 0; })
+      .catch(function () { d.san = 0; d.loi = 1; baoChu('Chưa tải được số liệu của ' + ssTen(k) + ' để so sánh'); });
+    if (lsGop && k !== 'NGANH' && !d.ls) { d.ls = 1; d.tai = Promise.all([d.tai, ssJson('assets/data/lich-su/' + k.toLowerCase() + '.json').then(function (j) { nap(j.bars, 4); }).catch(function () {})]); }
+    return d.tai;
+  }
+  function ssGia(k) { // giá đóng cửa của k theo từng nến đang xem (nến tuần, tháng: phiên cuối cùng có số trong nến)
+    var m = SS.dl[k].m, o = [], j = 0;
+    for (var i = 0; i < bars.length; i++) {
+      var ke = i + 1 < bars.length ? bars[i + 1].time : '9999', v = null;
+      while (j < ngay.length && ngay[j].time < ke) { if (m[ngay[j].time]) v = m[ngay[j].time]; j++; }
+      o.push(v);
+    }
+    return o;
+  }
+  function ssI0() { var r = chart.timeScale().getVisibleLogicalRange(); return r ? Math.min(bars.length - 1, Math.max(0, Math.ceil(r.from))) : 0; }
+  function ssVe() { // dựng lại các đường: quy về thang giá của mã đang xem, cùng xuất phát từ giá đóng cửa nến đầu vùng đang xem
+    if (!chart || !bars.length) return;
+    var ds = ssDung().filter(function (k) { return SS.dl[k] && SS.dl[k].san; }), i0 = ssI0(), g0 = bars[i0].close;
+    Object.keys(SS.sr).forEach(function (k) { if (ds.indexOf(k) < 0) { chart.removeSeries(SS.sr[k]); delete SS.sr[k]; delete SS.gia[k]; } });
+    ds.forEach(function (k) {
+      var g = SS.gia[k] = ssGia(k), j0 = -1, i, d = [];
+      for (i = i0; i < g.length; i++) if (g[i] !== null) { j0 = i; break; }
+      g.j0 = j0;
+      if (j0 >= 0) for (i = 0; i < g.length; i++) if (g[i] !== null) d.push({ time: bars[i].time, value: g[i] * g0 / g[j0] });
+      var sr = SS.sr[k] || (SS.sr[k] = chart.addSeries(LightweightCharts.LineSeries, { lineWidth: 2, priceFormat: PF, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false }));
+      sr.applyOptions({ color: SS_MAU[SS.ds.indexOf(k) % SS_MAU.length] }); sr.setData(d);
+    });
+    var bat = ds.length > 0, doi = (bat ? g0 : 0) !== SS.goc;
+    SS.goc = bat ? g0 : 0; SS.i0 = i0;
+    if (bat) { if (SS.vach) SS.vach.applyOptions({ price: g0 }); else SS.vach = nen.createPriceLine({ price: g0, color: '#8A8A8A', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: '' }); }
+    else if (SS.vach) { nen.removePriceLine(SS.vach); SS.vach = null; }
+    if (doi) nen.applyOptions({ priceFormat: Object.assign({}, PF_GIA) });   // chữ trên trục đổi giữa giá và %
+    var n = $('bd-ss'); if (n) { n.querySelector('span').textContent = ds.length || ''; n.classList.toggle('bat', bat); }
+    ssChu(null);
+  }
+  function ssCap() { // vẽ ngay phần đã có số, phần thiếu thì tải rồi vẽ lại
+    ssVe();
+    var can = ssDung().filter(function (k) { var d = SS.dl[k]; return !d || (!d.san && !d.loi) || (lsGop && k !== 'NGANH' && !d.ls); });
+    if (can.length) Promise.all(can.map(ssTai)).then(ssVe);
+  }
+  function ssGan(g, i) { while (i > g.j0 && g[i] == null) i--; return g[i]; }   // nến chưa có số của đối tượng (nến tạm tính hôm nay, phiên thiếu): lấy phiên gần nhất trước đó
+  var ssCu = '';
+  function ssChu(b) { // dòng chú giải: % thay đổi của mã đang xem và từng đường tính từ mốc, nút × bỏ từng đường
+    var e = $('bd-ss-ct'); if (!e) return;
+    var ds = Object.keys(SS.sr).sort(function (a, c) { return SS.ds.indexOf(a) - SS.ds.indexOf(c); });
+    var ng = $('bd-ss-ngat');                                  // đang so sánh: dòng O/H/L/C luôn xuống dòng riêng để chú giải không nhảy chỗ khi rê chuột
+    if (!SS.goc || !ds.length) { if (ssCu) { ssCu = ''; e.innerHTML = ''; e.hidden = true; if (ng) ng.hidden = true; } return; }
+    var khoa = ds.join(',') + '|' + bars[SS.i0].time;          // khung chỉ dựng lại khi đổi đối tượng hoặc đổi mốc: rê chuột chỉ thay con số (nút × không bị thay dưới con trỏ)
+    if (khoa !== ssCu) {
+      ssCu = khoa;
+      var o = function (mau, ten, k) {
+        return '<span class="bd-ss-c"><i' + (mau ? ' style="background:' + mau + '"' : '') + '></i><b title="' + ten + '">' + ten + '</b><span data-ss-so="' + (k || '-') + '"></span>' +
+          (k ? '<button type="button" data-ss-bo="' + k + '" title="Bỏ ' + ten + ' khỏi so sánh" aria-label="Bỏ ' + ten + ' khỏi so sánh">×</button>' : '') + '</span>';
+      };
+      e.innerHTML = o('', MA, '') + ds.map(function (k) { return o(SS_MAU[SS.ds.indexOf(k) % SS_MAU.length], ssTen(k), k); }).join('') +
+        '<span class="bd-ss-moc">% thay đổi từ đóng cửa ' + bars[SS.i0].time.split('-').reverse().join('/') + '</span>';
+      e.hidden = false; if (ng) ng.hidden = false;
+    }
+    b = b || bars[bars.length - 1]; var i = idx[b.time];
+    e.querySelectorAll('[data-ss-so]').forEach(function (n) {
+      var k = n.dataset.ssSo, g = SS.gia[k], v = k === '-' ? (i >= SS.i0 ? (b.close / SS.goc - 1) * 100 : null) : (g && g.j0 >= 0 && i >= g.j0 ? (ssGan(g, i) / g[g.j0] - 1) * 100 : null);
+      var chu = v === null ? '–' : ssPct(v); if (n.textContent === chu) return;
+      n.textContent = chu; n.style.color = v === null ? '' : v >= 0 ? 'var(--xanh,#0B7A35)' : 'var(--do,#D71920)';
+    });
+  }
+  function ssDoi() { ssLuu(); if (!$('bd-ss-bang').hidden) veSS(); ssCap(); }
+  function ssThem(k) {
+    if (SS.ds.indexOf(k) >= 0) return true;
+    if (SS.ds.length >= SS_MAX) { baoChu('So sánh tối đa ' + SS_MAX + ' đối tượng, bỏ bớt một đường để thêm'); return false; }
+    if (SS.dl[k] && SS.dl[k].loi) delete SS.dl[k];             // lần trước tải lỗi: thử lại
+    SS.ds.push(k); ssDoi(); return true;
+  }
+  function ssBo(k) { var i = SS.ds.indexOf(k); if (i < 0) return; SS.ds.splice(i, 1); ssDoi(); }
+  function veSS() { // bảng So sánh
+    var b = $('bd-ss-bang'); if (!b) return;
+    var day = SS.ds.length >= SS_MAX, P = window.ITCC_PAGES || {};
+    var muc = function (k, ten, phu) { var co = SS.ds.indexOf(k) >= 0; return '<button type="button" data-ss="' + k + '" aria-pressed="' + co + '"' + (!co && day ? ' disabled' : '') + '><b>' + ten + (co ? ' <i>đang chọn</i>' : '') + '</b>' + (phu ? '<small>' + phu + '</small>' : '') + '</button>'; };
+    b.innerHTML = '<p class="bd-fx-tieu">So sánh với · ' + SS.ds.length + '/' + SS_MAX + '</p><div class="bd-fx-ds">' +
+      muc('VNINDEX', 'VN-Index', CHI_SO ? 'Đang xem chính chỉ số này, sang trang mã sẽ hiện' : 'Chỉ số chung của thị trường') +
+      (SS_NG ? muc('NGANH', 'Ngành ' + SS_NGT, 'Chỉ số ngành của ' + MA + ', 300 phiên gần nhất') : SS.ds.indexOf('NGANH') >= 0 ? muc('NGANH', 'Chỉ số ngành', 'Trang này không có ngành, sang trang mã sẽ hiện') : '') +
+      SS.ds.filter(function (k) { return k !== 'VNINDEX' && k !== 'NGANH'; }).map(function (k) { return muc(k, k, k === MA ? 'Đang xem chính mã này, sang mã khác sẽ hiện' : ''); }).join('') + '</div>' +
+      '<form class="bd-ss-f"><input name="ma" list="bd-ss-goi-y" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Thêm mã, ví dụ ' + (MA === 'FPT' ? 'HPG' : 'FPT') + '" aria-label="Mã cần so sánh"' + (day ? ' disabled' : '') + '><button type="submit"' + (day ? ' disabled' : '') + '>Thêm</button></form>' +
+      '<datalist id="bd-ss-goi-y">' + Object.keys(P).filter(function (k) { return k !== MA && k !== 'VNINDEX'; }).sort().map(function (k) { return '<option value="' + k + '">'; }).join('') + '</datalist>' +
+      '<p class="bd-ss-gc">Khi so sánh, trục giá ghi % thay đổi tính từ nến đầu vùng đang xem.</p>';
+  }
+  function ganSS() {
+    var b = $('bd-ss-bang'), ct = $('bd-ss-ct'); if (!b || !ct) return;
+    b.addEventListener('click', function (ev) { var n = ev.target.closest('button[data-ss]'); if (!n) return; var k = n.dataset.ss; if (SS.ds.indexOf(k) >= 0) ssBo(k); else ssThem(k); var m = b.querySelector('[data-ss="' + k + '"]'); if (m) m.focus(); });
+    b.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var o = b.querySelector('input'), k = (o.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!k) return;
+      if (k === 'VNI') k = 'VNINDEX';
+      if (k === MA) { baoChu(k + ' là mã đang xem'); return; }
+      if (k !== 'VNINDEX' && !(window.ITCC_PAGES || {})[k]) { baoChu('Mã ' + k + ' chưa có hồ sơ trên web nên chưa so sánh được'); return; }
+      if (ssThem(k)) { var o2 = b.querySelector('input'); if (o2 && !o2.disabled) o2.focus(); }
+    });
+    ct.addEventListener('click', function (ev) { var n = ev.target.closest('[data-ss-bo]'); if (n) ssBo(n.dataset.ssBo); });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(function () { // kéo, thu phóng: mốc 0% theo nến đầu vùng mới
+      if (!SS.goc || ssI0() === SS.i0) return;
+      cancelAnimationFrame(SS.hen); SS.hen = requestAnimationFrame(ssVe);
+    });
+    ssDoc(); if (SS.ds.length) ssCap();
   }
   function khoang(m) { // trang mã: 1T/3T/6T/1N; chừa ~22 px bên phải để cột giá không che nhãn ngày cuối trục
     var dt = new Date(bars[bars.length - 1].time); dt.setMonth(dt.getMonth() - m);
@@ -934,8 +1058,9 @@
       chart.timeScale().subscribeVisibleLogicalRangeChange(function (r) { if (r && r.from < 5) napLichSu(); });
     }, 300);
     chart.subscribeClick(function (p) { if (moVe && S.cc === 'tro' && p && p.point) chonTai(p.point.x, p.point.y + dinhPane(p.paneIndex || 0)); });   // point.y tính từ đỉnh khung (pane) được bấm
-    chart.subscribeCrosshairMove(function (p) { chuThich(p && p.time ? bars[idx[typeof p.time === 'string' ? p.time : '']] : null); });
+    chart.subscribeCrosshairMove(function (p) { var b = p && p.time ? bars[idx[typeof p.time === 'string' ? p.time : '']] : null; chuThich(b); ssChu(b); });
     chuThich(null);
+    ganSS();
     requestAnimationFrame(theoDoiKhung);
   }
   // Nến cũ hơn 2 năm (dac-ta/bieu-do-tradingview.md mục 2.5): nạp một lần, ghép vào trước, giữ nguyên vùng đang xem
@@ -1027,7 +1152,7 @@
       });
       if (b.dataset.k !== 'D') ['pointerenter', 'focus', 'touchstart'].forEach(function (t) { b.addEventListener(t, function () { if (bars.length) taiLS(); }, { passive: true }); });   // rê chuột vào 1W, 1M: tải trước
     });
-    var BANG = [['bd-fx', 'bd-fx-bang', veBang], ['bd-dt', 'bd-dt-bang', veDT], ['bd-them', 'bd-them-bang', veThem]];
+    var BANG = [['bd-fx', 'bd-fx-bang', veBang], ['bd-dt', 'bd-dt-bang', veDT], ['bd-them', 'bd-them-bang', veThem], ['bd-ss', 'bd-ss-bang', veSS]];
     dongBang = function () { BANG.forEach(function (x) { var n = $(x[0]), b = $(x[1]); if (b) b.hidden = true; if (n) n.setAttribute('aria-expanded', 'false'); }); dongNhom(); };
     moBang = function (id) { // mở một bảng (bấm lại là đóng), đóng các bảng khác
       var x = BANG.filter(function (y) { return y[1] === id; })[0], b = $(id), dang = b && !b.hidden;
@@ -1085,6 +1210,7 @@
     lenh = function (l) { // nút lệnh ở hàng trên, cột công cụ, bảng ⋯
       if (l === 'hoan-tac') hoanTac(); else if (l === 'lam-lai') lamLai(); else if (l === 'xoa-het') xoaHet();
       else if (l === 'an-hinh') { S.an_hinh = S.an_hinh ? 0 : 1; S.chon = -1; veLai(); nutTrangThai(); }
+      else if (l === 'so-sanh') { moBang('bd-ss-bang'); return; }
       else if (l === 'doi-tuong') { moBang('bd-dt-bang'); return; }
       else if (l === 've') { moTam(); return; }
     };
@@ -1241,7 +1367,8 @@
     var b = $('bd-them-bang'); if (!b) return;
     var muc = function (l, chu, tat) { return '<button type="button" role="menuitem" data-lenh="' + l + '"' + (tat ? ' disabled' : '') + '>' + chu + '</button>'; };
     var n = DS.length + S.hinh.length;
-    b.innerHTML = muc('doi-tuong', 'Đối tượng' + (n ? ' (' + n + ')' : '')) + muc('hoan-tac', 'Hoàn tác', !S.hoan_tac.length) + muc('lam-lai', 'Làm lại', !S.lam_lai.length) +
+    var ss = Object.keys(SS.sr).length;
+    b.innerHTML = muc('so-sanh', 'So sánh' + (ss ? ' (' + ss + ')' : '')) + muc('doi-tuong', 'Đối tượng' + (n ? ' (' + n + ')' : '')) + muc('hoan-tac', 'Hoàn tác', !S.hoan_tac.length) + muc('lam-lai', 'Làm lại', !S.lam_lai.length) +
       muc('an-hinh', S.an_hinh ? 'Hiện hình vẽ' : 'Ẩn hình vẽ', !S.hinh.length) + muc('xoa-het', 'Xóa hết hình', !S.hinh.length);
   }
   function veNutAn() { // nút con mắt: ẩn/hiện các đường trên giá (MA, EMA, Bollinger); chưa có đường nào thì không hiện nút
