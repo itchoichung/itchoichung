@@ -14,7 +14,7 @@
   var Q = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var IC_KHOA = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
-  var so = function (x, d) { return x == null || isNaN(x) ? '—' : Number(x).toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var so = function (x, d) { return x == null || isNaN(x) ? '—' : Number(x).toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).replace(/^-/, '−'); };
   var mau = function (x) { return x > 0 ? 'lc-t' : x < 0 ? 'lc-g' : 'lc-d'; };
   var pc = function (x, d) { return x == null ? '<span class="lc-khong">—</span>' : '<span class="' + mau(x) + '">' + (x > 0 ? '+' : '') + so(x, d == null ? 1 : d) + '%</span>'; };
   // chip % theo màu giá (dac-ta/he-thong-giao-dien.md mục 2.6): các cột % giá; cột tăng trưởng giữ chữ màu
