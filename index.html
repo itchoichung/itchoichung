@@ -665,7 +665,7 @@ function napPhu(){
   if (PHU_DA) return; PHU_DA = 1;
   var veP = function(){ if (window.__ttcVeP) window.__ttcVeP(); };
   var j = function(f, k){ return fetch('assets/data/' + f, {cache:'no-cache'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(x){ PHU[k] = x; }, function(){ PHU[k] = false; }); };
-  Promise.all([j('co-tuc.json', 'ct'), j('su-kien-dn.json', 'sk'), j('lich-kinh-te.json', 'lk'), j('vi-mo.json', 'vm')]).then(veP);
+  Promise.all([j('co-tuc.json', 'ct'), j('su-kien-dn.json', 'sk'), j('lich-kinh-te.json', 'lk'), j('vi-mo.json', 'vm'), j('lich-thi-truong.json', 'tt')]).then(veP);
 }
 function ve(D, cu){
   if (cu){
@@ -1648,10 +1648,16 @@ function ve_trang(D, ND, VK, SYMS){
           ;
         // Mốc xa hơn tuần này (Hưng 23/12/2026): lịch chính thức nhập ở vi-mo.json (su_kien); sự kiện Việt Nam lấy cả trong tuần
         var homN = bayGio.slice(0, 10), iso = function(d){ return d.split('/').reverse().join('-'); };
-        ds = ds.concat((PHU.vm && PHU.vm.su_kien || []).map(function(x){
+        // Lịch thị trường chứng khoán (dac-ta/su-kien-doanh-nghiep.md mục 15): đáo hạn phái sinh, cơ cấu VN30 và ETF, hạn BCTC, ngày nghỉ; nhập theo quý ở lich-thi-truong.json.
+        // Mốc cùng ngày, cùng loại đã có trong vi-mo.json thì bỏ bản vi-mo (không hiện hai dòng trùng).
+        var ttDs = (PHU.tt && PHU.tt.ds || []).filter(function(x){ return x.ngay >= homN; }), TT_RE = {ps:/đáo hạn hợp đồng tương lai/i, bctc:/báo cáo tài chính/i, vn30:/VN30.*hiệu lực/i};
+        var trungTt = function(ngay, t){ return ttDs.some(function(x){ return x.ngay === ngay && TT_RE[x.loai] && TT_RE[x.loai].test(t); }); };
+        ds = ds.concat((PHU.vm && PHU.vm.su_kien || []).filter(function(x){ return !trungTt(iso(x.ngay), x.t); }).map(function(x){
           var ro = /^\d\d\/\d\d\/\d{4}/.test(x.nhan) && !/dự kiến|có thể|–/.test(x.nhan);   // "Đầu tháng 1/2027 (dự kiến)", "2/2027 – 11/03/2027": ghi nguyên nhãn
           return {gio:x.luc ? x.luc.slice(0, 16) : iso(x.ngay) + 'T23:59', coGio:!!x.luc, nhan:ro ? '' : x.nhan, nuoc:x.nuoc || 'vn', ten:x.t, goc:x.t, muc:x.nong ? 'cao' : 'vua', xa:1}; })
           .filter(function(x){ var ng = x.gio.slice(0, 10); return ng >= homN && (!coTuan || ng > L.tuan[1] || x.nuoc === 'vn'); }))
+          .concat(ttDs.map(function(x){
+            return {gio:x.ngay + 'T23:59', coGio:false, nhan:'', nuoc:'vn', ten:x.loai === 'nghi' ? '' : x.t, goc:x.t, muc:x.loai === 'nghi' ? 'nghi' : x.nong ? 'cao' : 'vua', xa:1}; }))
           .filter(function(x){ return lkM === 'tat' || x.muc !== 'vua'; })
           .sort(function(a, b){ return a.gio < b.gio ? -1 : a.gio > b.gio ? 1 : 0; });
         var daToi = false, ngCu = '', h = '', daXa = false;
