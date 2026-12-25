@@ -21,9 +21,18 @@ function duLieu(cuoi) {
   if (cuoi === 'HET' || cuoi === 'CB') a[245].tt = 'BT';   // áp lực bán khi còn trong 15 phiên sau bán tháo: vẫn hiện Áp lực bán, ghi thêm XA còn xét
   c.them = { khoe: ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH'].map((ma, i) => ({ ma, lai: 0.3 - i * 0.03, hon: 0.35 - i * 0.03 })),
     xa: cuoi === 'BINH' ? [] : [{ ma: 'HPG', tt: 'MUA', gia: 21500, ngay: c.ngay, cat: 20900 }, { ma: 'SSI', tt: 'DANG_GIU', gia: 30100, ngay: a[247].ngay, cat: 28800 }],
+    so: cuoi === 'HET' ? null : SO(cuoi === 'BT'),   // HET: gói cũ chưa có phần so nhịp → không vẽ, không lỗi
     so_phien_bt: cuoi === 'BT' ? 2 : 0, n: 104, bt: { so_lenh: 100, thang: 0.6, lai_tb: 0.04, xau_nhat: -0.2, so_nhip: 19, tu: 2012, kiem: { so_lenh: 80, thang: 0.6, lai_tb: 0.04, tu: 2022 } },
     nguong: { dd: -0.07, g5: 0.2, rong: 0.25, san: 0.3, cb_dd: -0.05, cb_rong: 0.2, het: 15 } };
   return a.reverse();
+}
+// Phần "so với các nhịp cũ" (them.so): dải 61 điểm, đường hiện tại 18 điểm; sau = true thì chưa nhịp cũ nào giảm tới mức hiện tại
+function SO(sau) {
+  const k = [...Array(61).keys()], f = (a, b) => k.map(i => +(-a * Math.min(1, i / 20) + b * Math.max(0, i - 20) / 40).toFixed(4));
+  return { dinh: { ngay: '2026-08-20', vni: 1676.07 }, so_phien: 17, dd: sau ? -0.36 : -0.0626, sau_nhat: sau ? -0.36 : -0.07, co_bt: sau, duong: k.slice(0, 18).map(i => +((sau ? -0.36 : -0.0626) * i / 17).toFixed(4)), n: 28, tu: 2012, k: 60,
+    dai: { p10: f(0.2, -0.02), p25: f(0.15, 0.02), p50: f(0.1, 0.04), p75: f(0.07, 0.07), p90: f(0.04, 0.1) },
+    do_sau: { p25: -0.0999, p50: -0.1227, p75: -0.1583, sau_nhat: -0.3351, nong_nhat: -0.0809, sau_hon: sau ? 0 : 28 }, toi_day: { p25: 13, p50: 18, p75: 26, dai_nhat: 56 },
+    tuong_duong: sau ? { n: 0, sau: { 5: null, 10: null, 20: null }, giam_them: null } : { n: 28, sau: { 5: { n: 28, giua: 0.0059, tang: 16, xau: -0.0464, tot: 0.0476 }, 10: { n: 28, giua: -0.0091, tang: 12, xau: -0.0987, tot: 0.1068 }, 20: { n: 28, giua: 0.0062, tang: 15, xau: -0.1276, tot: 0.1203 } }, giam_them: { giua: -0.0419, xau: -0.1667, tu3: 20, tu5: 12 } } };
 }
 const KB = ['HPG', 'SSI', 'AAA'].map(ma => ({ ma, phuong_phap: 'XA', trang_thai: 'DANG_GIU', ngay: '2026-12-23', ngay_tin_hieu: '2026-12-10', gia: 20000, mua1: 19000, cat_loi1: 18000, them: { vt: { ngay_mua: '2026-12-10', gia_von: 19000, lai: 0.05 } }, vt: { ngay_mua: '2026-12-10', gia_von: 19000, lai: 0.05 } }));
 const TEN = { BINH: 'Bình thường', CB: 'Áp lực bán', BT: 'Bán tháo', HET: 'Vừa hết bán tháo' };
@@ -47,6 +56,7 @@ const TEN = { BINH: 'Bình thường', CB: 'Áp lực bán', BT: 'Bán tháo', H
       assert.strictEqual(s.mo, tt !== 'BINH', ten('bình thường thì thu gọn, còn lại mở'));
       assert.ok(s.truoc, ten('khối phải đứng trước Việc hôm nay'));
       assert.ok(s.tran <= 0, ten('tràn ngang ' + s.tran + ' px'));
+      if (tt === 'BINH') assert.strictEqual(await p.locator('#th-nbt .nbt-sn').count(), 0, ten('bình thường thì không có phần so nhịp'));
       if (tt === 'BINH') assert.ok(s.cao <= (w < 768 ? 150 : 70), ten('khi thu gọn phải gọn, cao ' + s.cao));
       else {
         assert.strictEqual(await p.locator('.nbt-thang li.on').count(), 1, ten('đúng một bậc đang sáng'));
@@ -57,6 +67,18 @@ const TEN = { BINH: 'Bình thường', CB: 'Áp lực bán', BT: 'Bán tháo', H
         assert.ok(/Ít mẫu/.test(await p.locator('.nbt-ghi').textContent()), ten('thiếu cảnh báo ít mẫu'));
         const tranTrong = await p.evaluate(() => [...document.querySelectorAll('#th-nbt *')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'hidden' && e.clientWidth > 0 && !/^(I|B|SPAN|SMALL)$/.test(e.tagName)).map(e => e.className || e.tagName));
         assert.deepStrictEqual(tranTrong, [], ten('phần tử tràn trong khối'));
+        // so với các nhịp cũ: CB có đủ số, BT giả lập "chưa nhịp nào sâu bằng", HET thiếu them.so thì không vẽ
+        const sn = await p.evaluate(() => { const e = document.querySelector('#th-nbt .nbt-sn'); return e && { chu: e.textContent, duong: e.querySelectorAll('svg polyline').length, vung: e.querySelectorAll('svg polygon').length, hang: e.querySelectorAll('tbody tr').length, o: e.querySelectorAll('.nbt-so3 > div').length, rong: e.querySelector('svg').getBoundingClientRect().width, nan: /NaN|undefined|null/.test(e.innerHTML) }; });
+        if (tt === 'HET') assert.strictEqual(sn, null, ten('thiếu them.so thì không vẽ phần so nhịp'));
+        else {
+          assert.ok(sn, ten('thiếu phần so với các nhịp cũ'));
+          assert.ok(/Nhịp này so với 28 nhịp bán tháo từ 2012/.test(sn.chu), ten('tiêu đề phần so nhịp'));
+          assert.deepStrictEqual([sn.duong, sn.vung, sn.o], [2, 2, 3], ten('biểu đồ 2 đường, 2 dải, 3 ô số'));
+          assert.ok(sn.rong > 200 && !sn.nan, ten('biểu đồ phải có bề rộng, không có NaN/undefined: ' + sn.rong));
+          assert.ok(/28 nhịp là ít mẫu/.test(sn.chu) && /không phải dự báo/.test(sn.chu) && /không phải khuyến nghị đầu tư/.test(sn.chu), ten('thiếu câu ít mẫu / không phải dự báo / không phải khuyến nghị'));
+          if (tt === 'CB') { assert.strictEqual(sn.hang, 3, ten('bảng 5/10/20 phiên')); assert.ok(/20\/28 nhịp còn giảm thêm từ 3%/.test(sn.chu), ten('phải nêu số nhịp còn giảm thêm')); assert.ok(/chưa có phiên bán tháo/.test(sn.chu), ten('ghi rõ nhịp chưa có phiên bán tháo')); }
+          else { assert.strictEqual(sn.hang, 0, ten('chưa nhịp nào sâu bằng thì không có bảng')); assert.ok(/Chưa nhịp nào trong 28 nhịp cũ giảm sâu bằng/.test(sn.chu), ten('câu chưa nhịp nào sâu bằng')); }
+        }
       }
       if (ANH) await p.locator('#th-nbt').screenshot({ path: path.join(ANH, `nbt-${w}-${che}-${tt}.png`) });
       if (tt === 'BT' && che === 'light') {
