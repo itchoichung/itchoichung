@@ -54,18 +54,23 @@
   // khối biểu đồ khi đó cao vừa phần màn hình còn lại dưới menu, đầu trang mã và tab. Chỉ khi đổi mã từ một trang đang cuộn (livestream) mới giữ chỗ và cao trọn màn hình như cũ.
   var vtCu = null; try { vtCu = JSON.parse(sessionStorage.getItem('itcc_bd_vt') || 'null'); sessionStorage.removeItem('itcc_bd_vt'); } catch (e) {}
   if (vtCu && (vtCu.m === MA || Date.now() - vtCu.t > 20000)) vtCu = null;
-  var TU_DAU = !vtCu || !(vtCu.s >= 2);                       // trang mở ở đầu (không phải đổi mã từ trang đang cuộn)
+  // Trang mã (Hưng 26/12/2026): tab Kỹ thuật vừa đúng một màn hình, không cuộn, nên luôn tính như mở ở đầu trang.
+  var TU_DAU = !CHI_SO || !vtCu || !(vtCu.s >= 2);                       // trang mở ở đầu (không phải đổi mã từ trang đang cuộn)
   function dauDinh() { var d = document.querySelector('.tm-dau'); return d && getComputedStyle(d).position === 'sticky' ? d.offsetHeight : 0; }
   function coKhung() {
     if (window.innerWidth <= 600) { khung.style.height = ''; return; }   // điện thoại: chiều cao theo CSS (100svh), không đổi khi thanh địa chỉ co lại
-    var vo = goc.offsetHeight - khung.offsetHeight;             // đệm, dòng nguồn, viền của khối
-    var tren = TU_DAU ? goc.getBoundingClientRect().top + window.scrollY : dauDinh();   // mở ở đầu trang: trừ cả menu, đầu trang mã, tab nằm trên khối
-    khung.style.height = Math.max(420, Math.min(1600, window.innerHeight - tren - vo - 8)) + 'px';
+    if (!goc.offsetParent) return;                              // tab khác đang mở: đo được khi khối hiện ra (ResizeObserver bên dưới)
+    // Đáy biểu đồ chạm đáy màn hình. Mở ở đầu trang: trừ menu, tab nằm trên khối. Bảng Đọc vùng nằm dưới biểu đồ, không tính vào.
+    var y = khung.getBoundingClientRect().top, tren = TU_DAU ? y + window.scrollY : dauDinh() + y - goc.getBoundingClientRect().top;
+    khung.style.height = Math.max(420, Math.min(1600, Math.floor(window.innerHeight - tren))) + 'px';
   }
   coKhung();
   var henCo = 0;
   window.addEventListener('resize', function () { clearTimeout(henCo); henCo = setTimeout(coKhung, 120); });
-  if (window.ResizeObserver && document.querySelector('.tm-dau')) new ResizeObserver(function () { clearTimeout(henCo); henCo = setTimeout(coKhung, 120); }).observe(document.querySelector('.tm-dau'));
+  if (window.ResizeObserver && document.querySelector('.tm-dau')) {
+    var qsCo = new ResizeObserver(function () { clearTimeout(henCo); henCo = setTimeout(coKhung, 60); });
+    qsCo.observe(document.querySelector('.tm-dau')); qsCo.observe(vung);   // vung: từ tab khác chuyển sang Kỹ thuật, hoặc mở/đóng thanh bên
+  }
   window.addEventListener('pagehide', function () {
     if (!goc.offsetParent) return;
     try { sessionStorage.setItem('itcc_bd_vt', JSON.stringify({ t: Date.now(), m: MA, y: Math.round(goc.getBoundingClientRect().top), s: window.scrollY })); } catch (e) {}
@@ -1027,7 +1032,7 @@
     var hep = window.innerWidth < 600;
     chart = LightweightCharts.createChart(khung, {
       autoSize: true,
-      layout: { attributionLogo: false, background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
+      layout: { attributionLogo: true, background: { color: '#FFFFFF' }, textColor: '#333333', fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
       grid: { vertLines: { color: '#F1F1F1' }, horzLines: { color: '#F1F1F1' } },
       rightPriceScale: { borderColor: '#E5E5E5', scaleMargins: { top: 0.1, bottom: 0.22 } },
       timeScale: { borderColor: '#E5E5E5', rightOffset: NHUNG ? 2 : hep ? 6 : 10,
@@ -1097,9 +1102,8 @@
     if (!ds.length) return;
     var dm = function (x) { return x.slice(8, 10) + '/' + x.slice(5, 7); };
     var p = document.createElement('p'); p.className = 'src'; p.id = 'lw-thieu';
-    p.style.cssText = 'margin:2px 0 0;font-size:12px;color:var(--vang-dam,#8A5A00)';
     p.textContent = 'Giá đóng cửa chưa cập nhật phiên ' + (ds.length > 2 ? dm(ds[0]) + '–' + dm(ds[ds.length - 1]) : ds.map(dm).join(', '));
-    a.parentNode.parentNode.insertBefore(p, a.parentNode.nextSibling);
+    vung.appendChild(p);
   }
   function trongPhien() { // giá trong phiên (assets/trong-phien.js, chỉ trang mã nạp): thêm/thay nến hôm nay, MA tính lại theo giá tạm
     if (!window.ITCC_TP) return;

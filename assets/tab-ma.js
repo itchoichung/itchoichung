@@ -2,7 +2,6 @@
    build/tab_ma.py chép thành assets/tab-ma.js. Khung HTML do build/tab_ma.py dựng.
    - Tab + mục phụ, địa chỉ #tab/muc (dán link khi livestream), phím 1–4 đổi tab, ← → đổi mục phụ, T bật/tắt trình chiếu.
    - Giá đầu trang: giá cuối từ assets/data/<mã>.json. Ngăn Thông tin doanh nghiệp: assets/thong-tin.js (dac-ta/thong-tin-ma.md).
-   - Khối ngoại, Thanh khoản (tab Kỹ thuật): assets/data/giao-dich.json.
    - Tin mới ở Tổng quan: assets/data/tin-ma.json; chưa có tin thì lấy sự kiện gần nhất từ #sk-du-lieu.
    - Khung "Sự kiện và tin" (#su-kien, thanh bên giữ) được mượn vào mục Doanh nghiệp › Sự kiện & tin khi mở mục đó, trả lại khi rời. */
 (function () {
@@ -108,7 +107,6 @@
   function dau_(v) { return v > 0 ? '+' : v < 0 ? '−' : ''; }
   function dm(n) { return n.slice(8, 10) + '/' + n.slice(5, 7); }
   function dmy(n) { return dm(n) + '/' + n.slice(0, 4); }
-  function phanTram(v, d) { return dau_(v) + f0(Math.abs(v * 100), d || 1) + '%'; }
   // Thẻ "Định giá của các CTCK" ở Tổng quan (khóa dgn) ghi sẵn giá ngày dựng: tính lại theo giá mới nhất. Khối 5 ở Phân tích do giamoi.js lo.
   // Nội dung khóa có thể tới trước hoặc sau giá. Cùng công thức thang với khoi_dinh_gia_nho (cong-cu-moi/dong-luc/dong_luc_ve.py).
   var giaDG = null, oDG = document.querySelector('[data-khoa="dgn"]');
@@ -129,13 +127,6 @@
     th.querySelector('.tm-moc').style.left = chu.style.left = pt(g).toFixed(1) + '%'; chu.textContent = 'Giá ' + f0(g);
   }
   if (MA) {
-    var gd = fetch('assets/data/giao-dich.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return null; });
-    gd.then(function (d) {
-      if (d && d.ma && d.ma[MA]) return giaoDich(d, d.ma[MA]);
-      var o = document.getElementById('tm-gd'); if (!o) return;       // hai thẻ trống: mã không có số thì bỏ, tải lỗi thì nói rõ
-      if (d) o.style.display = 'none';
-      else o.outerHTML = '<section class="card tm-the"><p class="tm-nhan">Khối ngoại, thanh khoản</p><p class="tm-gd-doc">Chưa tải được số liệu. Bấm tải lại trang để thử lại.</p></section>';
-    });
     fetch('assets/data/' + MA.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (x) {
       var b = x.bars, a = b[b.length - 1];
       veDG(a[4], dmy(a[0]));
@@ -161,52 +152,6 @@
 
   // Thành viên quay lại: thẻ mời đổi thành câu chờ để không nháy nút Đăng nhập trước khi auth.js mở khóa
   try { if (localStorage.getItem('itcc_tv') === '1') document.querySelectorAll('.tm-moi-nut').forEach(function (o) { o.innerHTML = '<p>Đang mở nội dung…</p>'; }); } catch (e) {}
-
-  // Khối ngoại + thanh khoản. Dòng: [KL khớp, giá trị khớp, NN mua, NN bán], tỷ đồng
-  function ty(v) { return f0(Math.abs(v), Math.abs(v) >= 100 ? 1 : 2) + ' tỷ'; }
-  function giaoDich(d, m) {
-    if (!m) return;
-    var ds = d.ngay.map(function (n, i) { return { n: n, x: m.p[i] }; }).filter(function (o) { return o.x; }); if (!ds.length) return;
-    var cuoi = ds[ds.length - 1], q = { tv: false, dn: false };
-    try { q.tv = q.dn = localStorage.getItem('itcc_tv') === '1'; } catch (e) {}
-    function hang(ten, v) { return '<div class="tm-tt-o"><span>' + ten + '</span><b>' + v + '</b></div>'; }
-    // Cột từng phiên; v: giá trị vẽ, doc: câu hiện khi trỏ/chạm vào cột
-    function cot(ds, v, lop, doc, tb, nhan) {
-      var P = Math.max.apply(null, [0, tb || 0].concat(ds.map(v))), N = -Math.min.apply(null, [0].concat(ds.map(v))), T = P + N || 1, b = Math.ceil(ds.length / 5), L = ds.length - 1;
-      return '<div class="tm-gdc" role="img" aria-label="' + nhan + '">' + ds.map(function (o) {
-        var y = v(o); return '<span data-doc="' + dmy(o.n) + ': ' + doc(o) + '"><i class="' + lop(o) + '" style="' + (y >= 0 ? 'bottom:' + N / T * 100 : 'top:' + P / T * 100) + '%;height:' + Math.abs(y) / T * 100 + '%"></i></span>';
-      }).join('') + '<u class="' + (tb ? '' : 'tm-khong') + '" style="bottom:' + ((tb || 0) + N) / T * 100 + '%"></u></div><div class="tm-truc" aria-hidden="true">' +
-        ds.map(function (o, i) { return '<span>' + ((L - i) % b ? '' : dm(o.n)) + '</span>'; }).join('') + '</div><p class="tm-gd-doc">Trỏ hoặc chạm vào cột để xem từng phiên.</p>';
-    }
-    function rong(o) { return o.x[2] - o.x[3]; }
-    function dauTy(v) { return dau_(v) + ty(v); }
-    function mau(v) { return v > 0 ? 'tm-len' : v < 0 ? 'tm-xuong' : ''; }
-    function veNN() {
-      var k = document.querySelector('[data-gd="nn"]'), g = ds.slice(-20), r = rong(cuoi), tong = g.reduce(function (s, o) { return s + rong(o); }, 0);
-      k.innerHTML = '<p class="tm-nhan">Khối ngoại · ' + dmy(cuoi.n) + '</p>' +
-        '<div class="tm-gd-dau"><div>' + hang('Mua', ty(cuoi.x[2])) + hang('Bán', ty(cuoi.x[3])) + '</div><div class="tm-gd-to">' + (r < 0 ? 'Bán ròng' : 'Mua ròng') + '<b class="' + mau(r) + '">' + dauTy(r) + '</b></div></div>' +
-        (q.tv ? cot(g, rong, function (o) { return rong(o) < 0 ? 'tm-cd' : 'tm-cx'; }, function (o) { return 'mua ' + ty(o.x[2]) + ', bán ' + ty(o.x[3]) + ', ròng ' + dauTy(rong(o)); }, 0, 'Khối ngoại mua bán ròng ' + g.length + ' phiên, tổng ' + dauTy(tong)) +
-          '<p class="tm-gd-doc">' + g.length + ' phiên: ' + (tong < 0 ? 'bán ròng ' : 'mua ròng ') + '<b class="' + mau(tong) + '">' + ty(tong) + '</b>. Tỷ đồng, gồm cả thỏa thuận.</p>'
-          : '<p class="tm-gd-khoa">Mua bán ròng từng phiên dành cho thành viên. ' + (q.dn ? 'Mở khi tài khoản được duyệt.' : '<a href="dang-nhap.html?ve=' + MA.toLowerCase() + '.html">Đăng nhập</a>') + '</p>');
-    }
-    veNN();
-    if (window.ITCC_QUYEN) window.ITCC_QUYEN.then(function (x) { if (x.tv !== q.tv || x.dn !== q.dn) { q = x; veNN(); } });
-    // Thanh khoản: so với trung bình 20 phiên liền trước (không tính phiên này)
-    var t20 = ds.slice(-21, -1), tbv = function (i) { return t20.reduce(function (s, o) { return s + o.x[i]; }, 0) / t20.length; }, k = document.querySelector('.card[data-gd="tk"]');
-    var du = t20.length === 20, so20 = function (i) { return phanTram(cuoi.x[i] / tbv(i) - 1); }; du = du && tbv(0) && tbv(1);
-    k.innerHTML = '<p class="tm-nhan">Thanh khoản · ' + dmy(cuoi.n) + '</p><div class="tm-gd-dau"><div style="flex-basis:300px">' + hang('Khối lượng', f0(cuoi.x[0]) + ' cp') + (du ? hang('Khối lượng so với TB 20 phiên', so20(0)) + hang('Giá trị TB 20 phiên trước', ty(tbv(1))) : '') +
-      '</div><div class="tm-gd-to">Giá trị khớp lệnh<b>' + ty(cuoi.x[1]) + '</b>' + (du ? so20(1) + ' so với TB 20 phiên' : '') + '</div></div>' +
-      cot(ds.slice(-20), function (o) { return o.x[1]; }, function (o) { return o === cuoi ? 'tm-cm' : ''; }, function (o) { return ty(o.x[1]) + ', ' + f0(o.x[0]) + ' cp'; }, du ? tbv(1) : 0, 'Giá trị khớp lệnh từng phiên') +
-      '<p class="tm-gd-doc">Giá trị khớp lệnh, chưa gồm thỏa thuận.' + (du ? ' Nét đứt: trung bình 20 phiên trước.' : '') + '</p>';
-    document.getElementById('tm-gd').hidden = false;
-  }
-  ['pointerover', 'click'].forEach(function (s) {
-    document.addEventListener(s, function (e) {
-      var c = e.target.closest && e.target.closest('.tm-gdc [data-doc]'); if (!c) return;
-      c.parentNode.querySelectorAll('.tm-chon').forEach(function (x) { x.classList.remove('tm-chon'); });
-      c.classList.add('tm-chon'); c.parentNode.nextSibling.nextSibling.textContent = c.getAttribute('data-doc');
-    });
-  });
 
   // Tin mới ở Tổng quan
   var tin = document.querySelector('#tm-tin .tm-ds');
