@@ -3,7 +3,8 @@
    (nút lọc, danh sách, dòng nguồn, JSON). assets/thanh-ben.js chuyển khung vào ngăn "Sự kiện và tin" (biểu tượng lịch, chỉ trang mã).
    Bản gốc build/su_kien.js, build.py chép thành assets/su-kien.js.
    Dữ liệu: JSON nhúng #sk-du-lieu (build/su_kien.py: cổ tức và lịch, sự kiện doanh nghiệp) + assets/data/tin-ma.json (tin, cập nhật 8:00 mỗi ngày)
-   + assets/data/su-kien-dn.json (tin công bố phát hành và giao dịch nội bộ của chính mã, cập nhật 8:00 mỗi ngày).
+   + assets/data/su-kien-dn.json và su-kien-dn-lich-su.json (tin công bố phát hành, giao dịch nội bộ, cảnh báo của sàn của chính mã;
+   cập nhật 8:00 mỗi ngày, file lịch sử giữ 12 tháng).
    Dấu trên biểu đồ dùng điểm nối window.ITCC_BD do assets/bieu-do-ve.js tạo khi biểu đồ sẵn sàng (sự kiện 'itcc-bd').
    Bấm/chạm dấu: phát 'itcc-mo-ngan' {ngan:'sk'} cho thanh bên mở ngăn, rồi cuộn tới và tô sáng các mục của dấu đó. */
 (function () {
@@ -227,19 +228,27 @@
     hien();
   }).catch(function () {});
 
-  // ---------- tin công bố mới: phát hành / tăng vốn, giao dịch nội bộ (dac-ta/su-kien-doanh-nghiep.md mục 9) ----------
+  // ---------- tin công bố mới: phát hành / tăng vốn, giao dịch nội bộ, cảnh báo của sàn (dac-ta/su-kien-doanh-nghiep.md mục 9, 11) ----------
   // Cùng file với thẻ Sự kiện doanh nghiệp trang chủ (cập nhật 8:00 mỗi ngày). Thiếu file hay lỗi đọc: khối giữ nguyên như cũ.
   // Số liệu chỉ có tiêu đề tin công bố: giao dịch nội bộ không có chiều mua bán và số cổ phiếu nên không gắn nhãn Tốt / Xấu.
   // Mục nội bộ nhúng sẵn (có chiều, số cổ phiếu) cách tin công bố không quá 2 ngày thì coi là cùng một việc, không thêm dòng.
   var VAI = { nb: 'Người nội bộ', lq: 'Người liên quan', cdl: 'Cổ đông lớn' };
   var VIEC = { dk: 'đăng ký giao dịch', kq: 'báo cáo kết quả giao dịch', cdl: 'thay đổi sở hữu', cdl_vao: 'trở thành cổ đông lớn', cdl_ra: 'không còn là cổ đông lớn' };
   function cach(a, b) { return Math.abs(new Date(a + 'T00:00:00Z') - new Date(b + 'T00:00:00Z')) / 864e5; }
-  fetch('assets/data/su-kien-dn.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-    var nbCu = MUC.filter(function (x) { return x.l === 'dn' && /^Nội bộ/.test(x.g || ''); }), so = MUC.length, them = 0, gop = {};
-    (((d || {}).cbtt || {}).ds || []).forEach(function (r) {
+  // File lịch sử (su-kien-dn-lich-su.json, mục 13: các dòng đã qua cộng dồn 12 tháng) đọc kèm để danh sách và dấu trên biểu đồ dài hơn;
+  // thiếu file lịch sử thì chỉ dùng file hiện tại. Dòng có ở cả hai file chỉ lấy một lần.
+  function tai(f) { return fetch('assets/data/' + f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  Promise.all([tai('su-kien-dn.json'), tai('su-kien-dn-lich-su.json').catch(function () { return null; })]).then(function (kq) {
+    var nbCu = MUC.filter(function (x) { return x.l === 'dn' && /^Nội bộ/.test(x.g || ''); }), so = MUC.length, them = 0, gop = {}, da = {};
+    var dong = [];
+    kq.forEach(function (d) { dong = dong.concat((((d || {}).cbtt || {}).ds) || []); });
+    dong.forEach(function (r) {
       // r = [mã, nhóm, loại, vai, tên, ngày, tiêu đề]
       if (r[0] !== MA || !r[5] || r[5] < tu || r[5] > den) return;
+      var kh = r.join('|'); if (da[kh]) return; da[kh] = 1;
       if (r[1] === 'ph' && r[6]) { MUC.push({ id: so++, n: r[5], l: 'dn', g: 'Phát hành', t: r[6], p: 'Theo tin công bố' }); them++; return; }
+      // cảnh báo của sàn (diện cảnh báo, kiểm soát, hạn chế, đình chỉ giao dịch, hủy niêm yết): ghi nguyên tiêu đề, không bình luận
+      if (r[1] === 'cb' && r[6]) { MUC.push({ id: so++, n: r[5], l: 'dn', g: 'Cảnh báo sàn', t: r[6], p: 'Theo tin công bố' }); them++; return; }
       if (r[1] !== 'nb' || nbCu.some(function (x) { return cach(x.n, r[5]) <= 2; })) return;
       // một ngày thường có nhiều tin cùng loại (mỗi người một tin): gộp thành một dòng theo ngày + loại
       var k = r[5] + '|' + r[2], g = gop[k] = gop[k] || { n: r[5], loai: r[2], vai: {}, ten: [] };
