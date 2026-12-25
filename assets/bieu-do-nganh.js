@@ -67,7 +67,8 @@
   function chu(svg, x, y, s, cls, neo, them) { var a = { x: (+x).toFixed(1), y: (+y).toFixed(1), 'text-anchor': neo || 'start', class: cls }; for (var k in them || {}) a[k] = them[k]; var t = el('text', a, svg); t.textContent = s; return t; }
   function dau(v, le) { return (v > 0 ? '+' : '') + vn(v, le); }
   function tv(a) { a = a.slice().sort(function (x, y) { return x - y; }); var n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; }
-  function phien(p, f) { return fetch('assets/data/' + p + '.json?t=' + Math.floor(Date.now() / 6e5)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(f); }
+  // Không thêm ?t=: khác địa chỉ là tải lại file mà khối khác của trang vừa tải (trang-chu.json 32 KB). Máy chủ đã cho nhớ tối đa 10 phút
+  function phien(p, f) { return fetch('assets/data/' + p + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(f); }
   var GIAM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var BANG = ['var(--bn-1)', 'var(--bn-2)', 'var(--bn-3)', 'var(--bn-4)', 'var(--bn-5)', 'var(--bn-6)', 'var(--bn-7)', 'var(--bn-8)'];
   var NOI = '', DS = [];           // mã đang làm nổi, mọi biểu đồ đã vẽ
