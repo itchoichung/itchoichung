@@ -78,8 +78,9 @@
     q('.bdp-lui').addEventListener('click', function () { sang(-1); });
     q('.bdp-toi').addEventListener('click', function () { sang(1); });
     hop.addEventListener('click', function (e) { if (e.target === hop) hop.close(); });   // bấm ra ngoài hộp (vùng nền mờ)
-    hop.addEventListener('keydown', function (e) {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Nghe ở document, không chỉ trong hộp: tiêu điểm rơi ra body (trang vẽ lại lúc vừa tải, bấm vào vùng biểu đồ) thì phím ← → vẫn đổi mã
+    document.addEventListener('keydown', function (e) {
+      if (!hop.open || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); sang(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); sang(1); }
     });
     hop.addEventListener('close', function () {

@@ -5,7 +5,7 @@
    Đổi assets/hop-bieu-do.js thì đổi V bên dưới; đổi file này thì dựng lại các trang trên để đổi hop-ma.js?v=. */
 (function () {
   if (window.ITCC_HOP_MA) return;
-  var V = '3d1551eb';
+  var V = '2c09bb84';
   // Lọc cổ phiếu · trang chủ (các danh sách mã, kể cả trong hộp phóng to) · Sắp chốt cổ tức · trang ngành: bảng So sánh và bảng dưới hình thành phố
   var VUNG = '#lc-bang,#ttc,#co-tuc,#tab-so-sanh table.tbl,#tp-bang';
   // Bảng điện tự gọi (loc-ma.js) · thẻ Sự kiện doanh nghiệp trang chủ (để đợt sau) · ô trong hình vẽ
