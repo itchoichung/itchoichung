@@ -14,7 +14,7 @@
   var Q = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var IC_KHOA = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
-  var so = function (x, d) { return x == null || isNaN(x) ? '—' : Number(x).toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  var so = function (x, d) { return x == null || isNaN(x) ? '—' : Number(x).toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).replace(/^-/, '−'); };
   var mau = function (x) { return x > 0 ? 'lc-t' : x < 0 ? 'lc-g' : 'lc-d'; };
   var pc = function (x, d) { return x == null ? '<span class="lc-khong">—</span>' : '<span class="' + mau(x) + '">' + (x > 0 ? '+' : '') + so(x, d == null ? 1 : d) + '%</span>'; };
   // chip % theo màu giá (dac-ta/he-thong-giao-dien.md mục 2.6): các cột % giá; cột tăng trưởng giữ chữ màu
@@ -80,10 +80,21 @@
   var NHOM = { kt: 'Kỹ thuật', chung: 'Chung', cb: 'Cơ bản' };
 
   // Bộ lọc mẫu (dac-ta mục 2b)
+  // mo: một câu nói rõ bộ lọc gồm điều kiện gì (hiện dưới hàng nút khi chọn). Tên trung tính, không hàm ý nên mua hay bán.
+  // Ngưỡng có số lẻ ghi dạng chữ kiểu Việt ('1,5'): soNhap coi dấu chấm là phân cách nghìn nên 1.5 sẽ thành 15.
   var MAU = [
-    { id: 'xh', t: 'Xu hướng tăng', dk: [{ id: 'ma50', a: 'tren' }, { id: 'ma50_200', a: 'tren' }, { id: 'ma200_len', a: 'co' }, { id: 'dinh52', op: 'lt', a: 25 }, { id: 'day52', op: 'gt', a: 30 }, { id: 'gt20', op: 'gt', a: 10 }] },
-    { id: 'gt', t: 'Giá trị', cb: 1, dk: [{ id: 'pe', op: 'kh', a: 0, b: 10 }, { id: 'pb', op: 'lt', a: 1.5 }, { id: 'ln', op: 'gt', a: 0, ky: '4q' }, { id: 'vh', op: 'gt', a: 1000 }] },
-    { id: 'kl', t: 'Thanh khoản đột biến', dk: [{ id: 'kl_tb20', op: 'gt', a: 2 }, { id: 'p1', op: 'gt', a: 2 }, { id: 'gt20', op: 'gt', a: 5 }] }
+    { id: 'xh', t: 'Xu hướng tăng', mo: 'Giá trên MA50, MA50 trên MA200 và MA200 đang đi lên; cách đỉnh 52 tuần không quá 25%, cao hơn đáy 52 tuần ít nhất 30%; GTGD TB20 trên 10 tỷ.',
+      dk: [{ id: 'ma50', a: 'tren' }, { id: 'ma50_200', a: 'tren' }, { id: 'ma200_len', a: 'co' }, { id: 'dinh52', op: 'lt', a: 25 }, { id: 'day52', op: 'gt', a: 30 }, { id: 'gt20', op: 'gt', a: 10 }] },
+    { id: 'dinh', t: 'Sát đỉnh 52 tuần kèm khối lượng', mo: 'Giá cách đỉnh 52 tuần dưới 3%, khối lượng phiên gần nhất trên 1,5 lần trung bình 20 phiên; GTGD TB20 trên 5 tỷ.',
+      dk: [{ id: 'dinh52', op: 'lt', a: 3 }, { id: 'kl_tb20', op: 'gt', a: '1,5' }, { id: 'gt20', op: 'gt', a: 5 }] },
+    { id: 'kl', t: 'Khối lượng đột biến', mo: 'Khối lượng phiên gần nhất trên 2 lần trung bình 20 phiên, giá tăng trên 2% trong phiên; GTGD TB20 trên 5 tỷ.',
+      dk: [{ id: 'kl_tb20', op: 'gt', a: 2 }, { id: 'p1', op: 'gt', a: 2 }, { id: 'gt20', op: 'gt', a: 5 }] },
+    { id: 'sau', t: 'Giảm sâu nhưng còn trên MA200', mo: 'Giá giảm hơn 15% trong 1 tháng nhưng vẫn nằm trên MA200; GTGD TB20 trên 5 tỷ.',
+      dk: [{ id: 'p1th', op: 'lt', a: -15 }, { id: 'ma200', a: 'tren' }, { id: 'gt20', op: 'gt', a: 5 }] },
+    { id: 'day', t: 'Sát đáy 52 tuần', mo: 'Giá cao hơn đáy 52 tuần dưới 5%; GTGD TB20 trên 5 tỷ.',
+      dk: [{ id: 'day52', op: 'lt', a: 5 }, { id: 'gt20', op: 'gt', a: 5 }] },
+    { id: 'gt', t: 'Định giá thấp, lợi nhuận tăng', cb: 1, mo: 'P/E từ 0 đến 10 lần, P/B dưới 1,5 lần, LNST 4 quý gần nhất tăng so với cùng kỳ; vốn hóa trên 1.000 tỷ. Chỉ xét mã có số cơ bản.',
+      dk: [{ id: 'pe', op: 'kh', a: 0, b: 10 }, { id: 'pb', op: 'lt', a: '1,5' }, { id: 'ln', op: 'gt', a: 0, ky: '4q' }, { id: 'vh', op: 'gt', a: 1000 }] }
   ];
 
   // ---------- Trạng thái ----------
@@ -223,8 +234,10 @@
     $('lc-mau').innerHTML = MAU.map(function (m) {
       var n = QUYEN.tv && TV ? loc(m.dk).length : (KH && KH.mau && KH.mau[m.id] != null ? KH.mau[m.id] : null);
       var ghi = (n != null ? n + ' mã' + (ASOF ? ' phiên ' + dmy(ASOF).slice(0, 5) : '') : '') + (m.cb ? (n != null ? ' · ' : '') + 'chỉ mã có số cơ bản' : '');
-      return '<button type="button" data-mau="' + m.id + '" aria-pressed="' + (ST.mau === m.id) + '"><b>' + esc(m.t) + (QUYEN.tv ? '' : '<span class="lc-ico">' + IC_KHOA + '</span>') + '</b><small>' + (ghi || 'Thành viên') + '</small></button>';
+      return '<button type="button" data-mau="' + m.id + '" title="' + esc(m.mo) + '" aria-pressed="' + (ST.mau === m.id) + '"><b>' + esc(m.t) + (QUYEN.tv ? '' : '<span class="lc-ico">' + IC_KHOA + '</span>') + '</b><small>' + (ghi || 'Thành viên') + '</small></button>';
     }).join('');
+    var dang = MAU.filter(function (m) { return m.id === ST.mau; })[0], mo = $('lc-mau-mo');
+    if (mo) mo.innerHTML = (dang ? '<b>' + esc(dang.t) + ':</b> ' + esc(dang.mo) : 'Bấm một bộ lọc để nạp sẵn điều kiện, sau đó sửa tùy ý.') + ' Đây là cách lọc theo số liệu, không phải khuyến nghị đầu tư.';
   }
 
   // ---------- Cột kết quả ----------
