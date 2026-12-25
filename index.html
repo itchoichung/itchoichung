@@ -653,6 +653,13 @@ function ghep0(g){
 function ban(){ var g = document.getElementById('ttc'); return document.fullscreenElement || (g && (g.classList.contains('dang-keo') || g.classList.contains('doi-co') || g.querySelector('.toan, .ttc-pop-nen'))); }
 // Sự kiện doanh nghiệp (su-kien-dn.json; thiếu thì tab Cổ tức dùng co-tuc.json), Lịch kinh tế (lich-kinh-te.json tuần này + mốc xa hơn ở vi-mo.json). Tín hiệu, Sự kiện: ngăn chung của thanh bên (thanh-ben .js) từ 23/12/2026
 var PHU = {ct:null, sk:null, lk:null, vm:null}, PHU_DA = 0;
+// Giá đóng cửa của mã có hồ sơ ngoài HOSE (số liệu trang chủ chỉ có mã HOSE): đọc file giá riêng của mã, mỗi mã một lần
+var GIA_MA = {};
+function napGiaMa(ma, xong){
+  if (GIA_MA[ma] !== undefined) return; GIA_MA[ma] = 0;
+  fetch('assets/data/' + ma.toLowerCase() + '.json', {cache:'no-cache'}).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(j){ var n = j && j.bars && j.bars[j.bars.length - 1], g = n && +n[4]; if (g > 0){ GIA_MA[ma] = g; xong(); } }, function(){});
+}
 function napPhu(){
   if (PHU_DA) return; PHU_DA = 1;
   var veP = function(){ if (window.__ttcVeP) window.__ttcVeP(); };
@@ -1694,7 +1701,8 @@ function ve_trang(D, ND, VK, SYMS){
       var trong = function(ten){ return '<p class="ttc-mo">' + (SK || skTab === 'ct' ? 'Chưa có ' + ten + ' trong phạm vi này.' + (skPv === 'hs' ? ' Chọn phạm vi “Toàn HOSE” để xem thêm.' : '') : 'Chưa có số liệu.') + '</p>'; };
       // Dòng lịch chốt quyền: cổ tức (mức · tỷ suất theo giá hiện tại) hoặc quyền mua (tỷ lệ · giá phát hành)
       var dongCt = function(x, cu){
-        var g = theoMa[x.ma] && theoMa[x.ma].gia, q = x.loai === 'quyen', ts = x.loai === 'tien' && g ? x.muc / g * 100 : null;
+        var g = (theoMa[x.ma] && theoMa[x.ma].gia) || GIA_MA[x.ma], q = x.loai === 'quyen', ts = x.loai === 'tien' && g ? x.muc / g * 100 : null;
+        if (!g && x.loai === 'tien' && hoSo[x.ma]) napGiaMa(x.ma, veP);
         var muc = x.loai === 'tien' ? fmt(x.muc) + ' đ' : fmt(x.muc, x.muc % 1 ? 1 : 0) + '%';
         return '<div class="hg' + (q ? ' q' : '') + '"><span class="m">' + maS(x.ma) + '</span><span class="g"><i class="' + x.loai + '"></i>' + LOAI[x.loai] + (cu ? ' · ' + ngD(x.gdkhq) : '') + '</span><span class="s">' + muc + '</span><span class="p">'
           + (q ? (x.gia ? fmt(x.gia) + ' đ' : '') : ts != null ? fmt(ts, 1) + '%' : '') + '</span></div>'; };
