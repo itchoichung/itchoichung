@@ -1,7 +1,9 @@
-/* Đọc vùng giá (trang mã): chọn một khoảng thời gian trên biểu đồ, bảng dưới biểu đồ cho biết giá đổi bao nhiêu, so với VN-Index và ngành,
+/* Đọc vùng giá (trang mã, trang Tín hiệu): chọn một khoảng thời gian trên biểu đồ, bảng dưới biểu đồ cho biết giá đổi bao nhiêu, so với VN-Index và ngành,
    khối lượng, số phiên tăng giảm, sự kiện và tin của mã trong khoảng đó. Chỉ gom số liệu sẵn có trên web, không gọi dịch vụ nào khác.
    build/bieu_do_ve.js (kho công cụ) nạp file này khi người xem bấm nút "Đọc vùng" và gọi ITCC_DOC_VUNG.bat(ITCC_BD.doc, nút, khung bảng).
-   Đổi file này thì đổi doc-vung.js?v= trong build/bieu_do_ve.js rồi dựng lại. */
+   Trang Tín hiệu (assets/kich-ban.js) gọi cùng hàm với một bộ B của riêng nó (B.ma, B.nganh đổi theo mã đang xem), tự gọi ITCC_DOC_VUNG.ve() khi biểu đồ
+   vẽ lại và ITCC_DOC_VUNG.tat() khi đổi mã.
+   Đổi file này thì đổi doc-vung.js?v= trong build/bieu_do_ve.js (rồi dựng lại) và trong assets/kich-ban.js. */
 (function () {
   'use strict';
   if (window.ITCC_DOC_VUNG) return;
@@ -119,14 +121,14 @@
       vaoChon();   // biểu đồ nằm phía trên bảng: đưa vào giữa màn hình để chọn tiếp
       try { B.vung.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } catch (e) {}
     });
-    window.ITCC_BD.ve2 = veDai;
+    if (window.ITCC_BD) window.ITCC_BD.ve2 = veDai;
   }
 
   // ---------- số liệu ----------
   function taiDuLieu() {
     return duLieu || (duLieu = Promise.all(['assets/data/nganh.json', 'assets/data/tin-ma.json'].map(function (u) {
       return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-    })).then(function (kq) { return { chiSo: (kq[0] && kq[0].series) || {}, tin: ((kq[1] && kq[1].ma) || {})[B.ma] || [] }; }));
+    })).then(function (kq) { return { chiSo: (kq[0] && kq[0].series) || {}, tin: (kq[1] && kq[1].ma) || {} }; }));
   }
   function doiChiSo(chuoi, dGoc, dCuoi) { // % đổi của một chỉ số giữa hai ngày; null nếu chuỗi không phủ hết khoảng
     if (!chuoi || !chuoi.length || chuoi[0][0] > dGoc || chuoi[chuoi.length - 1][0] < dGoc) return null;
@@ -175,7 +177,7 @@
       (k.klTruoc > 0 ? 'bằng ' + so(k.kl / k.klTruoc, 1) + ' lần trung bình 20 phiên trước đó' : 'chưa đủ phiên trước đó để so sánh') + '</span></li>');
     o.push('<li><small>Phiên tăng · giảm</small><b><span class="dv-tang" style="font-size:inherit">' + k.tang + ' tăng</span> · <span class="dv-giam" style="font-size:inherit">' + k.giam + ' giảm</span></b><span>' +
       (k.dung ? k.dung + ' phiên đứng giá; ' : '') + 'so giá đóng cửa với phiên trước</span></li>');
-    var sk = suKien(k, dl.tin), toiDa = 30;
+    var sk = suKien(k, dl.tin[B.ma] || []), toiDa = 30;
     bang.innerHTML = '<div class="dv-dau"><h3>' + esc(B.ma) + ' <span>· từ ' + ngayVN(k.tu) + ' đến ' + ngayVN(k.den) + ' · ' + k.n + ' phiên</span></h3>' +
       '<button type="button" data-dv="lai">Chọn lại</button><button type="button" data-dv="dong" aria-label="Đóng bảng đọc vùng giá">✕</button></div>' +
       '<ul class="dv-luoi">' + o.join('') + '</ul>' +
@@ -194,6 +196,8 @@
       B = b; nut = n; bang = khung;
       if (!daGan) { gan(); daGan = true; }
       if (dangChon || chon) tat(); else vaoChon();
-    }
+    },
+    ve: function () { if (daGan) veDai(); },
+    tat: function () { if (daGan && (dangChon || chon)) tat(); }
   };
 })();

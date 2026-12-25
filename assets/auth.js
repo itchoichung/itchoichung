@@ -414,7 +414,8 @@
     '.nbt-dai{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#EEEEEE}.nbt-dai i{flex:1 1 0;min-width:0}.nbt-dai .t-CB,.nbt-cg .t-CB{background:#FFB81C}.nbt-dai .t-BT,.nbt-cg .t-BT{background:#D71920}.nbt-dai .t-HET,.nbt-cg .t-HET{background:#0B7A35}.nbt-cg .t-BINH{background:#E0E0E0}.nbt-truc{display:flex;justify-content:space-between;gap:8px;margin:4px 0 12px;font-size:12px;color:#666666}.nbt-cg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px}.nbt-cg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}' +
     '.nbt-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:10px}.nbt-2>div{border:1px solid #EEEEEE;border-radius:10px;padding:10px 12px;min-width:0}.th .nbt-2 h3{margin:0 0 2px;font-size:15px}.nbt-2 .sub{margin:0 0 8px;font-size:12px}.nbt-ma{display:flex;flex-wrap:wrap;gap:6px}.nbt-ma button{min-height:32px;padding:2px 10px;border:1px solid #D4D4D4;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;color:#333333;cursor:pointer;text-align:left}.nbt-ma button:hover{border-color:#111111}.nbt-ma button:focus-visible{outline:2px solid #D71920;outline-offset:1px}.nbt-ma button b{color:#111111;margin-right:4px}.nbt-ma .tang{color:#08602A;font-weight:600}.nbt-ghi{margin:0;font-size:12px;line-height:1.55;color:#555555}' +
     '@media (max-width:760px){.nbt-thang{grid-template-columns:repeat(2,minmax(0,1fr))}.nbt-so{grid-template-columns:repeat(2,minmax(0,1fr))}.nbt-2{grid-template-columns:1fr}.nbt-cg{justify-content:flex-start}.nbt-truc{flex-wrap:wrap}.nbt-truc .nbt-cg{order:3;flex-basis:100%}.nbt-so div:last-child{grid-column:1/-1}.nbt-ma button{border-radius:14px}}' +
-    '@media (max-width:640px){.vh-d .s small{white-space:normal;max-width:104px;margin-left:auto}.sap .ghi small.chi-hep{white-space:normal;flex-basis:100%}.th{gap:28px}.th h2{font-size:21px}.th-cuon .rt td,.th-cuon .rt th{padding:8px 10px}.th-cuon .rt{font-size:13px}}';
+    '.vh-d .s small .vh-ty{font-weight:600;color:inherit;white-space:nowrap}.vh-d .s small .vh-ty-c{font-style:normal}.th .nbt-ty{margin:6px 0 0}' +
+    '@media (max-width:640px){.vh-d .s small .vh-ty{display:block}.vh-d .s small .vh-ty-c{display:none}.vh-d .s small{white-space:normal;max-width:104px;margin-left:auto}.sap .ghi small.chi-hep{white-space:normal;flex-basis:100%}.th{gap:28px}.th h2{font-size:21px}.th-cuon .rt td,.th-cuon .rt th{padding:8px 10px}.th-cuon .rt{font-size:13px}}';
   function trangTinHieu(tt) {
     var box = document.getElementById('tin-hieu'); if (!box) return;
     if (!tt || tt.role !== 'admin') { box.innerHTML = '<p>Trang này chỉ dành cho quản trị viên. <a href="dang-nhap.html?ve=tin-hieu.html">Đăng nhập</a></p>'; return; }
@@ -502,7 +503,7 @@
         ls.map(function (r) { return '<i class="t-' + r.tt + '" title="' + ngayVN(r.ngay) + ': ' + TEN[r.tt] + ', cách đỉnh ' + p1(r.dd20) + '"></i>'; }).join('') + '</div>' +
         '<div class="nbt-truc"><span>' + ngayVN(ls[0].ngay) + '</span><span class="nbt-cg">' + ['BT', 'HET', 'CB', 'BINH'].map(function (x) { return '<span><i class="t-' + x + '"></i>' + TEN[x] + ' ' + (dem[x] || 0) + '</span>'; }).join('') + '</span><span>' + ngayVN(c.ngay) + '</span></div>' +
         '<div class="nbt-2"><div><h3>Tín hiệu Xả đáy khối lượng lớn (XA)</h3><p class="sub">Mã giảm từ 12% trong 5 phiên, đóng cửa sát đáy phiên, khối lượng từ 2 lần trung bình, khi thị trường có phiên bán tháo trong ' + (ng.het || 15) + ' phiên. Đang chạy thử.</p>' +
-        (xa.length ? '<div class="nbt-ma">' + xa.map(function (x) { return '<button type="button" data-ma="' + esc(x.ma) + '" data-pp="XA"><b>' + esc(x.ma) + '</b>' + (x.tt === 'MUA' ? 'Mua mới' : 'Đang giữ') + (x.ngay ? ' ' + ngan(x.ngay) : '') + (x.gia ? ' · giá ' + fmt(x.gia) : '') + (x.cat ? ' · cắt lỗ dưới ' + fmt(x.cat) : '') + '</button>'; }).join('') + '</div>' : '<p class="sub" style="margin:0">Chưa có mã nào có tín hiệu.</p>') + '</div>' +
+        (xa.length ? '<div class="nbt-ma">' + xa.map(function (x) { return '<button type="button" data-ma="' + esc(x.ma) + '" data-pp="XA"><b>' + esc(x.ma) + '</b>' + (x.tt === 'MUA' ? 'Mua mới' : 'Đang giữ') + (x.ngay ? ' ' + ngan(x.ngay) : '') + (x.gia ? ' · giá ' + fmt(x.gia) : '') + (x.cat ? ' · cắt lỗ dưới ' + fmt(x.cat) : '') + '</button>'; }).join('') + '</div><p class="sub nbt-ty">Gợi ý 5% vốn mỗi mã, tối đa 4 mã, chỉ dùng tiền đang rảnh.</p>' : '<p class="sub" style="margin:0">Chưa có mã nào có tín hiệu.</p>') + '</div>' +
         '<div><h3>Mã khỏe hơn chỉ số</h3><p class="sub">Lãi 20 phiên cao hơn VN-Index, giá trên MA50. Chỉ để theo dõi: mua theo danh sách này không có lợi thế trong quá khứ.</p>' +
         (khoe.length ? '<div class="nbt-ma">' + khoe.map(function (x) { return '<button type="button" data-ma="' + esc(x.ma) + '" data-pp="BOT"><b>' + esc(x.ma) + '</b><span class="tang">' + p1(x.lai) + '</span></button>'; }).join('') + '</div>' : '<p class="sub" style="margin:0">Không có mã nào đạt.</p>') + '</div></div>' +
         '<p class="nbt-ghi">' + (bt ? 'Backtest XA từ ' + bt.tu + ', đã trừ phí: ' + fmt(bt.so_lenh) + ' lệnh ở ' + bt.so_nhip + ' nhịp, thắng ' + Math.round(bt.thang * 100) + '%, lãi trung bình ' + pct(bt.lai_tb) + '/lệnh, lệnh xấu nhất ' + pct(bt.xau_nhat) + (k ? ' (từ ' + k.tu + ': ' + k.so_lenh + ' lệnh, ' + pct(k.lai_tb) + '/lệnh)' : '') + '. <b>Ít mẫu</b>, luật tìm ra sau khi xem số nên kết quả thật có thể kém hơn. ' : '') + 'Thông tin tham khảo, không phải khuyến nghị đầu tư.</p></details>';
@@ -532,7 +533,7 @@
     napTP();
     setInterval(function () { var g = new Date(); if (g.getDay() > 0 && g.getDay() < 6 && g.getHours() >= 9 && g.getHours() < 16 && !document.hidden) napTP(); }, 300000);   // trong giờ giao dịch: hỏi lại 5 phút/lần như lịch báo
     ViThe.dl = { vt: null, lenh: null, t: t };
-    api('/rest/v1/kich_ban?select=ma,phuong_phap,trang_thai,vt:them->vt,lb:them->lenh_ban,tre:them->tre,cat_loi1,gia,ngay,ngay_tin_hieu&or=(trang_thai.not.like.KHONG*,them->vt.not.is.null)', {}, t).then(function (a) {
+    api('/rest/v1/kich_ban?select=ma,phuong_phap,trang_thai,vt:them->vt,lb:them->lenh_ban,tre:them->tre,tyt:them->ty_trong,cat_loi1,gia,ngay,ngay_tin_hieu&or=(trang_thai.not.like.KHONG*,them->vt.not.is.null)', {}, t).then(function (a) {
       V.kb = a; veV();
       // độ mới dữ liệu (Hưng duyệt 11/12/2026): phiên đã đóng cửa gần nhất = ngày mới nhất trong nen_ngay (ghi sau 15:00 mỗi phiên, tự bỏ ngày nghỉ)
       var nk = a.reduce(function (m, r) { return r.ngay > m ? r.ngay : m; }, '');
@@ -764,7 +765,7 @@
     elSoi.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr) moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); });
     elSoi.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-sp]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); moBieuDo(tr.getAttribute('data-ma'), tr.getAttribute('data-sp')); } });
 
-    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=196ff88d', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=7a2c137f']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=196ff88d', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=8df8eaee']).then(function () {
       var kbb = document.getElementById('kb-box');
       if (window.ITCC_CANH_BAO) ITCC_CANH_BAO.bang(document.getElementById('cbg-box'), function (ma) { var P = window.ITCC_PAGES || {}; if (P[ma]) location.href = P[ma]; else moBieuDo(ma, 'BOT'); });
       ITCC_KB.khiDoi = function (ma, pp) { KB_DANG = ma + pp; elCG.querySelectorAll('details').forEach(function (d) { d.classList.toggle('chon', d.getAttribute('data-pp') === pp); }); };
@@ -820,6 +821,8 @@
     var ngay = kb.reduce(function (m, r) { return r.ngay > m ? r.ngay : m; }, '');
     var theo = {}; kb.forEach(function (r) { (theo[r.ma] = theo[r.ma] || []).push(r); });
     var ban = [], mua = {}, giu = [];
+    // Tỷ trọng gợi ý (them.ty_trong, máy nhà tính; đặc tả tin-hieu.md mục 21): theo mã. Khối chính: dòng phương pháp chính; khối thử: chỉ XA
+    var tyt = {}; kb.forEach(function (r) { if (r.tyt && r.tyt.pt && (O.thu ? r.phuong_phap === 'XA' : PHU_V.indexOf(r.phuong_phap) < 0) && !tyt[r.ma]) tyt[r.ma] = r.tyt; });
     // Đang giữ / Cần bán: theo mã, gộp các phương pháp đang có vị thế
     Object.keys(theo).forEach(function (ma) {
       var vt = theo[ma].filter(function (r) { return r.vt; }); if (!vt.length) return;
@@ -871,9 +874,11 @@
         '<span class="ct">Giữ từ ' + ngDM(n.nm) + ' · vốn ' + fmt(n.gv) + ' · giá ' + fmt(g) + (tp ? ' (' + x.gio + ')' : '') + '</span></button>';
     };
     var dongMua = function (o) {
+      var ty = (O.thu ? o.nhan.some(function (n) { return n.pp === 'XA'; }) : o.chinh > 0) ? tyt[o.ma] : null;
+      var tyH = ty ? '<i class="vh-ty-c"> · </i><b class="vh-ty" title="' + esc('Tỷ trọng gợi ý ' + ty.pt + '% vốn' + (ty.atr != null ? ' (biến động 20 phiên ' + String(ty.atr).replace('.', ',') + '%)' : '') + (ty.toi_da ? ', tối đa ' + ty.toi_da + ' mã, chỉ dùng tiền đang rảnh' : ', tối đa 10 mã cùng lúc') + '. Tham khảo từ backtest, không phải khuyến nghị đầu tư.') + '">' + ty.pt + '% vốn</b>' : '';
       return '<button type="button" class="vh-d" data-ma="' + o.ma + '" data-pp="' + o.nhan[0].pp + '"><span class="m">' + o.ma + (o.moi ? MOI : '') + '</span><span class="n">' +
         nhanV(o.nhan, function (n) { var tk = PHU_V.indexOf(n.pp) >= 0; return '<span class="vh-n ' + (n.tam ? 'tam' : tk ? 'tk' : 'xanh') + '" title="' + (n.tam ? 'Trong phiên lúc ' + esc(n.gio) + (laXN(n.pp, n.gio) ? ', mua chính thức (xác nhận từ 14:00)' : ', tạm tính') : tk ? (DANG_THU_V.indexOf(n.pp) >= 0 ? 'Phương pháp đang chạy thử' : 'Phương pháp tham khảo') : (n.tre && n.tre.cau ? esc(n.tre.cau) + '. ' : '') + 'Đã xác nhận khi đóng cửa') + '">' + esc(tenV(n.pp)) + (n.tre ? ' · mua trễ (cắt lên ' + String(n.tre.ngay_cat).slice(8, 10) + '/' + String(n.tre.ngay_cat).slice(5, 7) + ')' : '') + (n.tam ? ' · ' + esc(n.gio) : '') + '</span>'; }) +
-        '</span><span class="s">' + fmt(o.gia) + '<small>' + (o.nhan.some(function (n) { return n.tam; }) && !o.nhan.some(function (n) { return n.xn; }) ? (o.nhan.some(function (n) { return n.tam && laXN(n.pp, n.gio); }) ? 'xác nhận ' + esc(String(o.nhan.filter(function (n) { return n.tam && laXN(n.pp, n.gio); })[0].gio).slice(0, 5)) : 'tạm tính') : 'đóng cửa') + '</small></span></button>';
+        '</span><span class="s">' + fmt(o.gia) + '<small>' + (o.nhan.some(function (n) { return n.tam; }) && !o.nhan.some(function (n) { return n.xn; }) ? (o.nhan.some(function (n) { return n.tam && laXN(n.pp, n.gio); }) ? 'xác nhận ' + esc(String(o.nhan.filter(function (n) { return n.tam && laXN(n.pp, n.gio); })[0].gio).slice(0, 5)) : 'tạm tính') : 'đóng cửa') + tyH + '</small></span></button>';
     };
     // Mã sắp có tín hiệu mua (them.sap), gộp theo mã, gần nhất trước: lấp chỗ trống khi Mua mới ít mã
     var gonSap = function (sp, tam) { var c = tachSap(sp.cau); return (tam ? 'Có thể cắt hôm nay (tạm tính)' : c.chinh.split(', EMA9')[0].replace(' và đang thu hẹp', '')) + (c.thieu.length ? ' · còn thiếu ' + c.thieu.length + ' điều kiện' : ''); };
@@ -900,7 +905,7 @@
       elV.className = 'vh' + (O.thu ? ' vh-3' : '') + (mo ? ' vh-mo' : '');   // mở hết một cột thì các cột khác giữ chiều cao gọn
       elV.innerHTML =
         cot('vh-ban', 'Cần bán', 'Đỏ: bán phiên tới · Cam: sát cắt lỗ', ban, dongBan, mo === 'vh-ban') +
-        cot('vh-mua', 'Mua mới', 'Xanh: đóng cửa ' + ngayVN(ngay) + ' · Cam: trong phiên' + (O.thu ? '' : ' · Viền đứt: tham khảo'), mua, dongMua, mo === 'vh-mua') +
+        cot('vh-mua', 'Mua mới', 'Xanh: đóng cửa ' + ngayVN(ngay) + ' · Cam: trong phiên' + (O.thu ? '' : ' · Viền đứt: tham khảo') + (mua.some(function (o) { return tyt[o.ma]; }) ? ' · % vốn: gợi ý từ backtest' : ''), mua, dongMua, mo === 'vh-mua') +
         cot('vh-giu', 'Đang giữ', 'Mua gần nhất lên đầu · Cam: dưới MA20 hoặc sát cắt lỗ', giu, dongGiu, mo === 'vh-giu');
       elV.querySelectorAll('.vh-d').forEach(function (b) { b.onclick = function (e) {
         var p = e.target.closest && e.target.closest('[data-pop]'); if (p) { p.classList.toggle('mo'); return; }   // chạm "+n": mở danh sách phương pháp khác

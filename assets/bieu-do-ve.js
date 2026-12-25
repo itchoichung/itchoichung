@@ -1567,7 +1567,7 @@
     (function () { // nút Đọc vùng: file chỉ tải khi bấm lần đầu
       var n = $('bd-doc-vung'), khungBang = $('bd-doc-bang'), tai = null; if (!n || !khungBang || n._gan) return; n._gan = 1;
       n.addEventListener('click', function () {
-        (tai || (tai = new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'assets/doc-vung.js?v=196f3bec'; s.onload = ok; s.onerror = function () { tai = null; loi(); }; document.head.appendChild(s); })))
+        (tai || (tai = new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'assets/doc-vung.js?v=9ef936da'; s.onload = ok; s.onerror = function () { tai = null; loi(); }; document.head.appendChild(s); })))
           .then(function () { ITCC_DOC_VUNG.bat(ITCC_BD.doc, n, khungBang); }).catch(function () {});
       });
     })();
