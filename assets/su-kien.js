@@ -264,4 +264,29 @@
     });
     if (them) hien();
   }).catch(function () {});
+
+  // ---------- nhãn diện cảnh báo cạnh tên mã ở đầu trang (dac-ta/su-kien-doanh-nghiep.md mục 14) ----------
+  // dien-canh-bao.json: mã HOSE đang ở diện cảnh báo, kiểm soát, hạn chế, tạm ngừng / đình chỉ giao dịch theo danh sách do Sở công bố,
+  // máy nhà cập nhật 8:00 mỗi ngày. Chỉ hiện khi file còn mới (không quá HAN_DIEN ngày): thà thiếu nhãn còn hơn nhãn cũ.
+  // Mã không có trong file thì không hiện gì (không ghi "an toàn"; mã ngoài HOSE chưa có số liệu).
+  var HAN_DIEN = 4, TEN_DIEN = { cb: 'Diện cảnh báo', ks: 'Diện kiểm soát', hc: 'Hạn chế giao dịch', dc: 'Tạm ngừng, đình chỉ giao dịch', khac: 'Diện theo dõi của sàn' };
+  tai('dien-canh-bao.json').then(function (d) {
+    var dn = ((d || {}).ma || {})[MA], cn = String((d || {}).cap_nhat || '').slice(0, 10);
+    if (!dn || !dn.length || !/^\d{4}-\d\d-\d\d$/.test(cn) || cach(homNay, cn) > HAN_DIEN) return;
+    var dau = document.querySelector('#tm-dau header') || (document.querySelector('h1') || {}).parentNode; if (!dau || dau.querySelector('.sk-dien')) return;
+    var st2 = document.createElement('style');
+    st2.textContent = '.sk-dien{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:var(--co-12,12px);font-weight:700;line-height:18px;' +
+      'background:var(--vang-nen,#FFF8E6);color:var(--vang-dam,#8A5A00);border:1px solid var(--vang-vien,#F2D58A);cursor:help}' +
+      '.sk-dien.nang{background:var(--do-nen-2,#FDECEC);color:var(--do-dam,#A50F15);border-color:var(--do-vien,#F6CBCD)}' +
+      '.sk-dien small{font-size:var(--co-12,12px);font-weight:500}.sk-dien{flex:none;white-space:nowrap}' +
+      '@media (max-width:640px){.sk-dien small{display:none}}';
+    document.head.appendChild(st2);
+    var nang = dn[0] === 'dc' || dn[0] === 'hc', ten = dn.map(function (k) { return TEN_DIEN[k] || TEN_DIEN.khac; }).join(' · ');
+    var chu = ((d.ly_do || {})[MA] ? d.ly_do[MA] + '. ' : '') + 'Theo danh sách của Sở, cập nhật ' + ngayVN(cn) + '. Không phải khuyến nghị đầu tư.';
+    var o = document.createElement('span'); o.className = 'sk-dien' + (nang ? ' nang' : ''); o.title = chu; o.setAttribute('role', 'note');
+    o.setAttribute('aria-label', ten + '. ' + chu);
+    o.innerHTML = '⚠ ' + esc(ten) + ' <small>· ' + ngayVN(cn).slice(0, 5) + '</small>';
+    var h1 = dau.querySelector('h1'), sau = h1 && h1.nextElementSibling;
+    dau.insertBefore(o, sau ? sau.nextSibling : null);
+  }).catch(function () {});
 })();
