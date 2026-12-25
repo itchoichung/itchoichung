@@ -14,7 +14,7 @@ var PHA={tv:['Thịnh vượng','var(--bn-tot)',2],ph:['Phục hồi','var(--bn-
 var KHUNG; function datNgay(n){ NGAY=n; KHUNG=[['1 phiên','Phiên '+NGAY,3],['1 tuần','1 tuần đến '+NGAY,7],['1 tháng','1 tháng đến '+NGAY,12],['3 tháng','3 tháng đến '+NGAY,20]]; } datNgay(NGAY);
 var BAC=[['Bùng nổ','từ +5 điểm','M0 -6.2l1.8 4l4.4 .5l-3.3 3l.9 4.3l-3.8 -2.2l-3.8 2.2l.9 -4.3l-3.3 -3l4.4 -.5z'],['Khỏe','+2 đến +4','M-4.6 1.2l4.6 -5.6l4.6 5.6h-2.8v4h-3.6v-4z'],['Bình thường','−1 đến +1','M-4.6 -1.5h9.2v3h-9.2z'],['Suy yếu','−4 đến −2','M-4.6 -1.2l4.6 5.6l4.6 -5.6h-2.8v-4h-3.6v4z'],['Khủng hoảng','từ −5 điểm','M1.4 -6.4l-5.4 7.2h3.2l-1.4 5.6l6 -7.8h-3.5z']];
 var PP=13, G=3, LE=.45, NANG=.6, BIEN_N=0, BIEN_MAX=9, KB4={gian_khoan:1,bao_hiem:1,rung_cs:1,san_gd:1,ngan_hang:1,trai_heo:1,tai_tao:1};
-var st={k:1,chon:-1,kieu:'',rong:null,ep:{}}, KB=[-606,20,1438,620], KN=['1D','1W','1M','3M'], GIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var st={k:0,chon:-1,kieu:'',rong:null,ep:{}}, KB=[-606,20,1438,620], KN=['1D','1W','1M','3M'], GIAM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- số ---------- */
 function so(v,n){ return Math.abs(v).toFixed(n).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
