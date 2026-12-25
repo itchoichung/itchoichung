@@ -353,7 +353,7 @@
         el.innerHTML = ds2.map(function (x) {
           var top = Math.round(x.y - H / 2), lech = Math.abs(x.y - x.y0) > 2 && !x.ngoai;
           return '<span class="t" style="top:' + top + 'px;right:' + (rongTruc + 4) + 'px;color:' + MH(x.mau) + '">' + esc(x.ten) + '</span>' +
-            '<span class="g" style="top:' + top + 'px;width:' + rongTruc + 'px;background:' + MH(x.mau) + ';color:' + (toi() ? MH('#101012') : MH('#FFFFFF')) + '"' + (lech ? ' title="Nhãn dời cho khỏi chồng, giá thật ' + so(x.gia) + '"' : '') + '>' + x.ngoai + so(x.gia) + '</span>';
+            '<span class="g" style="top:' + top + 'px;width:' + rongTruc + 'px;background:' + MH(x.mau) + ';color:' + (toi() ? MH('#101012') : MH('#FFFFFF')) + '"' + (lech ? ' title="Nhãn dời cho khỏi chồng, giá thật ' + soG(x.gia) + '"' : '') + '>' + x.ngoai + soG(x.gia) + '</span>';
         }).join('');
       }
       function veVung() {
