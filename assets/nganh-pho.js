@@ -590,10 +590,12 @@ function mauKhu(v,ng){ if(Math.abs(v)<.05) return 'var(--tp-dat)'; var t=Math.mi
 var ve=document.getElementById('tp-ve'), hud=document.getElementById('tp-hud'), RONG=matchMedia('(min-width:900px)');
 /* Nhãn tự giãn theo nội dung: huy hiệu, tên, khoảng cách cố định 7, số % */
 /* chữ nhãn 9 đơn vị bản vẽ: 12 px khi bản đồ rộng 1.240 px; bản đồ hẹp thì phóng nhãn để chữ không dưới 10 px */
-function canNhan(){ var sc=ve.clientWidth/KB[2]; if(sc) ve.style.setProperty('--k',(Math.min(12,Math.max(10,12*sc/.9))/(9*sc)).toFixed(3));   /* chữ nhãn 12 px trên màn hình, khung nhỏ thì xuống dần tới 10 px */ [].forEach.call(document.querySelectorAll('#tp .nhan .nk'),function(g){ var tn=g.querySelector(".tnh"), pt=g.querySelector('.pt'); if(!tn||!tn.getComputedTextLength) return;
-  var a=tn.getComputedTextLength(), b=pt.getComputedTextLength(); if(!a||!b) return; var w=14.6+a+5+b+6, x=-w/2, r=g.querySelector('rect');
-  r.setAttribute('x',x.toFixed(1)); r.setAttribute('width',w.toFixed(1)); g.querySelector('g').setAttribute('transform','translate('+(x+7.6).toFixed(1)+' 0)');
-  tn.setAttribute('x',(x+14.6).toFixed(1)); pt.setAttribute('x',(x+w-6).toFixed(1)); }); }
+function canNhan(){ var sc=ve.clientWidth/KB[2]; if(sc) ve.style.setProperty('--k',(Math.min(12,Math.max(10,12*sc/.9))/(9*sc)).toFixed(3));   /* chữ nhãn 12 px trên màn hình, khung nhỏ thì xuống dần tới 10 px */ /* đo hết rồi mới ghi: đo và ghi xen kẽ thì mỗi nhãn bắt trình duyệt dàn lại chữ một lần */
+  var ds=[]; [].forEach.call(document.querySelectorAll('#tp .nhan .nk'),function(g){ var tn=g.querySelector(".tnh"), pt=g.querySelector('.pt'); if(!tn||!tn.getComputedTextLength) return;
+    var a=tn.getComputedTextLength(), b=pt.getComputedTextLength(); if(a&&b) ds.push([g,tn,pt,a,b]); });
+  ds.forEach(function(o){ var g=o[0], tn=o[1], pt=o[2], w=14.6+o[3]+5+o[4]+6, x=-w/2, r=g.querySelector('rect');
+    r.setAttribute('x',x.toFixed(1)); r.setAttribute('width',w.toFixed(1)); g.querySelector('g').setAttribute('transform','translate('+(x+7.6).toFixed(1)+' 0)');
+    tn.setAttribute('x',(x+14.6).toFixed(1)); pt.setAttribute('x',(x+w-6).toFixed(1)); }); }
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(canNhan);
 function to(){
   var K=KHUNG[st.k], tang=DS.filter(function(d){ return d.p[st.k]>0; }).length, x=DS.slice().sort(function(a,b){ return b.p[st.k]-a.p[st.k]; });
@@ -661,7 +663,7 @@ function bang(){ if(THI){ document.getElementById('tp-bang').innerHTML='<thead><
   document.getElementById('tp-bang').innerHTML='<thead><tr><th>Ngành</th><th>Bậc trạng thái</th><th>Điểm</th><th>1 phiên</th><th>1 tuần</th><th>1 tháng</th><th>3 tháng</th><th>Pha chu kỳ</th><th>Lãi cốt lõi 4 quý</th><th>Vốn hóa</th><th>So bình quân 20 phiên</th></tr></thead><tbody>'
   +DS.map(function(d){ return '<tr><td><a href="'+WEB+d.trang+NEO+'">'+d.ten+'</a></td><td>'+BAC[d.x.b][0]+'</td><td>'+dau(d.x.s,0)+'</td>'+d.p.map(function(v){ return '<td>'+pt(v)+'</td>'; }).join('')+'<td>'+PHA[d.pha][0]+'</td><td>'+pt(d.lv)+'</td><td>'+vh(d.vh)+'</td><td>'+d.tk+'%</td></tr>'; }).join('')+'</tbody>'; }
 bang();
-var hd=goc.querySelector('.tp-hd'); if(hd){ hd.addEventListener('toggle',function(){ var n=hd.querySelector('.tp-hd-n'); if(hd.open&&n){ n.style.maxHeight=''; n.style.maxHeight=Math.max(120,goc.getBoundingClientRect().bottom-n.getBoundingClientRect().top-8)+'px'; } }); document.addEventListener('click',function(e){ if(hd.open&&!hd.contains(e.target)) hd.open=false; }); hd.addEventListener('keydown',function(e){ if(e.key==='Escape'){ hd.open=false; hd.querySelector('summary').focus(); } }); }
+var hd=goc.querySelector('.tp-hd'); if(hd){ document.addEventListener('click',function(e){ if(hd.open&&!hd.contains(e.target)) hd.open=false; }); hd.addEventListener('keydown',function(e){ if(e.key==='Escape'){ hd.open=false; hd.querySelector('summary').focus(); } }); }
 if('IntersectionObserver' in window) new IntersectionObserver(function(e){ goc.classList.toggle('ngu',!e[0].isIntersecting); }).observe(ve);
 document.addEventListener('visibilitychange',function(){ if(document.hidden) goc.classList.add('ngu'); });
 var hen; function doiCo(){ clearTimeout(hen); hen=setTimeout(function(){ dung(); canNhan(); },120); } addEventListener('resize',doiCo); if(window.ResizeObserver){ var ro=new ResizeObserver(doiCo); ro.observe(goc); if(goc.closest('main')) ro.observe(goc.closest('main')); }
