@@ -165,13 +165,13 @@
   }
   function veBang(dl) {
     if (!chon) return;
-    var k = tinh(), o = [];
-    o.push('<li><small>Thay đổi giá</small><b class="' + lopMau(k.doi) + '">' + pt(k.doi) + '</b><span>' + gia(k.goc) + ' → ' + gia(k.cuoi) + ' nghìn đồng' +
+    var k = tinh(), o = [], cs = B.ma === 'VNINDEX', dv = cs ? 'điểm' : 'nghìn đồng';   // VN-Index (vnindex.html): đơn vị điểm, không so với chính nó
+    o.push('<li><small>' + (cs ? 'Thay đổi điểm' : 'Thay đổi giá') + '</small><b class="' + lopMau(k.doi) + '">' + pt(k.doi) + '</b><span>' + gia(k.goc) + ' → ' + gia(k.cuoi) + ' ' + dv +
       (k.coTruoc ? '' : ' (tính từ giá mở cửa phiên đầu)') + '</span></li>');
-    o.push('<li><small>Cao nhất · Thấp nhất</small><b>' + gia(k.cao.high) + ' · ' + gia(k.thap.low) + '</b><span>nghìn đồng; cao nhất ngày ' + ngayVN(k.cao.time) + ', thấp nhất ngày ' + ngayVN(k.thap.time) + '</span></li>');
-    o.push(oSoSanh('VN-Index', doiChiSo(dl.chiSo.VNINDEX, k.dGoc, k.den), k.doi));
+    o.push('<li><small>Cao nhất · Thấp nhất</small><b>' + gia(k.cao.high) + ' · ' + gia(k.thap.low) + '</b><span>' + dv + '; cao nhất ngày ' + ngayVN(k.cao.time) + ', thấp nhất ngày ' + ngayVN(k.thap.time) + '</span></li>');
+    if (!cs) o.push(oSoSanh('VN-Index', doiChiSo(dl.chiSo.VNINDEX, k.dGoc, k.den), k.doi));
     if (B.nganh && dl.chiSo[B.nganh]) o.push(oSoSanh('ngành ' + (B.nganhTen || ''), doiChiSo(dl.chiSo[B.nganh], k.dGoc, k.den), k.doi));
-    o.push('<li><small>Khối lượng trung bình mỗi phiên</small><b>' + khoiLuong(k.kl) + '</b><span>' +
+    o.push('<li><small>' + (cs ? 'Khối lượng khớp toàn sàn mỗi phiên' : 'Khối lượng trung bình mỗi phiên') + '</small><b>' + khoiLuong(k.kl) + '</b><span>' +
       (k.klTruoc > 0 ? 'bằng ' + so(k.kl / k.klTruoc, 1) + ' lần trung bình 20 phiên trước đó' : 'chưa đủ phiên trước đó để so sánh') + '</span></li>');
     o.push('<li><small>Phiên tăng · giảm</small><b><span class="dv-tang" style="font-size:inherit">' + k.tang + ' tăng</span> · <span class="dv-giam" style="font-size:inherit">' + k.giam + ' giảm</span></b><span>' +
       (k.dung ? k.dung + ' phiên đứng giá; ' : '') + 'so giá đóng cửa với phiên trước</span></li>');

@@ -27,6 +27,7 @@ Kho **công khai**: không commit token, mật khẩu, khóa service_role, thôn
 | `assets/auth.js` | Supabase: đăng nhập (mục 1–2, 5), menu (3), mở khóa nội dung (4, 4b–4d), trang Tín hiệu (6), Thành viên (7), theo dõi (8, 8b) | sửa tay |
 | `assets/giamoi.js` | Quy đổi giá, vốn hóa, P/E, P/B theo giá mới nhất | sửa tay |
 | `assets/canh-bao.js` | Cảnh báo giá đặt bằng chuột phải trên biểu đồ (chỉ admin; trang mã và trang Tín hiệu dùng chung). Đổi file thì đổi `canh-bao.js?v=` trong `auth.js` và trong `build/bieu_do_ve.js` ở kho công cụ | sửa tay |
+| `vnindex.html` | Trang VN-Index: dùng chung khối biểu đồ nến của trang mã (mã `vnindex`), bên dưới là các khối thị trường. Số nến ở `assets/data/vnindex.json` và `assets/data/lich-su/vnindex.json` (script máy nhà ghi, điểm nhân 1.000; không sửa tay). `VNINDEX` có trong `PAGES` của `site.js` nhưng không có trong `symbols.txt` | build |
 | `assets/doc-vung.js` | Đọc vùng giá trên biểu đồ trang mã (chọn một khoảng thời gian, bảng thống kê và sự kiện dưới biểu đồ). Đổi file thì đổi `doc-vung.js?v=` trong `build/bieu_do_ve.js` ở kho công cụ rồi dựng lại | sửa tay |
 | `assets/kich-ban.js`, `chi-bao.js` | Biểu đồ trang Tín hiệu (chỉ vẽ; số tính ở máy nhà) | sửa tay |
 | `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, bảng lọc trang Cổ phiếu | sửa tay |
