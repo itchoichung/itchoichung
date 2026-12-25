@@ -481,7 +481,12 @@
       return r.text().then(function (t) { if (!r.ok) throw new Error(t || r.status); return t ? JSON.parse(t) : null; });
     });
   }
-  function phien() { return typeof window.ITCC_PHIEN === 'function' ? window.ITCC_PHIEN() : Promise.resolve(null); }
+  function phien() {
+    if (typeof window.ITCC_PHIEN === 'function') return window.ITCC_PHIEN();
+    // vnindex.html: thư viện biểu đồ có sẵn nên file này chạy trước auth.js (cuối trang) → chờ trang đọc xong rồi mới hỏi phiên
+    if (document.readyState === 'loading') return new Promise(function (ok) { document.addEventListener('DOMContentLoaded', function () { ok(typeof window.ITCC_PHIEN === 'function' ? window.ITCC_PHIEN() : null); }); });
+    return Promise.resolve(null);
+  }
   function bao(s, loai) { if (!trangThai) return; trangThai.innerHTML = s; trangThai.className = 'bd-trang-thai' + (loai ? ' ' + loai : ''); }
   function moiDangNhap() { bao('Hình vẽ chỉ hiện tạm trên trang này, tải lại trang sẽ mất.', 'canh'); }
   // Hình của khách và thành viên: lưu ngay trên máy đó theo mã (dac-ta/bieu-do-gia-nang-cap.md 2c.7), nhớ 80 mã vẽ gần nhất, mỗi mã tối đa 200 hình
@@ -517,7 +522,7 @@
   // Lớp dùng chung với trang Tín hiệu ở assets/canh-bao.js (sửa tay ở kho web); đổi file đó thì đổi ?v= ở đây và trong auth.js.
   function napCanhBao() {
     if (napCanhBao.da) return; napCanhBao.da = true;
-    var s = document.createElement('script'); s.src = 'assets/canh-bao.js?v=148363b3';
+    var s = document.createElement('script'); s.src = 'assets/canh-bao.js?v=196ff88d';
     s.onload = function () { if (window.ITCC_CANH_BAO) ITCC_CANH_BAO.gan({ chart: chart, nen: nen, vung: vung, ma: MA, bars: function () { return bars; }, ban: function () { return S.cc !== 'tro' || !!S.tam; } }); };
     document.head.appendChild(s);
   }
@@ -532,7 +537,7 @@
         if (m && Array.isArray(m.hinh) && !S.hinh.length) S.hinh = m.hinh.filter(hinhDung);
         S.da_tai = true; veLai(); nutTrangThai(); return;
       }
-      if (!CHI_SO) napCanhBao();                               // chỉ số: chưa có cảnh báo giá (máy nhà chỉ so với giá cổ phiếu)
+      napCanhBao();                                             // chỉ số cũng đặt được cảnh báo, mức theo điểm (đợt 2, 25/12/2026)
       return api('/rest/v1/hinh_ve?select=du_lieu,cap_nhat&ma=eq.' + MA, {}, p.access_token).then(function (r) {
         var d = r && r[0] && r[0].du_lieu;
         S.hinh = (d && Array.isArray(d.hinh)) ? d.hinh.filter(function (h) { return h && CONG_CU[h.k] && Array.isArray(h.a); }) : [];

@@ -31,7 +31,7 @@ Kho **công khai**: không commit token, mật khẩu, khóa service_role, thôn
 | `assets/doc-vung.js` | Đọc vùng giá trên biểu đồ trang mã (chọn một khoảng thời gian, bảng thống kê và sự kiện dưới biểu đồ). Đổi file thì đổi `doc-vung.js?v=` trong `build/bieu_do_ve.js` ở kho công cụ rồi dựng lại | sửa tay |
 | `assets/kich-ban.js`, `chi-bao.js` | Biểu đồ trang Tín hiệu (chỉ vẽ; số tính ở máy nhà) | sửa tay |
 | `assets/trong-phien.js`, `tim-ma.js`, `so-sanh.js`, `loc-ma.js` | Giá trong phiên, gợi ý tìm mã, So sánh, bảng lọc trang Cổ phiếu | sửa tay |
-| `assets/thanh-ben.js`, `thanh-ben.css` | Thanh bên phải Watchlist (nhiều danh sách, ghi chú từng mã, tín hiệu admin bật tay) + Sự kiện và tin (trang mã) + Nhật ký nhận định (chỉ admin); `build/web_extra.py` gắn vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc, VN-Index, ngành, Vĩ mô | sửa tay |
+| `assets/thanh-ben.js`, `thanh-ben.css` | Thanh bên phải Watchlist (nhiều danh sách, dòng VN-Index ghim trên đầu, ghi chú từng mã, tín hiệu admin bật tay) + Sự kiện và tin (trang mã) + Nhật ký nhận định (chỉ admin); `build/web_extra.py` gắn vào trang chủ, Cổ phiếu, trang mã, So sánh, Lọc, VN-Index, ngành, Vĩ mô | sửa tay |
 | `assets/bieu-do-ve.js`, `loc-co-phieu.js`, `video.js`, `tin-tuc.js`, `co-tuc.js` | Vẽ trên biểu đồ, Lọc cổ phiếu, Video, Tin tức, khối Sắp chốt cổ tức | **build chép từ kho công cụ**: sửa ở đó |
 | `assets/data/<mã>.json`, `nganh.json`, `trang-chu.json`, `nhan-dinh.json`, `vi-mo.json`, `loc-co-phieu.json`, `video.json`, `tin-tuc.json`, `tin-ma.json`, `co-tuc.json` (8:00 sáng), `vnindex-khong-vic.json` | Số liệu | **script máy nhà**, không sửa tay |
 | `assets/data/symbols.txt`, `nganh-codes.txt` | Danh sách mã/chỉ số script giá phải cập nhật | sửa tay |

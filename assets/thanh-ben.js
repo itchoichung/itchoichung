@@ -376,7 +376,33 @@
       (p ? '<a class="tb-r-a" href="' + esc(p) + '"' + (x.ma === MA ? ' aria-current="page"' : '') + ' title="' + x.ma + (ten ? ' · ' + esc(ten) : '') + ' (chuột phải hoặc nhấn giữ: thêm lựa chọn)">' + o + '</a>'
         : '<span class="tb-r-a" tabindex="0" title="' + x.ma + ' chưa có trang hồ sơ">' + o + '</span>') + (th ? dongTH(th) : '') + '</li>';
   }
+  // Dòng VN-Index ghim trên đầu mọi danh sách (dac-ta/vnindex-trong-bieu-do.md, đợt 2): không nằm trong bảng watchlist, không tính vào
+  // giới hạn số mã, không sắp xếp, không có menu chuột phải. Số: điểm trong phiên (gia_hien_tai / gia_khach) → file assets/data/vnindex.json.
+  function veGhim() {
+    var el = thanWL.querySelector('.tb-wl-ghim'); if (!el) return;
+    function ve1() {
+      var g = W.gia._vni, dang = /(^|\/)vnindex\.html$/.test(location.pathname), doi = '';
+      if (g && g.pct != null) { var d = g.gia - g.gia / (1 + g.pct), dau = g.pct > 0 ? '+' : g.pct < 0 ? '−' : ''; doi = dau + so(Math.abs(d), 2) + ' / ' + dau + so(Math.abs(g.pct) * 100, 2) + '%'; }
+      var h = '<a class="tb-r-a" href="vnindex.html"' + (dang ? ' aria-current="page"' : '') + ' title="Chỉ số VN-Index: mở biểu đồ"><span class="tb-r-t"><b>VNINDEX</b><small>Chỉ số VN-Index</small></span>' +
+        '<span class="tb-r-p">' + (g ? '<b>' + chuongMa('VNINDEX') + so(g.gia, 2) + '</b><small class="' + (g.pct == null ? '' : lop(g.pct)) + '">' + (doi || ' ') + '</small>' : '<small class="tb-mo-chu">Chưa có số</small>') + '</span></a>';
+      el.className = 'tb-wl-ghim' + (dang ? ' tb-r-dang' : '');
+      if (el.itccH !== h) el.innerHTML = el.itccH = h;
+    }
+    ve1();
+    if (!W.metaXong) { if (!W.gia._vni) napMeta().then(veGhim); return; }
+    bars('VNINDEX').then(function (bs) {
+      var sg = S.song.VNINDEX, n = bs ? bs.length : 0, b = n ? bs[n - 1] : null, g = null;
+      if (sg && (!b || sg.phien >= b.t)) { var tr = b ? (sg.phien > b.t ? b.c : n > 1 ? bs[n - 2].c : 0) / 1000 : 0; g = { gia: sg.gia, pct: sg.pct != null ? sg.pct : tr ? sg.gia / tr - 1 : null }; }
+      else if (b) g = { gia: b.c / 1000, pct: n > 1 ? b.c / bs[n - 2].c - 1 : null };
+      if (g && JSON.stringify(g) !== JSON.stringify(W.gia._vni)) { W.gia._vni = g; ve1(); ghiNhoWL(); }
+    });
+  }
+  thanWL.addEventListener('click', function (e) {   // trang Tín hiệu: đổi biểu đồ tại chỗ thay vì sang vnindex.html
+    var a = e.target.closest && e.target.closest('.tb-wl-ghim a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !(window.ITCC_KB && ITCC_KB.chonMa)) return;
+    e.preventDefault(); ITCC_KB.chonMa('VNINDEX');
+  });
   function veDsMa() {
+    veGhim();
     var ul = thanWL.querySelector('.tb-wl-ds'), d = dsChon(); if (!ul || !d) return;
     var a = W.ma[d.id] || [];
     var cuon = ul.scrollTop;
@@ -395,6 +421,7 @@
       '<div class="tb-wl-chon"><button type="button" class="tb-chon-ds" aria-haspopup="menu" aria-expanded="false"><span>' + esc(d.ten) + '</span><i aria-hidden="true">▾</i></button>' +
       '<span class="tb-wl-dem">' + (W.ma[d.id] || []).length + ' mã</span>' +
       (S.admin ? '<button type="button" class="tb-th-nut" data-tb-th aria-pressed="false" title="Hiện tín hiệu (chỉ admin). Tự tắt khi đóng tab.">Tín hiệu</button>' : '') + '</div>' +
+      '<div class="tb-wl-ghim" style="flex:none;border-bottom:1px solid var(--vien,#E5E5E5)"></div>' +
       '<ul class="tb-wl-ds" aria-label="Mã trong ' + esc(d.ten) + '"></ul>' +
       '<div class="tb-wl-day"><button type="button" data-tb-them>+ Thêm mã CK</button><button type="button" data-tb-xep title="Bấm để đổi cách sắp xếp">Sắp xếp</button></div>';
     giaWL(W.ma[d.id] || []);
