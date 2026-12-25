@@ -9,12 +9,12 @@
   function M(h) { return toi() && TOI[h] || h; }
   function MH(h) { return 'var(--kb-mau,' + M(h) + ')'; }   // màu ghi trong HTML: bọc var() để bộ đổi màu tối của trang không đổi thêm lần nữa
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
-  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', SEPA: 'SEPA · đang thử', EMA: 'EMA9 cắt EMA26 · đang thử', P3: 'Hồi sau 3 phiên giảm · đang thử', IBS: 'IBS thấp trong xu hướng tăng · đang thử', GS: 'Giảm sâu 5 phiên · đang thử', DAY: 'Dò đáy · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', SEPA: 'SEPA · đang thử', EMA: 'EMA9 cắt EMA26 · đang thử', P3: 'Hồi sau 3 phiên giảm · đang thử', IBS: 'IBS thấp trong xu hướng tăng · đang thử', GS: 'Giảm sâu 5 phiên · đang thử', DAY: 'Dò đáy · đang thử', XA: 'Xả đáy khối lượng lớn · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'];   // phương pháp tham khảo: cuối danh sách, nhóm riêng
-  var DANG_THU = ['R2', 'ST', 'GX', 'EMA', 'P3', 'IBS', 'GS', 'DAY'];
+  var DANG_THU = ['R2', 'ST', 'GX', 'EMA', 'P3', 'IBS', 'GS', 'DAY', 'XA'];
   var AN = window.ITCC_PP_AN || [];   // phương pháp ẩn khỏi bộ chọn (khai báo một chỗ ở auth.js); dữ liệu cũ của nó vẫn đọc được   // phương pháp đang chạy thử (vai trò Theo dõi): nhóm riêng trước Tham khảo
-  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', SEPA: 'SEPA thử', EMA: 'EMA thử', P3: '3 phiên giảm thử', IBS: 'IBS thử', GS: 'Giảm sâu thử', DAY: 'Dò đáy thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
-  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', SEPA: 'Trend Template (8 điều kiện)', EMA: 'EMA9 so với EMA26', P3: 'Giá so với MA200', IBS: 'Giá so với MA50, MA200', GS: 'Giá so với MA200', DAY: 'Giá so với MA200', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
+  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', SEPA: 'SEPA thử', EMA: 'EMA thử', P3: '3 phiên giảm thử', IBS: 'IBS thử', GS: 'Giảm sâu thử', DAY: 'Dò đáy thử', XA: 'Xả đáy thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
+  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', SEPA: 'Trend Template (8 điều kiện)', EMA: 'EMA9 so với EMA26', P3: 'Giá so với MA200', IBS: 'Giá so với MA50, MA200', GS: 'Giá so với MA200', DAY: 'Giá so với MA200', XA: 'Nhịp bán tháo của thị trường', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
   var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']],
     MR: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán hết']],
@@ -24,7 +24,7 @@
     P3: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['SAP_MUA', 'Sắp có'], ['BAN', 'Bán']],
     IBS: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     GS: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['SAP_MUA', 'Sắp có'], ['BAN', 'Bán']],
-    DAY: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
+    DAY: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']], XA: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     ST: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     GX: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     SEPA: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['SAP_MUA', 'Gần pivot'], ['BAN', 'Bán']],
@@ -73,7 +73,7 @@
   } catch (e) {}
   CB_K.RSI2.mau = CB_K.RSI.mau;
   // Chỉ báo của từng phương pháp: chọn phương pháp nào thì chỉ hiện đúng nhóm này (Hưng 24/12/2026); bật thêm bằng nút Chỉ báo, đổi phương pháp thì về lại nhóm
-  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], R2: ['MA5', 'MA200', 'RSI2'], P3: ['MA5', 'MA200'], IBS: ['MA50', 'MA200'], GS: ['MA5', 'MA200'], DAY: ['MA20', 'MA50', 'RSI'], ST: ['MA50', 'ST'], GX: ['MA50', 'MA200'], SEPA: ['MA50', 'MA150', 'MA200'], EMA: ['EMA9', 'EMA26', 'MA50'], MA: ['MA20', 'MA50'], NEN: ['MA20', 'MA50'], FIBO: ['MA50', 'FIB'], RSI: ['MA50', 'RSI'] };
+  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], R2: ['MA5', 'MA200', 'RSI2'], P3: ['MA5', 'MA200'], IBS: ['MA50', 'MA200'], GS: ['MA5', 'MA200'], DAY: ['MA20', 'MA50', 'RSI'], XA: ['MA20'], ST: ['MA50', 'ST'], GX: ['MA50', 'MA200'], SEPA: ['MA50', 'MA150', 'MA200'], EMA: ['EMA9', 'EMA26', 'MA50'], MA: ['MA20', 'MA50'], NEN: ['MA20', 'MA50'], FIBO: ['MA50', 'FIB'], RSI: ['MA50', 'RSI'] };
   // Mã penny (dưới 10.000 đ) đã bị loại ngay khi ghi bảng, trừ vài mã lớn, thanh khoản tốt bị kéo xuống do thị trường: bảng hiện mọi dòng có trong dữ liệu
   // Các mức kịch bản (mã cột, tên, màu, kiểu nét). 'gv' = giá vốn bình quân của vị thế đang giữ (them.vt.gia_von), không phải cột của bảng.
   var MUC = [['chot_loi', 'Chốt lời', MAU.chot, 0], ['gv', 'Giá vốn', '#111111', 1], ['mua1', 'Mua 1', MAU.mua1, 0], ['mua2', 'Mua 2', MAU.mua2, 0], ['cat_loi1', 'Cắt lỗ 1', MAU.cat, 0], ['cat_loi2', 'Cắt lỗ 2', MAU.cat, 2],
