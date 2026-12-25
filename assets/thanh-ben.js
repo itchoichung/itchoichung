@@ -31,6 +31,7 @@
   var goc = document.getElementById('bd-goc');
   var MA = (document.body.getAttribute('data-ma') || (goc && goc.getAttribute('data-ma')) || '').toUpperCase();
   if (!/^[A-Z0-9]{3,5}$/.test(MA)) MA = '';
+  var LA_VNI = /(^|\/)vnindex\.html$/.test(location.pathname);   // trang VN-Index: ngăn Thông tin hiện chỉ số thay vì mã xem gần nhất (Hưng 26/12/2026)
   var KHUNG_SK = document.getElementById('su-kien'), THE = document.currentScript;
   var S = { tok: null, dn: false, admin: false, ngan: 'wl', mo: false, giaNap: null, tc: null, song: {}, bars: {}, nk: null, chiMa: !!MA, sua: null, form: false, tai: { wl: false, nk: false } };
 
@@ -120,7 +121,7 @@
 
   function hopLe(k) { return k === 'wl' || k === 'sk' || k === 'tt' || ((k === 'nk' || k === 'th') && S.admin); }
   function veDau() {
-    tieu.textContent = TEN[S.ngan];
+    tieu.textContent = LA_VNI && S.ngan === 'tt' ? 'Thông tin VN-Index' : TEN[S.ngan];
     thanWL.hidden = S.ngan !== 'wl'; thanSK.hidden = S.ngan !== 'sk'; thanNK.hidden = S.ngan !== 'nk'; thanTH.hidden = S.ngan !== 'th'; thanTT.hidden = S.ngan !== 'tt';
     cot.querySelectorAll('.tb-ic').forEach(function (b) { b.setAttribute('aria-pressed', S.mo && b.getAttribute('data-ngan') === S.ngan ? 'true' : 'false'); });
     cot.querySelector('[data-ngan="nk"]').hidden = !S.admin;
@@ -381,7 +382,7 @@
   function veGhim() {
     var el = thanWL.querySelector('.tb-wl-ghim'); if (!el) return;
     function ve1() {
-      var g = W.gia._vni, dang = /(^|\/)vnindex\.html$/.test(location.pathname), doi = '';
+      var g = W.gia._vni, dang = LA_VNI, doi = '';
       if (g && g.pct != null) { var d = g.gia - g.gia / (1 + g.pct), dau = g.pct > 0 ? '+' : g.pct < 0 ? '−' : ''; doi = dau + so(Math.abs(d), 2) + ' / ' + dau + so(Math.abs(g.pct) * 100, 2) + '%'; }
       var h = '<a class="tb-r-a" href="vnindex.html"' + (dang ? ' aria-current="page"' : '') + ' title="Chỉ số VN-Index: mở biểu đồ"><span class="tb-r-t"><b>VNINDEX</b><small>Chỉ số VN-Index</small></span>' +
         '<span class="tb-r-p">' + (g ? '<b>' + chuongMa('VNINDEX') + so(g.gia, 2) + '</b><small class="' + (g.pct == null ? '' : lop(g.pct)) + '">' + (doi || ' ') + '</small>' : '<small class="tb-mo-chu">Chưa có số</small>') + '</span></a>';
@@ -431,7 +432,8 @@
   function napWL(lai) {
     if (!S.dn) {
       var ve = location.pathname.split('/').pop() || 'index.html';
-      thanWL.innerHTML = '<div class="tb-khach">' + NGUOI + '<h3>Đăng nhập</h3><p>Đăng nhập để lưu danh sách mã bạn theo dõi.</p><a class="tb-nut tb-chinh" href="dang-nhap.html?ve=' + encodeURIComponent(ve) + '">Đăng nhập</a></div>';
+      thanWL.innerHTML = '<div class="tb-wl-ghim" style="flex:none;border-bottom:1px solid var(--vien,#E5E5E5)"></div><div class="tb-khach">' + NGUOI + '<h3>Đăng nhập</h3><p>Đăng nhập để lưu danh sách mã bạn theo dõi.</p><a class="tb-nut tb-chinh" href="dang-nhap.html?ve=' + encodeURIComponent(ve) + '">Đăng nhập</a></div>';
+      veGhim();   // khách cũng bấm được VNINDEX (Hưng 26/12/2026)
       return;
     }
     if (S.tai.wl && !lai) return;
@@ -1100,10 +1102,10 @@
   // ---------- Thông tin doanh nghiệp: assets/thong-tin.js; ngoài trang mã hiện mã xem gần nhất ----------
   function napJS(f, v) { return new Promise(function (ok, hong) { var x = document.createElement('script'); x.src = 'assets/' + f + '.js?v=' + (v || ''); x.onload = ok; x.onerror = hong; document.head.appendChild(x); }); }
   function napTT() {
-    var ma = MA || ganDay()[0], d = THE ? THE.dataset : {};
+    var ma = LA_VNI ? 'VNINDEX' : MA || ganDay()[0], d = THE ? THE.dataset : {};
     if (!ma) { thanTT.innerHTML = '<p class="tb-mo-chu">Mở trang của một mã, thông tin của mã đó sẽ nằm ở đây khi bạn sang trang khác.</p>'; return; }
     S.ttNap = S.ttNap || Promise.all([window.ITCC_TT || napJS('thong-tin', d.tt), window.ITCC_TP || napJS('trong-phien', d.tp)]);
-    S.ttNap.then(function () { window.ITCC_TT.mo(thanTT, { ma: ma, trang: MA ? '' : trang(ma), rs: function () { return sucManh(ma); } }); },
+    S.ttNap.then(function () { window.ITCC_TT.mo(thanTT, { ma: ma, trang: MA || LA_VNI ? '' : trang(ma), rs: function () { return sucManh(ma); } }); },
       function () { S.ttNap = null; thanTT.innerHTML = '<p class="tb-mo-chu">Không tải được. Đóng ngăn rồi mở lại để thử lại.</p>'; });
   }
   function sucManh(ma) {   // cùng nguồn với trang Lọc mã (assets/loc-ma.js nap_rs); RLS chỉ cho thành viên đọc

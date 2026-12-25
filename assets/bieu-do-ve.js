@@ -46,16 +46,8 @@
 
   var MA = (goc.dataset.ma || 'HPG').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'HPG';
   // VN-Index dùng chung khối biểu đồ này trên vnindex.html (dac-ta/vnindex-trong-bieu-do.md): file giá cùng dạng, điểm nhân 1.000.
-  // Khác trang mã: không cảnh báo giá, không chỉ báo So với VN-Index, nến tạm tính chỉ có điểm hiện tại, đầu trang do hàm dauChiSo ghi.
+  // Khác trang mã: không cảnh báo giá, không chỉ báo So với VN-Index, nến tạm tính chỉ có điểm hiện tại.
   var CHI_SO = MA === 'VNINDEX';
-  (function () { // nút đổi qua lại: trang mã có nút sang VN-Index; trang VN-Index có nút về mã vừa xem (nhớ ở máy này)
-    var n = $('bd-vni'); if (!n) return;
-    if (!CHI_SO) { try { localStorage.setItem('itcc_ma_cuoi', MA); } catch (e) {} return; }
-    var m = ''; try { m = localStorage.getItem('itcc_ma_cuoi') || ''; } catch (e) {}
-    if (!/^[A-Z0-9]{3}$/.test(m)) { n.hidden = true; return; }
-    n.href = m.toLowerCase() + '.html'; n.textContent = m; n.title = 'Quay lại biểu đồ mã ' + m; n.setAttribute('aria-label', 'Quay lại biểu đồ mã ' + m);
-  })();
-
   // Hưng 16/12/2026 (khung livestream): biểu đồ cao vừa màn hình dưới đầu trang dính (tm-dau), cả khối hiện trọn kể cả khối lượng;
   // đổi mã (watchlist, gõ mã) thì trang mới giữ khối biểu đồ đúng chỗ cũ trên màn hình thay vì cuộn về đầu.
   // Hưng 24/12/2026 (dac-ta/nang-cap-giao-dien-2027.md 8.2 B, thay quyết định 16/12): mở trang lần đầu KHÔNG tự cuộn, người xem thấy menu và ô tìm;
@@ -65,10 +57,10 @@
   var TU_DAU = !vtCu || !(vtCu.s >= 2);                       // trang mở ở đầu (không phải đổi mã từ trang đang cuộn)
   function dauDinh() { var d = document.querySelector('.tm-dau'); return d && getComputedStyle(d).position === 'sticky' ? d.offsetHeight : 0; }
   function coKhung() {
-    if (window.innerWidth <= 600) { khung.style.height = ''; return; }
+    if (window.innerWidth <= 600) { khung.style.height = ''; return; }   // điện thoại: chiều cao theo CSS (100svh), không đổi khi thanh địa chỉ co lại
     var vo = goc.offsetHeight - khung.offsetHeight;             // đệm, dòng nguồn, viền của khối
     var tren = TU_DAU ? goc.getBoundingClientRect().top + window.scrollY : dauDinh();   // mở ở đầu trang: trừ cả menu, đầu trang mã, tab nằm trên khối
-    khung.style.height = Math.max(420, Math.min(1100, window.innerHeight - tren - vo - 8)) + 'px';
+    khung.style.height = Math.max(420, Math.min(1600, window.innerHeight - tren - vo - 8)) + 'px';
   }
   coKhung();
   var henCo = 0;
@@ -1023,10 +1015,13 @@
     });
     ssDoc(); if (SS.ds.length) ssCap();
   }
-  function khoang(m) { // trang mã: 1T/3T/6T/1N; chừa ~22 px bên phải để cột giá không che nhãn ngày cuối trục
+  function xem5(i0) { // từ nến i0 tới nến cuối, nến cuối cách trục giá 1/5 bề ngang vùng vẽ (Hưng 26/12/2026)
+    chart.timeScale().setVisibleLogicalRange({ from: i0, to: bars.length - 1 + (bars.length - i0) * 0.25 });
+  }
+  function khoang(m) { // m tháng gần nhất
     var dt = new Date(bars[bars.length - 1].time); dt.setMonth(dt.getMonth() - m);
     var tu = dt.toISOString().slice(0, 10), i0 = 0; while (i0 < bars.length - 1 && bars[i0].time < tu) i0++;
-    chart.timeScale().setVisibleLogicalRange({ from: i0, to: bars.length - 1 + Math.max(2, Math.ceil((bars.length - i0) * 22 / Math.max(khung.clientWidth - 60, 100))) });
+    xem5(i0);
   }
   function taoBieuDo() {
     var hep = window.innerWidth < 600;
@@ -1087,7 +1082,7 @@
     var m = mocPct(b), ch = m ? (b.close / m - 1) * 100 : null, c = ch === null ? '#8A8A8A' : ch >= 0 ? 'var(--xanh,#0B7A35)' : 'var(--do,#D71920)';   // theo biến màu của web: đổi chế độ sáng tối là đổi theo ngay (trước đây giữ màu lúc vẽ, ở chế độ tối ra đỏ đậm khó đọc)
     if (NHUNG) {
       var k = function (t, v) { return '<span class="bd-ct">' + t + ' <b style="color:' + c + '">' + nf2.format(v / 1000) + '</b></span> '; };
-      $('bd-chu-thich').innerHTML = k('O', b.open) + k('H', b.high) + k('L', b.low) + k('C', b.close) +
+      $('bd-chu-thich').innerHTML = '<b class="bd-ma">' + MA + '</b>' + k('O', b.open) + k('H', b.high) + k('L', b.low) + k('C', b.close) +
         (ch === null ? '' : '<b style="color:' + c + '">' + phanTram(ch) + '</b> ') + '<span class="bd-ct">V ' + nf.format(b.vol) + '</span>' + (b.tam ? ' · <span style="color:#8A8A8A">tạm tính ' + b.tam + '</span>' : '');
       return;
     }
@@ -1106,14 +1101,6 @@
     p.textContent = 'Giá đóng cửa chưa cập nhật phiên ' + (ds.length > 2 ? dm(ds[0]) + '–' + dm(ds[ds.length - 1]) : ds.map(dm).join(', '));
     a.parentNode.parentNode.insertBefore(p, a.parentNode.nextSibling);
   }
-  function dauChiSo() { // đầu trang gọn của vnindex.html: điểm, thay đổi so với phiên trước, ngày (nến tạm tính thì ghi giờ)
-    var o = $('vnd-diem'), n = ngay.length; if (!CHI_SO || !o || n < 2) return;
-    var c = ngay[n - 1], tr = ngay[n - 2].close, ch = c.close - tr, f = function (v) { return (Math.abs(v) / 1000).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-    var d = ch > 0 ? '+' : ch < 0 ? '−' : '', doi = $('vnd-doi'), ng = $('vnd-ngay');
-    o.textContent = f(c.close);
-    if (doi) { doi.textContent = d + f(ch) + ' điểm (' + d + (Math.abs(ch / tr) * 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%)'; doi.style.color = ch > 0 ? 'var(--xanh,#0B7A35)' : ch < 0 ? 'var(--do,#D71920)' : 'var(--vang-dam,#8A5A00)'; }
-    if (ng) ng.textContent = (c.tam ? 'tạm tính ' + c.tam + ' ' : 'đóng cửa ') + c.time.slice(8, 10) + '/' + c.time.slice(5, 7) + '/' + c.time.slice(0, 4);
-  }
   function trongPhien() { // giá trong phiên (assets/trong-phien.js, chỉ trang mã nạp): thêm/thay nến hôm nay, MA tính lại theo giá tạm
     if (!window.ITCC_TP) return;
     ITCC_TP.theoDoi(MA, function (d, tv) {
@@ -1126,7 +1113,7 @@
         b = { time: t, open: mo, high: Math.max(cu ? cuoi.high : mo, g), low: Math.min(cu ? cuoi.low : mo, g), close: g, vol: 0, tam: luc, ref: +d.tham_chieu * 1000 || 0 };
       }
       if (t === cuoi.time) ngay[ngay.length - 1] = b; else ngay.push(b);
-      napBars(); datDuLieu(); chuThich(bars[bars.length - 1]); chuKy = ''; dauChiSo();
+      napBars(); datDuLieu(); chuThich(bars[bars.length - 1]); chuKy = '';
       var o = $('lw-tam'); if (o) o.textContent = ' · Nến ' + t.slice(8) + '/' + t.slice(5, 7) + ' tạm tính lúc ' + luc + (tv ? ' (5 phút/lần)' : ' (mỗi giờ; đăng nhập để xem 5 phút/lần)');
     });
   }
@@ -1142,7 +1129,7 @@
         var xem = function () {
           napBars(); datDuLieu(); chuThich(null); chuKy = '';
           var n = bars.length;
-          if (KHUNG === 'D') khoang(6); else chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - (KHUNG === 'W' ? 104 : 120)), to: n + 1 });
+          if (KHUNG === 'D') khoang(6); else xem5(Math.max(0, n - (KHUNG === 'W' ? 104 : 120)));
         };
         // 1W: 2 năm, 1M: 10 năm gần nhất, cần nến cũ. Đã có sẵn thì ghép rồi vẽ một lần; chưa có thì chờ tối đa 400 ms, quá mới vẽ tạm bằng 500 phiên
         if (KHUNG === 'D' || lsGop) { xem(); return; }
@@ -1380,15 +1367,15 @@
   var pop = NHUNG ? $('bd-sua') : null;
   var NET = [[0, 'Nét liền', ''], [2, 'Nét đứt', '4 3'], [1, 'Nét chấm', '0.1 3.2']], CO_NET = { xu_huong: 1, chu_nhat: 1, tron: 1, duong_dan: 1, fibo: 1 }, CO_NEN = { chu_nhat: 0.08, tron: 0.15 };
   if (pop) {
-    pop.innerHTML = '<b class="bd-st"></b><span class="bd-sk" hidden></span>' + MAU.map(function (m) { return '<button type="button" class="bd-sm" data-m="' + m + '" style="background:' + m + '" aria-label="Màu ' + m + '" aria-pressed="false"></button>'; }).join('') +
+    pop.innerHTML = '<div class="bd-hang"><b class="bd-st"></b><span class="bd-sk" hidden></span>' + MAU.map(function (m) { return '<button type="button" class="bd-sm" data-m="' + m + '" style="background:' + m + '" aria-label="Màu ' + m + '" aria-pressed="false"></button>'; }).join('') +
       '<label class="bd-smk" title="Màu khác"><input type="color" aria-label="Màu khác"></label>' +
-      '<span class="bd-sn"></span>' + [1, 2, 3, 4].map(function (n) { return '<button type="button" class="bd-sd" data-w="' + n + '" title="' + n + ' px" aria-label="Độ dày ' + n + ' px" aria-pressed="false"><i style="height:' + n + 'px"></i></button>'; }).join('') +
+      '</div><div class="bd-hang">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" class="bd-sd" data-w="' + n + '" title="' + n + ' px" aria-label="Độ dày ' + n + ' px" aria-pressed="false"><i style="height:' + n + 'px"></i></button>'; }).join('') +
       '<span class="bd-sn" data-nhom="net"></span>' + NET.map(function (n) { return '<button type="button" class="bd-sd" data-n="' + n[0] + '" data-nhom="net" title="' + n[1] + '" aria-label="' + n[1] + '" aria-pressed="false"><svg width="18" height="6" viewBox="0 0 18 6" aria-hidden="true"><path d="M1 3h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="' + n[2] + '"/></svg></button>'; }).join('') +
       '<select class="bd-so" data-nhom="nen" aria-label="Độ đậm nền hình">' + [[0, 'Không nền'], [0.08, 'Nền 8%'], [0.15, 'Nền 15%'], [0.3, 'Nền 30%']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>' +
       '<span class="bd-sn"></span><button type="button" class="bd-sx" data-sua-chu title="Sửa chữ" aria-label="Sửa chữ ghi chú">' + SVG_I('M13.5 3.5l3 3L7 16H4v-3z') + '</button>' +
       '<button type="button" class="bd-sx" data-nhan-doi title="Nhân đôi" aria-label="Nhân đôi hình">' + SVG_I('M8 8h8v8H8zM5 12H4V4h8v1') + '</button>' +
       '<button type="button" class="bd-sx" data-an title="Ẩn" aria-label="Ẩn chỉ báo này">' + SVG_I(MAT_TAT) + '</button>' +
-      '<button type="button" class="bd-sx" data-xoa title="Xóa (Delete)" aria-label="Xóa">' + SVG_I(THUNG_RAC) + '</button>';
+      '<button type="button" class="bd-sx" data-xoa title="Xóa (Delete)" aria-label="Xóa">' + SVG_I(THUNG_RAC) + '</button></div>';
     pop.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.m) suaTT('mau', b.dataset.m);
@@ -1549,7 +1536,7 @@
     if (NHUNG) document.querySelectorAll('#bd-khung-tg button').forEach(function (b) { b.hidden = (b.dataset.k === 'W' && ngay.length < 40) || (b.dataset.k === 'M' && ngay.length < 120); });
     var a = $('lw-asof'); if (a) a.textContent = d.asof || '';
     thieuPhien(a);
-    taoBieuDo(); dauChiSo();
+    taoBieuDo();
     // Điểm nối cho khối Sự kiện và tin (dac-ta/su-kien-va-tin.md): ngày -> tọa độ x của nến chứa ngày đó (null nếu sau phiên cuối
     // hoặc ngoài khung nhìn), đáy vùng nến (trên trục thời gian), công cụ đang chọn. Dấu đặt ở #bd-vung, không đụng hình vẽ.
     window.ITCC_BD = window.ITCC_BD || {};

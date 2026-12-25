@@ -53,7 +53,7 @@
     'box-shadow:0 0 0 1.5px var(--trang,#FFFFFF);touch-action:none}' +
     '.sk-dau::after{content:"";position:absolute;inset:-3px}' +
     '.sk-lop.sk-tat .sk-dau{pointer-events:none;opacity:.55}' +
-    '.sk-goi{position:absolute;z-index:7;max-width:min(340px,calc(100% - 8px));padding:8px 10px;border-radius:8px;' +
+    '.sk-goi{position:absolute;z-index:10;max-width:min(300px,calc(100% - 8px));padding:8px 10px;border-radius:8px;' +
     'background:var(--trang,#FFFFFF);border:1px solid var(--vien-dam,#E0E0E0);box-shadow:0 4px 16px rgba(0,0,0,.14);' +
     'display:flex;flex-direction:column;gap:8px;pointer-events:none}' +
     '.sk-goi-muc{display:flex;flex-direction:column;gap:2px}' +
@@ -199,13 +199,29 @@
     lop.innerHTML = h;
     dongGoi();
   }
+  // Hộp nổi trên dấu: chỉ tiêu đề và một dòng tóm tắt (Hưng 26/12/2026); đủ ba dòng nằm ở ngăn Sự kiện và tin
+  function tomTat(x) {
+    if (x.l === 'tin') return x.bao;
+    var p = x.p || '', d = (x.d || [])[0] || '', m;
+    if (d) {
+      if ((m = d.match(/được mua ([\d.,]+ cp)/))) { var g = d.match(/giá ([\d.]+ đ\/cp)/); return '100 cp được mua thêm ' + m[1] + (g ? ' · giá ' + g[1] : ''); }
+      if ((m = d.match(/nhận thêm ([\d.,]+ cp)/))) return '100 cp nhận thêm ' + m[1] + ', không phải trả tiền';
+      return /trái phiếu/.test(d) ? 'Số cổ phiếu tăng, nợ trái phiếu giảm' : 'Số cổ phiếu tăng, tỷ lệ sở hữu bị pha loãng';
+    }
+    if (/^Ước theo/.test(p)) return 'Ngày ước tính';
+    if (/^Nội bộ/.test(x.g || '')) {
+      if ((m = p.match(/đã đăng ký [^·]*? cp/))) return m[0].charAt(0).toUpperCase() + m[0].slice(1) + ', chưa có số thực khớp';
+      if ((m = p.match(/bằng .*cổ phiếu lưu hành.*$/))) return m[0].charAt(0).toUpperCase() + m[0].slice(1);
+    }
+    return p;
+  }
   function moGoi(d) {
     var g = NHOM[+d.dataset.i]; if (!g) return;
     var a = g.ds.slice().sort(function (p, q) { return p.n < q.n ? 1 : -1; }), them = a.length - 3;
     goi.innerHTML = a.slice(0, 3).map(function (x) {
       return '<div class="sk-goi-muc">' + nhanDong(x, ' · ' + ngayVN(x.n)) +
-        '<b class="sk-goi-td">' + esc(x.t) + '</b>' + (x.l === 'tin' ? '<span class="sk-phu">' + esc(x.bao) + '</span>' : chiTiet(x)) + '</div>';
-    }).join('') + '<p class="sk-goi-them">' + (them > 0 ? 'và ' + them + ' mục khác · ' : '') + 'bấm để xem trong ngăn Sự kiện và tin</p>';
+        '<b class="sk-goi-td">' + esc(x.t) + '</b>' + (tomTat(x) ? '<span class="sk-phu">' + esc(tomTat(x)) + '</span>' : '') + '</div>';
+    }).join('') + '<p class="sk-goi-them">' + (them > 0 ? 'và ' + them + ' mục khác · ' : '') + 'bấm để xem đủ</p>';
     goi.hidden = false;
     var V = bd().vung, W = V.clientWidth, w = goi.offsetWidth, hh = goi.offsetHeight;
     var x = Math.max(4, Math.min(W - w - 4, g.x - w / 2)), y = parseFloat(d.style.top) - hh - 8;
