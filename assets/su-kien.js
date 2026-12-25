@@ -2,7 +2,8 @@
    Hưng 14/12/2026: chuyển vào thanh bên cạnh Watchlist. Thân trang mã không còn khối; build/su_kien.py chỉ nhúng khung ẩn #su-kien
    (nút lọc, danh sách, dòng nguồn, JSON). assets/thanh-ben.js chuyển khung vào ngăn "Sự kiện và tin" (biểu tượng lịch, chỉ trang mã).
    Bản gốc build/su_kien.js, build.py chép thành assets/su-kien.js.
-   Dữ liệu: JSON nhúng #sk-du-lieu (build/su_kien.py: cổ tức và lịch, sự kiện doanh nghiệp) + assets/data/tin-ma.json (tin, cập nhật 8:00 mỗi ngày).
+   Dữ liệu: JSON nhúng #sk-du-lieu (build/su_kien.py: cổ tức và lịch, sự kiện doanh nghiệp) + assets/data/tin-ma.json (tin, cập nhật 8:00 mỗi ngày)
+   + assets/data/su-kien-dn.json (tin công bố phát hành và giao dịch nội bộ của chính mã, cập nhật 8:00 mỗi ngày).
    Dấu trên biểu đồ dùng điểm nối window.ITCC_BD do assets/bieu-do-ve.js tạo khi biểu đồ sẵn sàng (sự kiện 'itcc-bd').
    Bấm/chạm dấu: phát 'itcc-mo-ngan' {ngan:'sk'} cho thanh bên mở ngăn, rồi cuộn tới và tô sáng các mục của dấu đó. */
 (function () {
@@ -224,5 +225,34 @@
     });
     if (t.length && d.cap_nhat) { var o = document.getElementById('sk-tin-ngay'); if (o) o.textContent = ', tin cập nhật ' + d.cap_nhat.slice(11, 16) + ' ' + ngayVN(d.cap_nhat.slice(0, 10)); }
     hien();
+  }).catch(function () {});
+
+  // ---------- tin công bố mới: phát hành / tăng vốn, giao dịch nội bộ (dac-ta/su-kien-doanh-nghiep.md mục 9) ----------
+  // Cùng file với thẻ Sự kiện doanh nghiệp trang chủ (cập nhật 8:00 mỗi ngày). Thiếu file hay lỗi đọc: khối giữ nguyên như cũ.
+  // Số liệu chỉ có tiêu đề tin công bố: giao dịch nội bộ không có chiều mua bán và số cổ phiếu nên không gắn nhãn Tốt / Xấu.
+  // Mục nội bộ nhúng sẵn (có chiều, số cổ phiếu) cách tin công bố không quá 2 ngày thì coi là cùng một việc, không thêm dòng.
+  var VAI = { nb: 'Người nội bộ', lq: 'Người liên quan', cdl: 'Cổ đông lớn' };
+  var VIEC = { dk: 'đăng ký giao dịch', kq: 'báo cáo kết quả giao dịch', cdl: 'thay đổi sở hữu', cdl_vao: 'trở thành cổ đông lớn', cdl_ra: 'không còn là cổ đông lớn' };
+  function cach(a, b) { return Math.abs(new Date(a + 'T00:00:00Z') - new Date(b + 'T00:00:00Z')) / 864e5; }
+  fetch('assets/data/su-kien-dn.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    var nbCu = MUC.filter(function (x) { return x.l === 'dn' && /^Nội bộ/.test(x.g || ''); }), so = MUC.length, them = 0, gop = {};
+    (((d || {}).cbtt || {}).ds || []).forEach(function (r) {
+      // r = [mã, nhóm, loại, vai, tên, ngày, tiêu đề]
+      if (r[0] !== MA || !r[5] || r[5] < tu || r[5] > den) return;
+      if (r[1] === 'ph' && r[6]) { MUC.push({ id: so++, n: r[5], l: 'dn', g: 'Phát hành', t: r[6], p: 'Theo tin công bố' }); them++; return; }
+      if (r[1] !== 'nb' || nbCu.some(function (x) { return cach(x.n, r[5]) <= 2; })) return;
+      // một ngày thường có nhiều tin cùng loại (mỗi người một tin): gộp thành một dòng theo ngày + loại
+      var k = r[5] + '|' + r[2], g = gop[k] = gop[k] || { n: r[5], loai: r[2], vai: {}, ten: [] };
+      g.vai[r[3]] = 1;
+      (r[4] || '').split(/,\s*/).forEach(function (t) { if (t && g.ten.indexOf(t) < 0) g.ten.push(t); });
+    });
+    Object.keys(gop).forEach(function (k) {
+      var g = gop[k], v = Object.keys(g.vai), viec = VIEC[g.loai] || 'giao dịch', t;
+      var ten = g.ten.slice(0, 4).join(', ') + (g.ten.length > 4 ? ' và ' + (g.ten.length - 4) + ' người khác' : '');
+      if (g.loai === 'cdl_vao' || g.loai === 'cdl_ra') t = (ten || 'Nhà đầu tư') + ' ' + viec;
+      else t = (v.length === 1 ? VAI[v[0]] || 'Người nội bộ' : 'Người nội bộ và người liên quan') + ' ' + viec + (ten ? ': ' + ten : '');
+      MUC.push({ id: so++, n: g.n, l: 'dn', g: 'Nội bộ', t: t, p: 'Theo tin công bố · chưa có chiều mua bán và số cổ phiếu' }); them++;
+    });
+    if (them) hien();
   }).catch(function () {});
 })();
