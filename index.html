@@ -451,6 +451,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-ct .hg>.g>i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:var(--bo-tron,50%);background:var(--tu-9ca3af,#9CA3AF)}
 .ttc-ct .g>i.tien{background:var(--xanh,#0B7A35)}.ttc-ct .g>i.cp{background:var(--duong,#0B5FA5)}.ttc-ct .g>i.thuong{background:var(--tu-d9a21b,#D9A21B)}
 /* Sự kiện doanh nghiệp: hàng tab nhỏ + dòng tiêu đề (mã · chữ nhiều dòng · ngày) */
+.ttc-chu a.ttc-skxem{font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .ttc-the[data-the=ct]>.ttc-than{container-type:inline-size}
 .ttc-sktab{display:grid;grid-template-columns:repeat(4,auto);max-width:100%;margin:0 0 8px}
 @container (max-width:340px){.ttc-sktab button small{display:none}}
@@ -1739,7 +1740,7 @@ function ve_trang(D, ND, VK, SYMS){
         chu = 'Diện cảnh báo, kiểm soát, hạn chế, đình chỉ giao dịch, hủy niêm yết và tin pháp lý. Tiêu đề giữ nguyên văn từ công bố thông tin và báo chí, không kèm bình luận.';
       }
       el.innerHTML = h;
-      if (chuSk) chuSk.textContent = chu + ' Không phải khuyến nghị đầu tư.';
+      if (chuSk) chuSk.innerHTML = esc(chu + ' Không phải khuyến nghị đầu tư.') + ' <a class="ttc-skxem" href="su-kien.html">Xem tất cả sự kiện ›</a>';
     }
   }
   // Mở thẻ Lịch kinh tế: cuộn tới hôm nay (một lần mỗi lần tải trang / đổi chế độ)

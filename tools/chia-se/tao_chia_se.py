@@ -20,6 +20,7 @@ W, H = 1200, 630
 # Mô tả riêng cho trang chung (thẻ description, og:description). Trang mã và trang ngành tự sinh trong thong_tin().
 # Không ghi số dễ cũ (lãi suất, số mã) để khỏi phải sửa lại.
 MO_TA = {
+    'su-kien.html': 'Lịch sự kiện doanh nghiệp niêm yết: ngày chốt quyền cổ tức, phát hành và tăng vốn, giao dịch của người nội bộ và cổ đông lớn, cảnh báo của sàn, tin pháp lý. Tự cập nhật lúc 8:00 mỗi sáng. Không phải khuyến nghị đầu tư.',
     'tin-tuc.html': 'Tin chứng khoán và vĩ mô Việt Nam trong 36 giờ gần nhất, tổng hợp từ các báo kinh tế, tự cập nhật lúc 8:00 mỗi sáng. Không phải khuyến nghị đầu tư.',
     'so-sanh.html': 'So sánh 2–4 cổ phiếu cạnh nhau: P/E, P/B, ROE ước tính, vốn hóa, hiệu suất giá 1 tháng, 3 tháng, 1 năm và biểu đồ chồng từ cùng một mốc.',
     'index.html': 'Thị trường chứng khoán Việt Nam hôm nay: bản đồ nhiệt HOSE, độ rộng, dòng tiền theo ngành, tâm lý '
