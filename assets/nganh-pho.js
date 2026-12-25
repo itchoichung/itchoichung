@@ -2,8 +2,10 @@
    Số liệu nằm trong <script type="application/json" id="tp-so"> do build chèn. Màu khai ở token_css.MAU_PHO và nganh_pho.css. */
 (function(){
 'use strict';
-var goc=document.getElementById('tp'), kho=document.getElementById('tp-so'); if(!goc||!kho) return;
-var SO=JSON.parse(kho.textContent), DS=SO.ds, NGAY=SO.ngay, WEB='';
+var goc=document.getElementById('tp'), kho=document.getElementById('tp-so');
+/* MUON: trang không có khối thành phố nhưng có khối #vmp (bản đồ vĩ mô, dac-ta/vi-mo-thanh-pho.md) thì chỉ cho mượn phần dựng lô qua window.ITCC_VE, không vẽ gì */
+var MUON=!goc&&!!document.getElementById('vmp'); if((!goc||!kho)&&!MUON) return;
+var SO=MUON?{ds:[],ngay:''}:JSON.parse(kho.textContent), DS=SO.ds, NGAY=SO.ngay, WEB='';
 /* THI: chế độ thị trấn của một ngành (dac-ta/thi-tran-nganh.md): mỗi phần tử DS là một mã {ten: mã, trang, canh của ngành, o, dl: điểm lợi nhuận −2..+2, lv: lợi nhuận 4 quý so cùng kỳ (%), p, vh, gt, tk, nn5}. NEO: khu ở thành phố dẫn tới thị trấn */
 var THI=SO.kieu==='tt', NEO=THI?'':'#tp', TEN_MA='', CO_BIEN=0;
 /* DS: mỗi ngành {ten, trang, canh, o:[cột,hàng trên lưới đảo], pha, lv: lãi cốt lõi 4 quý so cùng kỳ (%), p: % giá 1 phiên, 1 tuần, 1 tháng, 3 tháng,
@@ -585,6 +587,13 @@ function veDs(){
   return '<ul class="tp-ds">'+DS.map(function(d,i){ var b=bac(i); return [d.x.s,'<li><a href="'+WEB+d.trang+NEO+'" class="b'+b+'" data-i="'+i+'" aria-label="'+nhanAria(d,i)+'"><b>'+d.ten+'</b>'+chip(b)+'<em></em></a></li>']; }).sort(function(a,b){ return b[0]-a[0]; }).map(function(x){ return x[1]; }).join('')+'</ul>';
 }
 
+/* một lô rời cho khối khác mượn: cảnh canh cao H, bậc b (0..4), biển ghi chữ bien, bộ màu tường pv (0..3). Trả [svg trong hệ tọa độ của lô, điểm neo trên nóc [u,v,z]] */
+function loRoi(canh,H,b,bien,pv){ B=b; TAT=B===4?1:B===3?.5:0; BIEN_N=0; BIEN_MAX=(B===0||B===4)?(B===4&&KB4[canh]?0:1):9; TEN_MA=bien||''; CO_BIEN=0;
+  var r=CANH[canh](H,B), tt=tanThe(canh,B,H), e=10+LE, coBien=CO_BIEN; TEN_MA='';
+  return ['<g style="--mn:var(--tp-n-'+canh.replace(/_/g,'-')+')">'+da([[-LE,e,0],[e,e,0],[e,e,-NANG],[-LE,e,-NANG]],'mt l')+da([[e,e,0],[e,-LE,0],[e,-LE,-NANG],[e,e,-NANG]],'mt r')+phang(-LE,-LE,e+LE,e+LE,'via')
+    +'<polygon class="nen" points="'+ds([[0,0],[10,0],[10,10],[0,10]])+'"/>'+tt[0]+'<g class="canh pv'+(pv||0)+'">'+r[0]+'</g>'+tt[1]+(bien&&!coBien?bienMa(bien):'')+'</g>', r[1]]; }
+if(MUON){ window.ITCC_VE={lo:loRoi,P:P,da:da,phang:phang,f1:f1,PP:PP,G:G,LE:LE,NANG:NANG,Z:Z,BAC:BAC}; return; }
+
 /* ---------- số % và màu nền theo khung ---------- */
 function mauKhu(v,ng){ if(Math.abs(v)<.05) return 'var(--tp-dat)'; var t=Math.min(1,Math.abs(v)/ng); return 'color-mix(in srgb,var(--bn-o-'+(v>0?'tang':'giam')+') '+Math.round(6+24*t)+'%,var(--tp-dat))'; }
 var ve=document.getElementById('tp-ve'), hud=document.getElementById('tp-hud'), RONG=matchMedia('(min-width:900px)');
@@ -663,7 +672,7 @@ function bang(){ if(THI){ document.getElementById('tp-bang').innerHTML='<thead><
   document.getElementById('tp-bang').innerHTML='<thead><tr><th>Ngành</th><th>Bậc trạng thái</th><th>Điểm</th><th>1 phiên</th><th>1 tuần</th><th>1 tháng</th><th>3 tháng</th><th>Pha chu kỳ</th><th>Lãi cốt lõi 4 quý</th><th>Vốn hóa</th><th>So bình quân 20 phiên</th></tr></thead><tbody>'
   +DS.map(function(d){ return '<tr><td><a href="'+WEB+d.trang+NEO+'">'+d.ten+'</a></td><td>'+BAC[d.x.b][0]+'</td><td>'+dau(d.x.s,0)+'</td>'+d.p.map(function(v){ return '<td>'+pt(v)+'</td>'; }).join('')+'<td>'+PHA[d.pha][0]+'</td><td>'+pt(d.lv)+'</td><td>'+vh(d.vh)+'</td><td>'+d.tk+'%</td></tr>'; }).join('')+'</tbody>'; }
 bang();
-var hd=goc.querySelector('.tp-hd'); if(hd){ document.addEventListener('click',function(e){ if(hd.open&&!hd.contains(e.target)) hd.open=false; }); hd.addEventListener('keydown',function(e){ if(e.key==='Escape'){ hd.open=false; hd.querySelector('summary').focus(); } }); }
+var hd=goc.querySelector('.tp-hd'); if(hd){ hd.addEventListener('toggle',function(){ var n=hd.querySelector('.tp-hd-n'); if(hd.open&&n){ n.style.maxHeight=''; n.style.maxHeight=Math.max(120,goc.getBoundingClientRect().bottom-n.getBoundingClientRect().top-8)+'px'; } }); document.addEventListener('click',function(e){ if(hd.open&&!hd.contains(e.target)) hd.open=false; }); hd.addEventListener('keydown',function(e){ if(e.key==='Escape'){ hd.open=false; hd.querySelector('summary').focus(); } }); }
 if('IntersectionObserver' in window) new IntersectionObserver(function(e){ goc.classList.toggle('ngu',!e[0].isIntersecting); }).observe(ve);
 document.addEventListener('visibilitychange',function(){ if(document.hidden) goc.classList.add('ngu'); });
 var hen; function doiCo(){ clearTimeout(hen); hen=setTimeout(function(){ dung(); canNhan(); },120); } addEventListener('resize',doiCo); if(window.ResizeObserver){ var ro=new ResizeObserver(doiCo); ro.observe(goc); if(goc.closest('main')) ro.observe(goc.closest('main')); }

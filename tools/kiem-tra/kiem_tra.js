@@ -71,6 +71,20 @@ try {
     }
   }
 } catch (e) { loi.push('Không kiểm tra được khối thị trấn ngành: ' + e.message); }
+// Bản đồ vĩ mô (vi-mo.html, khối #vmp): đủ 3 tệp, và mọi ô của bản đồ đều có trong sơ đồ lan truyền, quan hệ không trỏ ra ngoài.
+try {
+  const h = fs.readFileSync(path.join(GOC, 'vi-mo.html'), 'utf8'), js = fs.readFileSync(path.join(GOC, 'assets/vi-mo-pho.js'), 'utf8');
+  if (!/id="vmp"/.test(h)) loi.push('vi-mo.html: thiếu khối Bản đồ vĩ mô (#vmp)');
+  for (const t of ['assets/nganh-pho.css', 'assets/nganh-pho.js', 'assets/vi-mo-pho.css', 'assets/vi-mo-pho.js']) if (!h.includes(t + '?v=')) loi.push(`vi-mo.html: khối Bản đồ vĩ mô thiếu ${t}`);
+  if (!/window\.ITCC_VM\s*=/.test(h)) loi.push('vi-mo.html: sơ đồ lan truyền chưa xuất ITCC_VM cho Bản đồ vĩ mô');
+  const nut = [...(/var NUT = (\[\[[\s\S]*?\]\]);/.exec(h) || ['', ''])[1].matchAll(/\['([A-Za-z0-9_]+)','/g)].map(m => m[1]);
+  const cau = [...(/var CAU=\{([\s\S]*?)\};/.exec(js) || ['', ''])[1].matchAll(/([A-Za-z0-9_]+):\[/g)].map(m => m[1]);
+  if (nut.length < 10) loi.push('vi-mo.html: không đọc được danh sách ô của sơ đồ lan truyền');
+  const thieu = nut.filter(n => !cau.includes(n)), thua = cau.filter(n => !nut.includes(n));
+  if (thieu.length) loi.push(`Bản đồ vĩ mô: ô của sơ đồ chưa có công trình (${thieu.join(', ')})`);
+  if (thua.length) loi.push(`Bản đồ vĩ mô: công trình không có trong sơ đồ (${thua.join(', ')})`);
+  for (const m of js.matchAll(/'(nganh-[a-z-]+\.html)'/g)) if (!fs.existsSync(path.join(GOC, m[1]))) loi.push(`Bản đồ vĩ mô: thiếu trang ${m[1]}`);
+} catch (e) { loi.push('Bản đồ vĩ mô: ' + e.message); }
 // file số hằng ngày assets/data/nganh-pho.json phải đọc được, đúng dạng và phủ các mã của khối.
 try {
   const h = fs.readFileSync(path.join(GOC, 'nganh.html'), 'utf8'), m = /<script type="application\/json" id="tp-so">([\s\S]*?)<\/script>/.exec(h);

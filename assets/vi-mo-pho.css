@@ -1,0 +1,82 @@
+/* Bản đồ vĩ mô dạng thành phố (dac-ta/vi-mo-thanh-pho.md). Khối mang lớp .tp để dùng chung màu và hình của assets/nganh-pho.css; ở đây chỉ có phần riêng. */
+.tp-vm{--vq-nguoc:#7C3AED;padding:10px 12px 12px;container:vmp/inline-size}
+:root[data-theme="dark"] .tp-vm{--vq-nguoc:#A78BFA}
+.tp-vm[hidden]{display:none}
+.vmp-an{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vmp-khung{position:relative}
+.tp-vm .tp-ve{margin-top:0;aspect-ratio:2/1}
+.tp-vm .vmp-dk{position:absolute;left:22px;top:20px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100% - 44px);pointer-events:none}
+.tp-vm .vmp-dk>*{pointer-events:auto}
+.tp-vm .vmp-neu{font-size:var(--co-12);font-weight:700;color:var(--muc-2);padding:0 2px 0 4px}
+.tp-vm .vmp-dk .tp-nut{background:color-mix(in srgb,var(--mat) 88%,transparent);border:1px solid var(--vien);min-height:28px}
+.tp-vm .vmp-dk .tp-nut[aria-pressed="true"],.tp-vm .vmp-dk .vmp-chay{background:var(--muc);color:var(--mat);border-color:var(--muc)}
+.tp-vm .vmp-dk .tp-nut:disabled{opacity:.4;cursor:default}
+.tp-vm .vmp-may{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex-basis:100%}
+.tp-vm .vmp-may[hidden]{display:none}
+.tp-vm .vmp-dem{font-size:var(--co-12);color:var(--muc);padding:0 6px;font-variant-numeric:tabular-nums}
+/* tên khu vực trên bãi cát */
+.tp-vm .vmp-khu{font-family:var(--phong);font-size:15px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;fill:var(--muc-2);text-anchor:middle;paint-order:stroke;stroke:var(--tp-dat);stroke-width:3px;stroke-linejoin:round}
+/* đường dây quan hệ */
+.tp-vm .vq-lop,.tp-vm .vb-lop,.tp-vm .vq-cham{pointer-events:none}
+.tp-vm .vq-d{fill:none;stroke:var(--muc);stroke-width:1.3;stroke-linecap:round;opacity:.34}
+.tp-vm .vq-m{fill:var(--muc);opacity:.5}
+.tp-vm .vq.ng .vq-d{stroke:var(--vq-nguoc);stroke-dasharray:5 4;opacity:.5}
+.tp-vm .vq.ng .vq-m{fill:var(--vq-nguoc);opacity:.7}
+.tp-vm .vq.xa{display:none}
+.tp-vm .vq-dau{display:none}
+.tp-vm .vq-dau circle{fill:var(--mat);stroke:var(--muc);stroke-width:1.2}
+.tp-vm .vq-dau path{fill:none;stroke:var(--muc);stroke-width:1.6;stroke-linecap:round}
+.tp-vm .vq.ng .vq-dau circle,.tp-vm .vq.ng .vq-dau path{stroke:var(--vq-nguoc)}
+.tp-vm.co-chon .vq:not(.sang){opacity:.12}
+.tp-vm .vq.sang{display:block}
+.tp-vm .vq.sang .vq-d{stroke-width:1.5;opacity:.6}
+.tp-vm .vq.sang .vq-m{opacity:.8}
+.tp-vm .vq.moi .vq-d{stroke-width:2.8;opacity:.95}
+.tp-vm .vq.moi .vq-m{opacity:1}
+.tp-vm .vq.moi .vq-dau{display:block}
+.tp-vm .vq-c{fill:var(--muc);offset-rotate:0deg;animation:vmp-chay 1.6s linear infinite}
+.tp-vm .vq-c.ng{fill:var(--vq-nguoc)}
+@keyframes vmp-chay{from{offset-distance:0%}to{offset-distance:100%}}
+/* công trình không liên quan mờ đi */
+.tp-vm.co-chon svg a:not(.lq),.tp-vm.co-chon .nhan:not(.lq){opacity:.38}
+.tp-vm svg a,.tp-vm .nhan{transition:opacity .2s}
+.tp-vm .nhan.lq .nk rect{stroke:var(--muc);stroke-width:1.6}
+/* mũi tăng, giảm của tình huống: màu như sơ đồ lan truyền */
+.tp-vm .vb{display:none}
+.tp-vm .vb.hien{display:block;animation:vmp-hien .35s ease-out}
+.tp-vm .vb circle{stroke:var(--mat);stroke-width:1.6}
+.tp-vm .vb path{display:none;fill:#fff}
+.tp-vm .vb.len circle{fill:var(--vang-dam,#8A5A00)}.tp-vm .vb.len .len{display:block}
+.tp-vm .vb.xuong circle{fill:var(--duong,#0B5FA5)}.tp-vm .vb.xuong .xuong{display:block}
+.tp-vm .vb.ca circle{fill:var(--muc-2)}.tp-vm .vb.ca .ca{display:block}
+@keyframes vmp-hien{from{opacity:0;transform:translateY(8px)}}
+/* thẻ chỉ số */
+.tp-vm .vmp-the{position:absolute;right:10px;top:10px;z-index:4;width:min(330px,26%);max-height:calc(100% - 20px);overflow:auto;background:var(--mat);border:1px solid var(--vien);border-radius:var(--bo-the);padding:10px 12px;font-size:var(--co-12);color:var(--muc);box-shadow:0 6px 20px rgba(0,0,0,.14)}
+.tp-vm .vmp-the[hidden]{display:none}
+.tp-vm .vmp-the h3{margin:0;font-size:var(--co-15);line-height:1.25}
+.tp-vm .vmp-the h4{margin:10px 0 4px;font-size:var(--co-12);color:var(--muc-2);font-weight:700}
+.tp-vm .vmp-the p{margin:0}
+.tp-vm .vmp-cot{color:var(--muc-2);font-weight:700;letter-spacing:.3px;text-transform:uppercase;font-size:11px}
+.tp-vm .vmp-so{display:flex;align-items:baseline;gap:8px;margin-top:4px!important}
+.tp-vm .vmp-so b{font-size:var(--co-20);font-variant-numeric:tabular-nums}
+.tp-vm .vmp-so span,.tp-vm .vmp-td,.tp-vm .vmp-ly{color:var(--muc-2)}
+.tp-vm .vmp-td b.len{color:var(--tang)}.tp-vm .vmp-td b.xuong{color:var(--giam)}
+.tp-vm .vmp-bac{margin-top:6px!important}
+.tp-vm .vmp-ly{margin-top:3px!important;line-height:1.4}
+.tp-vm .vmp-the ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.tp-vm .vmp-the li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;line-height:1.4}
+.tp-vm .vmp-the li i{font-style:normal;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--muc);color:var(--muc)}
+.tp-vm .vmp-the li i.nguoc{border-color:var(--vq-nguoc);color:var(--vq-nguoc)}
+.tp-vm .vmp-nut2{display:flex;gap:6px;margin-top:10px!important}
+.tp-vm .vmp-nut2 .tp-nut{border:1px solid var(--vien)}
+/* lời kể từng bước */
+.tp-vm .vmp-loi{margin-top:8px;min-height:64px;background:var(--mat-2,transparent);border:1px solid var(--vien);border-radius:var(--bo-the);padding:8px 12px;font-size:var(--co-12);color:var(--muc);line-height:1.45}
+.tp-vm .vmp-loi p{margin:0;color:var(--muc-2)}
+.tp-vm .vmp-loi .vmp-b{color:var(--muc)}
+.tp-vm .vmp-loi ol{margin:4px 0 0;padding-left:18px;display:grid;gap:2px 28px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.tp-vm .vmp-giai{margin:8px 0 0;font-size:var(--co-12);color:var(--muc-2);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.tp-vm .vmp-giai i{display:inline-block;width:22px;border-top:2px solid var(--muc);margin-right:6px;vertical-align:middle}
+.tp-vm .vmp-giai i.nguoc{border-top:2px dashed var(--vq-nguoc)}
+.tp-vm .vmp-giai .chip{font-weight:600}
+@media (max-width:899px){.tp-vm{display:none}}
+@media (prefers-reduced-motion:reduce){.tp-vm .vq-c,.tp-vm .vb.hien{animation:none}.tp-vm svg a,.tp-vm .nhan{transition:none}}
