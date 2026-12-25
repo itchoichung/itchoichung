@@ -1,11 +1,14 @@
 /* Ngăn Thông tin doanh nghiệp của thanh bên (đặc tả dac-ta/thong-tin-ma.md trong repo công cụ, Hưng 23/12/2026).
    assets/thanh-ben.js tải file này khi mở ngăn lần đầu; dùng được ở mọi trang. Thứ tự: mã + giá, Giao dịch, Nước ngoài, Biến động, Định giá, Sở hữu.
    Số: assets/data/thong-tin-ma.json (build ghi), <mã>.json, giao-dich.json, vnindex-nen.json; giá trong phiên qua ITCC_TP. Không có số thì ẩn dòng.
+   VNINDEX (Hưng 26/12/2026): giá trong file là điểm nhân 1.000; Giao dịch, Độ rộng, Nước ngoài của HOSE từ trang-chu.json, P/E, P/B từ vnindex-dinh-gia.json.
    Dùng: ITCC_TT.mo(khung, { ma, trang, rs })  trang: link trang mã (ngoài trang mã); rs(): Promise sức mạnh tương đối, chỉ gọi khi là thành viên. */
 (function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function so(v, d) { return v.toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  var CS = false;   // đang vẽ chỉ số: gia() in điểm hai số lẻ
+  function gia(v) { return CS ? so(v / 1000, 2) : so(v); }
   function dau(v) { return v > 0 ? '+' : v < 0 ? '−' : ''; }
   function pt(v, d) { return dau(v) + so(Math.abs(v) * 100, d == null ? 1 : d) + '%'; }
   function ty(v) { return so(Math.abs(v), Math.abs(v) >= 100 ? 1 : 2) + ' tỷ'; }
@@ -54,25 +57,33 @@
       o.he = lien && o.tc ? o.tc / a[4] : 1;   // ngày chốt quyền: tham chiếu khác giá đóng cửa trước
     } else if (D.g && D.g[0] === a[0]) { o.tc = D.g[1]; o.bien = [D.g[2], D.g[3]]; }
     else if (p && truoc(a[0]) === p[0] && t !== 'UPCOM') o.tc = p[4];   // UPCoM: tham chiếu là giá bình quân, không suy được từ giá đóng cửa
-    o.bien = o.bien || tranSan(o.tc, t);
+    if (o.song && CS) { o.gia *= 1000; o.tc *= 1000; o.he = 1; o.mo = o.kl = 0; o.cao = o.thap = o.gia; }   // trong phiên chỉ số chỉ có điểm hiện tại
+    o.bien = CS ? null : o.bien || tranSan(o.tc, t);
     var c = D.p.filter(function (z) { return z.n === o.ngay; })[0];
-    o.gt = c ? c.x[1] : o.kl * (o.cao + o.thap + o.gia) / 3e9;
-    o.uoc = !c;
-    var t10 = D.p.filter(function (z) { return z.n < o.ngay; }).slice(-10);
+    o.gt = CS ? (D.i.gt && D.i.gt[0] === o.ngay ? D.i.gt[1] : 0) : c ? c.x[1] : o.kl * (o.cao + o.thap + o.gia) / 3e9;
+    o.uoc = !CS && !c;
+    var t10 = (CS ? b.map(function (z) { return { n: z[0], x: [z[5]] }; }) : D.p).filter(function (z) { return z.n < o.ngay; }).slice(-10);
     o.tb10 = t10.length === 10 ? tb(t10.map(function (z) { return z.x[0]; })) : 0;
     return o;
   }
 
   function giaoDich(o) {
-    var c = function (v) { return '<span class="' + (o.tc ? mau(v - o.tc) : '') + '">' + so(v) + '</span>'; };
-    var ss = o.tb10 ? o.kl / o.tb10 - 1 : null, ph = o.song ? phut(o.luc) : 255;
+    var c = function (v) { return '<span class="' + (o.tc ? mau(v - o.tc) : '') + '">' + gia(v) + '</span>'; };
+    var ss = o.tb10 && o.kl ? o.kl / o.tb10 - 1 : null, ph = o.song ? phut(o.luc) : 255;
     return khoi('Giao dịch', dm(o.ngay) + (o.luc ? ' · ' + o.luc : ''),
-      hang('Tham chiếu', o.tc ? '<span class="tb-dung-yen">' + so(o.tc) + '</span>' : '') +
+      hang('Tham chiếu', o.tc ? '<span class="tb-dung-yen">' + gia(o.tc) + '</span>' : '') +
       hang('Trần / Sàn', o.bien ? '<span class="tt-tran">' + so(o.bien[0]) + '</span> / <span class="tt-san">' + so(o.bien[1]) + '</span>' : '') +
-      hang('Mở cửa', o.mo ? c(o.mo) : '') + hang('Cao / Thấp', c(o.cao) + ' / ' + c(o.thap)) +
-      hang('Khối lượng', so(o.kl), ss == null ? '' : '<span class="' + mau(ss) + '">' + pt(ss, 0) + ' so TB10</span>') +
-      hang('Giá trị', (o.uoc ? '≈ ' : '') + ty(o.gt)) + hang('KLTB 10 phiên', o.tb10 ? so(o.tb10) : '') +
-      hang('Tốc độ khớp', so(o.kl / ph), 'CP/phút'));
+      hang('Mở cửa', o.mo ? c(o.mo) : '') + hang('Cao / Thấp', o.cao > o.thap || !CS ? c(o.cao) + ' / ' + c(o.thap) : '') +
+      hang('Khối lượng', o.kl || !CS ? so(o.kl) : '', ss == null ? '' : '<span class="' + mau(ss) + '">' + pt(ss, 0) + ' so TB10</span>') +
+      hang(CS ? 'Giá trị khớp lệnh' : 'Giá trị', o.gt || !CS ? (o.uoc ? '≈ ' : '') + ty(o.gt) : '') + hang('KLTB 10 phiên', o.tb10 ? so(o.tb10) : '') +
+      hang('Tốc độ khớp', CS ? '' : so(o.kl / ph), 'CP/phút'));
+  }
+
+  // Độ rộng sàn HOSE cuối phiên (trang-chu.json)
+  function doRong(D) {
+    var r = D.i.rong; if (!r) return '';
+    return khoi('Độ rộng HOSE', dm(D.i.gt[0]), hang('Tăng / Đứng / Giảm', '<span class="tb-tang">' + so(r.tang) + '</span> / <span class="tb-dung-yen">' + so(r.dung) + '</span> / <span class="tb-giam">' + so(r.giam) + '</span>') +
+      hang('Trần / Sàn', '<span class="tt-tran">' + so(r.tran) + '</span> / <span class="tt-san">' + so(r.san) + '</span>'));
   }
 
   // Trục số: 3–5 mốc tròn, luôn có 0
@@ -95,7 +106,7 @@
     var g = D.g && D.g[0] === z.n ? D.g : null, r = z.x[2] - z.x[3];
     var o = function (ten, kl, gt, lop, d) { return '<div class="' + lop + '"><span>' + ten + '</span><b>' + (kl == null ? (d ? dau(gt) : '') + ty(gt) : (d ? dau(kl) : '') + gon(kl)) + '</b>' + (kl == null ? '' : '<small>' + (d ? dau(gt) : '') + ty(gt) + '</small>') + '</div>'; };
     var phong = D.nn && D.i.cp ? '<p class="tt-phong">Room NN còn <b>' + so(D.nn[2] / D.i.cp * 100, 1) + '%</b> · ' + gon(D.nn[2]) + ' CP</p>' : '';
-    return khoi('Nước ngoài', dmy(z.n), '<div class="tt-nn">' + o('NN mua', g && g[4], z.x[2], 'tt-duong-chu') + o('NN bán', g && g[5], z.x[3], 'tt-am-chu') + o('Ròng', g && g[4] - g[5], r, r < 0 ? 'tt-am-chu' : r > 0 ? 'tt-duong-chu' : '', 1) + '</div>' + phong +
+    return khoi(CS ? 'Nước ngoài (HOSE)' : 'Nước ngoài', dmy(z.n), '<div class="tt-nn">' + o('NN mua', g && g[4], z.x[2], 'tt-duong-chu') + o('NN bán', g && g[5], z.x[3], 'tt-am-chu') + o('Ròng', g && g[4] - g[5], r, r < 0 ? 'tt-am-chu' : r > 0 ? 'tt-duong-chu' : '', 1) + '</div>' + phong +
       (D.q.tv ? cotNN(ds.slice(-10)) : '<p class="tt-khoa">Mua ròng 10 phiên dành cho thành viên. ' + (D.q.dn ? 'Mở khi tài khoản được duyệt.' : '<a href="dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop() || 'index.html') + '">Đăng nhập</a>') + '</p>'));
   }
 
@@ -109,15 +120,16 @@
     });
     b.forEach(function (x) { if (x[0] > nam) { t = Math.min(t, x[3] * o.he); c = Math.max(c, x[2] * o.he); } });
     var dai = function (ten, l, u) {
-      return u > l ? '<div class="tt-dai"><span>' + ten + '</span><small>' + so(l) + '</small><i role="img" aria-label="Giá ở ' + Math.round((o.gia - l) / (u - l) * 100) + '% của khoảng"><i style="left:' + Math.max(0, Math.min(100, (o.gia - l) / (u - l) * 100)).toFixed(1) + '%"></i></i><small>' + so(u) + '</small></div>' : '';
+      return u > l ? '<div class="tt-dai"><span>' + ten + '</span><small>' + gia(l) + '</small><i role="img" aria-label="Giá ở ' + Math.round((o.gia - l) / (u - l) * 100) + '% của khoảng"><i style="left:' + Math.max(0, Math.min(100, (o.gia - l) / (u - l) * 100)).toFixed(1) + '%"></i></i><small>' + gia(u) + '</small></div>' : '';
     };
-    var be = beta(b, D.vni);
+    var be = CS ? null : beta(b, D.vni);
     return khoi('Biến động', '', '<div class="tt-ky">' + h + '</div>' + dai('Ngày', o.thap, o.cao) + (b[0][0] <= nam ? dai('52T', t, c) : '') +
       hang('Beta', be == null ? '' : so(be, 2), '1 năm') +
-      hang('Sức mạnh tương đối (RS)', D.q.tv ? (co(D.rs) ? so(D.rs) : '') : '<a href="dang-nhap.html">Thành viên</a>'));
+      hang('Sức mạnh tương đối (RS)', CS ? '' : D.q.tv ? (co(D.rs) ? so(D.rs) : '') : '<a href="dang-nhap.html">Thành viên</a>'));
   }
 
   function dinhGia(D, o) {
+    if (CS) return D.i.dg ? khoi('Định giá', dm(D.i.dg.ngay), hang('P/E', so(D.i.dg.pe, 2)) + hang('P/B', so(D.i.dg.pb, 2)) + hang('Chi tiết', '<a href="vnindex-dinh-gia.html">P/E, P/B 10 năm</a>')) : '';
     var i = D.i, g = o.gia, hai = function (a, b, d) { return co(a) && co(b) ? so(a, d) + '% / ' + so(b, d) + '%' : ''; };
     return khoi('Định giá', '', hang('Vốn hóa', i.cp ? so(g * i.cp / 1e9) + ' tỷ' : '') +
       hang('P/E', i.eps === 'lo' || i.eps < 0 ? 'Lỗ' : i.eps > 0 ? so(g / i.eps, 1) : '') + hang('P/B', i.bvps > 0 ? so(g / i.bvps, 2) : '') +
@@ -133,11 +145,12 @@
   }
 
   function ve(D) {
+    CS = !!D.i.cs;
     var o = phienNay(D), ch = o.tc ? o.gia - o.tc : null, i = D.i, ma = esc(D.ma);
     D.el.innerHTML = '<header class="tt-dau"><div><b class="tt-ma">' + (D.trang ? '<a href="' + esc(D.trang) + '">' + ma + '</a>' : ma) + '</b>' + (i.san ? '<span class="tt-ten-san">' + esc(i.san) + '</span>' : '') + '<p>' + esc(i.ten) + '</p></div>' +
-      '<div class="tt-gia"><b>' + so(o.gia) + '</b>' + (ch == null ? '' : '<span class="' + mau(ch) + '">' + dau(ch) + so(Math.abs(ch)) + ' (' + pt(ch / o.tc, 2) + ')</span>') + '</div></header>' +
-      giaoDich(o) + nuocNgoai(D) + bienDong(D, o) + dinhGia(D, o) + soHuu(D) +
-      '<p class="tb-mo-chu">' + (i.quy ? 'ROA, biên lợi nhuận, nợ vay: 12 tháng đến ' + esc(i.quy) + '. ' : '') + (i.ct == null ? '' : 'Cổ tức tiền: 12 tháng qua. ') + 'Không phải khuyến nghị đầu tư.</p>';
+      '<div class="tt-gia"><b>' + gia(o.gia) + '</b>' + (ch == null ? '' : '<span class="' + mau(ch) + '">' + dau(ch) + gia(Math.abs(ch)) + ' (' + pt(ch / o.tc, 2) + ')</span>') + '</div></header>' +
+      giaoDich(o) + (CS ? doRong(D) : '') + nuocNgoai(D) + bienDong(D, o) + dinhGia(D, o) + (CS ? '' : soHuu(D)) +
+      '<p class="tb-mo-chu">' + (i.quy ? 'ROA, biên lợi nhuận, nợ vay: 12 tháng đến ' + esc(i.quy) + '. ' : '') + (CS && i.dg && i.dg.uoc_tinh ? 'P/E, P/B ước tính theo điểm đóng cửa. ' : '') + (i.ct == null ? '' : 'Cổ tức tiền: 12 tháng qua. ') + 'Không phải khuyến nghị đầu tư.</p>';
   }
 
   // Hộp nổi trên đầu con trỏ của cột mua ròng
@@ -155,20 +168,28 @@
   ['pointermove', 'pointerdown'].forEach(function (s) { document.addEventListener(s, hienHop, { passive: true }); });
   document.addEventListener('scroll', anHop, { passive: true, capture: true });
 
+  // Hồ sơ của VN-Index, cùng dạng với một mã; nn: các phiên khối ngoại toàn HOSE [KL, giá trị, mua, bán]
+  function chiSo(tc, dg) {
+    var k = tc && tc.khoi_ngoai && tc.khoi_ngoai.lich_su || [], r = tc && tc.do_rong;
+    return { cs: 1, ten: 'Chỉ số VN-Index', san: 'HOSE', rong: r, gt: r ? [tc.asof.split('/').reverse().join('-'), r.tong_gt] : null, dg: dg && dg.hien_tai, nn: k.map(function (z) { return { n: z[0], x: [0, 0, z[1], z[2]] }; }) };
+  }
+
   function mo(el, tuy) {
     if (el.getAttribute('data-tt-ma') === tuy.ma) return;
     el.setAttribute('data-tt-ma', tuy.ma);
     var u = 'assets/data/', D = { el: el, ma: tuy.ma, trang: tuy.trang, q: { tv: false, dn: false }, song: null, rs: null };
     el.innerHTML = '<p class="tb-mo-chu">Đang tải…</p>';
-    Promise.all([json(u + 'thong-tin-ma.json'), json(u + tuy.ma.toLowerCase() + '.json'), json(u + 'giao-dich.json'), json(u + 'vnindex-nen.json')]).then(function (r) {
-      var i = r[0] && r[0].ma[tuy.ma], b = r[1] && r[1].bars, d = r[2], m = d && d.ma[tuy.ma];
+    var vni = tuy.ma === 'VNINDEX';
+    Promise.all([json(u + (vni ? 'trang-chu.json' : 'thong-tin-ma.json')), json(u + tuy.ma.toLowerCase() + '.json'), json(u + 'giao-dich.json'), json(u + (vni ? 'vnindex-dinh-gia.json' : 'vnindex-nen.json'))]).then(function (r) {
+      var i = vni ? chiSo(r[0], r[3]) : r[0] && r[0].ma[tuy.ma], b = r[1] && r[1].bars, d = r[2], m = d && d.ma[tuy.ma];
       if (!i || !b || !b.length) { el.removeAttribute('data-tt-ma'); el.innerHTML = '<p class="tb-mo-chu">Không tải được số của ' + esc(tuy.ma) + '. Đóng ngăn rồi mở lại để thử lại.</p>'; return; }
       D.i = i; D.b = b; D.ngay = d ? d.ngay : []; D.g = m && m.g; D.nn = m && m.nn; D.vni = r[3] && r[3].du_lieu || [];
       D.p = m ? d.ngay.map(function (n, k) { return { n: n, x: m.p[k] }; }).filter(function (z) { return z.x; }) : [];
+      if (vni) D.p = i.nn;
       ve(D);
       if (window.ITCC_QUYEN) window.ITCC_QUYEN.then(function (q) {
         D.q = q; if (q.tv || q.dn) ve(D);
-        if (q.tv) tuy.rs().then(function (v) { D.rs = v; ve(D); }).catch(function () {});
+        if (q.tv && !vni) tuy.rs().then(function (v) { D.rs = v; ve(D); }).catch(function () {});
       });
       if (window.ITCC_TP) window.ITCC_TP.theoDoi(tuy.ma, function (x) { if (x && x.phien) { D.song = x; ve(D); } });
     });

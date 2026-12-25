@@ -103,29 +103,9 @@
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ngan="sk"]')) traSK(); }, true);
   document.addEventListener('itcc-mo-ngan', traSK, true);
 
-  // Giá đầu trang. % thay đổi dùng cùng mốc với nến trên biểu đồ (build/bieu_do_ve.js mocPct): phiên đang giao dịch so với giá tham chiếu
-  // (giá trong phiên, assets/trong-phien.js); giá đóng cửa so với phiên trước chỉ khi đó đúng là phiên liền kề (file giá thiếu phiên thì không ghi %).
-  var NGHI_LE = ('2026-01-01 2026-01-02 2026-02-16 2026-02-17 2026-02-18 2026-02-19 2026-02-20 2026-04-27 2026-04-30 2026-05-01 ' +
-    '2026-08-31 2026-09-01 2026-09-02 2027-01-01 2027-02-04 2027-02-05 2027-02-08 2027-02-09 2027-02-10 2027-04-16 2027-04-30 2027-05-03 2027-09-02 2027-09-03').split(' ');
-  function phienTruoc(d) {
-    var t = new Date(d + 'T00:00:00Z'), s, w;
-    do { t.setUTCDate(t.getUTCDate() - 1); s = t.toISOString().slice(0, 10); w = t.getUTCDay(); } while (w === 0 || w === 6 || NGHI_LE.indexOf(s) >= 0);
-    return s;
-  }
   var MA = dau.getAttribute('data-ma');
   function f0(v, d) { return v.toLocaleString('vi-VN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function dau_(v) { return v > 0 ? '+' : v < 0 ? '−' : ''; }
-  function hienGia(g, moc, nhan) {
-    document.getElementById('tm-gia').textContent = f0(g);
-    document.getElementById('tm-ngay').textContent = nhan;
-    var o = document.getElementById('tm-doi');
-    if (moc) {
-      var ch = g - moc;
-      o.textContent = dau_(ch) + f0(Math.abs(ch)) + ' (' + dau_(ch) + f0(Math.abs(ch / moc * 100), 2) + '%)';
-      o.style.color = ch > 0 ? 'var(--xanh,#0B7A35)' : ch < 0 ? 'var(--do,#D71920)' : 'var(--vang-dam,#8A5A00)';
-    } else o.textContent = '';
-    o.style.fontWeight = '600';
-  }
   function dm(n) { return n.slice(8, 10) + '/' + n.slice(5, 7); }
   function dmy(n) { return dm(n) + '/' + n.slice(0, 4); }
   function phanTram(v, d) { return dau_(v) + f0(Math.abs(v * 100), d || 1) + '%'; }
@@ -156,17 +136,13 @@
       if (d) o.style.display = 'none';
       else o.outerHTML = '<section class="card tm-the"><p class="tm-nhan">Khối ngoại, thanh khoản</p><p class="tm-gd-doc">Chưa tải được số liệu. Bấm tải lại trang để thử lại.</p></section>';
     });
-    Promise.all([fetch('assets/data/' + MA.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }), gd]).then(function (x) {
-      var b = x[0].bars, g = x[1] && x[1].ma[MA] && x[1].ma[MA].g, a = b[b.length - 1], p = b[b.length - 2];
-      // giá tham chiếu thật của phiên (UPCoM là giá bình quân phiên trước, không phải giá đóng cửa); chưa có thì dùng giá đóng cửa trước
-      var moc = g && g[0] === a[0] ? g[1] : p && p[0] === phienTruoc(a[0]) ? p[4] : 0;
-      hienGia(a[4], moc, dm(a[0])); veDG(a[4], dmy(a[0]));
+    fetch('assets/data/' + MA.toLowerCase() + '.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (x) {
+      var b = x.bars, a = b[b.length - 1];
+      veDG(a[4], dmy(a[0]));
       // Giá trong phiên (nến tạm tính): cùng nguồn, cùng lần hỏi với biểu đồ
       if (window.ITCC_TP) ITCC_TP.theoDoi(MA, function (x) {
         if (!x || !x.phien || !+x.gia || x.phien <= a[0]) return;
         var luc = new Date(Date.parse(x.cap_nhat) + 7 * 36e5).toISOString().slice(11, 16);
-        var lien = a[0] === phienTruoc(x.phien), tc = +x.tham_chieu || (lien ? a[4] : 0);
-        hienGia(+x.gia, tc, dm(x.phien) + ' · ' + luc);
         veDG(+x.gia, dm(x.phien) + ' · ' + luc);
       });
     }).catch(function () {});
