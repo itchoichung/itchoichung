@@ -266,12 +266,13 @@ h2.sub{font-size:var(--co-13,13px) !important;line-height:1.4}
 <p class="src" style="margin: 0">Trang ngành liên quan khác: <a href="nganh-cang-bien.html">Cảng biển</a> · <a href="nganh-dau-khi.html">Dầu khí</a> · <a href="nganh-thuc-pham.html">Thực phẩm</a> · <a href="nganh.html">Tất cả ngành</a>. Cột Xuất khẩu dẫn tới trang Dệt may, thủy sản.</p>
 </section>
 
-<section class="card" id="vm-lich" style="display: flex; flex-direction: column; gap: 12px">
-<div>
-<h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">LỊCH SỰ KIỆN</h2>
-<p class="src" style="margin: 4px 0 0">Giờ Việt Nam. Mốc ghi “dự kiến” là ước theo thông lệ năm trước, ngày chính thức có thể khác. Sự kiện đã qua tự chuyển xuống mục Đã diễn ra.</p>
+<link rel="stylesheet" href="assets/vi-mo-dong.css?v=af4b01e2">
+<section class="tp vmt" id="vm-lich" data-block="vi-mo-dong-su-kien">
+<div class="vmt-dau">
+<h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">DÒNG SỰ KIỆN</h2>
+<div class="vmt-nam" id="vmt-nam" role="group" aria-label="Chọn năm"></div>
 </div>
-<div id="vm-lich-than"><p class="src" style="margin: 0">Đang tải lịch…</p></div>
+<div id="vm-lich-than"><p class="src" style="margin: 0">Đang tải sự kiện…</p></div>
 </section>
 
 <footer style="padding: 14px 0 0; border-top: 1px solid var(--vien,#E5E5E5); font-size: var(--co-13,13px); line-height: 1.55; color: var(--chu-mo-2,#888888)">Tổng hợp từ báo chí và dữ liệu chính thức, nhằm giải thích tác động; không phải khuyến nghị đầu tư. Mở từng ô để xem link bài báo gốc; nguồn và ngày của từng chỉ số ghi ngay dưới số.</footer>
@@ -702,35 +703,17 @@ links: [
     }
     document.getElementById("vm-moi-than").innerHTML = h;
   }
-  function veLich(d) {
-    var bay = Date.now();
-    function moc(s) {   // qua hết ngày (hoặc qua giờ ghi trong "luc") mới tính là đã diễn ra
-      return s.luc ? Date.parse(s.luc) : ngayD(s.ngay).getTime() + 864e5;
-    }
-    var sap = d.su_kien.filter(function (s) { return moc(s) > bay; }).sort(function (a, b) { return moc(a) - moc(b); });
-    var qua = d.su_kien.filter(function (s) { return moc(s) <= bay; }).sort(function (a, b) { return moc(b) - moc(a); });
-    function dong(s, daQua) {
-      var lk = s.link ? ' <a href="' + esc(s.link) + '" target="_blank" rel="noopener" style="font-size: 13px">nguồn ↗</a>' : "";
-      return '<div class="vm-li"><b' + (s.nong && !daQua ? ' style="color: #A50F15"' : "") + '>' + esc(s.nhan) + '</b><span>' + esc(s.t) + lk +
-        (daQua ? '<span class="vm-kq">' + (s.kq ? "Kết quả: " + esc(s.kq) : "Đang cập nhật kết quả.") + '</span>' : "") + '</span></div>';
-    }
-    var h = '<h3 class="vm-nhom">SẮP DIỄN RA</h3><div>' + sap.slice(0, 12).map(function (s) { return dong(s, false); }).join("") + '</div>' +
-      (sap.length > 12 ? '<details><summary style="padding: 10px 0; font-size: 13px; font-weight: 600; cursor: pointer">Xem thêm ' + (sap.length - 12) + ' mốc xa hơn</summary><div>' + sap.slice(12).map(function (s) { return dong(s, false); }).join("") + '</div></details>' : "");
-    if (qua.length) h += '<h3 class="vm-nhom" style="margin-top: 14px">ĐÃ DIỄN RA</h3><div>' + qua.slice(0, 5).map(function (s) { return dong(s, true); }).join("") + '</div>';
-    if (d.nguon_lich) h += '<p class="src" style="margin: 10px 0 0">Nguồn: ' + esc(d.nguon_lich) + '</p>';
-    document.getElementById("vm-lich-than").innerHTML = h;
-  }
   // Khối Bản đồ vĩ mô (assets/vi-mo-pho.js, dac-ta/vi-mo-thanh-pho.md) dùng chung ô, quan hệ, tình huống, thuật toán lan truyền và số liệu với sơ đồ
   var TAI = fetch("assets/data/vi-mo.json", { cache: "no-cache" }).then(function (r) { return r.json(); });
   window.ITCC_VM = { NUT: NUT, CANH: CANH, KB: KB, lan: lan, tai: TAI };
   TAI.then(function (d) {
     var theo = {}; d.chi_so.forEach(function (c) { theo[c.id] = c; });
-    sdSo(theo); veCap(theo); veChiSo(d); veMoi(d); veLich(d);
+    sdSo(theo); veCap(theo); veChiSo(d); veMoi(d);
     // Ngày đầu trang: mới hơn giữa lần sửa tay (cap_nhat) và lần tự cập nhật chỉ số (cap_nhat_tu_dong)
     var cn = document.getElementById("vm-cap-nhat"), nc = [d.cap_nhat, d.cap_nhat_tu_dong].filter(Boolean).sort(function (a, b) { return ngayD(b) - ngayD(a); })[0];
     if (cn && nc) cn.textContent = "Cập nhật " + nc;
   }).catch(function () {
-    ["vm-cap-than", "vm-cs-than", "vm-moi-than", "vm-lich-than"].forEach(function (id) {
+    ["vm-cap-than", "vm-cs-than", "vm-moi-than"].forEach(function (id) {
       document.getElementById(id).innerHTML = '<p class="src" style="margin: 0">Chưa tải được số liệu, thử tải lại trang.</p>';
     });
   });
@@ -742,6 +725,7 @@ links: [
 </script>
 <script src="assets/nganh-pho.js?v=05bc56cf" defer></script>
 <script src="assets/vi-mo-pho.js?v=f182ccfc" defer></script>
+<script src="assets/vi-mo-dong.js?v=ec097c6b" defer></script>
 <script src="assets/auth.js?v=8b5fa3d9"></script>
 <script src="assets/thanh-ben.js?v=4fa3a1b0" data-tt="8b457ceb" data-tp="3c6291bf"></script>
 </body>
