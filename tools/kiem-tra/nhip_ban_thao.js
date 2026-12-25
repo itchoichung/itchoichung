@@ -18,7 +18,7 @@ function duLieu(cuoi) {
   }
   const c = a[249]; c.tt = cuoi;
   if (cuoi === 'BT') { a[248].tt = 'BT'; Object.assign(c, { dd20: -0.103, rong: 0.08, g5: 0.41, san: 0.22, d1: -0.045, kl: 2.3 }); }
-  if (cuoi === 'HET') a[245].tt = 'BT';
+  if (cuoi === 'HET' || cuoi === 'CB') a[245].tt = 'BT';   // áp lực bán khi còn trong 15 phiên sau bán tháo: vẫn hiện Áp lực bán, ghi thêm XA còn xét
   c.them = { khoe: ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF', 'GGG', 'HHH'].map((ma, i) => ({ ma, lai: 0.3 - i * 0.03, hon: 0.35 - i * 0.03 })),
     xa: cuoi === 'BINH' ? [] : [{ ma: 'HPG', tt: 'MUA', gia: 21500, ngay: c.ngay, cat: 20900 }, { ma: 'SSI', tt: 'DANG_GIU', gia: 30100, ngay: a[247].ngay, cat: 28800 }],
     so_phien_bt: cuoi === 'BT' ? 2 : 0, n: 104, bt: { so_lenh: 100, thang: 0.6, lai_tb: 0.04, xau_nhat: -0.2, so_nhip: 19, tu: 2012, kiem: { so_lenh: 80, thang: 0.6, lai_tb: 0.04, tu: 2022 } },
@@ -51,6 +51,7 @@ const TEN = { BINH: 'Bình thường', CB: 'Áp lực bán', BT: 'Bán tháo', H
       else {
         assert.strictEqual(await p.locator('.nbt-thang li.on').count(), 1, ten('đúng một bậc đang sáng'));
         assert.strictEqual((await p.locator('.nbt-thang li.on b').textContent()), TEN[tt], ten('bậc đang sáng'));
+        if (tt === 'CB') assert.ok(/XA vẫn xét tín hiệu/.test(await p.locator('.nbt-thang li.on').textContent()), ten('áp lực bán sau bán tháo phải ghi XA còn xét'));
         assert.strictEqual(await p.locator('.nbt-dai i').count(), 250, ten('dải lịch sử 250 phiên'));
         assert.ok(/không phải khuyến nghị đầu tư/.test(await p.locator('.nbt-ghi').textContent()), ten('thiếu câu không phải khuyến nghị'));
         assert.ok(/Ít mẫu/.test(await p.locator('.nbt-ghi').textContent()), ten('thiếu cảnh báo ít mẫu'));

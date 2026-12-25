@@ -973,7 +973,7 @@
   function linkMa(m, c) { var u = trang(m); return u ? '<a class="' + c + '" href="' + u + '">' + esc(m) + '</a>' : '<b class="' + c + '">' + esc(m) + '</b>'; }
   function ngayThang(iso) { return dmy(iso).slice(0, 5); }
   // Bảng: mỗi mã một nhóm dòng, mỗi phương pháp một dòng với ngày mua và lãi/lỗ của chính nó (Hưng 24/12/2026).
-  var THU = ['R2', 'ST', 'GX', 'SEPA', 'EMA', 'P3', 'IBS', 'GS', 'DAY'];   // đang chạy thử: nhãn viền
+  var THU = ['R2', 'ST', 'GX', 'SEPA', 'EMA', 'P3', 'IBS', 'GS', 'DAY', 'XA'];   // đang chạy thử: nhãn viền
   var TH = { tab: 'th', xep: 'moi', tb: null }, XEP_TH = { moi: 'Mới mua', lai: 'Lãi nhiều', lo: 'Lỗ nhiều' };
   var LS_TB = 'itcc_tb_thong_bao';   // id thông báo mới nhất đã xem trên máy này
   function laThu(x) { return THU.indexOf(x.phuong_phap) >= 0; }

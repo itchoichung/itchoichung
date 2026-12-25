@@ -486,7 +486,7 @@
         BT: 'Cách đỉnh từ ' + p0(ng.dd) + ', trong 5 phiên có phiên từ ' + p0(ng.g5) + ' mã giảm 5%, dưới ' + p0(ng.rong) + ' mã trên MA50.',
         HET: 'Trong ' + (ng.het || 15) + ' phiên sau phiên bán tháo gần nhất; phương pháp XA còn xét tín hiệu.' };
       var cuoiBT = -1; a.some(function (r, i) { if (r.tt === 'BT') { cuoiBT = i; return true; } });
-      var them1 = c.tt === 'BT' ? 'Bán tháo ' + (th.so_phien_bt || 1) + ' phiên liên tiếp.' : c.tt === 'HET' && cuoiBT > 0 ? 'Phiên bán tháo gần nhất ' + ngan(a[cuoiBT].ngay) + ', cách ' + cuoiBT + ' phiên.' : '';
+      var them1 = c.tt === 'BT' ? 'Bán tháo ' + (th.so_phien_bt || 1) + ' phiên liên tiếp.' : c.tt === 'HET' && cuoiBT > 0 ? 'Phiên bán tháo gần nhất ' + ngan(a[cuoiBT].ngay) + ', cách ' + cuoiBT + ' phiên.' : c.tt === 'CB' && cuoiBT > 0 && cuoiBT < (ng.het || 15) ? 'Phiên bán tháo gần nhất ' + ngan(a[cuoiBT].ngay) + ', cách ' + cuoiBT + ' phiên: phương pháp XA vẫn xét tín hiệu.' : '';
       var o = function (nhan, gt, ghi, dat) { return '<div><span>' + nhan + '</span><b' + (dat ? ' class="dat"' : '') + '>' + gt + '</b><small>' + ghi + '</small></div>'; };
       var dem = {}; ls.forEach(function (r) { dem[r.tt] = (dem[r.tt] || 0) + 1; });
       var bt = th.bt, k = bt && bt.kiem, xa = th.xa || [], khoe = th.khoe || [];
