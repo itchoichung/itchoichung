@@ -175,7 +175,18 @@ h2.sub{font-size:var(--co-13,13px) !important;line-height:1.4}
 <span class="tag" id="vm-cap-nhat" style="background: var(--nen,#F4F4F4); color: var(--chu-3,#333333)">Cập nhật 11/12/2026</span>
 </header>
 
-<section class="card" id="vm-so-do" data-block="so-do-lan-truyen">
+<link rel="stylesheet" href="assets/nganh-pho.css?v=60a17520"><link rel="stylesheet" href="assets/vi-mo-pho.css?v=325bbf69">
+<section class="tp tp-vm" id="vmp" data-block="vi-mo-pho" hidden>
+        <h2 class="vmp-an">Bản đồ vĩ mô: chỉ số nào đang căng, một thay đổi lan tới đâu</h2>
+        <div class="vmp-khung">
+          <div class="vmp-dk" id="vmp-dk" role="group" aria-label="Tình huống và các bước của chuỗi tác động"></div>
+          <div class="tp-ve" id="vmp-ve"></div>
+          <aside class="vmp-the" id="vmp-the" aria-live="polite" hidden></aside>
+          
+        </div><div class="vmp-loi" id="vmp-loi" aria-live="polite"></div>
+        <p class="vmp-giai"><span><i></i>cùng chiều: nguồn tăng thì đích tăng</span><span><i class="nguoc"></i>ngược chiều: nguồn tăng thì đích giảm</span><span>Nhà càng cao: số càng gần mức cao nhất đã ghi nhận. Màu và cảnh của công trình: mức căng so với khoảng số đã ghi nhận trên trang.</span><span>Đường dây là chiều tác động phổ biến theo lý thuyết kinh tế; thực tế có thể khác và có độ trễ. Không phải khuyến nghị đầu tư.</span></p>
+      </section>
+      <section class="card" id="vm-so-do" data-block="so-do-lan-truyen">
 <div class="vml-dau"><h2 class="sub" style="font-weight: 700; letter-spacing: 0.5px">SƠ ĐỒ LAN TRUYỀN: MỘT THAY ĐỔI ẢNH HƯỞNG TỚI ĐÂU?</h2><span class="src" id="vml-xem" aria-live="polite"></span></div>
 <div class="vml-kb" id="vml-kb" role="group" aria-label="Tình huống"></div>
 <div class="vml-hai">
@@ -705,7 +716,10 @@ links: [
     if (d.nguon_lich) h += '<p class="src" style="margin: 10px 0 0">Nguồn: ' + esc(d.nguon_lich) + '</p>';
     document.getElementById("vm-lich-than").innerHTML = h;
   }
-  fetch("assets/data/vi-mo.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+  // Khối Bản đồ vĩ mô (assets/vi-mo-pho.js, dac-ta/vi-mo-thanh-pho.md) dùng chung ô, quan hệ, tình huống, thuật toán lan truyền và số liệu với sơ đồ
+  var TAI = fetch("assets/data/vi-mo.json", { cache: "no-cache" }).then(function (r) { return r.json(); });
+  window.ITCC_VM = { NUT: NUT, CANH: CANH, KB: KB, lan: lan, tai: TAI };
+  TAI.then(function (d) {
     var theo = {}; d.chi_so.forEach(function (c) { theo[c.id] = c; });
     sdSo(theo); veCap(theo); veChiSo(d); veMoi(d); veLich(d);
     // Ngày đầu trang: mới hơn giữa lần sửa tay (cap_nhat) và lần tự cập nhật chỉ số (cap_nhat_tu_dong)
@@ -722,6 +736,8 @@ links: [
 })();
 
 </script>
+<script src="assets/nganh-pho.js?v=05bc56cf" defer></script>
+<script src="assets/vi-mo-pho.js?v=f182ccfc" defer></script>
 <script src="assets/auth.js?v=8b5fa3d9"></script>
 <script src="assets/thanh-ben.js?v=4fa3a1b0" data-tt="8b457ceb" data-tp="3c6291bf"></script>
 </body>
