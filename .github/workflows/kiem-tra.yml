@@ -37,6 +37,8 @@ jobs:
         run: node tools/kiem-tra/tin_hieu_quay_lai.js
       - name: Khối Nhịp bán tháo trang Tín hiệu
         run: node tools/kiem-tra/nhip_ban_thao.js
+      - name: Tỷ trọng gợi ý ở cột Mua mới trang Tín hiệu
+        run: node tools/kiem-tra/ty_trong_goi_y.js
       - name: Định dạng số và chọn mục hình Tổng kết phiên
         run: node tools/kiem-tra/tong_ket_phien.js
       - name: Mục Tổng kết phiên trong menu chỉ admin thấy
