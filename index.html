@@ -595,7 +595,7 @@ var T = function(u){ return fetch(u, {cache:'no-cache'}).then(function(r){ retur
 // ---- Nạp số: bản EOD trên GitHub làm nền, ghép gói trong phiên từ Supabase ----
 var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
 var gocTC = document.getElementById('ttc'), MAU = gocTC ? gocTC.innerHTML : '';
-var NEN = null, ND = null, VK = null, SYMS = '', HIEN = null, CHO = null;
+var NEN = null, NEN_CHU = '', LAN_NEN = 0, GOI_CUOI = null, ND = null, VK = null, SYMS = '', HIEN = null, CHO = null;
 var PB = 0, LUC = null, TV = false, TOKEN = null, MAT = false, LAN_HOI = 0, CAN = false;
 var WS = null, RT = false, LOI_RT = 0;
 var sanSang = new Promise(function(r){ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', r); else r(); });
@@ -633,6 +633,7 @@ function layGoi(chiPB){
     });
 }
 function ghep(g){
+  if (g) GOI_CUOI = g;
   // Phần 2 (18/12/2026): chuỗi 5 phút trong ngày, GTGD hôm qua theo mốc, hệ số dự kiến đi kèm gói; giữ cả khi bản EOD cùng ngày thắng
   var r = ghep0(g), x = g && g.du_lieu;
   if (x && x.trong_ngay && x.asof && r && iso(x.asof) >= iso(r.asof)){
@@ -722,6 +723,20 @@ function capNhat(){
     });
   }).catch(function(){ MAT = true; }).then(veTrangThai);
 }
+// Số cuối ngày (trang-chu.json) đổi khi máy nhà đẩy bản tối: tab mở từ trước đó phải tự lấy lại, nếu không Đỉnh/đáy,
+// Ngày phân phối, Thống kê phiên... đứng ở phiên cũ trong khi giá đã sang phiên mới. Tệp không đổi thì máy chủ trả 304, không vẽ lại.
+function napNen(){
+  if (!NEN || document.hidden || Date.now() - LAN_NEN < 10 * 6e4) return;
+  LAN_NEN = Date.now();
+  J('assets/data/trang-chu.json').then(function(n){
+    if (!n || !n.ma) return;
+    var chu = JSON.stringify(n); if (chu === NEN_CHU) return;
+    return Promise.all([J('assets/data/nhan-dinh.json'), J('assets/data/vnindex-khong-vic.json')]).then(function(y){
+      NEN = n; NEN_CHU = chu; ND = y[0] || ND; VK = y[1] || VK;
+      ve(ghep(GOI_CUOI), HIEN);
+    });
+  });
+}
 function noiRealtime(){
   if (!TV || WS || !window.WebSocket) return;
   sanSang.then(function(){ return window.ITCC_PHIEN ? window.ITCC_PHIEN().catch(function(){ return null; }) : null; }).then(function(p){
@@ -750,11 +765,12 @@ function noiRealtime(){
 // Hỏi lại định kỳ (dự phòng): thành viên có Realtime 15 phút, mất Realtime 5 phút; khách 15 phút. Tab ẩn thì không hỏi.
 setInterval(function(){
   if (CHO && !ban()){ var d = CHO; CHO = null; ve(d, HIEN); }
-  veTrangThai();
+  veTrangThai(); napNen();
   if (document.hidden || !trongGio() || !NEN) return;
   var han = TV && !RT ? 5 : 15;
   if (Date.now() - LAN_HOI >= han * 6e4) capNhat();
 }, 6e4);
+document.addEventListener('visibilitychange', napNen);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && NEN && (CAN || trongGio())){ CAN = false; capNhat(); } });
 addEventListener('online', function(){ if (NEN) capNhat(); });
 addEventListener('offline', function(){ MAT = true; veTrangThai(); });
@@ -799,6 +815,7 @@ Promise.all([J('assets/data/trang-chu.json'), J('assets/data/nhan-dinh.json'), J
   .then(function(x){
     if (!x[0] || !x[0].ma){ var g0 = document.getElementById('ttc'); g0.classList.remove('ttc-cho'); g0.classList.add('ttc-loi'); g0.removeAttribute('aria-busy');
       g0.insertAdjacentHTML('afterbegin', '<div class="tt-khung" data-kieu="loi" role="alert"><b>Chưa tải được số liệu thị trường</b><p>Có thể do mạng chập chờn. Bấm Tải lại, hoặc mở một mã từ ô tìm ở đầu trang.</p><button type="button" class="btn btn-dark" onclick="location.reload()">Tải lại</button></div>'); return; }
+    NEN_CHU = JSON.stringify(x[0]); LAN_NEN = Date.now();
     NEN = x[0]; ND = x[1]; VK = x[2]; SYMS = x[3];
     var g = x[4]; if (g){ PB = +g.phien_ban; LUC = Date.parse(g.cap_nhat); }
     LAN_HOI = Date.now();
