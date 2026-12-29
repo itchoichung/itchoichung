@@ -1,6 +1,6 @@
 /* Xuất hình A4 "Tổng kết phiên", "Tổng kết tuần" và "Phiếu một mã" (đặc tả: dac-ta/tong-ket-phien-a4.md, tong-ket-tuan-a4.md, phieu-mot-ma.md ở kho công cụ).
    Bản gốc: build/tong_ket_phien.js, build.py chép sang assets/tong-ket-phien.js.
-   Dựng hoàn toàn trong trình duyệt bằng <canvas>, chỉ đọc các file công khai trong assets/data/.
+   Dựng hoàn toàn trong trình duyệt bằng <canvas>, đọc file công khai trong assets/data/; bản Phiên ghép thêm gói 5 phút (trang_chu_goi) khi gói mới hơn.
    Ba phần: 1) định dạng số, ngày; 2) chọn mục từ dữ liệu (không đụng DOM, có bài tự kiểm
    tools/kiem-tra/tong_ket_phien.js); 3) vẽ và phần trang. */
 (function (goc) {
@@ -37,6 +37,40 @@
   function capSo(ds, kiem) {   // [[ma, số, ...]] -> chỉ giữ dòng hợp lệ
     return (Array.isArray(ds) ? ds : []).filter(function (r) { return Array.isArray(r) && typeof r[0] === 'string' && coSo(r[1]) && (!kiem || kiem(r)); });
   }
+  // Ghép gói 5 phút trong phiên (bảng trang_chu_goi) lên bản cuối ngày. Chỉ dùng khi phiên của gói MỚI HƠN bản cuối ngày; tối có bản chính thức thì trả lại nguyên bản.
+  // Mục nào gói không có (nhận định) thì để trống, không lấy số phiên trước. Trả về { tc, nen, luc, tam } hoặc null.
+  function ghepPhien(tc, nen, g) {
+    var x = g && g.du_lieu;
+    if (!tc || !x || !Array.isArray(x.ma) || !Array.isArray(x.cot) || !Array.isArray(x.chi_so)) return null;
+    var p0 = isoTu(tc.asof), p1 = isoTu(x.asof), luc = /^\d{2}:\d{2}/.exec(x.cap_nhat || '');
+    var vni = x.chi_so.filter(function (c) { return c && c.ma === 'VNINDEX' && isoTu(c.ngay) === p1 && coSo(c.diem) && c.tham_chieu > 0; })[0];
+    if (!p0 || !p1 || p1 <= p0 || !vni || !luc) return null;
+    luc = luc[0];
+    var o = {}, k; for (k in x) o[k] = x[k];
+    var tam = luc < '15:00', xh = x.xh_tp && x.xh_tp.phien === p1 ? x.xh_tp : null;
+    if (o.do_rong && tam) { o.do_rong = Object.assign({}, o.do_rong, { gt_tb20: null }); }   // chưa hết phiên: không so với trung bình cả phiên
+
+    // Mã tác động: cùng công thức trang_chu_mo_rong.py (thay đổi vốn hóa / tổng vốn hóa tham chiếu × điểm tham chiếu, chỉnh khớp điểm thực)
+    var iM = x.cot.indexOf('ma'), iP = x.cot.indexOf('pct'), iV = x.cot.indexOf('vh'), bo = {}, tong = 0, tho = 0, ah = null;
+    (Array.isArray(x.penny) ? x.penny : []).forEach(function (m) { bo[m] = 1; });
+    var ds = x.ma.filter(function (r) { return Array.isArray(r) && coSo(r[iP]) && r[iP] > -100 && r[iV] > 0; }).map(function (r) { var t = r[iV] / (1 + r[iP] / 100); tong += t; return [r[iM], r[iV] - t]; });
+    if (ds.length > 50) {
+      ds.forEach(function (r) { r[1] = r[1] / tong * vni.tham_chieu; tho += r[1]; });
+      var thuc = vni.diem - vni.tham_chieu, hs = Math.abs(tho) > 1e-9 && thuc / tho > 0 ? thuc / tho : 1;
+      ds = ds.filter(function (r) { return !bo[r[0]]; }).map(function (r) { return [r[0], Math.round(r[1] * hs * 100) / 100]; }).sort(function (a, b) { return b[1] - a[1]; });
+      ah = { '1p': { keo_tang: ds.filter(function (r) { return r[1] > 0; }).slice(0, 8), keo_giam: ds.filter(function (r) { return r[1] < 0; }).reverse().slice(0, 8) } };
+    }
+    o.mo_rong = { nganh: x.nganh_tp && x.nganh_tp.nganh, anh_huong: ah, xep_hang: xh ? { giam_manh: xh.giam_manh } : null };
+
+    // Nến hôm nay: gói chỉ có mốc 5 phút của chỉ số, mở/cao/thấp lấy theo các mốc đó
+    var n2 = nen, moc = x.trong_ngay && Array.isArray(x.trong_ngay.VNINDEX) ? x.trong_ngay.VNINDEX.map(function (r) { return r && r[1]; }).filter(coSo) : [];
+    var dl = nen && Array.isArray(nen.du_lieu) ? nen.du_lieu : [];
+    if (moc.length >= 2 && dl.length && dl[dl.length - 1][0] === p0) {
+      var het = moc.concat([vni.diem]);
+      n2 = Object.assign({}, nen, { du_lieu: dl.concat([[p1, moc[0], Math.max.apply(null, het), Math.min.apply(null, het), vni.diem]]) });
+    }
+    return { tc: o, nen: n2, luc: luc, tam: tam };
+  }
   function chonMuc(d) {
     d = d || {};
     var tc = d.tc || {}, nd = d.nd, nen = d.nen, ct = d.ct, mr = tc.mo_rong || {};
@@ -46,6 +80,7 @@
     if (!phien) return null;
     var m = { kieu: 'phien', phien: phien, ngay: ngayVN(phien), thu: thu(phien), phamVi: 'HOSE', nhanDau: 'TỔNG KẾT PHIÊN' };
     m.dongNgay = m.thu + ', ' + m.ngay;
+    if (d.tam) { m.luc = d.luc; m.nhanDau = 'TRONG PHIÊN, TẠM TÍNH LÚC ' + d.luc; }
 
     // Chỉ số: VN-Index đứng đầu, chỉ lấy chỉ số cùng phiên và đủ số
     m.chiSo = dsCS.filter(function (c) { return c && coSo(c.diem) && coSo(c.tham_chieu) && c.tham_chieu > 0 && isoTu(c.ngay) === phien; })
@@ -74,7 +109,7 @@
         var t = 0; for (var k = i - 19; k <= i; k++) t += dl[k][4];
         ma20.push(t / 20);
       }
-      m.bieuDo = { kieu: 'nen', ds: dl.slice(dau0), ma20: ma20 };
+      m.bieuDo = { kieu: 'nen', ds: dl.slice(dau0), ma20: ma20, moc5: !!d.luc };
     } else {
       var xh = mr.xu_huong || {}, v = Array.isArray(xh.vni) ? xh.vni : [], ng = Array.isArray(xh.ngay) ? xh.ngay : [];
       if (v.length >= 30 && v.length === ng.length && v.every(coSo) && ng[ng.length - 1] === ngayNgan(phien)) {
@@ -324,7 +359,7 @@
     m.loiNhan = ln || null;
     return m;
   }
-  function tenFile(m) { return m.kieu === 'ma' ? 'phieu-' + m.ma + '-' + m.phien + '.png' : (m.kieu === 'tuan' ? 'tong-ket-tuan-' : 'tong-ket-phien-') + m.phien + '.png'; }
+  function tenFile(m) { return m.kieu === 'ma' ? 'phieu-' + m.ma + '-' + m.phien + '.png' : (m.kieu === 'tuan' ? 'tong-ket-tuan-' : 'tong-ket-phien-') + m.phien + (m.luc ? '-' + m.luc.replace(':', 'h') : '') + '.png'; }
 
   /* ===== 3. Vẽ ===== */
   var RONG = 1240, CAO = 1754, TY_LE = 2, LE = 64, CR = RONG - 2 * LE;   // đơn vị vẽ; hình xuất 2480×3508
@@ -663,9 +698,9 @@
   var MIEN_TRU_TUAN = 'Số liệu tổng hợp tự động từ giá cuối ngày, phạm vi cổ phiếu sàn HOSE. Thông tin tham khảo, không phải khuyến nghị đầu tư.';
   var MIEN_TRU_MA = 'Số liệu tổng hợp tự động từ giá cuối ngày và báo cáo tài chính đã công bố. Thông tin tham khảo, không phải khuyến nghị đầu tư.';
   var CAO_CHAN = 96, CAO_MIEN = 44;
-  function veChan(c, kieu) {
+  function veChan(c, kieu, luc) {
     var y = CAO - CAO_CHAN;
-    chu(c, kieu === 'ma' ? MIEN_TRU_MA : kieu === 'tuan' ? MIEN_TRU_TUAN : MIEN_TRU, RONG / 2, y - 18, { dam: 500, co: 17, mau: MAU.phu, can: 'c', rong: CR });
+    chu(c, kieu === 'ma' ? MIEN_TRU_MA : kieu === 'tuan' ? MIEN_TRU_TUAN : luc ? MIEN_TRU.replace('sau phiên', 'lúc ' + luc + ', chưa phải số cuối phiên') : MIEN_TRU, RONG / 2, y - 18, { dam: 500, co: 17, mau: MAU.phu, can: 'c', rong: CR });
     c.fillStyle = MAU.logo; c.fillRect(0, y, RONG, CAO_CHAN);
     chu(c, 'Hưng Phan', LE, y + 46, { dam: 800, co: 30, mau: '#FFFFFF' });
     chu(c, 'Chuyên viên tư vấn chứng khoán · VPBankS', LE, y + 74, { dam: 500, co: 17, mau: '#C9CED6' });
@@ -779,7 +814,7 @@
     if (m.bieuDo) {
       khe(26);
       y += tieuDe(c, x, y, w, (K ? 'Giá ' + m.ma + ' ' : 'VN-Index ') + m.bieuDo.ds.length + ' phiên gần nhất', K ? 'Nến ngày, giá đã điều chỉnh cổ tức · đường xám: trung bình 20 phiên (MA20)' : T ? 'Nền xám: tuần này (cao nhất ' + so(vni.cao, 2) + ', thấp nhất ' + so(vni.thap, 2) + ') · đường xám: MA20'
-        : (m.bieuDo.kieu === 'nen' ? 'Nến ngày' : 'Giá đóng cửa') + ' · đường xám: trung bình 20 phiên (MA20)', B);
+        : (m.bieuDo.kieu === 'nen' ? (m.bieuDo.moc5 ? 'Nến ngày, nến cuối theo mốc 5 phút' : 'Nến ngày') : 'Giá đóng cửa') + ' · đường xám: trung bình 20 phiên (MA20)', B);
       veBieuDo(c, x, y, w, t.caoBD, m.bieuDo); y += t.caoBD;
     }
     if (T && m.tungPhien) { khe(22); y += veTungPhien(c, x, y, w, m.tungPhien, B); }
@@ -834,7 +869,7 @@
       y += Math.max(hL, hC2);
     }
     if (m.loiNhan) { khe(20); y += veLoiNhan(c, x, y, w, m.loiNhan); }
-    veChan(c, m.kieu);
+    veChan(c, m.kieu, m.luc);
     return { day: y, tran: CAO - CAO_CHAN - CAO_MIEN - 14, soKhe: soKhe, coBD: !!m.bieuDo };
   }
 
@@ -898,6 +933,14 @@
         .then(function (rows) { var h = rows && rows[0] && rows[0].noi_dung && rows[0].noi_dung.b5; return typeof h === 'string' ? docCtck(new DOMParser().parseFromString(h, 'text/html')) : []; });
     }).catch(function () { return null; });
   }
+  function taiGoi() {   // gói 5 phút: thành viên đọc gói 'song', khách đọc gói 'khach' (tối đa mỗi giờ một lần; phân quyền ở máy chủ)
+    return Promise.resolve(typeof goc.ITCC_PHIEN === 'function' ? goc.ITCC_PHIEN().catch(function () { return null; }) : null).then(function (p) {
+      var h = { apikey: KEY }; if (p && p.access_token) h.Authorization = 'Bearer ' + p.access_token;
+      return fetch(URL_SB + '/rest/v1/trang_chu_goi?select=khoa,phien,cap_nhat,du_lieu', { headers: h, cache: 'no-store' });
+    }).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (a) { return a.filter(function (x) { return x.khoa === 'song'; })[0] || a.filter(function (x) { return x.khoa === 'khach'; })[0] || null; })
+      .catch(function () { return null; });
+  }
   function vaiTro() {   // vai trò do auth.js xác định (window.ITCC_VAI); chưa có thì chờ trang tải xong
     if (goc.ITCC_VAI) return Promise.resolve(goc.ITCC_VAI).catch(function () { return null; });
     return new Promise(function (ok) { goc.addEventListener('load', function () { Promise.resolve(goc.ITCC_VAI || null).then(ok, function () { ok(null); }); }); });
@@ -907,7 +950,7 @@
     var E = function (id) { return document.getElementById(id); };
     var oNhan = E('tkp-loi-nhan'), dem = E('tkp-dem'), tt = E('tkp-trang-thai'), nTai = E('tkp-tai'), nChep = E('tkp-chep'), nMau = document.querySelectorAll('input[name="tkp-mau"]'), nKy = document.querySelectorAll('input[name="tkp-ky"]');
     var KHOA = 'itcc_tkp', luu = {}, DL = null, M = null, oMa = E('tkp-ma'), khMa = E('tkp-o-ma'), khCk = E('tkp-o-ctck'), oCk = E('tkp-ctck'), dsMa = E('tkp-ds-ma');
-    var DLM = null, GIA = {}, CK = {}, laAdmin = false, luot = 0;
+    var GOI = null, DLM = null, GIA = {}, CK = {}, laAdmin = false, luot = 0;
     try { luu = JSON.parse(localStorage.getItem(KHOA) || '{}') || {}; } catch (e) { luu = {}; }
     var mau = /[?&]mau=b\b/.test(location.search) ? 'b' : luu.mau === 'b' ? 'b' : 'a';
     oNhan.value = typeof luu.loiNhan === 'string' ? luu.loiNhan.slice(0, LOI_NHAN_TOI_DA) : '';
@@ -949,13 +992,14 @@
       if (!DL) return;
       if (ky === 'ma') { veMa(); return; }
       luot++;
-      var T = ky === 'tuan', dv = { tc: DL[0], nd: DL[1], nen: DL[2], ct: DL[3], lk: DL[4], loiNhan: oNhan.value };
+      var T = ky === 'tuan', dv = { tc: DL[0], nd: DL[1], nen: DL[2], ct: DL[3], lk: DL[4], loiNhan: oNhan.value }, gp = T ? null : ghepPhien(DL[0], DL[2], GOI);
+      if (gp) { dv.tc = gp.tc; dv.nen = gp.nen; dv.luc = gp.luc; dv.tam = gp.tam; }
       M = T ? chonTuan(dv) : chonMuc(dv);
       if (!M) { khongHinh('Chưa có dữ liệu ' + (T ? 'tuần' : 'phiên') + ' để dựng hình. Thử lại sau giờ cập nhật buổi tối.'); return; }
       ve(cv, M, mau);
       cv.hidden = false; nTai.disabled = nChep.disabled = false;
       cv.setAttribute('aria-label', 'Hình tổng kết ' + (T ? 'tuần ' : 'phiên ') + M.ngay + ', khổ A4');
-      bao((T ? 'Tuần ' + M.ngay + ' · ' + M.soPhien + ' phiên' : 'Phiên ' + M.ngay) + ' · hình 2480 × 3508 px (A4, 300 dpi).');
+      bao((T ? 'Tuần ' + M.ngay + ' · ' + M.soPhien + ' phiên' : 'Phiên ' + M.ngay + (gp ? gp.tam ? ' · tạm tính lúc ' + gp.luc : ' · số lúc ' + gp.luc + ', bản chính thức có sau 18:00' : '')) + ' · hình 2480 × 3508 px (A4, 300 dpi).');
     }
     function layBlob() { return new Promise(function (ok, loi) { cv.toBlob(function (b) { b ? ok(b) : loi(new Error('toBlob')); }, 'image/png'); }); }
     nTai.addEventListener('click', function () {
@@ -980,17 +1024,31 @@
     if (oCk) oCk.addEventListener('change', function () { if (ky === 'ma') veLai(); });
     vaiTro().then(function (v) { laAdmin = v === 'admin'; if (laAdmin) veLai(); });
     bao('Đang lấy dữ liệu và phông chữ…');
-    Promise.all([Promise.all(['trang-chu.json', 'nhan-dinh.json', 'vnindex-nen.json', 'co-tuc.json', 'lich-kinh-te.json'].map(taiJson)), taiPhong()]).then(function (kq) {
-      DL = kq[0];
-      if (!DL[0]) { bao('Không lấy được dữ liệu phiên. Kiểm tra mạng rồi tải lại trang.'); return; }
-      veLai();
+    function taiSo() { return Promise.all([Promise.all(['trang-chu.json', 'nhan-dinh.json', 'vnindex-nen.json', 'co-tuc.json', 'lich-kinh-te.json'].map(taiJson)), taiGoi()]); }
+    var dau = '', lanTai = Date.now();
+    function dauSo(a, g) { return JSON.stringify([a[0] && a[0].asof, a[0] && a[0].cap_nhat, a[1] && a[1].ngay, a[2] && a[2].asof, g && g.cap_nhat]); }
+    Promise.all([taiSo(), taiPhong()]).then(function (kq) {
+      DL = kq[0][0]; GOI = kq[0][1];
+      if (!DL[0]) { DL = null; bao('Không lấy được dữ liệu phiên. Kiểm tra mạng rồi tải lại trang.'); return; }
+      dau = dauSo(DL, GOI); veLai();
     });
+    // Trang để mở: 5 phút hỏi lại một lần (và khi quay lại tab), số đổi mới vẽ lại
+    function lamMoi() {
+      if (!DL || document.hidden || Date.now() - lanTai < 5 * 6e4) return;
+      lanTai = Date.now();
+      taiSo().then(function (x) {
+        if (!x[0][0]) return;
+        var g = x[1] || GOI, d2 = dauSo(x[0], g); if (d2 === dau) return;
+        dau = d2; DL = x[0]; GOI = g; GIA = {}; DLM = null; veLai();
+      });
+    }
+    setInterval(lamMoi, 6e4); document.addEventListener('visibilitychange', lamMoi);
     goc.TongKetPhien.veThu = function (duLieu, mauThu, kyThu) {   // cho bài kiểm trong trình duyệt: vẽ với dữ liệu đưa vào
       var m = kyThu === 'ma' ? chonMa(duLieu) : kyThu === 'tuan' ? chonTuan(duLieu) : chonMuc(duLieu); if (!m) return null; return { m: m, bo: ve(cv, m, mauThu || mau) };
     };
   }
 
-  var API = { so: so, dau: dau, pct: pct, ngayVN: ngayVN, isoTu: isoTu, thu: thu, sach: sach, chonMuc: chonMuc, chonTuan: chonTuan, chonMa: chonMa, trungVi: trungVi, docCtck: docCtck, thuHai: thuHai, tenFile: tenFile, ve: ve,
+  var API = { so: so, dau: dau, pct: pct, ngayVN: ngayVN, isoTu: isoTu, thu: thu, sach: sach, chonMuc: chonMuc, ghepPhien: ghepPhien, chonTuan: chonTuan, chonMa: chonMa, trungVi: trungVi, docCtck: docCtck, thuHai: thuHai, tenFile: tenFile, ve: ve,
     chuThanhKhoan: chuThanhKhoan, MIEN_TRU: MIEN_TRU, MIEN_TRU_TUAN: MIEN_TRU_TUAN, MIEN_TRU_MA: MIEN_TRU_MA, LOI_NHAN_TOI_DA: LOI_NHAN_TOI_DA };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else {

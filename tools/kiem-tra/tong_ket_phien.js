@@ -153,6 +153,24 @@ if (wt) {
   assert.ok(!/NaN|undefined|Infinity|fdata/i.test(JSON.stringify(wt)));
 }
 
+// 4b) Gói 5 phút: chỉ ghép khi phiên của gói mới hơn; không trộn số phiên trước
+{
+  const goi = (asof, luc) => { const g = sao(tc); g.asof = asof; g.cap_nhat = luc + ' ' + asof; g.chi_so.forEach(c => { c.ngay = asof; }); delete g.mo_rong;
+    g.khoi_ngoai = null; g.xh_tp = { phien: T.isoTu(asof), giam_manh: tc.mo_rong.xep_hang.giam_manh }; g.nganh_tp = { nganh: tc.mo_rong.nganh };
+    g.trong_ngay = { VNINDEX: [['09:20', vni.diem - 5, 1], ['10:00', vni.diem + 7, 2], ['10:30', vni.diem - 9, 3]] }; return { khoa: 'song', du_lieu: g }; };
+  const c = new Date(T.isoTu(tc.asof) + 'T00:00:00Z'); c.setUTCDate(c.getUTCDate() + 1); const iso = c.toISOString().slice(0, 10), sau = T.ngayVN(iso);
+  assert.equal(T.ghepPhien(tc, nen, goi(tc.asof, '15:10')), null, 'cùng phiên: dùng bản cuối ngày'); assert.equal(T.ghepPhien(tc, nen, null), null);
+  const a = T.ghepPhien(tc, nen, goi(sau, '10:35')), b = T.ghepPhien(tc, nen, goi(sau, '15:10'));
+  assert.ok(a.tam && !b.tam);
+  const ma = T.chonMuc({ tc: a.tc, nen: a.nen, nd, ct, luc: a.luc, tam: a.tam }), mb = T.chonMuc({ tc: b.tc, nen: b.nen, nd, ct, luc: b.luc, tam: b.tam });
+  assert.equal(ma.phien, iso); assert.ok(/10:35/.test(ma.nhanDau)); assert.equal(mb.nhanDau, 'TỔNG KẾT PHIÊN'); assert.equal(ma.thanhKhoan.soTb20, null); assert.ok(mb.thanhKhoan.soTb20 != null);
+  assert.equal(ma.nhanDinh, null, 'nhận định phiên trước không được lọt vào'); assert.equal(ma.ngoai, null); assert.equal(T.tenFile(ma), 'tong-ket-phien-' + iso + '-10h35.png');
+  assert.deepEqual(mb.bieuDo.ds[mb.bieuDo.ds.length - 1], [iso, vni.diem - 5, vni.diem + 7, vni.diem - 9, vni.diem]);
+  const e = tc.mo_rong.anh_huong['1p'];   // cùng số liệu thì phải ra gần đúng danh sách của bản cuối ngày
+  assert.equal(mb.tacDong.tang[0][0], e.keo_tang[0][0]); assert.ok(Math.abs(mb.tacDong.tang[0][1] - e.keo_tang[0][1]) < 0.15, 'lệch công thức mã tác động');
+  assert.equal(nen.du_lieu[nen.du_lieu.length - 1][0], T.isoTu(tc.asof), 'không sửa dữ liệu gốc');
+}
+
 // 5) Phiếu một mã (dac-ta/phieu-mot-ma.md): dữ liệu dựng sẵn, biết trước đáp số
 assert.equal(T.trungVi([3, 1, 2]), 2); assert.equal(T.trungVi([4, 1, 3, 2]), 2.5); assert.equal(T.trungVi([]), null);
 assert.ok(/không phải khuyến nghị đầu tư/.test(T.MIEN_TRU_MA));
