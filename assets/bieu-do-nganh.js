@@ -201,18 +201,20 @@
     this.gan(svg, W, pt, function (p) { return '<b>' + p.p[0] + '</b>' + dongTip('', tn.charAt(0).toUpperCase() + tn.slice(1) + ' 4 quý so cùng kỳ', p.p[3] === false ? (p.p[1] > 0 ? 'từ lỗ sang lãi' : 'lỗ thêm') : dau(p.p[1], 1) + '%') + dongTip('', c.ten_doc + ' so bình quân', dau(p.p[2], 2) + ' điểm %'); });
   };
 
-  /* 100 đồng doanh thu: c.nguon [[tên, đồng, màu]] (tùy chọn), c.buoc [[tên, đồng, 'tru'|'cong', màu]], c.dich tên phần còn lại, c.dau tên cột đầu */
+  /* 100 đồng doanh thu: c.nguon [[tên, đồng, màu]] (tùy chọn), c.buoc [[tên, đồng, 'tru'|'cong', màu, 'tên cột mốc sau bước']], c.dich tên phần còn lại, c.dau tên cột đầu.
+     Dải và thanh mỏng hơn DAY px được vẽ dày DAY px cho dễ thấy (số ghi vẫn là số thật); mỗi bước hẹp hơn 96 px (124 px khi có khoản cộng thêm) thì chuyển sang bản màn hẹp để tên không đè nhau */
   Bieu.prototype.dong_chay = function (hu) {
-    var c = this.c, W = this.ve.clientWidth || 600, con = 100, self = this, dong = [], N = c.nguon || [];
-    if (W < 620) {   // màn hẹp: thác nước nằm ngang
+    var c = this.c, W = this.ve.clientWidth || 600, con = 100, self = this, dong = [], N = c.nguon || [], DAY = 4;
+    if (W < Math.max(620, (N.length ? 300 : 158) + (c.buoc.length + (N.length ? .7 : .15)) * (c.buoc.some(function (b) { return b[2] === 'cong'; }) ? 124 : 96))) {   // màn hẹp: thác nước nằm ngang
       N.forEach(function (n) { dong.push([n[0], n[1], 0, n[2]]); }); var g0 = 0; if (N.length) { dong.forEach(function (d) { d[2] = g0; g0 += d[1]; }); } else dong.push([c.dau, 100, 0, 'var(--bn-1)']);
       c.buoc.forEach(function (b) { if (b[2] === 'cong') { dong.push([b[0], b[1], con, b[3], '+']); con += b[1]; } else { con -= b[1]; dong.push([b[0], b[1], con, b[3], '−']); } }); dong.push([c.dich, c.dich_so === undefined ? con : c.dich_so, 0, 'var(--bn-tot)']);
-      var mxx = Math.max.apply(0, dong.map(function (d) { return d[2] + d[1]; })), hh = 40, H1 = dong.length * hh + 4, s1 = this.svg(W, H1);
-      dong.forEach(function (d, i) { var y = i * hh, x = Math.min(d[2], d[2] + d[1]) / mxx * W, w = Math.max(2, Math.abs(d[1]) / mxx * W); chu(s1, 0, y + 13, d[0], 'bdn-truc bdn-ma'); chu(s1, W, y + 13, (d[4] || '') + vn(d[1], 1), 'bdn-so', 'end'); el('rect', { x: 0, y: y + 19, width: W, height: 13, rx: 3, class: 'bdn-ranh' }, s1); el('rect', { x: x.toFixed(1), y: y + 19, width: w.toFixed(1), height: 13, rx: 3, fill: d[3] }, s1); });
+      var lo = Math.min.apply(0, dong.map(function (d) { return Math.min(0, d[2]); })), mxx = Math.max.apply(0, dong.map(function (d) { return d[2] + d[1]; })) - lo, hh = 40, H1 = dong.length * hh + 4, s1 = this.svg(W, H1);
+      dong.forEach(function (d, i) { var y = i * hh, w = Math.max(DAY, Math.abs(d[1]) / mxx * W), x = Math.max(0, Math.min(W - w, (Math.min(d[2], d[2] + d[1]) - lo) / mxx * W)); chu(s1, 0, y + 13, d[0], 'bdn-truc bdn-ma'); chu(s1, W, y + 13, (d[4] || '') + vn(d[1], 1), 'bdn-so', 'end'); el('rect', { x: 0, y: y + 19, width: W, height: 13, rx: 3, class: 'bdn-ranh' }, s1); el('rect', { x: x.toFixed(1), y: y + 19, width: w.toFixed(1), height: 13, rx: 3, fill: d[3] }, s1); });
       this.so_diem = 0; this.hien = null; return;
     }
     var n = c.buoc.length, coN = N.length, H = 384, T = 58, TL = 1.85, L = coN ? 150 : 8, R = 150, bw = 10, cot = (W - L - R) / (n + (coN ? .7 : .15)), svg = this.svg(W, H), y0 = T, x = L, df = el('defs', {}, svg);
-    function dai(x1, a1, a2, x2, b1, b2, m, o) { var xm = (x1 + x2) / 2; return el('path', { d: 'M' + x1 + ',' + a1 + 'C' + xm + ',' + a1 + ' ' + xm + ',' + b1 + ' ' + x2 + ',' + b1 + 'V' + b2 + 'C' + xm + ',' + b2 + ' ' + xm + ',' + a2 + ' ' + x1 + ',' + a2 + 'Z', fill: m, opacity: o || .38, class: 'bdn-song' }, svg); }
+    function dai(x1, a1, a2, x2, b1, b2, m, o) { var xm = (x1 + x2) / 2, manh = !o && Math.max(a2 - a1, b2 - b1) < 10;   // dải mảnh: thêm viền để đoạn dốc không teo thành sợi chỉ
+      return el('path', { d: 'M' + x1 + ',' + a1 + 'C' + xm + ',' + a1 + ' ' + xm + ',' + b1 + ' ' + x2 + ',' + b1 + 'V' + b2 + 'C' + xm + ',' + b2 + ' ' + xm + ',' + a2 + ' ' + x1 + ',' + a2 + 'Z', fill: m, opacity: o || (manh ? .6 : .38), stroke: manh ? m : null, 'stroke-width': manh ? 3 : null, class: 'bdn-song' }, svg); }
     if (coN) {
       var yN = T - 14, yy = y0, gap = 16; x = L;
       N.forEach(function (q) { var hN = q[1] * TL; el('rect', { x: 0, y: yN, width: bw, height: Math.max(2, hN), rx: 2, fill: q[2] }, svg); dai(bw, yN, yN + hN, x + cot * .55, yy, yy + hN, q[2]); chu(svg, bw + 8, yN + Math.max(12, hN / 2 + 4) - (hN > 34 ? 7 : 0), q[0], 'bdn-truc bdn-ma'); chu(svg, bw + 8 + (hN > 34 ? 0 : q[0].length * 6.9 + 6), yN + Math.max(12, hN / 2 + 4) + (hN > 34 ? 9 : 0), vn(q[1], 1), 'bdn-so'); yN += hN + gap; yy += hN; });
@@ -222,12 +224,13 @@
     moc(x, 100, c.dau, 'var(--bn-1)');
     c.buoc.forEach(function (b, i) {
       var truoc = con, cong = b[2] === 'cong', xs = x + bw, xe = x + cot, m; con = cong ? con + b[1] : con - b[1]; m = i === n - 1 ? 'var(--bn-tot)' : 'var(--bn-1)';
-      dai(xs, y0, y0 + Math.min(truoc, con) * TL, xe, y0, y0 + Math.min(truoc, con) * TL, m, i === n - 1 ? .42 : .3);
-      var hb = Math.max(2, b[1] * TL), yb = H - 46 - hb, xb = x + cot * .74;
-      if (cong) { dai(x + cot * .3, H - 46 - hb, H - 46, xe, y0 + truoc * TL, y0 + con * TL, b[3]); el('rect', { x: x + cot * .3 - 6, y: H - 46 - hb, width: 6, height: hb, rx: 2, fill: b[3] }, svg); xb = x + cot * .3 - 6; }
-      else { dai(xs, y0 + con * TL, y0 + truoc * TL, xb, yb, yb + hb, b[3]); el('rect', { x: xb, y: yb, width: 6, height: hb, rx: 2, fill: b[3] }, svg); }
+      if (Math.min(truoc, con) > 0) dai(xs, y0, y0 + Math.min(truoc, con) * TL, xe, y0, y0 + Math.min(truoc, con) * TL, m, i === n - 1 ? .42 : .3);
+      var hb = Math.max(DAY, b[1] * TL), hd = Math.min(truoc, con) < 0 ? Math.max(DAY, Math.max(truoc, con) * TL) : hb, day = Math.max(y0 + hd, y0 + Math.max(truoc, con) * TL),   // hd: bề dày ở đầu nối cột mốc; mốc âm (chi vượt thu) thì chỉ dày bằng phần dương
+          yb = H - 46 - hb, xb = x + cot * .74;
+      if (cong) { dai(x + cot * .42, H - 46 - hb, H - 46, xe, day - hd, day, b[3]); el('rect', { x: x + cot * .42 - 6, y: H - 46 - hb, width: 6, height: hb, rx: 2, fill: b[3] }, svg); xb = x + cot * .42 - 6; }
+      else { dai(xs, day - hd, day, xb, yb, yb + hb, b[3]); el('rect', { x: xb, y: yb, width: 6, height: hb, rx: 2, fill: b[3] }, svg); }
       var bn = xb + cot < W ? 'middle' : 'middle'; chu(svg, xb + 3, H - 28, b[0], 'bdn-truc bdn-ma', bn); chu(svg, xb + 3, H - 10, (cong ? '+' : '−') + vn(b[1], 1), 'bdn-so', bn);
-      x = xe; if (i < n - 1) moc(x, con, b[4] || '', 'var(--bn-1)');
+      x = xe; if (i < n - 1) moc(x, con, b[4] || '', con < 0 ? 'var(--bn-xau)' : 'var(--bn-1)');
     });
     var hc = Math.max(3, con * TL); el('rect', { x: x, y: y0, width: 14, height: hc, rx: 3, fill: 'var(--bn-tot)' }, svg);
     chu(svg, x + 24, y0 + 6, c.dich, 'bdn-truc bdn-ma'); chu(svg, x + 24, y0 + 36, vn(c.dich_so === undefined ? con : c.dich_so, 1), 'bdn-rat-to'); chu(svg, x + 24, y0 + 54, 'đồng', 'bdn-truc');
