@@ -1,4 +1,4 @@
-// Kiểm khối "Nhịp bán tháo" trang Tín hiệu (assets/auth.js mục 6): bốn trạng thái, thu gọn khi bình thường, bấm mã mở biểu đồ,
+// Kiểm tab Thị trường trang Tín hiệu (assets/tin-hieu.js): Nhịp bán tháo bốn trạng thái, So với nhịp cũ ở tab con riêng, Hôm nay chỉ còn một dải gọn, bấm mã mở biểu đồ,
 // không tràn ngang ở 1366 và 375 px, nền sáng và tối. Giả lập phiên admin và số liệu, không có dữ liệu thật.
 // Chạy từ thư mục gốc repo:  node tools/kiem-tra/nhip_ban_thao.js [thư mục lưu ảnh]   (cần Playwright như kiem_tra.js)
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('assert');
@@ -48,28 +48,36 @@ const TEN = { BINH: 'Bình thường', CB: 'Áp lực bán', BT: 'Bán tháo', H
         r.fulfill({ json: u.includes('/auth/v1/user') ? { id: 'gia' } : u.includes('/members') ? [{ role: 'admin', email: 'gia@example.com' }] : u.includes('la_admin') ? true : u.includes('/nhip_ban_thao') ? duLieu(tt) : u.includes('/kich_ban') ? KB : [] });
       });
       await p.addInitScript(che => { localStorage.itcc_phien = JSON.stringify({ access_token: 'gia', refresh_token: 'gia', het_han: 4e9 }); localStorage.itcc_che_do = che; }, che);
-      await p.goto(`http://localhost:${sv.address().port}/tin-hieu.html`); await p.waitForSelector('#th-nbt details'); await p.waitForTimeout(400);
-      const s = await p.evaluate(() => { const k = document.querySelector('#th-nbt'), d = k.querySelector('details'); return { mo: d.open, nhan: k.querySelector('.nbt-nhan').textContent, tran: document.documentElement.scrollWidth - innerWidth,
-        che: document.documentElement.getAttribute('data-theme'), truoc: !!(k.compareDocumentPosition(document.getElementById('th-viec')) & 4), cao: Math.round(k.getBoundingClientRect().height)}; });
+      await p.goto(`http://localhost:${sv.address().port}/tin-hieu.html`); await p.waitForSelector('#tt-nbt .nbt-nhan'); await p.waitForTimeout(400);
+      // Hôm nay: khối đầy đủ không chen vào việc phải làm (đặc tả tin-hieu-bo-cuc.md mục 1), chỉ còn nhãn ở dải thị trường đứng trên các cột việc
+      const hn = await p.evaluate(() => { const d = document.getElementById('th-tt'), v = document.getElementById('vh').getBoundingClientRect(); return { nhan: d.querySelector('.nbt-nhan').textContent, cao: Math.round(d.getBoundingClientRect().height), truoc: d.getBoundingClientRect().bottom <= v.top && v.height > 0, khoi: document.getElementById('th-nbt').getBoundingClientRect().height }; });
+      assert.strictEqual(hn.nhan, TEN[tt], ten('nhãn ở dải thị trường')); assert.ok(hn.truoc, ten('dải thị trường phải đứng trước Việc hôm nay')); assert.strictEqual(hn.khoi, 0, ten('khối nhịp bán tháo không được hiện ở Hôm nay'));
+      assert.ok(hn.cao > 0 && hn.cao <= (w < 768 ? 150 : 70), ten('dải thị trường phải gọn, cao ' + hn.cao));
+      await p.click('#th-tt .tt-mo'); await p.waitForSelector('#th-nbt .nbt'); await p.waitForTimeout(200);
+      const s = await p.evaluate(() => { const k = document.querySelector('#th-nbt'), r = k.querySelector('.nbt').getBoundingClientRect(); return { mo: r.width > 200 && r.height > 100, nhan: k.querySelector('.nbt-nhan').textContent, tran: document.documentElement.scrollWidth - innerWidth,
+        che: document.documentElement.getAttribute('data-theme'), khung: [...document.querySelectorAll('.th-p')].filter(e => !e.hidden).map(e => e.id).join() }; });
       assert.strictEqual(s.che, che, ten('chế độ nền'));
       assert.strictEqual(s.nhan, TEN[tt], ten('nhãn trạng thái'));
-      assert.strictEqual(s.mo, tt !== 'BINH', ten('bình thường thì thu gọn, còn lại mở'));
-      assert.ok(s.truoc, ten('khối phải đứng trước Việc hôm nay'));
+      assert.ok(s.mo, ten('khối phải mở sẵn trong tab Thị trường'));
+      assert.strictEqual(s.khung, 'xem-thi-truong', ten('chỉ khung Nhịp bán tháo được hiện'));
       assert.ok(s.tran <= 0, ten('tràn ngang ' + s.tran + ' px'));
-      if (tt === 'BINH') assert.strictEqual(await p.locator('#th-nbt .nbt-sn').count(), 0, ten('bình thường thì không có phần so nhịp'));
-      if (tt === 'BINH') assert.ok(s.cao <= (w < 768 ? 150 : 70), ten('khi thu gọn phải gọn, cao ' + s.cao));
-      else {
+      {
         assert.strictEqual(await p.locator('.nbt-thang li.on').count(), 1, ten('đúng một bậc đang sáng'));
         assert.strictEqual((await p.locator('.nbt-thang li.on b').textContent()), TEN[tt], ten('bậc đang sáng'));
         if (tt === 'CB') assert.ok(/XA vẫn xét tín hiệu/.test(await p.locator('.nbt-thang li.on').textContent()), ten('áp lực bán sau bán tháo phải ghi XA còn xét'));
         assert.strictEqual(await p.locator('.nbt-dai i').count(), 250, ten('dải lịch sử 250 phiên'));
-        assert.ok(/không phải khuyến nghị đầu tư/.test(await p.locator('.nbt-ghi').textContent()), ten('thiếu câu không phải khuyến nghị'));
-        assert.ok(/Ít mẫu/.test(await p.locator('.nbt-ghi').textContent()), ten('thiếu cảnh báo ít mẫu'));
-        const tranTrong = await p.evaluate(() => [...document.querySelectorAll('#th-nbt *')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'hidden' && e.clientWidth > 0 && !/^(I|B|SPAN|SMALL)$/.test(e.tagName)).map(e => e.className || e.tagName));
-        assert.deepStrictEqual(tranTrong, [], ten('phần tử tràn trong khối'));
+        assert.ok(/không phải khuyến nghị đầu tư/.test(await p.locator('#th-nbt .nbt-ghi').textContent()), ten('thiếu câu không phải khuyến nghị'));
+        assert.ok(/Ít mẫu/.test(await p.locator('#th-nbt .nbt-ghi').textContent()), ten('thiếu cảnh báo ít mẫu'));
+        const tranTrong = () => p.evaluate(() => [...document.querySelectorAll('#th-nbt *, #nc-box *')].filter(e => { const g = e.ownerSVGElement; if (!g) return e.scrollWidth > e.clientWidth + 1; const r = e.getBoundingClientRect(), k = g.getBoundingClientRect(); return r.width && (r.left < k.left - 1 || r.right > k.right + 1 || r.bottom > k.bottom + 1); }).filter(e => getComputedStyle(e).overflow !== 'hidden' && (e.ownerSVGElement || e.clientWidth > 0) && !/^(I|B|SPAN|SMALL)$/.test(e.tagName)).map(e => e.getAttribute('class') || e.tagName + ' ' + e.textContent.slice(0, 30)));
+        assert.deepStrictEqual(await tranTrong(), [], ten('phần tử tràn trong khối'));
+        if (ANH) await p.locator('#th-nbt').screenshot({ path: path.join(ANH, `nbt-${w}-${che}-${tt}.png`) });
         // so với các nhịp cũ: CB có đủ số, BT giả lập "chưa nhịp nào sâu bằng", HET thiếu them.so thì không vẽ
-        const sn = await p.evaluate(() => { const e = document.querySelector('#th-nbt .nbt-sn'); return e && { chu: e.textContent, duong: e.querySelectorAll('svg polyline').length, vung: e.querySelectorAll('svg polygon').length, hang: e.querySelectorAll('tbody tr').length, o: e.querySelectorAll('.nbt-so3 > div').length, rong: e.querySelector('svg').getBoundingClientRect().width, nan: /NaN|undefined|null/.test(e.innerHTML) }; });
-        if (tt === 'HET') assert.strictEqual(sn, null, ten('thiếu them.so thì không vẽ phần so nhịp'));
+        await p.click('#con-nhip-cu'); await p.waitForTimeout(200);
+        assert.deepStrictEqual(await p.evaluate(() => [[...document.querySelectorAll('.th-p')].filter(e => !e.hidden).map(e => e.id).join(), document.documentElement.scrollWidth - innerWidth <= 0]), ['xem-nhip-cu', true], ten('tab con So với nhịp cũ: đúng khung, không tràn'));
+        assert.deepStrictEqual(await tranTrong(), [], ten('phần tử tràn trong So với nhịp cũ'));
+        const sn = await p.evaluate(() => { const e = document.querySelector('#nc-box .nbt-sn'); return e && { chu: e.textContent, duong: e.querySelectorAll('svg polyline').length, vung: e.querySelectorAll('svg polygon').length, hang: e.querySelectorAll('tbody tr').length, o: e.querySelectorAll('.nbt-so3 > div').length, rong: e.querySelector('svg').getBoundingClientRect().width, nan: /NaN|undefined|null/.test(e.innerHTML) }; });
+        if (tt === 'BINH') { assert.strictEqual(sn, null, ten('bình thường thì không có phần so nhịp')); assert.ok(/không có nhịp giảm nào để so/.test(await p.locator('#nc-box').textContent()), ten('bình thường thì nói rõ vì sao không so')); }
+        else if (tt === 'HET') { assert.strictEqual(sn, null, ten('thiếu them.so thì không vẽ phần so nhịp')); assert.ok(/chưa có số so sánh/.test(await p.locator('#nc-box').textContent()), ten('thiếu them.so thì nói rõ')); }
         else {
           assert.ok(sn, ten('thiếu phần so với các nhịp cũ'));
           assert.ok(/Nhịp này so với 28 nhịp bán tháo từ 2012/.test(sn.chu), ten('tiêu đề phần so nhịp'));
@@ -80,21 +88,22 @@ const TEN = { BINH: 'Bình thường', CB: 'Áp lực bán', BT: 'Bán tháo', H
           else { assert.strictEqual(sn.hang, 0, ten('chưa nhịp nào sâu bằng thì không có bảng')); assert.ok(/Chưa nhịp nào trong 28 nhịp cũ giảm sâu bằng/.test(sn.chu), ten('câu chưa nhịp nào sâu bằng')); }
         }
       }
-      if (ANH) await p.locator('#th-nbt').screenshot({ path: path.join(ANH, `nbt-${w}-${che}-${tt}.png`) });
+      if (ANH) await p.locator('#nc-box').screenshot({ path: path.join(ANH, `nhip-cu-${w}-${che}-${tt}.png`) });
       if (tt === 'BT' && che === 'light') {
-        await p.waitForFunction(() => window.ITCC_KB && ITCC_KB.chonMa); await p.click('#th-nbt button[data-ma="HPG"]'); await p.waitForTimeout(600);
-        const h = await p.evaluate(() => ({ tab: document.getElementById('th-p2').hidden, hash: location.hash }));
+        await p.click('#con-thi-truong'); await p.waitForFunction(() => window.ITCC_KB && ITCC_KB.chonMa); await p.click('#th-nbt button[data-ma="HPG"]'); await p.waitForTimeout(600);
+        const h = await p.evaluate(() => ({ tab: document.getElementById('xem-bieu-do').hidden, hash: location.hash }));
         assert.ok(!h.tab && /ma=HPG&pp=XA/.test(h.hash), ten('bấm mã phải mở tab Biểu đồ đúng mã, phương pháp: ' + JSON.stringify(h)));
       }
       await p.context().close();
     }
     // chưa có bảng / lỗi: khối ẩn, trang không lỗi
     const p = await (await b.newContext({ viewport: { width: 1366, height: 800 } })).newPage(); p.on('pageerror', e => loi.push('lỗi bảng: ' + e.message));
-    await p.route('**/*.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/nhip_ban_thao')) return r.fulfill({ status: 404, json: { message: 'khong co bang' } });
+    await p.route('**/*.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/nhip_ban_thao')) return r.fulfill({ status: 404, json: { code: 'PGRST205', message: 'khong co bang' } });
       r.fulfill({ json: u.includes('/auth/v1/user') ? { id: 'gia' } : u.includes('/members') ? [{ role: 'admin', email: 'gia@example.com' }] : u.includes('la_admin') ? true : [] }); });
     await p.addInitScript(() => { localStorage.itcc_phien = JSON.stringify({ access_token: 'gia', refresh_token: 'gia', het_han: 4e9 }); });
-    await p.goto(`http://localhost:${sv.address().port}/tin-hieu.html`); await p.waitForSelector('#th-viec'); await p.waitForTimeout(800);
+    await p.goto(`http://localhost:${sv.address().port}/tin-hieu.html`); await p.waitForSelector('#vh'); await p.waitForTimeout(800); await p.click('#tab-tt');
     assert.ok(await p.evaluate(() => document.getElementById('th-nbt').hidden), 'chưa có dữ liệu thì khối phải ẩn');
+    assert.strictEqual((await p.locator('#nbt-trong').innerText()).trim(), 'Chưa có số liệu nhịp bán tháo.', 'chưa có dữ liệu thì phải nói rõ');
   } catch (e) { loi.push(e.message); }
   await b.close(); sv.close();
   if (loi.length) { console.error(loi.join('\n')); process.exit(1); }
