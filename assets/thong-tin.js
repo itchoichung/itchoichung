@@ -113,8 +113,8 @@
   function bienDong(D, o) {
     var b = D.b, h = '', nam = luiThang(o.ngay, 12), t = o.thap, c = o.cao;
     var ky = function (ten, v) { h += '<div class="' + (v > 0 ? 'tt-tang' : v < 0 ? 'tt-giam' : '') + '"><span>' + ten + '</span><b>' + pt(v, Math.abs(v) >= 1 ? 0 : 1) + '</b></div>'; };
-    if (o.tc) ky('1T', o.gia / o.tc - 1);
-    [[1, '1Th'], [3, '3Th'], [6, '6Th'], [12, '1N']].forEach(function (k) {
+    if (o.tc) ky('1W', o.gia / o.tc - 1);
+    [[1, '1M'], [3, '3M'], [6, '6M'], [12, '1Y']].forEach(function (k) {
       var m = luiThang(o.ngay, k[0]);
       for (var i = b.length - 1; i >= 0; i--) if (b[i][0] <= m) { ky(k[1], o.gia / (b[i][4] * o.he) - 1); break; }
     });

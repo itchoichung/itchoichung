@@ -34,7 +34,7 @@
   // Ngày hôm nay theo giờ Việt Nam (UTC+7), dạng YYYY-MM-DD
   function hom_nay() { return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); }
   function cach(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
-  function muc(r) { return r[1] === 'tien' ? so(r[2]) + ' đ/cp' : 'tỷ lệ ' + so(r[2], r[2] % 1 ? 1 : 0) + '%'; }
+  function muc(r) { return r[1] === 'tien' ? so(r[2]) + '\u00a0đ/cp' : 'tỷ lệ ' + so(r[2], r[2] % 1 ? 1 : 0) + '%'; }
   function con(n) { return n === 0 ? 'hôm nay' : 'còn ' + n + ' ngày'; }
 
   function ve() {

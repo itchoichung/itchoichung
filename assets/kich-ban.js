@@ -39,7 +39,7 @@
   };
   var NHOM = [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['CHO', 'Chờ về vùng mua'], ['CHO_VUOT', 'Chờ vượt nền'], ['BAN', 'Tín hiệu bán']];
   var LOP = { UP: 'Uptrend', SIDE2: 'Sideway' };
-  var KHUNG = { '3T': 63, '6T': 126, '1N': 260 };
+  var KHUNG = { '3M': 63, '6M': 126, '1Y': 260 };
   // Chỉ báo kỹ thuật (công thức ở assets/chi-bao.js). loai: tb = đường trên biểu đồ giá, muc = mức ngang, phu = khung phụ bên dưới
   var CB_NHOM = [['tb', 'Đường trung bình'], ['muc', 'Dải và mức giá'], ['phu', 'Khung phụ (bên dưới biểu đồ)']];
   var CB = [
@@ -296,14 +296,14 @@
           ' (' + ngay(g.ngay) + ')' + (Y ? '<span> · Giao cắt MA đang: ' + Y + '</span>' : '');
       })();
       var elTim = $('.kb-tim'), elBD = $('.kb-bd'), elVung = $('.kb-vung'), elCG = $('.kb-cg');
-      var tt = { ma: null, pp: 'BOT', k: window.innerWidth < 600 ? '3T' : '6T' }, nhomChon = '', nenCache = {}, TP = {}, bars = [], hien = null, batDau = null, elVe = $('.kb-ve');
+      var tt = { ma: null, pp: 'BOT', k: window.innerWidth < 600 ? '3M' : '6M' }, nhomChon = '', nenCache = {}, TP = {}, bars = [], hien = null, batDau = null, elVe = $('.kb-ve');
       // đọc trạng thái trên địa chỉ trang
       location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var a = kv.split('='); if (a[0] in tt && a[1]) tt[a[0]] = decodeURIComponent(a[1]).toUpperCase(); });
       function veOpsPP() { var h = opsPP(); box.querySelectorAll('.kb-ppc').forEach(function (s) { s.innerHTML = h; s.value = tt.pp; }); }
       veOpsPP();
       if (DS_PP.indexOf(tt.pp) < 0) tt.pp = DS_PP.indexOf('BOT') >= 0 ? 'BOT' : DS_PP[0];
       if (!theo[tt.ma]) tt.ma = (dongPP(tt.pp)[0] || {}).ma || mas[0];
-      if (!KHUNG[tt.k]) tt.k = '6T';
+      if (!KHUNG[tt.k]) tt.k = '6M';
       var chon = (CB_PP[tt.pp] || []).slice();
 
       var ssTruc = null;   // đang So sánh: hàm đổi giá thành % cho chữ trên trục giá

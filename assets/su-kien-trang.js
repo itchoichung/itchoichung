@@ -43,8 +43,8 @@
       (((d.lich || {}).ds) || []).forEach(function (r) {
         // r = [mã, loại, mức, GDKHQ, ngày đăng ký cuối cùng, giá phát hành]
         if (!r[3]) return;
-        var q = r[1] === 'quyen', t = r[1] === 'tien' ? 'Cổ tức tiền ' + so(r[2]) + ' đ/cp' : r[1] === 'cp' ? 'Cổ tức cổ phiếu ' + pt(r[2])
-          : r[1] === 'thuong' ? 'Cổ phiếu thưởng ' + pt(r[2]) : 'Quyền mua ' + pt(r[2]) + (r[5] ? ', giá ' + so(r[5]) + ' đ/cp' : '');
+        var q = r[1] === 'quyen', t = r[1] === 'tien' ? 'Cổ tức tiền ' + so(r[2]) + '\u00a0đ/cp' : r[1] === 'cp' ? 'Cổ tức cổ phiếu ' + pt(r[2])
+          : r[1] === 'thuong' ? 'Cổ phiếu thưởng ' + pt(r[2]) : 'Quyền mua ' + pt(r[2]) + (r[5] ? ', giá ' + so(r[5]) + '\u00a0đ/cp' : '');
         them('l|' + r[0] + '|' + r[1] + '|' + r[3], { ma: r[0], loai: q ? 'ph' : 'ct', n: r[3], t: t,
           p: 'Ngày giao dịch không hưởng quyền' + (r[4] ? ' · đăng ký cuối cùng ' + ngayVN(r[4]) : '') });
       });
