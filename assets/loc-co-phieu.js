@@ -237,7 +237,7 @@
       return '<button type="button" data-mau="' + m.id + '" title="' + esc(m.mo) + '" aria-pressed="' + (ST.mau === m.id) + '"><b>' + esc(m.t) + (QUYEN.tv ? '' : '<span class="lc-ico">' + IC_KHOA + '</span>') + '</b><small>' + (ghi || 'Thành viên') + '</small></button>';
     }).join('');
     var dang = MAU.filter(function (m) { return m.id === ST.mau; })[0], mo = $('lc-mau-mo');
-    if (mo) mo.innerHTML = (dang ? '<b>' + esc(dang.t) + ':</b> ' + esc(dang.mo) : 'Bấm một bộ lọc để nạp sẵn điều kiện, sau đó sửa tùy ý.') + ' Đây là cách lọc theo số liệu, không phải khuyến nghị đầu tư.';
+    if (mo) mo.innerHTML = (dang ? '<b>' + esc(dang.t) + ':</b> ' + esc(dang.mo) : '') + ' Đây là cách lọc theo số liệu, không phải khuyến nghị đầu tư.';
   }
 
   // ---------- Cột kết quả ----------
