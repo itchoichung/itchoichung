@@ -58,6 +58,15 @@
     }
     return full ? full[3] + '-' + full[2] + '-' + full[1] : null;
   }
+  var tt = null;
+  function coBan(rows) {   // {mã: {eps, bvps}} đã tính các đợt chia sau ngày gốc của thong-tin-ma.json
+    tt = tt || fetch('assets/data/thong-tin-ma.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return tt.then(function (d) {
+      if (!d || !d.gia || !window.ITCC_CHIA) return {};
+      var o = {};
+      return Promise.all(rows.map(function (r) { return load(r.sym).then(function (g) { var b = g && g.bars; return d.ma[r.sym] && b && b.length ? ITCC_CHIA.quy(d.ma[r.sym], r.sym, d.gia, b[b.length - 1][0]).then(function (i) { o[r.sym] = i; }) : 0; }); })).then(function () { return o; });
+    });
+  }
   function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); var n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : null; }
 
   var BASE = baseDate();
@@ -77,25 +86,46 @@
       if (/^Giá (đóng cửa \d\d\/\d\d|\(\d\d\/\d\d\))$/.test(t)) gia = { lab: lab, val: val };
       else if (t === 'Vốn hóa' || t === 'P/E' || t === 'P/E (12 tháng)' || t === 'P/B') { var v = num(val.textContent); if (v) hd.push({ t: t, val: val, v: v, d: decs(val.textContent) }); }
     });
-    var vb = document.querySelector('[data-block="dinh-gia-ctck"]'), vgia = null, med = null, vup = null, vtb = [];
+    var vb = document.querySelector('[data-block="dinh-gia-ctck"]'), vgia = null, med = null, vmed = null, vkhoang = null, vmua = null, vup = null, vtb = [], hs = 1, homNay = '', lan = null;
     if (vb) {
       vb.querySelectorAll('.sub').forEach(function (lab) {
         var t = lab.textContent.trim(), val = lab.nextElementSibling; if (!val) return;
         if (/^Giá ngày \d\d\/\d\d$/.test(t)) vgia = { lab: lab, val: val };
-        else if (t === 'Giá mục tiêu trung vị') med = num(val.textContent);
+        else if (t === 'Giá mục tiêu trung vị') { med = num(val.textContent); vmed = val; }
+        else if (/^Thấp nhất/.test(t)) vkhoang = val;
+        else if (/^Khuyến nghị Mua/.test(t)) vmua = val;
         else if (t === 'So với giá hiện tại') vup = val;
       });
       vb.querySelectorAll('table').forEach(function (tb) {
-        var ths = tb.querySelectorAll('thead th'), it = -1, ip = -1;
-        ths.forEach(function (th, i) { var t = th.textContent; if (/^Giá mục tiêu/.test(t)) it = i; if (/^So với giá/.test(t)) ip = i; });
+        var ths = tb.querySelectorAll('thead th'), it = -1, ip = -1, ing = -1, ik = -1;
+        ths.forEach(function (th, i) { var t = th.textContent; if (/^Giá mục tiêu/.test(t)) it = i; if (/^So với giá/.test(t)) ip = i; if (t === 'Ngày') ing = i; if (t === 'Khuyến nghị') ik = i; });
         if (it < 0 || ip < 0) return;
         var rows = [];
-        tb.querySelectorAll('tbody tr').forEach(function (tr) { var tg = num((tr.children[it].textContent.match(/^[\d.]+/) || [''])[0]); if (tg) rows.push({ td: tr.children[ip], tg: tg }); });
+        tb.querySelectorAll('tbody tr').forEach(function (tr) { var tg = num((tr.children[it].textContent.match(/^[\d.]+/) || [''])[0]); if (tg) rows.push({ tr: tr, td: tr.children[ip], o: tr.children[it], g0: tg, tg: tg, n: ngayBC(ing < 0 ? '' : tr.children[ing].textContent), kn: ik < 0 ? '' : tr.children[ik].textContent.trim() }); });
         vtb.push({ th: ths[ip], rows: rows });
       });
     }
+    // Báo cáo quá 90 ngày: giữ dòng nhưng làm mờ, không tính vào trung vị, khoảng, số khuyến nghị. Chia cổ phiếu sau ngày dựng trang: giá mục tiêu chia theo hs
+    function ngayBC(s) { var m = /^(\d\d)\/(\d\d)$/.exec(s.trim()); if (!m) return ''; var n = BASE.slice(0, 4) + '-' + m[2] + '-' + m[1]; return n > BASE ? (+BASE.slice(0, 4) - 1) + n.slice(4) : n; }
+    function tinhLai() {
+      if (!vb || !vmed) return;
+      var moc = new Date(Date.parse(homNay) - 90 * 864e5).toISOString().slice(0, 10), con = [], cu = 0;
+      vtb.forEach(function (t) { t.rows.forEach(function (x) {
+        x.tg = hs === 1 ? x.g0 : Math.round(x.g0 / hs / 10) * 10;
+        if (hs !== 1 && x.o.firstChild.nodeType === 3) x.o.firstChild.nodeValue = fmt(x.tg, 0) + ' *';
+        x.cu = !!x.n && x.n < moc; x.tr.classList.toggle('dg-cu', x.cu); if (x.cu) cu++; else con.push(x);
+      }); });
+      var gs = con.map(function (x) { return x.tg; }); med = median(gs);
+      vmed.textContent = med ? fmt(med, 0) + ' đ' : 'Chưa có báo cáo mới';
+      if (vkhoang) vkhoang.textContent = med ? fmt(Math.min.apply(null, gs), 0) + ' – ' + fmt(Math.max.apply(null, gs), 0) : '–';
+      if (vmua) vmua.textContent = con.filter(function (x) { return /^(mua|mua mạnh|lựa chọn hàng đầu|khả quan|tích cực|tăng tỷ trọng|outperform)$/i.test(x.kn); }).length + '/' + con.length + ' CTCK';
+      if (cu && !vb.querySelector('.dg-ghi')) { var p = document.createElement('p'); p.className = 'src dg-ghi'; p.style.margin = '0'; vb.appendChild(p); }
+      var gc = vb.querySelector('.dg-ghi'); if (gc) gc.textContent = cu ? 'Dòng mờ: báo cáo đã quá 90 ngày, không tính vào trung vị (' + cu + ' báo cáo).' : '';
+      window.ITCC_DGCK = { tv: med, lo: med ? Math.min.apply(null, gs) : null, hi: med ? Math.max.apply(null, gs) : null, n: con.length };
+      document.dispatchEvent(new CustomEvent('itcc-dgck'));
+    }
     function apply(price, nhan, chg) {
-      var r = price / c0;
+      var r = price / c0; lan = [price, nhan, chg];
       if (gia) {
         gia.lab.textContent = (/ /.test(nhan) ? 'Giá lúc ' : 'Giá đóng cửa ') + nhan;
         gia.val.textContent = fmt(price, 0) + ' đ';
@@ -108,12 +138,14 @@
       }
       hd.forEach(function (h) { h.val.textContent = h.t === 'Vốn hóa' ? fmt(h.v * r, 0) + ' tỷ' : fmt(h.v * r, h.d); });
       if (vgia) { vgia.lab.textContent = (/ /.test(nhan) ? 'Giá lúc ' : 'Giá ngày ') + nhan; vgia.val.textContent = fmt(price, 0) + ' đ'; }
+      if (vup && !med) vup.textContent = '–';
       if (vup && med) { var u = med / price - 1; vup.textContent = pct(u); vup.style.color = u > 0 ? '#0B7A35' : '#A50F15'; }
       vtb.forEach(function (t) {
         t.th.textContent = 'So với giá ' + nhan;
         t.rows.forEach(function (x) { x.td.textContent = pct(x.tg / price - 1); x.td.className = x.tg > price ? 'g' : 'b'; });
       });
     }
+    if (last[0] > BASE) { homNay = last[0]; tinhLai(); if (window.ITCC_CHIA) ITCC_CHIA(SYM, BASE, last[0]).then(function (h) { if (h !== 1) { hs = h; tinhLai(); if (lan) apply.apply(null, lan); } }); }
     if (last[0] > BASE) apply(last[4], dm(last[0]), prev ? (last[4] / prev - 1) * 100 : null);
     if (window.ITCC_TP) ITCC_TP.theoDoi(SYM, function (t) {
       var g = +t.gia; if (!g || !t.phien || t.phien < last[0] || t.phien < BASE) return;
@@ -142,7 +174,7 @@
     function colVals(set, i) { return set.map(function (r) { return num(r.tr.children[i].textContent); }).filter(function (v) { return v !== null; }); }
     var useSet = null;
     if (medRow) {
-      var c = cols[0], target = num(medRow.children[c.i].textContent), d = decs(medRow.children[c.i].textContent);
+      var c = cols.filter(function (x) { return num(medRow.children[x.i].textContent) !== null; })[0] || cols[0], target = num(medRow.children[c.i].textContent), d = decs(medRow.children[c.i].textContent);
       [setPeers, setAll].some(function (s) { var m = median(colVals(s, c.i)); if (m !== null && target !== null && Math.abs(m - target) <= Math.max(0.02 * Math.abs(target), Math.pow(10, -d))) { useSet = s; return true; } });
     }
     // ô "best" gốc: chỉ những dòng có giá trị gốc >= ô best mới được xét (giữ nguyên quy tắc loại trừ của trang)
@@ -151,7 +183,9 @@
       var bv = null; rows.forEach(function (r) { var td = r.tr.children[c.i]; if (td.classList.contains('best')) bv = num(td.textContent); });
       elig[c.i] = rows.filter(function (r) { var v = num(r.tr.children[c.i].textContent); return bv !== null && v !== null && v > 0 && v >= bv; });
     });
-    jobs.push(Promise.all(rows.map(function (r) { return r.nogia ? Promise.resolve(null) : info(r.sym, r.base); })).then(function (xs) {
+    var trangMa = SYM && !tb.hasAttribute('data-base');   // trang mã: P/E, P/B = giá / EPS, giá / BVPS như ngăn Thông tin. Nhân theo tỷ lệ giá điều chỉnh thì hụt đúng phần cổ tức tiền
+    jobs.push(Promise.all([Promise.all(rows.map(function (r) { return r.nogia ? Promise.resolve(null) : info(r.sym, r.base); })), trangMa ? coBan(rows) : Promise.resolve({})]).then(function (kq) {
+      var xs = kq[0], cb = kq[1];
       var upd = 0, newest = null, skipped = [];
       rows.forEach(function (r, k) {
         var x = xs[k];
@@ -161,7 +195,8 @@
         cols.forEach(function (c) {
           var td = r.tr.children[c.i], v = num(td.textContent), dv = td.getAttribute('data-v');
           if (dv !== null && dv !== '' && !isNaN(+dv)) v = +dv;
-          if (v !== null) td.textContent = fmt(v * x.r, decs(td.textContent));
+          var i = cb[r.sym], t = tb.querySelectorAll('thead th')[c.i].textContent.trim(), ms = i && (t === 'P/E' ? i.eps : t === 'P/B' ? i.bvps : 0);
+          if (v !== null) td.textContent = fmt(ms > 0 ? x.price / ms : v * x.r, decs(td.textContent));
         });
       });
       if (!upd) return;

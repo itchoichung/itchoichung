@@ -106,7 +106,7 @@
         e.preventDefault();
         var q = inp.value.trim().toUpperCase(); if (!q) return;
         var o = kq[chon] || (window.ITCC_PAGES && window.ITCC_PAGES[q] ? { trang: window.ITCC_PAGES[q] } : null);
-        location.href = o ? link(o) : 'co-phieu.html#ma';
+        var u = o ? link(o) : 'co-phieu.html#ma'; location.href = window.ITCC_GIU_TAB ? window.ITCC_GIU_TAB(u) : u;   // trang mã: giữ tab đang xem
       } else if (e.key === 'Escape') { dong(); }
     }, true);
     ds.addEventListener('mousedown', function (e) { e.preventDefault(); });   // giữ focus ô nhập khi bấm gợi ý

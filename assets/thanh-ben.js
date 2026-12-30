@@ -1120,7 +1120,8 @@
   S.ngan = TEN[luuCu.ngan] ? luuCu.ngan : 'wl';
   W.chon = typeof luuCu.ds === 'number' ? luuCu.ds : null;
   if (luuCu.rong > 0 && luuCu.rong < 1e4) { S.rong = +luuCu.rong; datRong(S.rong); }   // hỏng thì về mặc định 300 px
-  S.mo = !!luuCu.mo;   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
+  S.mo = !!luuCu.mo && !DT.matches;   // điện thoại: ngăn che kín trang nên không tự mở lại khi sang trang
+   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
   veDau();
   function batDau(p) {
     S.tok = p && p.access_token; S.dn = !!S.tok;
