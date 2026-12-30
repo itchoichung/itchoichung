@@ -1139,11 +1139,11 @@
   function docTin(k, d) {
     if (!d) return null;
     var ds = [];
-    if (k === 'tt') ds = (d.tin || []).map(function (x) { return { t: x.t, u: x.u, bao: x.bao, nhan: x.nhom, ma: x.ma || [], luc: String(x.luc || '').replace('T', ' ').slice(0, 16) }; });
+    if (k === 'tt') ds = (d.tin || []).map(function (x) { return { t: x.t, u: x.u, bao: x.bao, a: x.a, nhan: x.nhom, ma: x.ma || [], luc: String(x.luc || '').replace('T', ' ').slice(0, 16) }; });
     else {   // tin-ma.json xếp theo mã: gộp tin trùng của nhiều mã
       var u = {};
       Object.keys(d.ma || {}).forEach(function (m) { (d.ma[m] || []).forEach(function (x) {
-        var o = u[x.u] = u[x.u] || { t: x.t, u: x.u, bao: x.bao, ma: [], luc: String(x.luc || '').slice(0, 16) }; if (o.ma.indexOf(m) < 0) o.ma.push(m); }); });
+        var o = u[x.u] = u[x.u] || { t: x.t, u: x.u, bao: x.bao, a: x.a, ma: [], luc: String(x.luc || '').slice(0, 16) }; if (!o.a) o.a = x.a; if (o.ma.indexOf(m) < 0) o.ma.push(m); }); });
       ds = Object.keys(u).map(function (x) { return u[x]; });
     }
     ds.sort(function (a, b) { return a.luc < b.luc ? 1 : -1; });
@@ -1155,16 +1155,22 @@
       return '<button type="button" data-tin="' + x[0] + '" aria-pressed="' + (TIN.tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       (!o ? '<p class="tb-mo-chu">Chưa tải được tin. Mở lại ngăn để thử lại.</p>' : !o.ds.length ? '<p class="tb-mo-chu">Chưa có tin.</p>' : '<ul class="tb-tin">' + o.ds.map(function (x) {
         var u = /^https?:\/\//.test(x.u || '') ? x.u : null;
-        return '<li>' + (u ? '<a class="tb-tin-t" href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + esc(x.t) + '</a>' : '<span class="tb-tin-t">' + esc(x.t) + '</span>') +
+        var a = u && /^https:\/\//.test(x.a || '') ? x.a : null;   // ảnh tải thẳng từ máy chủ của báo; tiêu đề đã là link nên link ảnh không vào thứ tự Tab, trình đọc màn hình bỏ qua
+        return '<li' + (a ? ' class="co-anh"' : '') + '>' + (u ? '<a class="tb-tin-t" href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + esc(x.t) + '</a>' : '<span class="tb-tin-t">' + esc(x.t) + '</span>') +
           '<div><span>' + (x.luc.slice(0, 10) === hn ? x.luc.slice(11, 16) : ngayThang(x.luc)) + '</span>' + (x.bao ? '<span>' + esc(x.bao) + '</span>' : '') + (x.nhan ? '<span>' + esc(x.nhan) + '</span>' : '') +
-          x.ma.slice(0, 4).map(function (m) { return linkMa(m, 'tb-tin-m'); }).join('') + '</div></li>'; }).join('') + '</ul>' +
-        (o.cn ? '<p class="tb-mien">Cập nhật ' + esc(o.cn) + '. Bấm tiêu đề mở bài gốc.</p>' : ''));
+          x.ma.slice(0, 4).map(function (m) { return linkMa(m, 'tb-tin-m'); }).join('') + '</div>' +
+          (a ? '<a class="tb-tin-a" href="' + esc(u) + '" target="_blank" rel="noopener nofollow" tabindex="-1" aria-hidden="true"><img src="' + esc(a) + '" alt="" width="128" height="80" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>' : '') + '</li>'; }).join('') + '</ul>' +
+        (o.cn ? '<p class="tb-mien">Cập nhật ' + esc(o.cn) + '. Bấm tiêu đề mở bài gốc. Ảnh của báo đăng tin.</p>' : ''));
   }
   function napTin() {
     if (TIN.tt && TIN.cp) return;
     if (!thanSK.firstChild) thanSK.innerHTML = '<p class="tb-mo-chu">Đang tải…</p>';
     Promise.all([json('assets/data/tin-tuc.json'), json('assets/data/tin-ma.json')]).then(function (r) { TIN.tt = docTin('tt', r[0]); TIN.cp = docTin('cp', r[1]); veTin(); });
   }
+  thanSK.addEventListener('error', function (e) {   // báo gỡ ảnh hoặc chặn: bỏ khung ảnh
+    var a = e.target.closest && e.target.closest('.tb-tin-a'); if (!a) return;
+    a.parentNode.classList.remove('co-anh'); a.remove();
+  }, true);
   thanSK.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tin]'); if (!b) return;
     TIN.tab = b.getAttribute('data-tin'); veTin(); thanSK.scrollTop = 0;
