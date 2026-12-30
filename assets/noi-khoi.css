@@ -31,17 +31,17 @@
    Màu mặt bên: token_css.HINH (--ben, --ben-do); số dự phòng cho trang chien-luoc-2027*.html (không dùng site.css). Thẻ, ô chọn, biểu đồ, nút biểu tượng, nhóm nút 1M/3M/6M, bảng số giữ phẳng. */
 :root{--ben-khoi:var(--ben,#C2CAD7)}
 /* nút: nghỉ 2 px, rê chuột nhô 1 px, nhấn tụt hết mặt bên */
-:root :is(#ttc .ttc-nut,.nav .nut-dang-nhap,.nav-tk>.nav-dd-btn,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut){box-shadow:1px 1px 0 var(--ben-khoi),2px 2px 0 var(--ben-khoi);transition:transform .12s ease-out,box-shadow .12s ease-out}
-:root :is(.nav .nut-dang-nhap,.btn-red,.khoa-btn,.lc-chinh,.tkp-chinh,.dn-giam,#phuong-phap .nut.do){--ben-khoi:var(--ben-do,#A51F25)}
+:root :is(#ttc .ttc-nut,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut){box-shadow:1px 1px 0 var(--ben-khoi),2px 2px 0 var(--ben-khoi);transition:transform .12s ease-out,box-shadow .12s ease-out}
+:root :is(.btn-red,.khoa-btn,.lc-chinh,.tkp-chinh,.dn-giam,#phuong-phap .nut.do){--ben-khoi:var(--ben-do,#A51F25)}
 :root .dn-tang{--ben-khoi:var(--xanh-dam)}
 /* ô liên hệ trên nền xanh đen: mặt bên tối, không chói */
 :root .lh-nut{--ben-khoi:var(--ben-dam)}
-@media (hover:hover){:root :is(#ttc .ttc-nut,.nav .nut-dang-nhap,.nav-tk>.nav-dd-btn,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:1px 1px 0 var(--ben-khoi),2px 2px 0 var(--ben-khoi),3px 3px 0 var(--ben-khoi)}}
-:root :is(#ttc .ttc-nut,.nav .nut-dang-nhap,.nav-tk>.nav-dd-btn,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut):not(:disabled):active{transform:translate(2px,2px);box-shadow:none}
+@media (hover:hover){:root :is(#ttc .ttc-nut,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:1px 1px 0 var(--ben-khoi),2px 2px 0 var(--ben-khoi),3px 3px 0 var(--ben-khoi)}}
+:root :is(#ttc .ttc-nut,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut):not(:disabled):active{transform:translate(2px,2px);box-shadow:none}
 /* cỡ nút gọn (Hưng 30/12/2026). Điện thoại: ô chọn vẫn nhận chạm cao 44 px, lề âm để khung nhìn chỉ cao 28 px */
 :root #ttc .ttc-ic{width:26px;height:26px;font-size:var(--co-13)}
 :root #ttc .ttc-chon{padding:1px 2px 1px 8px}
-:root [role=banner] nav:not(.mo) a.nut-dang-nhap,:root [role=banner] nav:not(.mo) .nav-tk>.nav-dd-btn{min-height:32px;padding:0 12px;font-size:var(--co-13)}
+:root [role=banner] nav:not(.mo) a.nut-dang-nhap,:root [role=banner] nav:not(.mo) .nav-tk>.nav-dd-btn{height:32px;min-height:32px;padding:0 12px;font-size:var(--co-13)}
 @media (max-width:767px){:root #ttc .ttc-chon select{margin:-10px 0}}
 /* hai nút của Bản đồ nhiệt (tùy chọn, toàn màn hình): ẩn, chỉ hiện khi trỏ vào khung, đi tới bằng bàn phím hoặc đang mở tùy chọn. Màn cảm ứng: biểu tượng trơn */
 @media (hover:hover){:root #ttc .ttc-ic{opacity:0;transition:opacity .15s}
@@ -56,6 +56,12 @@
 :root:root .nv-chon.co{border-color:var(--chu)}
 :root:root :is(.ttc-chon,.bd-cc label,.skt-chon,.nv-chon) select:focus-visible{outline:none}
 :root:root :is(.ttc-chon,.bd-cc label,.skt-chon,.nv-chon):has(select:focus-visible){outline:2px solid var(--chu);outline-offset:1px}
+/* cả thanh menu là một nút 2,5D: một khối nổi 3 px, nhấn mục nào thì cả khối tụt xuống. Tổng chiều cao đầu trang giữ nguyên --cao-dau */
+:root [role=banner]{padding:3px 8px 6px;border-bottom:0!important;background:var(--nen)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root [role=banner]>div{min-height:calc(var(--cao-dau) - 9px);max-width:none!important;border:1px solid var(--vien);border-radius:var(--bo-the);background:var(--trang);box-shadow:1px 1px 0 var(--ben-khoi),2px 2px 0 var(--ben-khoi),3px 3px 0 var(--ben-khoi);transition:transform .12s ease-out,box-shadow .12s ease-out}
+@media (min-width:901px){:root [role=banner]>div:has(>a:active,nav>a:active,.nav-dd-btn:active){transform:translate(3px,3px);box-shadow:none}}
+@media (prefers-reduced-motion:reduce){:root [role=banner]>div{transition:none}}
+@media print{:root [role=banner]>div{box-shadow:none}}
 /* mục đang mở đã có gạch dưới riêng: rê chuột không gạch thêm */
 :root nav.nav>a:hover{text-decoration:none}
 /* hình khối trong menu */
@@ -64,5 +70,5 @@
 .kh .w{fill:var(--w)}.kh .tr{fill:#fff}.kh .bg{display:none}
 .kh .xl.t{fill:var(--g1)}.kh .xl.l{fill:var(--c0)}.kh .xl.r{fill:var(--g2)}
 @media (hover:hover){.nav-dd-menu a:hover .kh{transform:translateY(-2px)}}
-@media (prefers-reduced-motion:reduce){:root :is(#ttc .ttc-nut,.nav .nut-dang-nhap,.nav-tk>.nav-dd-btn,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut),.kh{transition:none}:root :is(#ttc .ttc-nut,.nav .nut-dang-nhap,.nav-tk>.nav-dd-btn,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut):hover:not(:active),.nav-dd-menu a:hover .kh{transform:none}}
-@media print{:root :is(#ttc .ttc-nut,.nav .nut-dang-nhap,.nav-tk>.nav-dd-btn,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut){box-shadow:none}}
+@media (prefers-reduced-motion:reduce){:root :is(#ttc .ttc-nut,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut),.kh{transition:none}:root :is(#ttc .ttc-nut,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut):hover:not(:active),.nav-dd-menu a:hover .kh{transform:none}}
+@media print{:root :is(#ttc .ttc-nut,.btn:not(.btn-line),.khoa-btn,.lh-nut,.vdgt-nut,.vd-kenh,.lc-nut,.lc-trang>button,.nv-chip>button,.tt-chip,.vd-chip,.skt-chip,.vml-kb>button,.ct-chan>button,.ct-cuoi-mua>button,.dn-tang,.dn-giam,.tkp-chinh,.tkp-phu,#phuong-phap .nut){box-shadow:none}}
