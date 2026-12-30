@@ -91,7 +91,7 @@ main:has(.nv-dau){overflow-x:clip}
 /* ---- động lực, tăng giảm, mùa vụ, lịch ---- */
 .nv-dl{container:nvdl/inline-size;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1 1 auto;justify-content:space-evenly}
 .nv-dl li{display:grid;grid-template-columns:minmax(0,1fr) 92px 128px 104px;gap:4px 14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--vien-nhat)}.nv-dl li:last-child{border:0}
-.nv-dl b{font-size:14px;line-height:1.35;display:block}.nv-dl span{font-size:12px;line-height:1.4;color:var(--chu-mo);display:block}.nv-dl .nv-spark{width:96px;height:32px}
+.nv-dl b{font-size:14px;line-height:1.35;display:block}.nv-dl-t a{color:inherit;text-decoration:underline;text-decoration-color:var(--vien-dam);text-underline-offset:3px}.nv-dl-t a:hover{text-decoration-color:currentColor}.nv-dl span{font-size:12px;line-height:1.4;color:var(--chu-mo);display:block}.nv-dl .nv-spark{width:96px;height:32px}
 .nv-dl-s{text-align:right}.nv-dl-s b{font-size:16px;font-variant-numeric:tabular-nums}.nv-dl-h{display:grid;grid-template-columns:auto 1fr;gap:0 6px;align-items:baseline}.nv-dl-h span{grid-column:1/-1}
 .nv-dl-h i{font-style:normal;font-size:12px}.nv-dl .n1 .nv-dl-h :is(i,b){color:var(--bn-tot)}.nv-dl .n-1 .nv-dl-h :is(i,b){color:var(--bn-xau)}
 /* the hep (hai cot, cua so ~1000-1250 px): ten chi so len mot hang rieng, khong bi ep con 48 px */
