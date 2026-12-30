@@ -168,6 +168,7 @@
   });
   window.addEventListener('resize', docTay);
   function mo(k, tuTay) {
+    if (k && k !== S.ngan && TH) TH.xem = null;   // rời ngăn Thông báo: lần mở sau lấy lại mốc đã đọc
     if (k) S.ngan = k;
     if (!hopLe(S.ngan)) S.ngan = 'wl';
     S.mo = true;
@@ -177,7 +178,7 @@
   function dongNgan() {
     if (!S.mo) return;
     var trongNgan = ngan.contains(document.activeElement);
-    S.mo = false; dongMenu(); veDau(); luu();
+    S.mo = false; if (TH) TH.xem = null; dongMenu(); veDau(); luu();
     if (trongNgan) { var b = cot.querySelector('[data-ngan="' + S.ngan + '"]'); if (b && !b.offsetWidth) b = cot.querySelector('[data-ngan="wl"]'); try { b.focus({ preventScroll: true }); } catch (e) {} }
   }
   cot.addEventListener('click', function (e) {
@@ -978,7 +979,8 @@
   function ngayThang(iso) { return dmy(iso).slice(0, 5); }
   // Bảng: mỗi mã một nhóm dòng, mỗi phương pháp một dòng với ngày mua và lãi/lỗ của chính nó (Hưng 24/12/2026).
   var THU = ['R2', 'ST', 'GX', 'SEPA', 'EMA', 'P3', 'IBS', 'GS', 'DAY', 'XA'];   // đang chạy thử: nhãn viền
-  var TH = { tab: 'th', xep: 'moi', tb: null }, XEP_TH = { moi: 'Mới mua', lai: 'Lãi nhiều', lo: 'Lỗ nhiều' };
+  Object.assign(TH, { tab: 'th', xep: 'moi', tb: null, loc: 'tc', xem: null, daDoc: {}, cu: false });   // gộp vào TH ở trên: khai báo lại sẽ làm hỏng nút Tín hiệu của Watchlist
+  var XEP_TH = { moi: 'Mới mua', lai: 'Lãi nhiều', lo: 'Lỗ nhiều' };
   var LS_TB = 'itcc_tb_thong_bao';   // id thông báo mới nhất đã xem trên máy này
   function laThu(x) { return THU.indexOf(x.phuong_phap) >= 0; }
   function ngayMua(iso) { return ngayThang(iso) + (iso.slice(0, 4) === homNay().slice(0, 4) ? '' : '/' + iso.slice(2, 4)); }
@@ -1018,20 +1020,74 @@
   }
 
   // Thông báo: các tin bot đã gửi Telegram (bảng thong_bao, chỉ admin đọc). Dòng đầu là tiêu đề, bấm để xem nội dung.
-  var MAU_TB = { '🟢': 'tang', '🟡': 'cho', '🔴': 'giam', '⚠': 'giam' };
+  // Lỗi dữ liệu đứng riêng (dac-ta/tin-hieu-bo-cuc.md 5.4): đang mở thì một dòng trên cùng, đã hết thì gập ở cuối, không tính vào số chưa đọc.
+  var MAU_TB = { '🟢': 'tang', '🟡': 'cho', '🔴': 'giam', '⚠': 'cho' };
+  var LOC_TB = { tc: 'Tất cả', mb: 'Mua bán', td: 'Theo dõi', tk: 'Tổng kết' };
+  var CANH = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.8 20h18.4zM12 10v4.5M12 17.3v.1"/></svg>';
   function daXem() { try { return +localStorage.getItem(LS_TB) || 0; } catch (e) { return 0; } }
-  function chuaXem() { var d = daXem(); return (TH.tb || []).filter(function (x) { return x.id > d; }).length; }
-  function boHinh(s) { return s.replace(/[📊🟢🟡🔴⏱💼🧪👀🎯⚠]\uFE0F?\s*/gu, ''); }
+  function boHinh(s) { return s.replace(/[📊🟢🟡🔴⏱💼🧪👀🎯⚠🔔🗓📅🌊🌤💪👤🧾]\uFE0F?\s*/gu, ''); }
+  function laMuc(s) { return /[📊🟢🟡🔴⏱💼🧪👀🎯⚠💪]/u.test(s); }   // dòng mở đầu một mục trong nội dung tin
   function gioVN(luc) { return new Date(Date.parse(luc) + 7 * 36e5).toISOString(); }
+  // ⚠ "Áp lực bán mạnh" là tin trạng thái thị trường, không phải lỗi. Dòng cũ (chưa có cột loai) nhận lỗi qua tiêu đề.
+  function laLoi(x) { return x.loai === 'loi' || (/^\s*⚠/.test(x.noi_dung) && !/^\s*⚠\uFE0F?\s*Áp lực bán/.test(x.noi_dung)) || /^itchoichung: script .*lỗi/.test(x.noi_dung); }
+  function loiMo(x) {   // dòng cũ không có het_luc: coi là hết khi đã có tin tổng kết của ngày sau đó
+    if (x.loai === 'loi') return !x.het_luc;
+    var ng = gioVN(x.luc).slice(0, 10);
+    return !(TH.tb || []).some(function (y) { return /^📊/u.test(y.noi_dung) && gioVN(y.luc).slice(0, 10) > ng; });
+  }
+  function loaiTB(x) {   // theo hình đầu tiêu đề: tin_telegram.py, canh_bao_gia.py, tin_su_kien_watchlist.py
+    var t = x.noi_dung;
+    return /^\s*[🟢🟡🔴]/u.test(t) ? 'mb' : /^\s*[👀🎯🔔📅🗓]/u.test(t) ? 'td' : /^\s*([📊🌤🌊]|⚠\uFE0F?\s*Áp lực bán)/u.test(t) ? 'tk' : '';
+  }
+  function chuaXem() { var d = daXem(); return (TH.tb || []).filter(function (x) { return x.id > d && !TH.daDoc[x.id] && !laLoi(x); }).length; }
+  function tachTin(x) {   // tin một dòng dài (cảnh báo giá): câu đầu làm tiêu đề, phần còn lại xuống nội dung
+    var d = x.noi_dung.split('\n').filter(function (s) { return s.trim(); }), t = d[0] || '', i = t.length > 60 ? t.indexOf('. ') : -1;
+    return { goc: t, dau: boHinh(i > 0 ? t.slice(0, i) : t).trim().replace(/ · \d\d:\d\d$/, ''), nd: (i > 0 ? [t.slice(i + 2)] : []).concat(d.slice(1)) };
+  }
+  function dongTin(nd) {
+    return nd.map(function (s) { return '<p' + (/^\s/.test(s) ? ' class="phu"' : laMuc(s) ? ' class="muc"' : '') + '>' + esc(boHinh(s).trim()) + '</p>'; }).join('') || '<p class="phu">Không có nội dung thêm.</p>';
+  }
+  function veTin1(x, gio, them, moi) {
+    var k = tachTin(x), mau = MAU_TB[Object.keys(MAU_TB).filter(function (h) { return k.goc.indexOf(h) === 0; })[0]] || '';
+    return '<details class="tb-tbao' + (moi ? ' moi' : '') + '" data-id="' + x.id + '"><summary><span class="' + (laLoi(x) ? '' : mau) + '"></span><b>' + esc(k.dau) + '</b><time>' + gio + '</time></summary><div>' + dongTin(k.nd) + (them || '') + '</div></details>';
+  }
+  function veLoiMo(ds) {
+    if (!ds.length) return '';
+    var mot = ds.length === 1;
+    return '<details class="tb-loi" data-id="loi-mo"><summary>' + CANH + '<b>' + (mot ? esc(tachTin(ds[0]).dau) : ds.length + ' lỗi chưa xử lý') + '</b>' + (mot ? '<time>' + ngayThang(gioVN(ds[0].luc)) + '</time>' : '') + '</summary><div>' + ds.map(function (x) {
+      var k = tachTin(x), t = gioVN(x.luc);
+      return (mot ? '' : '<p class="muc">' + esc(k.dau) + '</p>') + dongTin(k.nd) + '<p class="phu">Báo lúc ' + t.slice(11, 16) + ' ' + dmy(t) + '</p>'; }).join('') + '</div></details>';
+  }
+  function veLoiHet(ds) {
+    return !ds.length ? '' : '<details class="tb-loi-het" data-id="loi-het"><summary>Lỗi đã xử lý (' + ds.length + ')</summary>' + ds.map(function (x) {
+      var h = x.het_luc && gioVN(x.het_luc); return veTin1(x, ngayThang(gioVN(x.luc)), h ? '<p class="phu">Hết lỗi lúc ' + h.slice(11, 16) + ' ' + dmy(h) + '</p>' : ''); }).join('') + '</details>';
+  }
   function veTB() {
-    var a = TH.tb, cu = '', xem = daXem();
-    khungTH(!a ? '<p class="tb-mo-chu">Chưa tải được thông báo. Mở lại ngăn để thử lại.</p>' : !a.length ? '<p class="tb-mo-chu">Chưa có thông báo nào.</p>' : a.map(function (x) {
-      var d = x.noi_dung.split('\n').filter(function (s) { return s.trim(); }), t = gioVN(x.luc), ng = t.slice(0, 10), mau = MAU_TB[Object.keys(MAU_TB).filter(function (k) { return d[0].indexOf(k) === 0; })[0]] || '';
-      var dau = ng !== cu ? '<h3>' + (ng === homNay() ? 'Hôm nay' : dmy(ng)) + '</h3>' : ''; cu = ng;
-      return dau + '<details class="tb-tbao' + (x.id > xem ? ' moi' : '') + '" data-id="' + x.id + '"><summary><span class="' + mau + '"></span><b>' + esc(boHinh(d[0]).replace(/ · \d\d:\d\d$/, '')) + '</b><time>' + t.slice(11, 16) + '</time></summary><div>' +
-        (d.slice(1).map(function (s) { return '<p' + (/^\s/.test(s) ? ' class="phu"' : boHinh(s) !== s ? ' class="muc"' : '') + '>' + esc(boHinh(s).trim()) + '</p>'; }).join('') || '<p class="phu">Không có nội dung thêm.</p>') + '</div></details>';
-    }).join(''));
-    if (a && a.length) { try { localStorage.setItem(LS_TB, a[0].id); } catch (e) {} chamTB(); }
+    var a = TH.tb, cu = '', d = daXem();
+    if (!a || !a.length) { khungTH('<p class="tb-mo-chu">' + (a ? 'Chưa có thông báo nào.' : 'Chưa tải được thông báo. Mở lại ngăn để thử lại.') + '</p>'); return; }
+    if (TH.xem == null) TH.xem = d;   // mốc lúc mở tab: đổi bộ lọc hay có tin mới thì tin chưa đọc vẫn đậm
+    var loi = a.filter(laLoi), tin = a.filter(function (x) { return !laLoi(x); });
+    var hien = tin.filter(function (x) { return TH.loc === 'tc' || loaiTB(x) === TH.loc; }), an = {};
+    hien.forEach(function (x) { TH.daDoc[x.id] = 1; });
+    // tin mới bị bộ lọc che thì chưa coi là đã xem: mốc dừng ngay trước nó, nút lọc của nó có chấm
+    var che = tin.filter(function (x) { return x.id > d && !TH.daDoc[x.id]; });
+    che.forEach(function (x) { an[loaiTB(x) || 'tc'] = 1; });
+    var moc = che.length ? che[che.length - 1].id - 1 : a[0].id;
+    if (moc > d) try { localStorage.setItem(LS_TB, moc); } catch (e) {}
+    var mo = [].map.call(thanTH.querySelectorAll('details[open]'), function (e) { return e.getAttribute('data-id'); });
+    var o = document.activeElement, giu = o && thanTH.contains(o) && o.tagName === 'SUMMARY' ? o.parentNode.getAttribute('data-id') : null, cuon = thanTH.scrollTop;
+    khungTH(veLoiMo(loi.filter(loiMo)) +
+      '<div class="tb-loc" role="group" aria-label="Lọc thông báo">' + Object.keys(LOC_TB).map(function (k) {
+        return '<button type="button" class="tb-th-nut' + (an[k] ? ' co-moi' : '') + '" data-th-loc="' + k + '" aria-pressed="' + (TH.loc === k) + '">' + LOC_TB[k] + (an[k] ? '<span class="tb-an-chu">, có tin mới</span>' : '') + '</button>'; }).join('') + '</div>' +
+      (hien.map(function (x) {
+        var t = gioVN(x.luc), ng = t.slice(0, 10), dau = ng !== cu ? '<h3>' + (ng === homNay() ? 'Hôm nay' : dmy(ng)) + '</h3>' : ''; cu = ng;
+        return dau + veTin1(x, t.slice(11, 16), '', x.id > TH.xem);
+      }).join('') || '<p class="tb-mo-chu">Không có tin loại này trong ' + a.length + ' tin gần nhất.</p>') +
+      veLoiHet(loi.filter(function (x) { return !loiMo(x); })));
+    mo.forEach(function (id) { var e = thanTH.querySelector('details[data-id="' + id + '"]'); if (e) e.open = true; });
+    thanTH.scrollTop = cuon;
+    var s = giu && thanTH.querySelector('details[data-id="' + giu + '"]>summary'); if (s) s.focus({ preventScroll: true });
+    chamTB();
   }
   function chamTB() { cot.querySelector('[data-ngan="th"]').classList.toggle('tb-co-moi', chuaXem() > 0); }
   function khungTH(than) {
@@ -1042,15 +1098,29 @@
   function veNganTH() {
     if (TH.tab === 'tb') veTB(); else if (S.th) veTH(S.th); else khungTH('<p class="tb-mo-chu">' + (S.tai.th ? 'Đang tải…' : 'Chưa tải được tín hiệu. Mở lại ngăn để thử lại.') + '</p>');
   }
+  function hoiTB() {   // 60 tin gần nhất và mọi lỗi đang mở (có thể cũ hơn 60 tin)
+    var q = '/rest/v1/thong_bao?select=id,luc,noi_dung', cu = function () { return api(q + '&order=id.desc&limit=60'); };
+    if (TH.cu) return cu();
+    q += ',loai,het_luc';
+    return Promise.all([cu(), api(q + '&loai=eq.loi&het_luc=is.null&order=id.desc&limit=20')]).then(function (r) {
+      var a = r[0] || [], co = {}; a.forEach(function (x) { co[x.id] = 1; });
+      return a.concat((r[1] || []).filter(function (x) { return !co[x.id]; }));   // id nhỏ hơn: vẫn đúng thứ tự giảm dần
+    }).catch(function (e) {
+      if (!e || e.code !== '42703') throw e;   // 42703: máy chủ chưa có cột loai, het_luc
+      TH.cu = true; q = q.replace(',loai,het_luc', ''); return cu();
+    });
+  }
   function napTB() {   // gọi lúc biết là admin (chấm báo tin mới ở biểu tượng) và mỗi phút khi ngăn đang mở
     if (!S.admin) return Promise.resolve();
-    return api('/rest/v1/thong_bao?select=id,luc,noi_dung&order=id.desc&limit=60').then(function (a) {
-      a = a || []; var doi = !TH.tb || (a[0] || {}).id !== (TH.tb[0] || {}).id; TH.tb = a; chamTB();
-      if (doi && S.mo && S.ngan === 'th') veNganTH();   // không có tin mới thì không vẽ lại: giữ tin đang mở
+    function dau(a) { return (a || []).map(function (x) { return x.id + (x.het_luc ? 'x' : ''); }).join(); }
+    return hoiTB().then(function (a) {
+      a = a || []; var doi = !TH.tb || dau(a) !== dau(TH.tb); TH.tb = a; chamTB();
+      if (doi && S.mo && S.ngan === 'th') veNganTH();   // không có gì mới thì không vẽ lại
     }).catch(function () { if (S.mo && S.ngan === 'th' && !TH.tb) veNganTH(); });
   }
   function napTH() {
-    if (!S.admin || S.tai.th) return;
+    if (!S.admin) return;
+    if (S.tai.th) { if (TH.tab === 'tb' && TH.tb && TH.xem == null) veTB(); return; }   // mở lại ngăn: tin đã đọc ở lần trước hết đậm
     S.tai.th = true; veNganTH();
     Promise.all([api('/rest/v1/kich_ban?select=ma,phuong_phap,trang_thai,ngay,ngay_tin_hieu,cat_loi1,vt:them->vt&or=(trang_thai.like.MUA*,them->vt.not.is.null)'), napGia()])
       .then(function (r) { S.th = r[0] || []; veNganTH(); })
@@ -1058,10 +1128,10 @@
   }
   thanTH.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
-    var tab = t.getAttribute('data-th-tab'), k = Object.keys(XEP_TH);
-    if (tab) TH.tab = tab; else if (t.hasAttribute('data-th-xep')) TH.xep = k[(k.indexOf(TH.xep) + 1) % k.length]; else return;
+    var tab = t.getAttribute('data-th-tab'), loc = t.getAttribute('data-th-loc'), k = Object.keys(XEP_TH);
+    if (tab) { TH.tab = tab; TH.xem = null; } else if (loc) TH.loc = loc; else if (t.hasAttribute('data-th-xep')) TH.xep = k[(k.indexOf(TH.xep) + 1) % k.length]; else return;
     veNganTH();
-    var n = thanTH.querySelector(tab ? '[data-th-tab="' + tab + '"]' : '[data-th-xep]'); if (n) n.focus();
+    var n = thanTH.querySelector(tab ? '[data-th-tab="' + tab + '"]' : loc ? '[data-th-loc="' + loc + '"]' : '[data-th-xep]'); if (n) n.focus();
   });
 
   // ---------- Sự kiện và tin (trang không có khung riêng của mã) ----------
