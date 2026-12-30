@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <link rel="stylesheet" href="assets/site.css?v=e34eb322">
 <link rel="stylesheet" href="assets/thanh-ben.css?v=4ac3a3c2">
 <script>(function(h){h.classList.add("tb-co");try{var o=JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}");if(o.rong>0&&o.rong<1e4)h.style.setProperty("--tb-keo",+o.rong+"px");if(o.mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/noi-khoi.css?v=554bf52c">
+<link rel="stylesheet" href="assets/noi-khoi.css?v=4d82063f">
 </head>
 <body>
 <div style="font-family: var(--phong,'Be Vietnam Pro', system-ui, sans-serif); color: var(--chu,#111111)">
@@ -115,7 +115,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 
   <section class="ttc-the" data-the="lk" data-ten="Lịch kinh tế">
     <div class="ttc-dau"><h2>Lịch kinh tế</h2><div class="ttc-cc"><div class="ttc-seg nho" id="ttc-lkK"><button type="button" data-v="cao">Quan trọng</button><button type="button" data-v="tat">Tất cả</button></div></div></div>
-    <div class="ttc-than"><div class="ttc-ds ttc-lk" id="ttc-lk"></div><p class="ttc-chu">Giờ Việt Nam. Dự báo là mức thị trường kỳ vọng, có cho tuần này; các tuần sau là lịch công bố đã định trước.</p></div>
+    <div class="ttc-than"><div class="ttc-ds ttc-lk" id="ttc-lk"></div><p class="ttc-chu">Giờ Việt Nam. Dự báo là mức thị trường kỳ vọng.</p></div>
   </section>
 
   <!-- Sự kiện doanh nghiệp (dac-ta/su-kien-doanh-nghiep.md, 25/12/2026): thẻ Lịch cổ tức cũ + 3 tab Phát hành, Nội bộ, Tin; khóa thẻ vẫn là ct -->
@@ -250,6 +250,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-ktab button:hover{color:var(--chu,#111)}
 .ttc-ktab button.on{font-weight:700;color:var(--chu,#111);border-bottom-color:var(--chu,#111)}
 .ttc-ktab.mot button{font-size:var(--co-13,13px);font-weight:700;color:var(--chu,#111);border-bottom-color:transparent}
+/* Khung chỉ có bản đồ nhiệt: bản đồ chiếm trọn khung, thanh tên và nút ẩn trên bản đồ, trỏ chuột vào khung mới hiện (Hưng 18/12 và 30/12/2026). Màn cảm ứng giữ đầu khung thường */
+@media (hover:hover){.ttc-khung-tran>.ttc-kdau{position:absolute;top:6px;right:6px;z-index:6;min-height:0;padding:3px;gap:4px;border:1px solid var(--vien,#E5E5E5);border-radius:var(--bo-o);background:var(--trang,#fff);box-shadow:var(--bong-noi);opacity:0;transition:opacity .15s;max-width:calc(100% - 12px)}
+.ttc-khung-tran:hover>.ttc-kdau,.ttc-khung-tran>.ttc-kdau:has(:focus-visible),.ttc-khung-tran>.ttc-kdau:has(#ttc-hmNutTc.on),.ttc-khung-tran.nhac>.ttc-kdau{opacity:1}
+.ttc-khung-tran .ttc-ktab{flex:0 0 auto}
+.ttc-khung-tran .ttc-ktab.mot button{font-size:var(--co-12,12px);padding:4px 6px;border:0}
+.ttc-khung-tran>.ttc-kdau .ttc-kcc,.ttc-khung-tran>.ttc-kdau:has(#ttc-hmNutTc.on) .ttc-kcc{flex:0 1 auto;padding:0;gap:4px;align-items:flex-start}
+.ttc-khung-tran .ttc-kcc>.ttc-cc{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;min-width:0}}
 /* Nhấn giữ đầu khung: khung "nhấc" lên để biết là kéo được (Hưng 23/12/2026, thay biểu tượng 6 chấm) */
 #ttc.ttc-bang .ttc-kdau,.ttc-luoi .ttc-kdau{cursor:grab}
 .ttc-luoi .ttc-kdau{touch-action:none}
@@ -440,13 +447,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-ds .hg>.p{flex:0 0 auto;min-width:52px;text-align:right}
 .ttc-ds .hg.dau{font-size:var(--co-12,12px);color:var(--tu-777777,#777);font-weight:600;padding-top:0}.ttc-ds .hg.dau>span{color:inherit;font-weight:inherit}
 /* Cổ tức: nhóm theo ngày, mã · hình thức · mức · tỷ suất */
-.ttc-ct .hg,.ttc-ct .hg.dau{display:grid;grid-template-columns:42px minmax(0,1fr) auto 52px;gap:8px;min-height:32px;padding:3px 0}
+.ttc-ct .hg,.ttc-ct .hg.dau{display:grid;grid-template-columns:calc(13px*3) minmax(0,1fr) calc(13px*4.3) calc(13px*4);gap:6px;min-height:32px;padding:3px 0}
 .ttc-ct .hg.dau{min-height:0;padding-bottom:4px}
-.ttc-ct h3{display:flex;justify-content:space-between;align-items:center;margin:10px 0 0;padding:4px 8px;border-radius:var(--bo-nho);background:var(--tu-f6f6f6,#F6F6F6);color:var(--chu,#111);text-transform:none;letter-spacing:0}
-.ttc-ct h3 small{font-size:inherit;font-weight:500;color:var(--chu-mo,#666)}
-.ttc-ct h3.nay{background:var(--do-nen-2,#FDECEC);color:var(--do-dam,#A50F15)}.ttc-ct h3.nay small{color:inherit}
+.ttc-ct .nhom{display:grid;grid-template-columns:calc(12px*5) minmax(0,1fr);border-bottom:1px solid var(--vien-nhat,#EEE)}
+.ttc-ct .nhom>.ng{display:flex;flex-direction:column;padding:6px 0;line-height:1.3;border-right:2px solid var(--vien,#E5E5E5);margin:4px 6px 4px 0;white-space:nowrap}.ttc-ct .nhom>.ng b{font-size:var(--co-13,13px)}.ttc-ct .nhom>.ng small{font-size:var(--co-12,12px);color:var(--chu-mo,#666)}
+.ttc-ct .nhom.nay>.ng{border-color:var(--do,#D71920)}.ttc-ct .nhom.nay>.ng :is(b,small){color:var(--do-dam,#A50F15)}
+.ttc-ct .nhom .hg{align-content:center;min-height:38px}.ttc-ct .nhom .hg:last-child{border-bottom:0}
+.ttc-ct .hg.dau.n5{padding-left:calc(12px*5);position:relative}.ttc-ct .hg.dau.n5::before{content:"Ngày";position:absolute;left:0;top:3px}
 .ttc-ct .hg>.g{color:var(--chu-mo,#666)}.ttc-ct .hg:not(.dau)>.s{font-weight:600;color:var(--chu,#111);text-align:right}
-.ttc-ct .hg.dau>.s{text-align:right}
+.ttc-ct .hg.dau>.s{text-align:right}.ttc-ct .hg:not(.sk)>:is(.m,.s,.p){width:auto;min-width:0}
 .ttc-ct .hg:not(.dau)>.p{font-weight:600;color:var(--xanh,#0B7A35)}
 .ttc-ct .hg>.g>i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:var(--bo-tron,50%);background:var(--tu-9ca3af,#9CA3AF)}
 .ttc-ct .g>i.tien{background:var(--xanh,#0B7A35)}.ttc-ct .g>i.cp{background:var(--duong,#0B5FA5)}.ttc-ct .g>i.thuong{background:var(--tu-d9a21b,#D9A21B)}
@@ -458,7 +467,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 @container (max-width:240px){.ttc-sktab{grid-template-columns:1fr 1fr}}
 .ttc-sktab button{min-width:0;padding-left:4px;padding-right:4px}
 .ttc-sktab button small{margin-left:4px;font-size:inherit;font-weight:500;opacity:.7}
-.ttc-ct .hg.q,.ttc-ct .hg.dau.q{grid-template-columns:42px minmax(0,1fr) auto 80px}
+.ttc-ct .hg.q,.ttc-ct .hg.dau.q{grid-template-columns:calc(13px*3) minmax(0,1fr) calc(13px*2.7) calc(13px*5)}.ttc-ct .hg.q>.g>i{display:none}
 .ttc-ct .hg.q>.p,.ttc-ct .hg>.s{white-space:nowrap}
 .ttc-ct .hg.q:not(.dau)>.p{color:var(--chu,#111)}
 .ttc-ct .hg.sk{grid-template-columns:42px minmax(0,1fr) auto;align-items:start;padding:5px 0;color:inherit;text-decoration:none}
@@ -1759,10 +1768,10 @@ function ve_trang(D, ND, VK, SYMS){
         var muc = x.loai === 'tien' ? fmt(x.muc) + '\u00a0đ' : fmt(x.muc, x.muc % 1 ? 1 : 0) + '%';
         return '<div class="hg' + (q ? ' q' : '') + '"><span class="m">' + maS(x.ma) + '</span><span class="g"><i class="' + x.loai + '"></i>' + LOAI[x.loai] + '</span><span class="s">' + muc + '</span><span class="p">'
           + (q ? (x.gia ? fmt(x.gia) + '\u00a0đ' : '') : ts != null ? fmt(ts, 1) + '%' : '') + '</span></div>'; };
-      var theoNgay = function(ds){ var ng = ''; return ds.map(function(x){ var dau = '';
-        if (x.gdkhq !== ng){ ng = x.gdkhq; var con = Math.round((Date.parse(x.gdkhq) - Date.parse(hn)) / 864e5);
-          dau = '<h3' + (con ? '' : ' class="nay"') + '><span>' + thuNg(x.gdkhq) + '</span><small>' + (con ? 'còn ' + con + ' ngày' : 'Hôm nay') + '</small></h3>'; }
-        return dau + dongCt(x); }).join(''); };
+      // Cột dọc bên trái là ngày GDKHQ, các mã cùng ngày xếp bên phải (Hưng 30/12/2026, thay thanh ngày nằm ngang)
+      var theoNgay = function(ds){ var nhom = []; ds.forEach(function(x){ var c = nhom[nhom.length - 1]; if (!c || c[0].gdkhq !== x.gdkhq) nhom.push([x]); else c.push(x); });
+        return nhom.map(function(g){ var ng = g[0].gdkhq, con = Math.round((Date.parse(ng) - Date.parse(hn)) / 864e5);
+          return '<div class="nhom' + (con ? '' : ' nay') + '"><div class="ng" title="' + thuNg(ng) + '"><b>' + ngD(ng) + '</b><small>' + (con ? con + ' ngày' : 'Hôm nay') + '</small></div><div>' + g.map(dongCt).join('') + '</div></div>'; }).join(''); };
       // Dòng tiêu đề: mã · chữ (tối đa 3 dòng) + dòng phụ · ngày; mã có hồ sơ thì cả dòng mở trang mã
       var dongSk = function(ma, chinh, phu, ngay){
         var u = link(ma), the = u ? 'a' : 'div';
@@ -1770,14 +1779,14 @@ function ve_trang(D, ND, VK, SYMS){
           + (phu ? '<small>' + esc(phu) + '</small>' : '') + '</span>' + (ngay ? '<span class="n">' + ngD(ngay) + '</span>' : '') + '</' + the + '>'; };
       var h = '', chu = '';
       if (skTab === 'ct'){
-        h = '<div class="hg dau"><span class="m">Mã</span><span class="g">Hình thức</span><span class="s">Mức</span><span class="p">Tỷ suất</span></div>'
+        h = '<div class="hg dau n5"><span class="m">Mã</span><span class="g">Hình thức</span><span class="s">Mức</span><span class="p">Tỷ suất</span></div>'
           + (theoNgay(toi) || trong('lịch chốt quyền cổ tức sắp tới'));
-        chu = 'Xếp theo ngày giao dịch không hưởng quyền (GDKHQ): mua từ ngày đó không còn nhận cổ tức. Tỷ suất = tiền mặt chia giá hiện tại.';
+        chu = 'Mua từ ngày này không nhận cổ tức.';
       } else if (skTab === 'ph'){
-        if (quyen.length) h += '<p class="sk-muc">Sắp chốt quyền mua</p><div class="hg dau q"><span class="m">Mã</span><span class="g">Hình thức</span><span class="s">Tỷ lệ</span><span class="p">Giá mua</span></div>' + theoNgay(quyen);
+        if (quyen.length) h += '<p class="sk-muc">Sắp chốt quyền mua</p><div class="hg dau n5 q"><span class="m">Mã</span><span class="g">Hình thức</span><span class="s">Tỷ lệ</span><span class="p">Giá mua</span></div>' + theoNgay(quyen);
         if (phat.length) h += '<p class="sk-muc">Công bố gần đây</p>' + phat.map(function(x){ return dongSk(x.ma, x.t, '', x.ngay); }).join('');
         h = h || trong('sự kiện phát hành, tăng vốn');
-        chu = 'Quyền mua: tỷ lệ % là số cổ phiếu được mua trên 100 cổ phiếu đang giữ, mua từ ngày GDKHQ không còn quyền. Công bố gần đây ghi nguyên tiêu đề công bố thông tin của doanh nghiệp.';
+        chu = 'Tỷ lệ: số cổ phiếu được mua trên 100 cổ phiếu đang giữ.';
       } else if (skTab === 'nb'){
         var VAI = {nb:'Người nội bộ', lq:'Người liên quan', cdl:'Cổ đông lớn'}, VIEC = {dk:'Đăng ký giao dịch', kq:'Báo cáo kết quả giao dịch', cdl:'Thay đổi sở hữu', cdl_vao:'Trở thành cổ đông lớn', cdl_ra:'Không còn là cổ đông lớn'};
         var ngNb = '';
@@ -1785,13 +1794,13 @@ function ve_trang(D, ND, VK, SYMS){
           if (x.ngay !== ngNb){ ngNb = x.ngay; dau = '<h3' + (x.ngay === hn ? ' class="nay"' : '') + '><span>' + thuNg(x.ngay) + '</span><small>' + (x.ngay === hn ? 'Hôm nay' : 'công bố') + '</small></h3>'; }
           var viec = x.vai === 'cdl' && x.loai !== 'cdl' ? VIEC[x.loai] : VAI[x.vai] + ' · ' + VIEC[x.loai];
           return dau + dongSk(x.ma, x.ten || viec, x.ten ? viec : '', ''); }).join('') || trong('công bố giao dịch của người nội bộ, cổ đông lớn');
-        chu = 'Tiêu đề công bố thông tin của doanh nghiệp niêm yết trên HOSE. Số cổ phiếu và chiều mua bán nằm trong văn bản công bố, thẻ không ghi.';
+        chu = 'Tiêu đề công bố của doanh nghiệp trên HOSE.';
       } else {
         h = tin.map(function(x){ return dongSk(x.ma, x.t, x.phu, x.ngay); }).join('') || trong('tin cảnh báo, kiểm soát, đình chỉ hay tin pháp lý');
-        chu = 'Diện cảnh báo, kiểm soát, hạn chế, đình chỉ giao dịch, hủy niêm yết và tin pháp lý. Tiêu đề giữ nguyên văn từ công bố thông tin và báo chí, không kèm bình luận.';
+        chu = 'Cảnh báo của sàn và tin pháp lý, giữ nguyên tiêu đề.';
       }
       el.innerHTML = h;
-      if (chuSk) chuSk.innerHTML = esc(chu + ' Không phải khuyến nghị đầu tư.') + ' <a class="ttc-skxem" href="su-kien.html">Xem tất cả sự kiện ›</a>';
+      if (chuSk) chuSk.innerHTML = esc(chu + ' Không phải khuyến nghị đầu tư.') + ' <a class="ttc-skxem" href="su-kien.html">Xem tất cả ›</a>';
     }
   }
   window.__ttcVeP = veP; veP();
@@ -1889,6 +1898,7 @@ function ve_trang(D, ND, VK, SYMS){
     if (cd === 'to') el.style.gridArea = vung(f);
     else if (cd === 'vua') el.style.setProperty('--cao-k', Math.max(280, Math.min(620, f.h * 64)) + 'px');
     var co = f.the.filter(CO), on = co.indexOf(f.on) >= 0 ? f.on : co[0];
+    if (co.length === 1 && co[0] === 'hm') el.classList.add('ttc-khung-tran');
     var dau = document.createElement('div'); dau.className = 'ttc-kdau';
     var tab = document.createElement('div'); tab.className = 'ttc-ktab' + (co.length < 2 ? ' mot' : '');
     if (co.length > 1) tab.setAttribute('role', 'tablist');
