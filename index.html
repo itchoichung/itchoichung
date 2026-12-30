@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 <link rel="stylesheet" href="assets/site.css?v=e34eb322">
 <link rel="stylesheet" href="assets/thanh-ben.css?v=efc6c8fd">
 <script>(function(h){h.classList.add("tb-co");try{var o=JSON.parse(localStorage.getItem("itcc_thanh_ben")||"{}");if(o.rong>0&&o.rong<1e4)h.style.setProperty("--tb-keo",+o.rong+"px");if(o.mo)h.classList.add("tb-dang-mo")}catch(e){}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/noi-khoi.css?v=4d82063f">
+<link rel="stylesheet" href="assets/noi-khoi.css?v=24304cb2">
 </head>
 <body>
 <div style="font-family: var(--phong,'Be Vietnam Pro', system-ui, sans-serif); color: var(--chu,#111111)">
@@ -532,6 +532,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .ttc-the.toan{position:fixed!important;inset:0!important;z-index:90;display:flex!important;flex-direction:column;padding:12px 16px;background:var(--trang,#fff)!important}
 .ttc-the.toan>.ttc-dau{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .ttc-the.toan .ttc-than{flex:1;min-height:0;display:flex;padding:0}
+#ttc .ttc-the.toan #ttc-hm{flex:1 1 0;height:auto}
 .khoa-o-tv{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0;padding:12px 14px;border:1px dashed var(--tu-cfcfcf,#CFCFCF);border-radius:var(--bo-o);background:var(--tu-fafafa,#FAFAFA);font-size:var(--co-13,13px);color:var(--chu-3,#333)}
 .khoa-o-tv[hidden]{display:none}.khoa-o-tv svg{flex:none}.khoa-o-tv span{flex:1 1 180px}.khoa-o-tv .khoa-btn{min-height:40px;padding:0 16px}
 .ttc-chip{border:1px dashed var(--xam-dam,#BDBDBD);background:var(--trang,#fff);border-radius:var(--bo-tron);font:inherit;font-size:var(--co-12,12px);padding:3px 10px;cursor:pointer;color:var(--chu,#111)}
@@ -1144,6 +1145,7 @@ function ve_trang(D, ND, VK, SYMS){
     nutPT.textContent = bat ? '✕' : '⛶'; nutPT.title = bat ? 'Thoát toàn màn hình (Esc)' : 'Toàn màn hình (Esc để thoát)';
     document.body.style.overflow = bat ? 'hidden' : '';
     requestAnimationFrame(veHm);
+    if (!bat) dispatchEvent(new Event('itcc-het-toan'));
   }
   nutPT.onclick = function(){
     if (theHm.classList.contains('toan')){ if (document.fullscreenElement) document.exitFullscreen(); else datToan(false); }
@@ -2141,8 +2143,11 @@ function ve_trang(D, ND, VK, SYMS){
   var hen, rong = innerWidth, cao = innerHeight;
   addEventListener('resize', function(){
     if (!CON() || (innerWidth === rong && innerHeight === cao)) return; rong = innerWidth; cao = innerHeight;
-    clearTimeout(hen); hen = setTimeout(function(){ if (cheDo() !== CD) veKhung(); else { chinhCao(); veHet(); } }, 120);
+    clearTimeout(hen); hen = setTimeout(function(){
+      if (THE.hm && THE.hm.classList.contains('toan')){ veHm(); return; }   // đang phóng to: dựng lại lưới sẽ gỡ thẻ khỏi trang và làm thoát toàn màn hình; thoát ra có lượt resize khác lo
+      if (cheDo() !== CD) veKhung(); else { chinhCao(); veHet(); } }, 120);
   });
+  addEventListener('itcc-het-toan', function(){ if (CON() && cheDo() !== CD) veKhung(); });
   veKhung();
 }
 })();

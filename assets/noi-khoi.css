@@ -45,7 +45,7 @@
 @media (max-width:767px){:root #ttc .ttc-chon select{margin:-10px 0}}
 /* hai nút của Bản đồ nhiệt (tùy chọn, toàn màn hình): ẩn, chỉ hiện khi trỏ vào khung, đi tới bằng bàn phím hoặc đang mở tùy chọn. Màn cảm ứng: biểu tượng trơn */
 @media (hover:hover){:root #ttc .ttc-ic{opacity:0;transition:opacity .15s}
-:root #ttc :is(.ttc-khung:hover .ttc-ic,.ttc-ic:focus-visible,.ttc-ic.on){opacity:1}}
+:root #ttc :is(.ttc-khung:hover .ttc-ic,.ttc-the.toan .ttc-ic,.ttc-ic:focus-visible,.ttc-ic.on){opacity:1}}
 @media (hover:none){:root #ttc .ttc-ic:not(.on){border-color:transparent;background:none;color:var(--chu-mo)}}
 /* ô chọn kèm nhãn: một kiểu cho mọi trang (theo Trang chủ). Bấm chuột chỉ đậm viền, vòng sáng dành cho bàn phím */
 :root:root :is(.bd-cc label,.skt-chon,.nv-chon){display:inline-flex;align-items:center;gap:5px;padding:1px 2px 1px 8px;border:1px solid var(--vien);border-radius:var(--bo-o);background:var(--trang);font-size:var(--co-12);font-weight:400;color:var(--chu-mo)}
