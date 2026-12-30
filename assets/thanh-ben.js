@@ -188,6 +188,8 @@
     if (S.mo && S.ngan === k) dongNgan(); else mo(k, true);
   });
   dong.addEventListener('click', dongNgan);
+  // Điện thoại: ngăn che kín trang, bấm một mã trong ngăn là muốn xem mã đó, nên đóng ngăn trước khi sang trang
+  ngan.addEventListener('click', function (e) { var a = DT.matches && !e.defaultPrevented && e.target.closest('a[href]'); if (a && a.target !== '_blank' && S.mo) dongNgan(); });
   ngan.querySelector('.tb-chuyen').addEventListener('click', function (e) { var b = e.target.closest('[data-sang]'); if (b) mo(b.getAttribute('data-sang')); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
@@ -1120,8 +1122,7 @@
   S.ngan = TEN[luuCu.ngan] ? luuCu.ngan : 'wl';
   W.chon = typeof luuCu.ds === 'number' ? luuCu.ds : null;
   if (luuCu.rong > 0 && luuCu.rong < 1e4) { S.rong = +luuCu.rong; datRong(S.rong); }   // hỏng thì về mặc định 300 px
-  S.mo = !!luuCu.mo && !DT.matches;   // điện thoại: ngăn che kín trang nên không tự mở lại khi sang trang
-   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
+  S.mo = !!luuCu.mo;   // mở ngay (lề trang đã đặt sẵn bằng script đầu trang), nội dung tải sau khi biết phiên
   veDau();
   function batDau(p) {
     S.tok = p && p.access_token; S.dn = !!S.tok;
