@@ -92,7 +92,7 @@ function nhan(ma, lech) {
     cau({ tong: { phien: '2026-01-05' } }, /danh sách vẫn là phiên 05\/01\/2026/, 'dữ liệu cũ'); cau({ tong: { ma: [] } }, /không có mã nào/, 'danh sách rỗng');
     cau({ phienMa: '2099-01-01' }, /Danh sách đã có phiên mới|Danh sách đã có phiên 01\/01\/2099/, 'gói mã mới hơn danh sách', '#ma=HPG');
     cau({ lech: true }, /Giá vừa được điều chỉnh/, 'giá lệch nhãn', '#ma=HPG');
-    viec.push(async () => { const p = await trang(375, 'light', { hong: 1 }); await p.mo(); await p.click('text=Thử lại'); await p.waitForSelector('#dx-list .dx-dong'); });
+    viec.push(async () => { const p = await trang(375, 'light', { hong: 1 }); await p.mo(); await p.click('#dx-bao button'); await p.waitForSelector('#dx-list .dx-dong'); });
     viec.push(async () => { const p = await trang(375, 'light'); await p.mo('#ma=HPG'); await p.xong(); await p.click('#dx-ql'); await p.waitForTimeout(200); assert.ok(/doc-xu-huong\.html$/.test(p.url()) && await p.locator('#dx-list').isVisible(), 'mở thẳng link mã rồi về danh sách'); });
   }
   if (!GOI) {
@@ -103,6 +103,15 @@ function nhan(ma, lech) {
       assert.deepStrictEqual([await p.textContent('#dx-ma'), await p.textContent('#dx-so')], ['MWG', '1/5'], 'danh sách theo dõi tải sau');
       await p.click('.dx-dong[data-ma="SSI"]'); await p.xong(); await p.check('#dx-td'); await p.click('#dx-toi'); await p.xong();
       assert.deepStrictEqual([await p.textContent('#dx-ma'), await p.textContent('#dx-so')], ['MWG', '1/2'], 'Mã sau theo danh sách vừa lọc');
+    });
+    viec.push(async () => {   // danh sách đổi khi đang mở mã: số thứ tự và Mã sau theo danh sách đang thấy
+      const p = await trang(1366, 'light'); await p.mo(); await p.waitForFunction(() => !document.getElementById('dx-td').disabled); await p.click('.dx-dong[data-ma="FPT"]'); await p.xong();
+      assert.strictEqual(await p.textContent('#dx-so'), '5/5'); await p.click('summary:has-text("Vừa yếu đi")'); await p.waitForTimeout(100); assert.strictEqual(await p.textContent('#dx-so'), '5/6', 'mở nhóm thu gọn'); await p.click('#dx-toi'); await p.xong(); assert.strictEqual(await p.textContent('#dx-ma'), 'VCB');
+      await p.evaluate(() => { window.ITCC_THEO_DOI = { san_sang: true, co: m => m === 'MWG' }; }); await p.click('.dx-dong[data-ma="REE"]'); await p.xong();
+      await p.evaluate(() => document.dispatchEvent(new Event('itcc-theo-doi'))); assert.deepStrictEqual([await p.textContent('#dx-so'), (await maDS(p)).join()], ['', 'MWG,SSI,HPG,FPT,VCB'], 'bỏ theo dõi mã đang mở');
+      await p.click('#dx-toi'); await p.xong(); assert.strictEqual(await p.textContent('#dx-ma'), 'HPG', 'Mã sau đi tiếp từ chỗ cũ');
+      await p.click('.dx-dong[data-ma="SSI"]'); await p.xong(); await p.click('#dx-toi'); await p.mo(); await p.waitForFunction(() => !document.getElementById('dx-td').disabled); await p.click('summary:has-text("Đã xem")'); await p.click('#dx-lai');
+      assert.ok(/\/5$/.test(await p.textContent('#dx-so')), 'đưa mã đã xem trở lại thì đếm lại');
     });
     viec.push(async () => {   // chạm đúp nút Danh sách không thoát khỏi trang
       const p = await trang(375, 'light'); await p.goto(`http://localhost:${sv.address().port}/404.html`); await p.mo(); await p.click('.dx-dong[data-ma="FPT"]'); await p.xong();

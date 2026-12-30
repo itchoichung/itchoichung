@@ -14,7 +14,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var TT = { tang: 'tăng', giam: 'giảm', di_ngang: 'đi ngang', chua_ro: 'chưa rõ' };
   var WY = { day: 'Trong vùng, sau đợt giảm', dinh: 'Trong vùng, sau đợt tăng', sos: 'Đã vượt đỉnh vùng, chưa chốt', len: 'Đã thoát vùng đi lên', xuong: 'Đã thoát vùng đi xuống', khong: 'Vùng hết hạn, chưa thoát', chua: 'Chưa có vùng' };
-  var T = null, D = {}, TEN = {}, CB = {}, DIEN = {}, tab = 1, DS = [], MA = null, lan = 0, choXem = null, dangLui = false, tuChon = false, dien = matchMedia('(max-width:900px)');
+  var T = null, D = {}, TEN = {}, CB = {}, DIEN = {}, tab = 1, DS = [], MA = null, lan = 0, choXem = null, dangLui = false, tuChon = false, KE = null, dien = matchMedia('(max-width:900px)');
   var xem = doc(), luc = JSON.parse(JSON.stringify(xem)), henXem = 0, goi = {}, gia = {};
 
   function doc() { try { return JSON.parse(localStorage.getItem(KHOA)) || {}; } catch (e) { return {}; } }
@@ -94,8 +94,12 @@
     var i = DS.indexOf(MA);
     $('dx-so').textContent = i < 0 ? '' : (i + 1) + '/' + DS.length; $('dx-lui').disabled = i <= 0; $('dx-toi').disabled = !DS.length; $('dx-toi').textContent = i >= 0 && i === DS.length - 1 ? 'Xong' : 'Mã sau';
   }
+  function capDS() {   // DS luôn là danh sách đang thấy; mã đang mở vừa rời danh sách thì Mã sau đi tiếp từ chỗ cũ
+    var cu = DS, i = cu.indexOf(MA); DS = danhSachHien();
+    if (DS.indexOf(MA) >= 0) KE = null; else if (i >= 0) KE = cu.slice(i + 1).filter(function (m) { return DS.indexOf(m) >= 0; })[0] || null;
+  }
   function doiDS() {   // danh sách vừa đổi (lọc, tab, tải xong mã theo dõi)
-    ve(); if (!T) return; DS = danhSachHien();
+    ve(); if (!T) return; capDS(); KE = null;   // đổi lọc, đổi tab: Mã sau đi từ đầu
     if (!tuChon && !dien.matches && DS[0] && DS[0] !== MA) hien(DS[0]); else thuTu();
   }
   function hen() { clearTimeout(henXem); if (choXem && !document.hidden) henXem = setTimeout(function () { if (choXem && choXem === MA) danhDau(MA); }, 3000); }
@@ -237,15 +241,16 @@
     var i = DS.indexOf(MA); if (i < 0 && k < 0) return;
     if (k > 0 && BD && $('dx-cho').hidden) danhDau(MA);   // chỉ tính đã xem khi biểu đồ đã hiện
     if (k > 0 && i >= 0 && i === DS.length - 1) { if (dien.matches) ve_(); return; }
-    if (DS[i + k]) { mo(DS[i + k]); var b = $('dx-list').querySelector('[data-ma="' + MA + '"]'); if (b && !dien.matches) b.scrollIntoView({ block: 'nearest' }); }
+    var toi = i < 0 ? KE || DS[0] : DS[i + k]; KE = null;
+    if (toi) { mo(toi); var b = $('dx-list').querySelector('[data-ma="' + MA + '"]'); if (b && !dien.matches) b.scrollIntoView({ block: 'nearest' }); }
   }
 
   // ---------- sự kiện ----------
   $('dx-list').addEventListener('click', function (e) {
-    if (e.target.id === 'dx-lai') { xem = {}; luc = {}; luu(); ve(); return; }
+    if (e.target.id === 'dx-lai') { xem = {}; luc = {}; luu(); doiDS(); var d0 = $('dx-list').querySelector('.dx-dong'); if (d0) d0.focus(); return; }
     var b = e.target.closest('.dx-dong'); if (!b) return; DS = danhSachHien(); mo(b.dataset.ma);
   });
-  $('dx-list').addEventListener('toggle', function (e) { var k = e.target.dataset && e.target.dataset.kh; if (k) MO[k] = e.target.open; }, true);
+  $('dx-list').addEventListener('toggle', function (e) { var k = e.target.dataset && e.target.dataset.kh; if (k && MO[k] !== e.target.open) { MO[k] = e.target.open; if (T) { capDS(); thuTu(); } } }, true);
   function doiTab(k) {
     tab = k; [1, 2].forEach(function (i) { var b = $('dx-t' + i); b.setAttribute('aria-selected', i === k); b.tabIndex = i === k ? 0 : -1; });
     $('dx-list').setAttribute('aria-labelledby', 'dx-t' + k); $('dx-tim').hidden = k === 1; doiDS();
@@ -267,10 +272,12 @@
   });
   window.addEventListener('popstate', function () { dangLui = false; var m = tuHash(); if (m) mo(m, true); else dong_(); });
   dien.addEventListener('change', function () { document.body.classList.toggle('dx-mo', dien.matches && $('dx-bd').classList.contains('mo'));
-    if (T && !dien.matches && !BD) { DS = danhSachHien(); hien(MA || DS[0] || 'VNINDEX'); }
+    if (T && !dien.matches && !BD) { DS = danhSachHien(); hien(MA || DS[0] || 'VNINDEX', $('dx-bd').classList.contains('mo')); }
   });
   document.addEventListener('visibilitychange', hen);   // tab ẩn thì không đếm 3 giây
-  document.addEventListener('itcc-theo-doi', function () { var b = $('dx-td'), dau = b.disabled; b.disabled = !(window.ITCC_THEO_DOI && window.ITCC_THEO_DOI.san_sang); sao(); if (dau && !b.disabled) doiDS(); else ve(); });
+  document.addEventListener('itcc-theo-doi', function () { var b = $('dx-td'), dau = b.disabled; b.disabled = !(window.ITCC_THEO_DOI && window.ITCC_THEO_DOI.san_sang);
+    var co = $('dx-sao').contains(document.activeElement); sao(); if (co) { var n = $('dx-sao').querySelector('button'); if (n) n.focus({ preventScroll: true }); }
+    if (dau && !b.disabled) doiDS(); else if (T) { ve(); capDS(); thuTu(); } });
   function tuHash() { var m = /^#ma=([A-Za-z0-9]+)$/.exec(location.hash); m = m && m[1].toUpperCase(); return m && D[m] ? m : null; }
 
   // ---------- khởi động ----------
