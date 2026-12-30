@@ -1,4 +1,4 @@
-// Kiểm khối Hiệu quả trang Tín hiệu (assets/auth.js mục 6): cột Thực tế chỉ tính sổ lệnh thật, cột Mô phỏng tính lenh_dong.
+// Kiểm khối Hiệu quả trang Tín hiệu (assets/tin-hieu.js): cột Thực tế chỉ tính sổ lệnh thật, cột Mô phỏng tính lenh_dong.
 // Giả lập phiên admin và số liệu, không có dữ liệu thật. Chạy từ thư mục gốc repo:  node tools/kiem-tra/hieu_qua_that.js [thư mục lưu ảnh]
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('assert');
 const { chromium } = require('playwright');
@@ -28,7 +28,12 @@ const BT = [BTD('Tăng trưởng', XH(3, 'XUONG', { n6: 2 })), BTD('IBS thấp t
           : u.includes('/lenh_dong') ? MP : u.includes('/lenh_that') ? THAT : /\/backtest\?/.test(u) ? BT : [] });
       });
       await p.addInitScript(() => { localStorage.itcc_phien = JSON.stringify({ access_token: 'gia', refresh_token: 'gia', het_han: Date.now() / 1000 + 3600 }); });
-      await p.goto(`http://localhost:${sv.address().port}/tin-hieu.html#bieu-do`); await p.waitForSelector('tr[data-hq="PPA"]', { state: 'attached' });
+      await p.goto(`http://localhost:${sv.address().port}/tin-hieu.html#hieu-qua`); await p.waitForSelector('tr[data-hq="PPA"]'); await p.waitForSelector('tr[data-hq="BOT"]');
+      // lọc nhóm: mặc định Chính, câu tổng vẫn đếm mọi phương pháp; Chạy thử chỉ có ST, IBS
+      const nhom = () => p.$$eval('tr[data-hq]', a => a.map(e => e.getAttribute('data-hq')).sort().join());
+      assert.strictEqual(await p.getAttribute('[data-hqn="0"]', 'aria-pressed'), 'true', 'mặc định phải là nhóm Chính'); assert.ok(!/ST|IBS/.test(await nhom()), 'nhóm Chính lẫn phương pháp chạy thử: ' + await nhom());
+      assert.ok(/1 phương pháp xét xuống hạng · 1 xét lên hạng · 1 xét dừng · 1 quá hạn thử/.test(await p.$eval('.hq-tom', e => e.textContent)), 'câu tổng ở nhóm Chính phải đếm mọi phương pháp');
+      await p.click('[data-hqn="1"]'); assert.strictEqual(await nhom(), 'IBS,ST', 'nhóm Chạy thử'); await p.click('[data-hqn="ALL"]');
       await p.waitForFunction(() => !/Đang tải/.test(document.getElementById('ls-box').textContent));
       const o = k => p.$eval(`tr[data-hq="${k}"]`, e => e.children[7].textContent.replace(/\s+/g, ' '));
       const a = await o('PPA'), bb = await o('PPB'), c = await o('PPC');
@@ -55,10 +60,11 @@ const BT = [BTD('Tăng trưởng', XH(3, 'XUONG', { n6: 2 })), BTD('IBS thấp t
       const hien = s => p.$eval(s, e => getComputedStyle(e).display !== 'none');   // 375 px: ẩn Backtest
       assert.strictEqual(await hien('tr[data-hq="ST"] td.hq-bt'), w > 600);
       await p.$eval('tr[data-hq="PPA"]', e => e.click());
+      assert.ok(await p.isVisible('.hq-mo'), 'bấm dòng phải mở danh sách lệnh');
       const mo = await p.$eval('#ls-box', e => e.textContent);
       assert.ok(mo.indexOf('Lệnh thật (12 lệnh, đếm từ 23/12/2026)') > 0 && mo.indexOf('Lệnh thật (12') < mo.indexOf('Mô phỏng lại (14 lệnh'), 'danh sách lệnh hai nhóm, lệnh thật trước');
       assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, `tràn ngang ở ${w} px`);
-      if (anh) await (await p.$('#th-hq')).screenshot({ path: path.join(anh, `hieu-qua-${w}.png`) });
+      if (anh) await (await p.$('#ls-box')).screenshot({ path: path.join(anh, `hieu-qua-${w}.png`) });
       await p.close();
     }
   } catch (e) { loi.push(e.message); }

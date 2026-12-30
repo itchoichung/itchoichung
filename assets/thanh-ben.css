@@ -210,7 +210,18 @@ html.tb-dang-mo .tb-lk[aria-current]{color:var(--chu-phu,#555555);box-shadow:non
 .tb-tbao summary .tang{background:var(--xanh,#0B7A35)}.tb-tbao summary .giam{background:var(--do,#D71920)}.tb-tbao summary .cho{background:var(--vang-dam-2,#9A6700)}
 .tb-tbao b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.tb-tbao.moi b,.tb-tbao[open] b{font-weight:700}
 .tb-tbao time{flex:none;color:var(--chu-mo,#666666);font-size:12px;font-variant-numeric:tabular-nums}
-.tb-tbao div{padding:0 0 10px 16px}.tb-tbao p{margin:0 0 3px!important;line-height:1.45;overflow-wrap:anywhere}.tb-tbao .muc{margin-top:8px!important;font-weight:600}.tb-tbao .phu{color:var(--chu-mo,#666666)}
+.tb-tbao div{padding:0 0 10px 16px}:is(.tb-tbao,.tb-loi) p{margin:0 0 3px!important;line-height:1.45;overflow-wrap:anywhere}:is(.tb-tbao,.tb-loi) .muc{margin-top:8px!important;font-weight:600}.tb-tbao .phu{color:var(--chu-mo)}
+/* Bộ lọc, lỗi đang mở (nền cam, không đỏ: đỏ chỉ là giảm/bán/lỗ), lỗi đã xử lý */
+.tb-loc{display:flex;flex-wrap:wrap;gap:4px}.tb-loc button{position:relative;flex:1 1 auto;padding:0 5px;font-size:var(--co-12);white-space:nowrap}
+@container (max-width:240px){.tb-loc{display:grid;grid-template-columns:1fr 1fr}}
+.tb-loc .co-moi::before{content:"";position:absolute;top:-2px;right:0;width:8px;height:8px;border-radius:50%;background:var(--do);box-shadow:0 0 0 2px var(--trang)}
+.tb-loi{margin:0 0 10px;border-radius:var(--bo-o);background:var(--cam-nen);color:var(--chu);font-size:var(--co-13)}
+.tb-loi summary{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;line-height:1.4;list-style:none;cursor:pointer}.tb-loi summary::-webkit-details-marker{display:none}
+.tb-loi summary svg{flex:none;margin-top:1px;color:var(--vang-dam)}.tb-loi summary b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.tb-loi summary time{flex:none;font-size:var(--co-12);line-height:1.5;font-variant-numeric:tabular-nums}.tb-loi>div{padding:0 10px 8px 34px}.tb-loi>div>.muc:first-child{margin-top:0!important}.tb-loi .phu,.tb-loi time{color:var(--chu-phu)}
+.tb-loi-het{margin-top:14px;font-size:var(--co-13)}.tb-loi-het>summary{padding:8px 0;color:var(--chu-phu);font-weight:600;cursor:pointer}
+:is(.tb-tbao,.tb-loi,.tb-loi-het)>summary:focus-visible{outline:2px solid var(--chu);outline-offset:-2px;border-radius:var(--bo-nho)}
+@media (pointer:coarse){.tb-loc button{min-height:40px}:is(.tb-loi,.tb-loi-het)>summary{min-height:44px;box-sizing:border-box;padding-top:12px;padding-bottom:12px}}
 .tb-ic.tb-co-moi::before{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--do,#D71920);box-shadow:0 0 0 2px var(--trang,#FFFFFF)}
 .tb-doan{display:flex;gap:2px;margin-bottom:8px;padding:3px;border-radius:9px;background:var(--nen,#F4F4F4)}
 .tb-doan button{flex:1;min-height:30px;padding:0 8px;border:0;border-radius:7px;background:none;color:var(--chu-mo,#666666);font:inherit;font-size:var(--co-13,13px);font-weight:600;cursor:pointer}
