@@ -855,7 +855,7 @@ function ve_trang(D, ND, VK, SYMS){
   var hoSo = {}; SYMS.split(/\s+/).forEach(function(s){ if (s) hoSo[s.toUpperCase()] = 1; });
   var link = function(ma){ return hoSo[ma] ? ma.toLowerCase() + '.html' : null; };
   var fmt = function(x, d){ d = d || 0; return x == null || isNaN(x) ? '—' : (+x).toLocaleString('vi-VN', {minimumFractionDigits:d, maximumFractionDigits:d}); };
-  var pctS = function(p, d){ return p == null ? '—' : (p > 0 ? '+' : p < 0 ? '−' : '') + fmt(Math.abs(p), d == null ? 2 : d) + '%'; };
+  var pctS = function(p, d){ if (p != null) p = +(+p).toFixed(d == null ? 2 : d); return p == null ? '—' : (p > 0 ? '+' : p < 0 ? '−' : '') + fmt(Math.abs(p), d == null ? 2 : d) + '%'; };
   var soS = function(p, d){ return p == null ? '—' : (p > 0 ? '+' : p < 0 ? '−' : '') + fmt(Math.abs(p), d == null ? 2 : d); };
   var lop = function(p){ return p >= 6.7 ? 't' : p > 0 ? 'u' : p < 0 ? 'd' : 'v'; };
   var maO = function(ma){ var u = link(ma); return u ? '<a href="' + u + '"><b>' + ma + '</b></a>' : '<b>' + ma + '</b>'; };
