@@ -14,12 +14,13 @@
   var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
   var BIEN = { HOSE: 7, HNX: 10, UPCOM: 15 };
 
-  var css = '.bd-cc{display:flex;flex-wrap:wrap;flex:1 1 auto;gap:8px 16px;align-items:center;justify-content:space-between}' +
+  var css = '.bd-cc{display:flex;flex-wrap:wrap;flex:1 1 auto;gap:8px;align-items:center}.bd-cg{margin-left:auto}' +
     '.bd-cc label{display:inline-flex;align-items:center;gap:8px;font-size:var(--co-14,14px);font-weight:600;color:var(--chu-3,#333333)}' +
     '.bd-cc select{min-height:34px;padding:0 10px;border:1px solid var(--xam,#D4D4D4);border-radius:10px;font:inherit;font-size:var(--co-14,14px);background:var(--trang,#FFFFFF);color:var(--chu,#111111);max-width:180px}' +
     '.bd-cg{display:flex;flex-wrap:wrap;gap:6px;font-size:var(--co-12,12px);color:var(--chu-phu,#555555);align-items:center}' +
     '.bd-cg span{display:inline-flex;align-items:center;gap:4px}.bd-cg i{display:inline-block;width:12px;height:12px;border-radius:3px}' +
-    '.bd-luoi{columns:200px;column-gap:8px}' +
+    '.bd-luoi{columns:200px;column-gap:8px}#bd-o:not(.bd-khach) .bd-luoi{columns:226px}' +   // thành viên có thêm cột SM
+    '.bd-cuon{overflow-x:auto;scrollbar-width:thin}#bd-ngay:empty{display:none}' +
     '.bd-the{break-inside:avoid;-webkit-column-break-inside:avoid;display:block;width:100%;box-sizing:border-box;margin:0 0 8px;background:var(--trang,#FFFFFF);border:1px solid var(--vien,#E5E5E5);border-radius:8px;padding:5px 4px 3px}' +
     '.bd-the h2{margin:0;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:var(--co-12,12px)!important;font-weight:800;padding:0 3px}' +
     '.bd-the h2>span:first-child{min-width:0;line-height:1.25;text-wrap:balance}' +
@@ -54,10 +55,10 @@
     ':root[data-theme="dark"] .bd-vong.cao{background:#14532D;color:#DCFCE7}:root[data-theme="dark"] .bd-vong.thap{background:#7F1D1D;color:#FEE2E2}' +
     '.bd-chu{margin:4px 0 0;font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.6}' +
     // Màn rất rộng: thang cỡ chữ chung tăng 2 bậc, lùi 1 bậc để thêm được cột (tối đa 9)
-    '@media (min-width:1800px){.bd-luoi{columns:9 215px}.bd-bang,.bd-the h2,.bd-bang th,.bd-vong{font-size:var(--co-11,11px)!important}}' +
-    '@media (max-width:600px){.bd-cc{flex-basis:100%}.bd-cc select{min-height:40px;max-width:none;flex:1 1 auto;min-width:0;width:100%}.bd-cc label{flex:1 1 100%;min-width:0;box-sizing:border-box}' +
+    '@media (min-width:1800px){.bd-luoi,#bd-o:not(.bd-khach) .bd-luoi{columns:9 215px}.bd-bang,.bd-the h2,.bd-bang th,.bd-vong{font-size:var(--co-11,11px)!important}}' +
+    '@media (max-width:600px){.bd-cc{flex-basis:100%}.bd-cg{margin-left:0}.bd-cc select{min-height:40px;max-width:none;flex:1 1 auto;min-width:0;width:100%}.bd-cc label{flex:1 1 100%;min-width:0;box-sizing:border-box}' +
     // Điện thoại: dòng cao đủ chạm (24px). Xem tất cả thì 2 cột thẻ, chỉ Mã, Giá, +/- cho vừa; chọn một nhóm thì hiện đủ cột
-    '.bd-bang td{padding:4px 3px}.bd-tat{columns:2;column-gap:6px}.bd-tat .bd-bang tr>:last-child,.bd-tat .c-sm{display:none}.bd-tat .bd-bang td:nth-last-child(2){border-radius:0 3px 3px 0}}';
+    '.bd-bang td{padding:4px 3px}.bd-tat,#bd-o:not(.bd-khach) .bd-tat{columns:2;column-gap:6px}.bd-tat .bd-bang tr>:last-child,.bd-tat .c-sm{display:none}.bd-tat .bd-bang td:nth-last-child(2){border-radius:0 3px 3px 0}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   function fmt(v, d) {
@@ -197,12 +198,12 @@
   function the(ten, mas, id, goc) {
     var ds = sx(mas.map(hang)), p = pct_nhom(ds), sm = sm_nhom(ds);
     return '<article class="bd-the" data-id="' + esc(id) + '"><h2><span title="' + esc(goc || ten) + '">' + esc(ten) + '</span><span class="bd-so-nh"><span class="bd-vong' + (sm == null ? '' : sm >= 70 ? ' cao' : sm <= 30 ? ' thap' : '') + '" title="Sức mạnh nhóm: trung bình SM các mã có xếp hạng">' + (sm == null ? '—' : sm) + '</span><b class="' + lopSo(p) + '">' + pct(p) + '</b></span></h2>' +
-      '<table class="bd-bang" aria-label="' + esc(ten) + '"><thead><tr><th scope="col">Mã</th>' + (TV ? '<th scope="col" class="c-sm" title="Sức mạnh giá 0–100: xếp hạng lợi suất 3–12 tháng">SM</th>' : '') + '<th scope="col" title="Nghìn đồng">Giá</th><th scope="col">+/-</th>' + (COT_KL && CO_TB ? '<th scope="col" title="Khối lượng so với trung bình 20 phiên (lần). Có dấu ~ là ước tính cuối phiên, hiện từ 10:00">×TB20</th>' : '<th scope="col" title="Giá trị giao dịch, tỷ đồng">GT tỷ</th>') + '</tr></thead><tbody>' +
+      '<div class="bd-cuon"><table class="bd-bang" aria-label="' + esc(ten) + '"><thead><tr><th scope="col">Mã</th>' + (TV ? '<th scope="col" class="c-sm" title="Sức mạnh giá 0–100: xếp hạng lợi suất 3–12 tháng">SM</th>' : '') + '<th scope="col" title="Nghìn đồng">Giá</th><th scope="col">+/-</th>' + (COT_KL && CO_TB ? '<th scope="col" title="Khối lượng so với trung bình 20 phiên (lần). Có dấu ~ là ước tính cuối phiên, hiện từ 10:00">×TB20</th>' : '<th scope="col" title="Giá trị giao dịch, tỷ đồng">GT tỷ</th>') + '</tr></thead><tbody>' +
       ds.map(function (x) {
         var k = kl_manh(x) ? chu_kl(x) : '', tb = CO_TB ? kl_tb(x) : null;
         var ma = x.trang ? '<a href="' + esc(x.trang) + '" aria-haspopup="dialog" title="' + esc((x.ten || x.ma) + (k ? ' · ' + k : '') + (tb ? ' · ' + chu_tb(x, tb) : '')) + '">' + esc(x.ma) + '</a>' : esc(x.ma);
         return '<tr class="' + mau(x) + (k ? ' kl' : '') + '"><td' + (k ? ' class="kl" title="' + esc(k) + '"' : '') + '>' + ma + (k ? '<span class="bd-an"> khối lượng đột biến</span>' : '') + '</td>' + (TV ? '<td class="c-sm">' + (x.rs == null ? '—' : x.rs) + '</td>' : '') + '<td>' + (x.gia ? fmt(x.gia / 1000, 2) : '—') + '</td><td>' + pct(x.pct) + '</td><td' + (COT_KL && CO_TB && tb ? ' title="' + esc(chu_tb(x, tb)) + '"' : '') + '>' + (COT_KL && CO_TB ? (tb ? (tb.dk ? '~' : '') + fmt(tb.r, 1) : '—') : (x.gt == null ? '—' : fmt(x.gt, x.gt < 10 ? 1 : 0))) + '</td></tr>';
-      }).join('') + '</tbody></table></article>';
+      }).join('') + '</tbody></table></div></article>';
   }
   function ds_theo_doi() {
     var td = TD(); if (!td || !td.dang_nhap || !td.so || !td.so()) return [];
@@ -242,7 +243,7 @@
   function ngay() {
     cc.parentNode.classList.remove('bd-cho');   // hết giữ chỗ (build/cophieu_block.html)
     var e = document.getElementById('bd-ngay'); if (!e) return;
-    e.textContent = TP && trong_gio() ? 'Trong phiên, cập nhật ' + TP + (TV ? ' (5 phút/lần)' : '') : TP && PH ? 'Giá cuối phiên ' + PH : NGAY ? 'Giá cuối phiên ' + NGAY : '';
+    e.textContent = TP && trong_gio() ? 'Trong phiên, cập nhật ' + TP + (TV ? ' (5 phút/lần)' : '') : '';   // ngoài giờ không ghi (Hưng 30/12/2026)
   }
   document.addEventListener('itcc-theo-doi', function () { if (HS.length || NGAY) ve(); });
   // ---------------- Bấm mã: hộp biểu đồ (dac-ta/bang-dien-popup-bieu-do.md) ----------------
