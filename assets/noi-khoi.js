@@ -28,7 +28,7 @@ function non(u,v,r,h,m,z){ var p=P(u,v,z||0),rx=f1(r*C*1.414),ry=f1(rx/2),x=p[0]
 function cau(u,v,r,z,m){ var p=P(u,v,z),R=f1(r*C*1.25); return '<circle class="'+m+' l" cx="'+p[0]+'" cy="'+p[1]+'" r="'+R+'"/><path class="'+m+' r" d="M'+p[0]+' '+(p[1]-R)+'A'+R+' '+R+' 0 0 1 '+p[0]+' '+(p[1]+R)+'A'+f1(R*.45)+' '+R+' 0 0 0 '+p[0]+' '+(p[1]-R)+'Z"/>'; }
 function day(a,c){ return net(a,'day'+(c?' '+c:'')); }
 function sp(u,v,z,trong,s,cl){ var p=P(u,v,z||0); return '<g transform="translate('+p[0]+' '+p[1]+')'+(s&&s!==1?' scale('+s+')':'')+'">'+(cl?'<g class="'+cl+'">'+trong+'</g>':trong)+'</g>'; }
-/* Hình khối nhỏ trong menu trang chủ (dac-ta/noi-khoi-trang-chu.md). build/noi_khoi.py ghép phần hàm chiếu, dựng khối của nganh_pho.js vào trước file này.
+/* Hình khối nhỏ trong menu (dac-ta/noi-khoi-trang-chu.md). build/noi_khoi.py ghép phần hàm chiếu, dựng khối của nganh_pho.js vào trước file này.
    H: khóa là tên trang không đuôi. Hình chỉ để trang trí nên aria-hidden. */
 var CO3=function(m,h){return h.map(function(x,i){return hop(i*1.5,0,1.1,1.1,x,m[i%m.length])}).join('')};
 var nen1=function(u,v,z,h,m){return hop(u+.45,v+.45,.2,.2,.7,'dn',z-.7)+hop(u,v,1.1,1.1,h,m,z)+hop(u+.45,v+.45,.2,.2,.7,'dn',z+h)};
