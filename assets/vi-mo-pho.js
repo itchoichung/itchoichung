@@ -50,7 +50,6 @@ function veHinh(){
   O.forEach(function(x){ var u=x[1],v=x[2]; nen+=da([[u-M,v-M,-1.5],[u+10+M,v-M,-1.5],[u+10+M,v+10+M,-1.5],[u-M,v+10+M,-1.5]],'bai'); });
   O.forEach(function(x){ var u=x[1]-G,v=x[2]-G,n=10+2*G; nen+=da([[u,v+n,0],[u+n,v+n,0],[u+n,v+n,-1.5],[u,v+n,-1.5]],'de l')+da([[u+n,v+n,0],[u+n,v,0],[u+n,v,-1.5],[u+n,v+n,-1.5]],'de r')+phang(u,v,n,n,'nhua'); });
   /* tên 4 khu vực của sơ đồ, viết trên bãi cát đầu mỗi dãy */
-  [0,1,2,3].forEach(function(c){ var cuoi=ids.filter(function(id){ return COT[id]===c; }).sort(function(a,b){ return VT[b][1]-VT[a][1]||VT[a][0]-VT[b][0]; })[0], t=tam(cuoi), p=P(t[0]+5,t[1]+10+M+3.4,0); nen+='<text class="vmp-khu" x="'+p[0]+'" y="'+p[1]+'">'+(c+1)+'. '+TEN_COT[c]+'</text>'; });
   O.forEach(function(x){ var id=x[0], C=CAU[id], X=xep(id), H=f1(3+4*X.vt), r=VE.lo(C[0],H,X.b,C[1],C[4]), t=P(x[1],x[2]), ty=f1(t[1]-NANG*Z), c=chiSo(id), q=P(5,5,Math.min(H,5.2)+1.6); NEO[id]=[f1(t[0]+q[0]),f1(ty+q[1])];
     nha+='<a '+(C[5]?'href="'+C[5]+'#tp"':'href="#vm-chi-so" role="button"')+' class="b'+X.b+'" data-id="'+id+'" aria-label="'+esc(TEN[id]+(c?': '+giaTri(c)+', ngày '+c.ngay+', '+BAC[X.b]:C[5]?'. Mở trang ngành.':': chưa có số trên trang'))+'"><g transform="translate('+t[0]+' '+ty+')">'+r[0]+'</g></a>';
     var n=P(x[1]+10+LE,x[2]+10+LE);
@@ -103,7 +102,7 @@ function veThe(){ var id=st.chon||(st.kb&&st.kb.goc); if(!id){ the.hidden=true; 
   if(ra.length) h+='<p class="vmp-nut2"><button type="button" class="tp-nut" data-kb="'+id+'" data-ch="1">Nếu tăng thì sao?</button><button type="button" class="tp-nut" data-kb="'+id+'" data-ch="-1">Nếu giảm thì sao?</button></p>';
   the.innerHTML=h; the.hidden=false;
 }
-function veLoi(){ var kb=st.kb; if(!kb){ loi.innerHTML='<p>Rê chuột hoặc bấm một công trình để xem nó nối với đâu. Chọn một tình huống phía trên để đi theo chuỗi tác động.</p>'; return; }
+function veLoi(){ var kb=st.kb; loi.hidden=!kb; if(!kb){ loi.innerHTML=''; return; }
   var ds=kb.kq.buoc.filter(function(e){ return mucCanh(e)===st.s; }), h='<p class="vmp-b"><b>Bước '+st.s+'/'+st.max+'</b> · '+esc(TEN[kb.goc])+' '+(kb.chieu>0?'tăng':'giảm')+'</p><ol>';
   ds.slice(0,4).forEach(function(e){ var k=CANH[e]; h+='<li><b>'+esc(TEN[k[0]])+'</b> '+chieuChu(kb.kq.kq[k[0]])+' → <b>'+esc(TEN[k[1]])+'</b> '+chieuChu(kb.kq.kq[k[1]])+': '+esc(k[3])+'</li>'; });
   loi.innerHTML=h+'</ol>'+(ds.length>4?'<p class="vmp-con">và '+(ds.length-4)+' quan hệ khác ở bước này (rê từng công trình để đọc).</p>':''); }
