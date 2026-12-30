@@ -164,6 +164,12 @@
       if (o(/tong-ket-phien\.html$/)) { tk.setAttribute('aria-current', 'page'); var nt = cc.parentNode.querySelector('.nav-dd-btn'); if (nt) nt.classList.add('is-active'); }
       cc.appendChild(tk);
     }
+    // Đọc xu hướng (doc-xu-huong.html): danh sách mã cần xem và biểu đồ có nhãn, chỉ admin, trong nhóm Công cụ (Hưng 30/12/2026).
+    if (admin && cc && !cc.querySelector('[data-dxh]')) {
+      var dx = document.createElement('a'); dx.href = 'doc-xu-huong.html'; dx.textContent = 'Đọc xu hướng'; dx.setAttribute('data-dxh', '');
+      if (o(/doc-xu-huong\.html$/)) { dx.setAttribute('aria-current', 'page'); var nx = cc.parentNode.querySelector('.nav-dd-btn'); if (nx) nx.classList.add('is-active'); }
+      cc.insertBefore(dx, cc.firstChild);
+    }
     // Slide đào tạo Kỹ năng giao tiếp (slide-giao-tiep.html): chỉ admin, cuối nhóm Học (Hưng 24/12/2026).
     var hoc = nav.querySelector('.nav-dd[data-nhom="hoc"] .nav-dd-menu');
     if (admin && hoc && !hoc.querySelector('[data-slide]')) {
