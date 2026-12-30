@@ -18,12 +18,12 @@
     '.sk-khoi{display:flex;flex-direction:column;gap:8px}' +
     '.sk-khoi[hidden],.sk-khoi [hidden],.sk-goi[hidden]{display:none!important}' +
     '.sk-loc{display:flex;flex-wrap:wrap;gap:6px}' +
-    '.sk-loc button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:var(--co-13,13px);padding:4px 9px;border-radius:999px;' +
+    '.sk-loc button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:var(--co-13,13px);min-height:36px;padding:4px 12px;border-radius:999px;' +
     'border:1px solid var(--vien,#E5E5E5);background:var(--trang,#FFFFFF);color:var(--chu-3,#333333);cursor:pointer}' +
     '.sk-loc button[aria-pressed="true"]{border-color:var(--chu,#111111);background:var(--chu,#111111);color:var(--trang,#FFFFFF)}' +
     '.sk-c{width:8px;height:8px;border-radius:50%;display:inline-block}' +
     '.sk-c.sk-lich,.sk-lich-nen{background:var(--sk-lich)}.sk-c.sk-dn,.sk-dn-nen{background:var(--sk-dn)}.sk-c.sk-tin,.sk-tin-nen{background:var(--sk-tin)}' +
-    '.sk-lich-chu{color:var(--sk-lich)}.sk-dn-chu{color:var(--sk-dn)}.sk-tin-chu{color:var(--sk-tin)}' +
+    '.sk-lich-chu{color:var(--vang-dam,#8A5A00)}.sk-dn-chu{color:var(--sk-dn)}.sk-tin-chu{color:var(--sk-tin)}' +
     '.sk-phan{margin:8px 0 0!important;font-size:var(--co-12,12px);font-weight:600;color:var(--chu-mo,#666666);text-transform:uppercase;letter-spacing:.5px}' +
     '.sk-ul{margin:0;padding:0;list-style:none}' +
     '.sk-muc{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--vien-nhat,#EEEEEE);border-radius:6px;transition:background-color .4s}' +
@@ -46,7 +46,7 @@
     '.sk-3{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}' +
     '.sk-3 li{font-size:var(--co-13,13px);color:var(--chu-phu,#555555);line-height:1.5}' +
     '.sk-3 b{color:var(--chu-3,#333333);font-weight:600}' +
-    '.sk-trong{color:var(--chu-mo,#666666);font-size:var(--co-13,13px);margin:4px 0 0}' +
+    '.sk-trong{color:var(--chu-mo,#666666);font-size:var(--co-13,13px);margin:10px 0}' +
     '.sk-nguon{margin:12px 0 0!important;font-size:12px!important;color:var(--chu-mo,#666666)}' +
     '.sk-lop{position:absolute;inset:0;z-index:4;pointer-events:none}' +
     '.sk-dau{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:auto;cursor:pointer;' +
@@ -113,6 +113,9 @@
     var toi = chon.filter(function (x) { return x.l !== 'tin' && x.n >= homNay; }).sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
     var qua = chon.filter(function (x) { return x.l === 'tin' || x.n < homNay; }).sort(function (a, b) { return a.n < b.n ? 1 : a.n > b.n ? -1 : (b.luc || '') < (a.luc || '') ? -1 : 1; });
     var h = '';
+    // Câu người gửi khách hỏi nhiều nhất: sắp chốt cổ tức chưa. Có đợt sắp tới thì đã nằm trong "Sắp tới"; chưa có thì nói rõ, kèm đợt gần nhất
+    var ctuc = function (x) { return x.l === 'lich' && /cổ tức/i.test(x.t); };
+    if (loc !== 'tin' && loc !== 'dn' && !toi.some(ctuc)) { var gan = qua.filter(ctuc)[0]; h += '<p class="sk-trong">Chưa có lịch chốt cổ tức mới.' + (gan ? ' Đợt gần nhất ' + ngayVN(gan.n) + ': ' + esc(gan.t) + '.' : '') + '</p>'; }
     [['Sắp tới', toi], ['Đã qua', qua]].forEach(function (p) {
       if (p[1].length) h += '<p class="sk-phan">' + p[0] + '</p><ul class="sk-ul">' + p[1].map(dong).join('') + '</ul>';
     });

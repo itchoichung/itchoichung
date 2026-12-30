@@ -31,6 +31,7 @@
 .tc-cg button:hover{background:var(--nen)}
 .tc-cg button[aria-pressed="false"]{color:var(--chu-mo-2);text-decoration:line-through}.tc-cg button[aria-pressed="false"] i{opacity:.3}
 .tc-bao{margin:0}
+.tc-csv{margin-top:14px;min-height:36px;padding:0 14px;border:1px solid var(--vien);border-radius:var(--bo-tron);background:var(--trang);color:var(--chu);font:600 var(--co-13) var(--phong);cursor:pointer}.tc-csv:hover{border-color:var(--chu)}
 .tc-ghi{margin:8px 0 0;font-size:var(--co-13);line-height:1.5;color:var(--chu-phu)}
 .tc-lon{width:min(1180px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);box-sizing:border-box;padding:20px;border:1px solid var(--vien);border-radius:14px;background:var(--trang);color:var(--chu);font-family:var(--phong)}
 .tc-lon::backdrop{background:rgba(0,0,0,.55)}

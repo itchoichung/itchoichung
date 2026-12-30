@@ -188,6 +188,8 @@
     if (S.mo && S.ngan === k) dongNgan(); else mo(k, true);
   });
   dong.addEventListener('click', dongNgan);
+  // Điện thoại: ngăn che kín trang, bấm một mã trong ngăn là muốn xem mã đó, nên đóng ngăn trước khi sang trang
+  ngan.addEventListener('click', function (e) { var a = DT.matches && !e.defaultPrevented && e.target.closest('a[href]'); if (a && a.target !== '_blank' && S.mo) dongNgan(); });
   ngan.querySelector('.tb-chuyen').addEventListener('click', function (e) { var b = e.target.closest('[data-sang]'); if (b) mo(b.getAttribute('data-sang')); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;

@@ -113,9 +113,8 @@
   function bienDong(D, o) {
     var b = D.b, h = '', nam = luiThang(o.ngay, 12), t = o.thap, c = o.cao;
     var ky = function (ten, v) { h += '<div class="' + (v > 0 ? 'tt-tang' : v < 0 ? 'tt-giam' : '') + '"><span>' + ten + '</span><b>' + pt(v, Math.abs(v) >= 1 ? 0 : 1) + '</b></div>'; };
-    if (o.tc) ky('1W', o.gia / o.tc - 1);
-    [[1, '1M'], [3, '3M'], [6, '6M'], [12, '1Y']].forEach(function (k) {
-      var m = luiThang(o.ngay, k[0]);
+    [[0, '1W'], [1, '1M'], [3, '3M'], [6, '6M'], [12, '1Y']].forEach(function (k) {
+      var m = k[0] ? luiThang(o.ngay, k[0]) : new Date(Date.parse(o.ngay) - 7 * 864e5).toISOString().slice(0, 10);
       for (var i = b.length - 1; i >= 0; i--) if (b[i][0] <= m) { ky(k[1], o.gia / (b[i][4] * o.he) - 1); break; }
     });
     b.forEach(function (x) { if (x[0] > nam) { t = Math.min(t, x[3] * o.he); c = Math.max(c, x[2] * o.he); } });
@@ -135,6 +134,7 @@
       hang('P/E', i.eps === 'lo' || i.eps < 0 ? 'Lỗ' : i.eps > 0 ? so(g / i.eps, 1) : '') + hang('P/B', i.bvps > 0 ? so(g / i.bvps, 2) : '') +
       hang('EPS (TTM)', i.eps && i.eps !== 'lo' ? dau(i.eps < 0 ? -1 : 0) + so(Math.abs(i.eps)) + ' đ' : '') +
       hang('Cổ tức tiền / Tỷ suất', i.ct > 0 ? so(i.ct) + ' đ / ' + so(i.ct / g * 100, 1) + '%' : i.ct === 0 ? 'Không trả' : '') +
+      (i.ct > 0 && i.ct_ds && i.ct_ds.length > 1 ? '<p class="tt-phu">' + i.ct_ds.map(function (x) { return dm(x[0]) + ': ' + so(x[1]) + ' đ' + (x[2] ? ' (' + esc(x[2].toLowerCase().replace(/ (20\d\d)$/, '/$1').replace(/^(20)/, 'năm $1')) + ')' : ''); }).join(' · ') + '</p>' : '') +
       (co(i.roe) && co(i.roa) ? hang('ROE / ROA', hai(i.roe, i.roa, 1)) : hang('ROE', co(i.roe) ? so(i.roe, 1) + '%' : '')) +
       hang('Biên LN ròng', co(i.br) ? so(i.br, 1) + '%' : '') + hang('Nợ vay / Vốn chủ', co(i.de) ? so(i.de, 2) + ' lần' : ''));
   }
@@ -174,6 +174,11 @@
     return { cs: 1, ten: 'Chỉ số VN-Index', san: 'HOSE', rong: r, gt: r ? [tc.asof.split('/').reverse().join('-'), r.tong_gt] : null, dg: dg && dg.hien_tai, nn: k.map(function (z) { return { n: z[0], x: [0, 0, z[1], z[2]] }; }) };
   }
 
+  var napChia = null;
+  function chia() {
+    if (window.ITCC_CHIA) return Promise.resolve();
+    return napChia || (napChia = new Promise(function (ok) { var s = document.createElement('script'); s.src = 'assets/chia-cp.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }));
+  }
   function mo(el, tuy) {
     if (el.getAttribute('data-tt-ma') === tuy.ma) return;
     el.setAttribute('data-tt-ma', tuy.ma);
@@ -187,6 +192,8 @@
       D.p = m ? d.ngay.map(function (n, k) { return { n: n, x: m.p[k] }; }).filter(function (z) { return z.x; }) : [];
       if (vni) D.p = i.nn;
       ve(D);
+      // Đợt chia cổ phiếu sau ngày dựng trang: số cổ phần, EPS, BVPS đi theo giá đã điều chỉnh
+      if (!vni) chia().then(function () { return window.ITCC_CHIA ? ITCC_CHIA.quy(i, tuy.ma, r[0].gia, b[b.length - 1][0]) : i; }).then(function (j) { if (j !== i) { D.i = j; ve(D); } });
       if (window.ITCC_QUYEN) window.ITCC_QUYEN.then(function (q) {
         D.q = q; if (q.tv || q.dn) ve(D);
         if (q.tv && !vni) tuy.rs().then(function (v) { D.rs = v; ve(D); }).catch(function () {});
