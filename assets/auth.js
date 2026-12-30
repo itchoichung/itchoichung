@@ -364,7 +364,7 @@
   function trangTinHieu(tt) {
     var box = document.getElementById('tin-hieu'); if (!box) return;
     if (!tt || tt.role !== 'admin') { box.innerHTML = '<p>Trang này chỉ dành cho quản trị viên. <a href="dang-nhap.html?ve=tin-hieu.html">Đăng nhập</a></p>'; return; }
-    var sc = document.createElement('script'); sc.src = 'assets/tin-hieu.js?v=00000000';
+    var sc = document.createElement('script'); sc.src = 'assets/tin-hieu.js?v=8f94929b';
     sc.onload = function () { window.ITCC_TIN_HIEU(tt); };
     sc.onerror = function () { box.innerHTML = '<p>Chưa tải được trang Tín hiệu (mất kết nối?). Tải lại trang để thử lại.</p>'; };
     document.head.appendChild(sc);

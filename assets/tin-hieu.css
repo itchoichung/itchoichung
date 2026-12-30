@@ -120,8 +120,8 @@ main:has(>.th-trang){background:var(--trang)}
 .vh-ban:not(.rong)>h3 b{background:var(--mat);color:var(--do-dam)}
 .vh-mua:not(.rong)>h3{background:var(--xanh-nen)}
 .vh-mua:not(.rong)>h3 b{background:var(--mat);color:var(--xanh-dam)}
-.vh-khach:not(.rong)>h3{background:var(--cam-nen)}
-.vh-khach:not(.rong)>h3 b{background:var(--mat);color:var(--tham-chieu)}
+.vh-ban.sat:not(.rong)>h3,.vh-khach:not(.rong)>h3{background:var(--cam-nen)}
+.vh-ban.sat:not(.rong)>h3 b,.vh-khach:not(.rong)>h3 b{background:var(--mat);color:var(--tham-chieu)}
 .vh-cot>p{margin:0;padding:var(--kc-1) var(--kc-3);border-bottom:1px solid var(--vien-nhat);font-size:var(--co-12);color:var(--chu-phu)}
 .vh-h{display:flex;align-items:stretch;border-bottom:1px solid var(--vien-nhat)}
 .vh-cot>:is(.vh-h,.vh-d):last-child{border-bottom:0}
@@ -223,6 +223,8 @@ main:has(>.th-trang){background:var(--trang)}
 .th .th-cg summary.thu{border-style:dashed;border-color:var(--chu-mo-4)}
 .th .th-cg summary.tk{border-style:dotted;border-color:var(--chu-mo-4)}
 .th-cg details:not(.chon) .ten{display:none}
+/* Máy có chuột: chip nở ra là đẩy chip khác khỏi con trỏ, mở nhầm ô luật bên cạnh; tên đầy đủ ở ô luật và thẻ mã */
+@media (hover:hover){.th-cg .ten{display:none}}
 .th .th-cg details[open] summary{border-color:var(--muc)}
 .th .th-cg details.chon summary{background:var(--nhan);border-color:var(--nhan);color:var(--nhan-chu)}
 .th-cg .luat{position:fixed;z-index:60;box-sizing:border-box;width:340px;max-width:calc(100vw - 32px);max-height:min(60vh,420px);overflow:auto;padding:var(--kc-3) var(--kc-4);border:1px solid var(--vien);border-radius:var(--bo-the);background:var(--mat);box-shadow:var(--bong-noi);font-size:var(--co-13);line-height:1.55}

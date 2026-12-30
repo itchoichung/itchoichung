@@ -412,7 +412,8 @@
   }
   function cotBanMua(khung, v, chanMua) {
     var ty = v.mua.some(function (o) { return o.ty; });
-    return cotViec(khung, { cls: 'vh-ban', ten: 'Cần bán', title: 'Đỏ: bán phiên tới. Cam: sát cắt lỗ.', ds: v.ban, dong: dongBan, trong: 'Không có mã nào phải bán.' }) +
+    var sat = v.ban.length && v.ban.every(function (o) { return o.md; });   // chưa mã nào báo bán: đừng gọi là Cần bán
+    return cotViec(khung, { cls: 'vh-ban' + (sat ? ' sat' : ''), ten: sat ? 'Sát cắt lỗ' : 'Cần bán', title: 'Đỏ: bán phiên tới. Cam: sát cắt lỗ.', ds: v.ban, dong: dongBan, trong: 'Không có mã nào phải bán.' }) +
       cotViec(khung, { cls: 'vh-mua', ten: 'Mua mới', title: 'Xanh: đóng cửa ' + ngayVN(v.ngay) + '. Cam: trong phiên. Viền đứt: tham khảo hoặc chạy thử.', ds: v.mua, dong: dongMua, trong: 'Chưa có mã nào báo mua.', ghi: ty ? '% vốn: gợi ý từ backtest' : '', chan: chanMua });
   }
 
@@ -588,6 +589,7 @@
   var tuCuon = 0;   // hàng chip đang được mã cuộn (không phải người dùng): đừng đóng ô luật vừa mở
   function giuaChip() {   // chip đang chọn luôn nằm trong tầm nhìn của hàng chip
     var el = $('th-cg'), d = el.querySelector('.chon'); if (!d || !el.clientWidth) return;
+    if (window.matchMedia && matchMedia('(hover:hover)').matches && d.offsetLeft >= el.scrollLeft && d.offsetLeft + d.offsetWidth <= el.scrollLeft + el.clientWidth) return;   // đang thấy rồi: đừng cuộn chip khỏi con trỏ
     tuCuon = Date.now(); el.scrollLeft = d.offsetLeft - (el.clientWidth - d.offsetWidth) / 2;
     el.querySelectorAll('details[open]').forEach(datLuat);
   }
