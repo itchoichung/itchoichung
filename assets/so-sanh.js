@@ -9,7 +9,7 @@
 (function () {
   var box = document.getElementById('so-sanh'); if (!box) return;
   var MAU = ['var(--do)', 'var(--chu)', 'var(--duong)', 'var(--tim)'], TOI_DA = 4;
-  var KY = [['3T', 63], ['6T', 126], ['1N', 252], ['2N', 504]], ky = 252;
+  var KY = [['3M', 63], ['6M', 126], ['1Y', 252], ['2Y', 504]], ky = 252;
   var LM = null, chon = [], gia = {}, theoMa = {}, DUOI = {}, VH = {};   // VH: {MÃ: [vốn hóa tỷ, giá đồng]} từ loc-co-phieu.json
   var SB = 'https://jbsvjwcjbeoeqzdzrlbt.supabase.co', SBK = 'sb_publishable_lWtx4QgQ4d80zVLt2K7XsA_-nDLBUzc';
   var kt, TOKEN = null, song = {}, songGio = '';   // kt: undefined chưa biết; null khách; {asof, cot, ma: {MÃ: [...]}} thành viên
