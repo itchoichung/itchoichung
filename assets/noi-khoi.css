@@ -39,6 +39,10 @@
 :root #ttc .ttc-chon{padding:1px 2px 1px 8px}
 :root [role=banner] nav:not(.mo) a.nut-dang-nhap,:root [role=banner] nav:not(.mo) .nav-tk>.nav-dd-btn{min-height:32px;padding:0 12px;font-size:var(--co-13)}
 @media (max-width:767px){:root #ttc .ttc-chon select{margin:-10px 0}}
+/* hai nút của Bản đồ nhiệt (tùy chọn, toàn màn hình): ẩn, chỉ hiện khi trỏ vào khung, đi tới bằng bàn phím hoặc đang mở tùy chọn. Màn cảm ứng: biểu tượng trơn */
+@media (hover:hover){:root #ttc .ttc-ic{opacity:0;transition:opacity .15s,transform .12s ease-out,box-shadow .12s ease-out}
+:root #ttc :is(.ttc-khung:hover .ttc-ic,.ttc-ic:focus-visible,.ttc-ic.on){opacity:1}}
+@media (hover:none){:root #ttc .ttc-ic:not(.on){border-color:transparent;background:none;box-shadow:none;color:var(--chu-mo)}}
 /* thẻ số liệu: nổi khối, đứng yên */
 :root .ttc-luoi .ttc-khung:not(.nhac){box-shadow:1px 1px 0 var(--ben-khoi),2px 2px 0 var(--ben-khoi),3px 3px 0 var(--ben-khoi),4px 4px 0 var(--ben-khoi)}
 /* khung menu */
