@@ -376,6 +376,7 @@ var d = Object.keys(T).map(function (o) { return T[o]; }), mx = Math.max.apply(0
     var thanh = document.querySelector('.nt-tabs'); if (!thanh) return;
     var nut = [].slice.call(thanh.querySelectorAll('[role="tab"]')), khung = document.querySelector('.nv-thanh');
     function mo(id, cuon) {
+      var dich = id && document.getElementById(id), o = dich && dich.closest('.nt-pane'); if (id && id.indexOf('cs-') === 0 && document.querySelector('[data-dsk]')) { id = 'tac-dong'; cuon = 0; } else if (o && o.id !== 'tab-' + id) { id = o.id.slice(4); if (cuon) setTimeout(function () { dich.scrollIntoView({ block: 'start' }); }, 60); cuon = 0; }   // neo tới một khối nằm trong thẻ đang ẩn
       if (!nut.some(function (n) { return n.getAttribute('data-tab') === id; })) id = nut[0].getAttribute('data-tab');
       nut.forEach(function (n) { var on = n.getAttribute('data-tab') === id; n.setAttribute('aria-selected', on); n.tabIndex = on ? 0 : -1; var p = document.getElementById('tab-' + n.getAttribute('data-tab')); if (p) p.hidden = !on; if (on && thanh.scrollWidth > thanh.clientWidth) thanh.scrollLeft = n.offsetLeft - 16; });
       if (MO[id]) { var f = MO[id]; delete MO[id]; f(); }
