@@ -33,7 +33,8 @@
       var ma = (x.ma || []).map(function (m) { return '<a class="tt-ma" href="' + m.toLowerCase() + '.html" title="Hồ sơ ' + e(m) + '">' + e(m) + '</a>'; }).join('');
       h += '<li><span class="tt-gio">' + e(x.luc.slice(11, 16)) + '</span><div class="tt-than">' +
         '<a class="tt-t" href="' + e(x.u) + '" target="_blank" rel="noopener nofollow">' + e(x.t) + '</a>' +
-        '<div class="tt-phu"><span>' + e(x.bao) + '</span><span class="tt-nhan">' + e(x.nhom) + '</span>' + ma + '</div></div></li>';
+        '<div class="tt-phu"><span>' + e(x.bao) + '</span><span class="tt-nhan">' + e(x.nhom) + '</span>' + ma + '</div></div>' +
+        (x.a ? '<a class="tt-anh" href="' + e(x.u) + '" target="_blank" rel="noopener nofollow" tabindex="-1" aria-hidden="true"><img src="' + e(x.a) + '" alt="" width="144" height="90" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>' : '') + '</li>';
     });
     ds.innerHTML = h + '</ul>' + (con ? '<button type="button" class="tt-them">Xem thêm ' + Math.min(MOT_LAN, con) + ' tin</button>' : '');
   }
@@ -42,6 +43,10 @@
     var tu = HIEN; HIEN += MOT_LAN; ve(true);
     var moi = ds.querySelectorAll('.tt-t')[tu]; if (moi) moi.focus({ preventScroll: true });
   });
+  ds.addEventListener('error', function (ev) {   // báo gỡ hoặc chặn ảnh: bỏ ô ảnh, dòng tin trở lại như không có ảnh
+    var a = ev.target.closest && ev.target.closest('.tt-anh'); if (!a) return;
+    a.remove();
+  }, true);
   if (DT.addEventListener) DT.addEventListener('change', function () { if (TIN.length) ve(true); });
   document.querySelectorAll('.tt-chip').forEach(function (b) {
     b.addEventListener('click', function () {
