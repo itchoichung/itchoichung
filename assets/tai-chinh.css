@@ -1,3 +1,6 @@
+.tc-ky{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border:1px solid var(--vien);border-radius:var(--bo-tron);background:var(--trang)}
+.tc-ky button{min-height:36px;padding:0 14px;border:0;border-radius:var(--bo-tron);background:none;font:600 var(--co-13) var(--phong);color:var(--chu-phu);cursor:pointer}
+.tc-ky button:hover{color:var(--chu)}.tc-ky button[aria-pressed="true"]{background:var(--nen);color:var(--do)}
 .tc-luoi2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .tc-luoi2>:last-child:nth-child(odd){grid-column:1/-1}
 .tc-o{display:flex;flex-direction:column;min-width:0}
@@ -20,7 +23,7 @@
 .tc-vien{fill:none;stroke:var(--trang);stroke-width:5;stroke-linejoin:round}
 .tc-cham{stroke:var(--trang);stroke-width:2}
 .tc-hop{position:absolute;top:0;z-index:5;min-width:190px;max-width:min(280px,82%);padding:10px 12px;border:1px solid var(--vien);border-radius:10px;background:var(--trang);color:var(--chu-3);box-shadow:0 8px 24px -8px rgba(0,0,0,.35);font-size:var(--co-12);pointer-events:none;font-variant-numeric:tabular-nums}
-.tc-hop>b{font-size:var(--co-13);color:var(--chu)}.tc-hop>small{float:right;font-size:var(--co-12);color:var(--chu-phu)}
+.tc-hop>b{font-size:var(--co-13);color:var(--chu)}.tc-hop>small{float:right;margin-left:12px;font-size:var(--co-12);color:var(--chu-phu)}
 .tc-hop>div{display:flex;align-items:baseline;gap:7px;margin-top:4px}
 .tc-hop>div b{margin-left:auto;padding-left:10px;color:var(--chu);white-space:nowrap}
 .tc-hop i,.tc-cg i{flex:none;width:10px;height:10px;border-radius:2px;display:inline-block}
@@ -46,7 +49,7 @@
 .tc-da .tc-bang tbody th{font-weight:600;white-space:normal;min-width:150px}
 .tc-da .tc-bang td:last-child{white-space:normal;min-width:190px}
 .tc-da .tc-bang td small{display:block;font-size:var(--co-12);color:var(--chu-phu);margin-top:3px}
-@media (max-width:860px){.tc-luoi2{grid-template-columns:minmax(0,1fr)}.tc-cg button{min-height:40px}}
+@media (max-width:860px){.tc-ky button{min-height:44px}.tc-luoi2{grid-template-columns:minmax(0,1fr)}.tc-cg button{min-height:40px}}
 @media (max-width:600px){
  .card.tc-o{padding:16px 14px}.tc-nut{width:44px;height:44px}.tc-lon{padding:14px}.tc-bang th:first-child{white-space:normal;min-width:110px}
  .tc-da .tc-bang,.tc-da .tc-bang tbody,.tc-da .tc-bang caption{display:block}.tc-da .tc-bang thead{display:none}
