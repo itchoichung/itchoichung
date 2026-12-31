@@ -103,7 +103,7 @@
       { id: 'sinh-loi', ten: 'Hiệu suất sinh lời', dv: '%', moc: ['roe', 'ROE 12 tháng'],
         c: [['roe', 'ROE 12 tháng', DO, { d: 1 }], ['roa', 'ROA 12 tháng', CHU, { d: 1 }]] }]
   };
-  // tuy: 1 = chỉ hiện khi mã có số (tỷ lệ bồi thường không tính cho mã có bảo hiểm nhân thọ)
+  // tuy: 1 = chỉ hiện khi mã có số (tỷ lệ kết hợp không tính cho mã có bảo hiểm nhân thọ)
   var BAO_HIEM = {
     'buc-tranh': [
       { id: 'tai-san', ten: 'Tài sản', kieu: 'chong', tong: ['ts', 'Tổng tài sản'],
@@ -124,8 +124,9 @@
       { id: 'phi', ten: 'Phí bảo hiểm', kieu: 'chong', tong: ['phi', 'Tổng phí bảo hiểm'],
         c: [['phi_goc', 'Phí bảo hiểm gốc', CHU], ['phi_nhan', 'Phí nhận tái bảo hiểm', HONG]],
         dai: { ten: 'Phí giữ lại / tổng phí', c: [['r_giu', 'Phí giữ lại / tổng phí', DO, { d: 1 }]] }, ghi: 'Phí giữ lại là phần còn lại sau khi nhượng tái bảo hiểm.' },
-      { id: 'boi-thuong', ten: 'Tỷ lệ bồi thường', dv: '%', tuy: 1, moc: ['r_bt', 'Tỷ lệ bồi thường 12 tháng'],
-        c: [['r_bt', 'Chi bồi thường / phí bảo hiểm thuần, 12 tháng', DO, { d: 1 }]], ghi: 'Phần công ty giữ lại sau tái bảo hiểm, gồm cả thay đổi dự phòng bồi thường.' },
+      { id: 'ket-hop', ten: 'Tỷ lệ kết hợp 12 tháng', kieu: 'chong', dv: '%', tuy: 1, tong: ['r_kh', 'Tỷ lệ kết hợp'],
+        c: [['r_bt', 'Bồi thường / phí thuần', DO], ['r_cp', 'Chi phí khai thác, quản lý / phí thuần', CHU]],
+        ghi: 'Dưới 100%: riêng việc bán bảo hiểm có lãi, chưa kể lãi đầu tư. Tính trên phần công ty giữ lại sau tái bảo hiểm; hoa hồng nhận từ nhượng tái trừ vào chi phí.' },
       { id: 'sinh-loi', ten: 'Hiệu suất sinh lời', dv: '%', moc: ['roe', 'ROE 12 tháng'],
         c: [['roe', 'ROE 12 tháng', DO, { d: 1 }]], dai: { ten: 'ROA 12 tháng', c: [['roa', 'ROA 12 tháng', CHU, { d: 1 }]] } }]
   };
@@ -344,6 +345,30 @@
     var a = the('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + o.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = S.ma + '-' + ten + (S.laNam ? '-nam' : '') + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   }
 
+  // Kế hoạch năm so với thực hiện (dac-ta/ke-hoach-nam.md). S.kh = {nam, qd: quý đầu, so: [[chỉ tiêu, thấp, cao]], dc, ly}; số 0 thứ tư = không tính tỷ lệ; luôn dùng số quý
+  var KH = { doanh_thu: ['Doanh thu', 'dt'], lntt: ['Lợi nhuận trước thuế', 'lntt'], lnst: ['Lợi nhuận sau thuế', 'lnst_hn'], lnst_me: ['LNST công ty mẹ', 'lnst'] };
+  function dungKH(S) {
+    var K = S.kh, d = K ? S.quy.indexOf(K.qd) : -1; if (d < 0) return null;
+    var n = Math.min(4, S.quy.length - d), H = '', vach = false, tl0 = false, ty = function (v) { return so(v) + ' tỷ'; };
+    var cong = function (k, a, b) { var t = 0; for (var i = a; i < b; i++) { var v = i < 0 || !S.s[k] ? null : S.s[k][i]; if (v === null || v === undefined) return null; t += v; } return t; };
+    K.so.forEach(function (x) {
+      var m = KH[x[0]], k = m[1] === 'dt' && S.loai === 'ngan_hang' ? 'toi' : m[1], ten = k === 'toi' ? 'Tổng thu nhập' : m[0], lo = x[1], hi = x[2];
+      var a = cong(k, d, d + n), t0 = cong(k, d - 4, d - 4 + n), t4 = cong(k, d - 4, d); if (x[3] === 0 || !(lo > 0)) { H += '<div class="tc-kh-d"><b>' + ten + '</b><span class="tc-kh-so">' + (hi < 0 ? 'kế hoạch lỗ ' + ty(-lo) : 'kế hoạch ' + ty(lo)) + '</span></div>'; return; }
+      if (a === null) return; tl0 = true;
+      var p = a / lo * 100, q = a / hi * 100, ck = t4 > 0 && t0 > 0 && t0 <= t4 && n < 4 ? t0 / t4 * 100 : null, tl = function (v) { return v >= 300 ? 'gấp ' + f(v / 100, 1) + ' lần' : f(v, 0) + '%'; };
+      var chu = a <= 0 ? 'đang lỗ' : hi > lo && p < 300 ? f(q, 0) + '–' + tl(p) : tl(p), con = lo - a, c2 = t4 !== null && t0 !== null ? t4 - t0 : null, y = [];
+      if (n < 4) y.push(con > 0 ? 'Còn thiếu ' + ty(con) + (hi > lo ? ' so với mức thấp' : '') + (c2 !== null ? '; ' + (n === 3 ? 'quý cuối' : 4 - n + ' quý cuối') + ' năm trước ' + (c2 < 0 ? 'lỗ ' + ty(-c2) : 'làm được ' + ty(c2)) : '') : 'Đã vượt ' + (hi > lo ? (a >= hi ? 'cả mức cao của ' : 'mức thấp của ') : '') + 'kế hoạch');
+      else y.push(con > 0 ? 'Thiếu ' + ty(con) + ' so với kế hoạch' : 'Vượt kế hoạch ' + ty(-con) + (hi > lo ? ' so với mức thấp' : ''));
+      if (ck !== null) { vach = true; y.push('cùng kỳ năm trước đã được ' + f(ck, 0) + '% cả năm'); }
+      H += '<div class="tc-kh-d"><b>' + ten + '</b><span class="tc-kh-so">' + ty(a) + ' / ' + (hi > lo ? so(lo) + '–' : '') + ty(hi) + '</span><strong>' + chu + '</strong><div class="tc-kh-t" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%"></i>' + (ck !== null ? '<u style="left:' + ck.toFixed(1) + '%"></u>' : '') + '</div><small>' + y.join('. ').replace('. c', '. C') + '.</small></div>';
+    });
+    if (!H) return null;
+    var o = the('section', 'card tc-o tc-kh'), q1 = +K.qd[1], nd = q1 === 1 ? 'năm ' + K.nam : 'niên độ ' + ((q1 - 1) * 3 + 1) + '/20' + K.qd.slice(3) + '–' + (q1 - 1) * 3 + '/20' + (+K.qd.slice(3) + 1);
+    o.innerHTML = '<div class="tc-dau"><h3>Kế hoạch ' + nd + '</h3></div><p class="tc-moi">' + (!tl0 ? 'Chưa so được với số thực hiện ' + n * 3 + ' tháng, đến ' : n < 4 ? 'Thực hiện ' + n * 3 + ' tháng, đến ' : 'Thực hiện cả năm, đến ') + S.quy[d + n - 1] + '</p>' + H +
+      '<p class="tc-ghi">' + (vach ? 'Vạch đứng trên thanh: tỷ lệ cả năm đã làm được ở cùng thời điểm năm trước. ' : '') + (K.dc || 'Kế hoạch do đại hội cổ đông thông qua.') + (K.ly ? ' ' + K.ly : '') + '</p>';
+    return o;
+  }
+
   // Bảng DuPont: cùng quý của các năm, đọc được yếu tố nào kéo ROE
   function dungDuPont(S) {
     var o = the('section', 'card tc-o'), n = S.quy.length, q = (S.laNam ? [n - 1, n - 2, n - 3, n - 4, n - 5] : [n - 1, n - 5, n - 9, n - 13]).filter(function (i) { return i >= 0 && S.s.roe[i] !== null && S.s.vong[i] !== null; }); if (q.length < 2) return null;
@@ -421,7 +446,7 @@
   function datKy(k) { KY = k; try { localStorage.setItem('itcc_tc_ky', k); } catch (e) {} NGHE.forEach(function (h) { h(); }); }
   function bao(o, chu) { o.innerHTML = '<section class="card"><p class="tm-cau tc-bao">' + chu + '</p></section>'; }
   function khoa(o, nhom, dn) {
-    var ds = nhom === 'du-an' ? ['Dự án bất động sản'] : window.ITCC_TC.tenBieuDo(o.getAttribute('data-loai'), nhom);
+    var ds = nhom === 'du-an' ? ['Dự án'] : (o.hasAttribute('data-kh') ? ['Kế hoạch năm so với thực hiện'] : []).concat(window.ITCC_TC.tenBieuDo(o.getAttribute('data-loai'), nhom));
     var bt = document.querySelector('.tm-tabs .tm-khoa');   // cùng kiểu thẻ mời với các tab khác (build/tab_ma.py _moi)
     o.innerHTML = '<section class="card tm-moi"><div><p class="tm-nhan">' + (bt ? bt.outerHTML : '') + 'Dành cho thành viên</p><ul>' + ds.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div><div class="tm-moi-nut">' +
       (dn ? '<p>Mở khi tài khoản được duyệt.</p><a class="khoa-btn" href="https://zalo.me/0775591708">Nhắn Zalo</a>' : '<a class="khoa-btn" href="dang-nhap.html?ve=' + encodeURIComponent(location.pathname.split('/').pop()) + '">Đăng nhập để xem</a>') + '</div></section>';
@@ -443,6 +468,7 @@
             'Số theo báo cáo tài chính hợp nhất từng quý. "12 tháng" là cộng bốn quý gần nhất. Quý thiếu số để trống.';
         }
         o.textContent = '';
+        var kh = nhom === 'tang-truong' && dungKH(S); if (kh) o.appendChild(kh);
         if (S.nam) {
           g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Xem số theo');
           [['quy', 'Theo quý'], ['nam', 'Theo năm']].forEach(function (x) { var n = the('button', '', x[1]); n.type = 'button'; n.setAttribute('data-ky', x[0]); n.onclick = function () { datKy(x[0]); }; g.appendChild(n); });
@@ -473,6 +499,7 @@
     mo: mo,
     lay: lay,
     theoNam: theoNam,
+    keHoach: dungKH,
     tenBieuDo: function (loai, nhom) { return boCua(loai, nhom).filter(function (b) { return !b.tuy; }).map(function (b) { return b.ten; }); }
   };
 })();

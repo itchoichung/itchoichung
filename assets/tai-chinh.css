@@ -33,6 +33,13 @@
 .tc-cg button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 8px;border:0;border-radius:8px;background:none;font:500 var(--co-12) var(--phong);color:var(--chu-3);cursor:pointer;text-align:left}
 .tc-cg button:hover{background:var(--nen)}
 .tc-cg button[aria-pressed="false"]{color:var(--chu-mo-2);text-decoration:line-through}.tc-cg button[aria-pressed="false"] i{opacity:.3}
+.tc-kh{margin-bottom:14px}
+.tc-kh-d{display:grid;grid-template-columns:minmax(150px,1fr) auto 96px;gap:4px 16px;align-items:baseline;padding:12px 0;border-top:1px solid var(--vien-nhat);font-size:var(--co-14);font-variant-numeric:tabular-nums}
+.tc-kh-d>b{font-weight:600;color:var(--chu)}.tc-kh-so{color:var(--chu-3)}.tc-kh-d strong{text-align:right;font-size:var(--co-17);color:var(--chu)}
+.tc-kh-t{grid-column:1/-1;position:relative;height:8px;border-radius:4px;background:var(--vien);margin:4px 0}
+.tc-kh-t i{display:block;height:100%;border-radius:4px;background:var(--do)}
+.tc-kh-t u{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;background:var(--chu);box-shadow:0 0 0 1px var(--trang)}
+.tc-kh-d small{grid-column:1/-1;font-size:var(--co-13);color:var(--chu-phu)}
 .tc-bao{margin:0}
 .tc-csv{margin-top:14px;min-height:36px;padding:0 14px;border:1px solid var(--vien);border-radius:var(--bo-tron);background:var(--trang);color:var(--chu);font:600 var(--co-13) var(--phong);cursor:pointer}.tc-csv:hover{border-color:var(--chu)}
 .tc-ghi{margin:8px 0 0;font-size:var(--co-13);line-height:1.5;color:var(--chu-phu)}
@@ -51,6 +58,7 @@
 .tc-da .tc-bang td small{display:block;font-size:var(--co-12);color:var(--chu-phu);margin-top:3px}
 @media (max-width:860px){.tc-ky button{min-height:44px}.tc-luoi2{grid-template-columns:minmax(0,1fr)}.tc-cg button{min-height:40px}}
 @media (max-width:600px){
+ .tc-kh-d{grid-template-columns:1fr auto}.tc-kh-so{grid-row:2;grid-column:1/-1}
  .card.tc-o{padding:16px 14px}.tc-nut{width:44px;height:44px}.tc-lon{padding:14px}.tc-bang th:first-child{white-space:normal;min-width:110px}
  .tc-da .tc-bang,.tc-da .tc-bang tbody,.tc-da .tc-bang caption{display:block}.tc-da .tc-bang thead{display:none}
  .tc-da .tc-bang tr{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;padding:12px 0;border-bottom:1px solid var(--vien)}
