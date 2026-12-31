@@ -12,26 +12,28 @@ const sv = http.createServer((q, r) => fs.readFile(path.join(process.cwd(), deco
 })).listen(0);
 
 // ===== Số liệu giả =====
-const N = '2026-12-23', TRUOC = '2026-12-22', SAU = '2026-12-24', PHU = ['GCMA', 'MR', 'SW', 'TANG'];
+const N = '2026-12-23', TRUOC = '2026-12-22', SAU = '2026-12-24', PHU = ['MR', 'TANG'], DUNG = ['P3', 'IBS'];   // PHU: phương pháp chính ngoài BOT; DUNG: đã dừng, dòng cũ không được hiện
 const PP19 = ['BOT', 'GCMA', 'MR', 'SW', 'TANG', 'R2', 'ST', 'GX', 'SEPA', 'EMA', 'P3', 'IBS', 'GS', 'DAY', 'XA', 'MA', 'NEN', 'FIBO', 'RSI'];
 const NEN = goc => [...Array(260)].map((_, i) => { const c = Math.round(goc * (0.8 + 0.2 * i / 259 + 0.03 * Math.sin(i / 7))); return [new Date(Date.UTC(2026, 3, 7) + i * 864e5).toISOString().slice(0, 10), c - 100, c + 300, c - 400, c, 1e6 + i * 1e3]; });
 const dong = (ma, pp, tt, gia, them, khac) => ({ ma, phuong_phap: pp, trang_thai: tt, ngay: N, ngay_tin_hieu: tt === 'MUA' ? N : '2026-12-10', gia, mua1: null, mua2: null, chot_loi: null, cat_loi1: null, ghi_chu: 'Dòng giả để kiểm bố cục', them: { luat: 'Luật giả của ' + pp + '.', ...them }, ...khac });
 const vt = (ngay, von, gia) => ({ td: true, lai: gia / von - 1, gia_von: von, ngay_mua: ngay, so_phien: 9, ty_trong: '100%' });
 function kichBan() {
   const a = [], mua = (ma, pp, them) => a.push(dong(ma, pp, 'MUA', 25000, them, { cat_loi1: 23000 }));
-  // Cần bán: 7 mã (BSI 4 phương pháp cùng bán); Mua mới: 7 mã, tỷ trọng gợi ý
-  ['BSI', 'DIG', 'NVL', 'PDR', 'VIX', 'HUT', 'CEO'].forEach((ma, i) => (i ? ['BOT'] : ['BOT'].concat(PHU.slice(0, 3))).forEach(pp => a.push(dong(ma, pp, 'BAN', 15000, { vt: vt('2026-12-03', 16000, 15000), lenh_ban: { ten: 'Cắt lỗ', loai: 'cat_lo', cau: 'Giá dưới mức cắt lỗ' } }))));
-  ['CTD', 'IDC', 'MWG', 'PNJ', 'REE', 'GMD', 'DGC'].forEach((ma, i) => mua(ma, PHU[i % 4], { ty_trong: { pt: 8 + i, atr: 2.5 } })); mua('CTD', 'MR');
+  // Cần bán: 7 mã (BSI 3 phương pháp cùng bán); Mua mới: 7 mã, tỷ trọng gợi ý
+  ['BSI', 'DIG', 'NVL', 'PDR', 'VIX', 'HUT', 'CEO'].forEach((ma, i) => (i ? ['BOT'] : ['BOT'].concat(PHU)).forEach(pp => a.push(dong(ma, pp, 'BAN', 15000, { vt: vt('2026-12-03', 16000, 15000), lenh_ban: { ten: 'Cắt lỗ', loai: 'cat_lo', cau: 'Giá dưới mức cắt lỗ' } }))));
+  ['CTD', 'IDC', 'MWG', 'PNJ', 'REE', 'GMD', 'DGC'].forEach((ma, i) => mua(ma, PHU[i % 2], { ty_trong: { pt: 8 + i, atr: 2.5 } })); mua('CTD', 'TANG');
   // Đang giữ: 14 mã. HPG lãi nhất, sát cắt lỗ thì sang cả Cần bán nên các mức cắt lỗ ở đây cách từ 4%; TCB không có mức cắt lỗ
   GIU.forEach(([ma, ngay, von, gia, cat]) => a.push(dong(ma, 'BOT', 'DANG_GIU', gia, { vt: vt(ngay, von, gia) }, { cat_loi1: cat, chot_loi: gia * 1.2 })));
   // Sắp có: 15 dòng (8 sắp cắt, 3 vừa cắt, 4 phương pháp khác), câu dài như máy nhà viết
   ['VAB', 'VIB', 'VBB', 'NAB', 'OCB', 'MSB', 'LPB', 'EIB'].forEach((ma, i) => a.push(dong(ma, 'BOT', 'SAP_MUA', 14000, { sap: { loai: 'sap', du: i < 3, gan: 0.9 - i * 0.05, gia_cat: 14200 + i * 50, cau: 'EMA9 dưới EMA26 0,4% và đang thu hẹp; cần đóng cửa từ 14.200 để EMA9 cắt lên EMA26' + (i < 3 ? '' : '; chưa đủ: ADX ≥ 20 (đang 17), MA50 đi lên') } })));
   ['SSB', 'TPB', 'HDB'].forEach(ma => a.push(dong(ma, 'BOT', 'SAP_MUA', 18000, { sap: { loai: 'vua', gan: 0.8, ngay_cat: TRUOC, cau: 'Vừa cắt lên phiên 22/12 (1 phiên trước), EMA9 trên EMA26 1,4%; chưa đủ: ADX ≥ 20 (đang 17), MA50 đi lên; phiên cắt BOT không mua vì còn thiếu: EMA20 dốc lên, ADX ≥ 20 (đang 15), MA50 đi lên' } })));
-  [['VPI', 'R2'], ['NT2', 'P3'], ['PC1', 'R2'], ['BWE', 'P3']].forEach(([ma, pp]) => a.push(dong(ma, pp, 'SAP_MUA', 57000, { sap: { gan: 0.7, cau: 'RSI(2) 6, cần dưới 5 (giá trên MA200, ngành và sức mạnh giá đạt)' } })));
+  [['VPI', 'R2'], ['NT2', 'GS'], ['PC1', 'R2'], ['BWE', 'GS']].forEach(([ma, pp]) => a.push(dong(ma, pp, 'SAP_MUA', 57000, { sap: { gan: 0.7, cau: 'RSI(2) 6, cần dưới 5 (giá trên MA200, ngành và sức mạnh giá đạt)' } })));
   // Chạy thử: 6 mua, 6 bán, 12 giữ
   ['HAH', 'VSC', 'PVT', 'VTP', 'SCS', 'AST'].forEach(ma => mua(ma, 'EMA', {}));
   ['KBC', 'SZC', 'BCM', 'VGC', 'TIP', 'NTC'].forEach(ma => a.push(dong(ma, 'GX', 'BAN', 30000, { vt: vt('2026-12-01', 31000, 30000), lenh_ban: { ten: 'MA50 cắt xuống MA200' } })));
   ['PVD', 'PVS', 'BSR', 'PLX', 'OIL', 'PVC', 'DCM', 'DPM', 'CSV', 'BMP', 'NTP', 'AAA'].forEach(ma => a.push(dong(ma, 'EMA', 'DANG_GIU', 21000, { vt: vt('2026-12-08', 20000, 21000) }, { cat_loi1: 19000 })));
+  // Phương pháp đã dừng: dòng cũ còn trong bảng (mua, bán, sắp có) phải bị bỏ ở mọi khung
+  mua('QCG', 'P3', { ty_trong: { pt: 9, atr: 2.5 } }); a.push(dong('QCG', 'IBS', 'BAN', 9000, { vt: vt('2026-12-01', 9500, 9000) }), dong('LDG', 'P3', 'SAP_MUA', 5000, { sap: { gan: 0.5, cau: 'Đã giảm 2 phiên liên tiếp' } }));
   // CTG: đủ 19 phương pháp, ca dài nhất của Soi mã. Dòng GCMA mang trạng thái thị trường
   PP19.forEach((pp, i) => { if (!a.some(r => r.ma === 'CTG' && r.phuong_phap === pp)) a.push(dong('CTG', pp, i % 2 ? 'KHONG_TIN_HIEU' : 'CHO', 27000, {}, i % 2 ? {} : { cat_loi1: 25000, chot_loi: 31000 })); });
   const co = new Set(a.filter(r => r.phuong_phap === 'BOT').map(r => r.ma));
@@ -140,12 +142,20 @@ const CO_CHU = { 'hom-nay': '#vh .vh-giu .vh-gd', khach: '#dk-box tr[data-ma]', 
       if (s.ngang > 0 || s.lo.length) qua.push(`${k}: tràn ngang ${s.ngang} px ${s.lo}`);
       if (s.cao > man * h) qua.push(`${k}: cao ${s.cao} px, quá ${man * h} px`);
       if (s.trong) qua.push(k + ': có undefined/NaN trong chữ');
+      const cu = await p.$$eval('#xem-' + k + ' [data-pp], #xem-' + k + ' [data-hq], #xem-' + k + ' [data-ma]', (a, d) => [...new Set(a.map(e => e.dataset.hq || (/^(QCG|LDG)$/.test(e.dataset.ma) ? e.dataset.ma : e.dataset.pp)))].filter(x => d.includes(x)), DUNG.concat('QCG', 'LDG'));
+      if (cu.length) qua.push(`${k}: còn hiện phương pháp đã dừng ${cu}`);
+      if (k === 'backtest') {   // vai trò theo bảng PP, không theo tên dòng
+        const t = await p.$$eval('#bt-box > .th-ds > details:not(.bt-thu) > summary', a => a.map(e => e.textContent)), bo = await p.$eval('#bt-box .bt-thu', e => e.textContent);
+        assert.ok(t.some(x => /^Sideway \(đang chạy thử\)/.test(x)) && t.some(x => /^Giao cắt MA20 \/ MA50 \(đang chạy thử\)/.test(x)) && !t.some(x => /3 phiên giảm|IBS/.test(x)), 'nhóm đang dùng: ' + t);
+        assert.ok(/3 phiên giảm \(đã dừng\)/.test(bo) && /IBS thấp trong xu hướng tăng \(đã dừng\)/.test(bo) && /PEAD giả/.test(bo), 'nhóm đã dừng: ' + bo.slice(0, 200));
+      }
       if (ANH) await p.screenshot({ path: path.join(ANH, `bo-cuc-${w}-${k}.png`), fullPage: true });
     }
     assert.deepStrictEqual(qua, []);
   };
   CA['địa chỉ cũ'] = async () => {
     const thu = async (dc, k, ma, pp) => { const p = await trang(1366, 768, bang()); await vao(p, dc); assert.strictEqual(await hien(p), k, dc); if (ma) { assert.strictEqual(await maBD(p), ma, dc); assert.ok(new RegExp(`ma=${ma}&pp=${pp}`).test(await p.evaluate(() => location.hash)), dc + ' phải giữ mã, phương pháp'); } await p.context().close(); };
+    { const p = await trang(1366, 768, bang()); await vao(p, '#bieu-do&ma=HPG&pp=P3'); await p.waitForSelector('.kb-ppc', { state: 'attached' }); assert.strictEqual(await p.$eval('.kb-ppc', e => e.value), 'BOT', 'địa chỉ của phương pháp đã dừng phải mở Bot 3 lớp'); await p.context().close(); }
     const ds = [['', 'hom-nay'], ['#bieu-do&ma=HPG&pp=BOT', 'bieu-do', 'HPG', 'BOT'], ['#ma=PVD&pp=EMA', 'bieu-do', 'PVD', 'EMA'], ['#khong-co-khung-nay', 'hom-nay']].concat(Object.keys(KHUNG).map(k => ['#' + k, k]));
     await Promise.all([0, 1, 2].map(async i => { for (let j = i; j < ds.length; j += 3) await thu(...ds[j]); }));   // ba trang cùng lúc
   };

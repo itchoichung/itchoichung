@@ -10,11 +10,11 @@
   function M(h) { return toi() && TOI[h] || h; }
   function MH(h) { return 'var(--kb-mau,' + M(h) + ')'; }   // màu ghi trong HTML: bọc var() để bộ đổi màu tối của trang không đổi thêm lần nữa
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
-  var PP = { BOT: 'Bot 3 lớp', GCMA: 'Giao cắt MA20 / MA50', MR: 'MACD + RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', SEPA: 'SEPA · đang thử', EMA: 'EMA9 cắt EMA26 · đang thử', P3: 'Hồi sau 3 phiên giảm · đang thử', IBS: 'IBS thấp trong xu hướng tăng · đang thử', GS: 'Giảm sâu 5 phiên · đang thử', DAY: 'Dò đáy · đang thử', XA: 'Xả đáy khối lượng lớn · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var PP = { BOT: 'Bot 3 lớp', MR: 'MACD + RSI', TANG: 'Tăng trưởng', GCMA: 'Giao cắt MA20 / MA50 · đang thử', SW: 'Sideway · đang thử', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', SEPA: 'SEPA · đang thử', EMA: 'EMA9 cắt EMA26 · đang thử', P3: 'Hồi sau 3 phiên giảm · đã dừng', IBS: 'IBS thấp trong xu hướng tăng · đã dừng', GS: 'Giảm sâu 5 phiên · đang thử', DAY: 'Dò đáy · đang thử', XA: 'Xả đáy khối lượng lớn · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'];   // phương pháp tham khảo: cuối danh sách, nhóm riêng
-  var DANG_THU = ['R2', 'ST', 'GX', 'EMA', 'P3', 'IBS', 'GS', 'DAY', 'XA'];
+  var DANG_THU = ['GCMA', 'SW', 'R2', 'ST', 'GX', 'SEPA', 'EMA', 'P3', 'IBS', 'GS', 'DAY', 'XA'];
   var AN = window.ITCC_PP_AN || [];   // phương pháp ẩn khỏi bộ chọn (khai báo một chỗ ở auth.js); dữ liệu cũ của nó vẫn đọc được   // phương pháp đang chạy thử (vai trò Theo dõi): nhóm riêng trước Tham khảo
-  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA', MR: 'MACD RSI', SW: 'Sideway', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', SEPA: 'SEPA thử', EMA: 'EMA thử', P3: '3 phiên giảm thử', IBS: 'IBS thử', GS: 'Giảm sâu thử', DAY: 'Dò đáy thử', XA: 'Xả đáy thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
+  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA thử', MR: 'MACD RSI', SW: 'Sideway thử', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', SEPA: 'SEPA thử', EMA: 'EMA thử', P3: '3 phiên giảm', IBS: 'IBS', GS: 'Giảm sâu thử', DAY: 'Dò đáy thử', XA: 'Xả đáy thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
   var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', SEPA: 'Trend Template (8 điều kiện)', EMA: 'EMA9 so với EMA26', P3: 'Giá so với MA200', IBS: 'Giá so với MA50, MA200', GS: 'Giá so với MA200', DAY: 'Giá so với MA200', XA: 'Nhịp bán tháo của thị trường', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
   var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']],
@@ -233,7 +233,7 @@
       api('/rest/v1/kich_ban?select=ma&phuong_phap=eq.BOT', {}, token),
       api('/rest/v1/kich_ban?select=ngay,them&phuong_phap=eq.GCMA&order=ngay.desc&limit=1', {}, token).catch(function () { return []; })   // trạng thái thị trường: có cả khi không mã nào có tín hiệu
     ]).then(function (kq) {
-      var ds = kq[0].map(gopThem);
+      var conDung = function (r) { return AN.indexOf(r.phuong_phap) < 0; }, ds = kq[0].filter(conDung).map(gopThem);   // bỏ dòng của phương pháp đã dừng
       if (!kq[1] || !kq[1].length) { box.innerHTML = '<p class="sub">Chưa có kịch bản. Script chạy hằng tối sẽ ghi vào đây.</p>'; return; }
       var theo = {}; kq[1].forEach(function (r) { theo[r.ma] = {}; }); ds.forEach(function (r) { (theo[r.ma] = theo[r.ma] || {})[r.phuong_phap] = r; });
       var mas = Object.keys(theo).sort(), daNap = {}, luatPP = {};
@@ -244,7 +244,7 @@
       var phien = ds.reduce(function (a, r) { return r.ngay > a ? r.ngay : a; }, '');
 
       // Danh sách phương pháp: các phương pháp đã biết (theo thứ tự PP) rồi phương pháp mới có trong dữ liệu
-      var DS_PP = Object.keys(PP).slice();   // phương pháp đã biết luôn có trong danh sách (kể cả phiên này chưa mã nào có tín hiệu)
+      var DS_PP = Object.keys(PP).filter(function (k) { return AN.indexOf(k) < 0; });   // phương pháp đã biết luôn có trong danh sách (kể cả phiên này chưa mã nào có tín hiệu)
       ds.forEach(function (r) { if (DS_PP.indexOf(r.phuong_phap) < 0) DS_PP.push(r.phuong_phap); });
       DS_PP.sort(function (a, b) { var n = function (k) { return THAM_KHAO.indexOf(k) >= 0 ? 2 : DANG_THU.indexOf(k) >= 0 ? 1 : 0; }; return n(a) - n(b); });   // nhóm Đang thử rồi Tham khảo xuống cuối (sort ổn định giữ thứ tự còn lại)
       function tenPP(k) { return PP[k] || k; }
@@ -315,8 +315,8 @@
       function GM(s) { try { return decodeURIComponent(s); } catch (e) { return ''; } }   // địa chỉ gõ tay có thể hỏng mã %
       location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var a = kv.split('='); if (a[0] in tt && a[1]) tt[a[0]] = GM(a[1]).toUpperCase(); });
       function veOpsPP() { var h = opsPP(); box.querySelectorAll('.kb-ppc').forEach(function (s) { s.innerHTML = h; s.value = tt.pp; }); }
-      veOpsPP();
       if (DS_PP.indexOf(tt.pp) < 0) tt.pp = DS_PP.indexOf('BOT') >= 0 ? 'BOT' : DS_PP[0];
+      veOpsPP();
       if (!theo[tt.ma]) tt.ma = (dongPP(tt.pp)[0] || {}).ma || mas[0];
       if (!KHUNG[tt.k]) tt.k = '6M';
       var chon = (CB_PP[tt.pp] || []).slice();
@@ -975,7 +975,7 @@
       function napMa(ma) {   // mọi phương pháp của một mã (gồm dòng "Không có tín hiệu") để xem trạng thái khi đổi phương pháp
         if (daNap[ma]) return Promise.resolve();
         return dangMa[ma] || (dangMa[ma] = phienTK().then(function (p) { return api('/rest/v1/kich_ban?select=' + COT_NHE + '&ma=eq.' + encodeURIComponent(ma), {}, p ? p.access_token : token); }).then(function (a) {
-          theo[ma] = theo[ma] || {}; a.forEach(function (r) { if (!theo[ma][r.phuong_phap]) theo[ma][r.phuong_phap] = gopThem(r); }); daNap[ma] = true;
+          theo[ma] = theo[ma] || {}; a.filter(conDung).forEach(function (r) { if (!theo[ma][r.phuong_phap]) theo[ma][r.phuong_phap] = gopThem(r); }); daNap[ma] = true;
         }, function () { delete dangMa[ma]; }));
       }
       function giaoTruoc(ma) { if (theo[ma]) { napNen(ma).catch(function () {}); napMa(ma); } }   // rê chuột/chạm vào dòng: tải trước để bấm là có ngay

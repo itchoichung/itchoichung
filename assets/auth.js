@@ -365,12 +365,12 @@
   // Mua trong phiên từ 14:00 chỉ áp các phương pháp này; MR, R2 (Hưng 10/12/2026) giữ luật cũ: tin trong phiên luôn tạm tính, xác nhận khi đóng cửa
   var XN_PP = ['BOT', 'GCMA', 'SW', 'TANG', 'ST', 'GX', 'SEPA', 'EMA'];
   function laXN(pp, gio) { return XN_PP.indexOf(pp) >= 0 && String(gio || '') >= '14:00'; }
-  var PP_AN = []; window.ITCC_PP_AN = PP_AN;   // phương pháp ẩn tạm (dữ liệu cũ vẫn đọc). 11/12/2026: EMA tách lại thành phương pháp riêng (Hưng), bỏ ẩn
+  var PP_AN = ['P3', 'IBS']; window.ITCC_PP_AN = PP_AN;   // phương pháp đã dừng hoặc ẩn tạm (dữ liệu cũ vẫn đọc). P3, IBS dừng 31/12/2026
   window.ITCC_AUTH = { api: api, esc: esc, phien: phien, laXN: laXN, XN_PP: XN_PP, PP_AN: PP_AN, moi: function () { return TH_MOI; } };
   function trangTinHieu(tt) {
     var box = document.getElementById('tin-hieu'); if (!box) return;
     if (!tt || tt.role !== 'admin') { box.innerHTML = '<p>Trang này chỉ dành cho quản trị viên. <a href="dang-nhap.html?ve=tin-hieu.html">Đăng nhập</a></p>'; return; }
-    var sc = document.createElement('script'); sc.src = 'assets/tin-hieu.js?v=8f94929b';
+    var sc = document.createElement('script'); sc.src = 'assets/tin-hieu.js?v=2d0350ae';
     sc.onload = function () { window.ITCC_TIN_HIEU(tt); };
     sc.onerror = function () { box.innerHTML = '<p>Chưa tải được trang Tín hiệu (mất kết nối?). Tải lại trang để thử lại.</p>'; };
     document.head.appendChild(sc);
