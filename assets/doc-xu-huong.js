@@ -112,6 +112,7 @@
 
   // ---------- biểu đồ ----------
   var chart = null, nen, kl, bars = [], idx = {}, BD = null, vach = [], soPhien = 125, capNhatLop = function () {}, mau = {};
+  var fiboBat = false; try { fiboBat = localStorage.getItem('itcc_dxh_fibo') === '1'; } catch (e) {}   // mức Fibonacci: công cụ nhìn, mặc định tắt
   function css(t) { return mau[t] || (mau[t] = getComputedStyle(document.documentElement).getPropertyValue(t).trim()); }
   function taiTV() {
     return window.LightweightCharts ? Promise.resolve() : new Promise(function (ok, hong) {
@@ -139,6 +140,8 @@
     vach.forEach(function (v) { nen.removePriceLine(v); }); vach = [];
     var m = BD && BD.khop && BD.moc;
     if (m) [['dinh', 'Đỉnh '], ['day', 'Đáy ']].forEach(function (k) { if (m[k[0]] != null) vach.push(nen.createPriceLine({ price: m[k[0]], color: css('--chu-phu'), lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: k[1] + m.ten })); });
+    var f = BD && BD.khop && fiboBat && BD.fibo;
+    if (f) f.muc.forEach(function (k) { vach.push(nen.createPriceLine({ price: k[1], color: css('--chu-phu'), lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: 'Fibo ' + so(k[0], 1) + '%' })); });
     capNhatLop();
   }
   function viTri(ngay) {   // chỉ số nến đầu tiên từ ngày này trở đi
@@ -191,6 +194,11 @@
     var kcd = function (v) { var p = 100 * (x / v - 1); return 'đáy ' + m.ten + ' ' + so(v) + (p >= 0 ? ' (giá cao hơn ' + so(p, 1) + '%)' : ' (giá thấp hơn ' + so(-p, 1) + '%)'); };
     if (d.ly) o += '<dt>Vì sao có mặt</dt><dd>' + esc(d.ly) + (d.phu ? '. ' + esc(d.phu) : '') + '</dd>';
     o += '<dt>Xu hướng</dt><dd>Chính ' + TT[d.chinh[0]] + ' từ ' + dmy(d.chinh[1]) + '; trung hạn ' + TT[d.trung[0]] + ' từ ' + dmy(d.trung[1]) + '</dd>';
+    if (BD && BD.song) o += '<dt>Đếm sóng</dt><dd>' + [['chinh', 'Chính'], ['trung', 'Trung hạn']].map(function (k) { var e = BD.song[k[0]]; return '<details><summary>' + k[1] + ': ' + esc(e.ten) + '</summary><p>' + esc(e.mo) + '</p></details>'; }).join('') +
+      'Máy đếm theo một lượt 5 sóng Elliott, chỉ để mô tả. Phép đo 2012–2026: 88% lượt đếm bị hủy giữa chừng, không mốc nào cho kết quả khác ngẫu nhiên.</dd>';
+    if (BD && BD.khop && fiboBat && BD.song) { var f = BD.fibo;
+      o += '<dt>Fibonacci</dt><dd>' + (f ? 'Nhịp ' + (f.den[1] > f.tu[1] ? 'tăng' : 'giảm') + ' cấp trung hạn từ ' + so(f.tu[1]) + ' (' + dmy(f.tu[0]) + ') tới ' + so(f.den[1]) + ' (' + dmy(f.den[0]) + ')' + (f.tam ? ', điểm cuối tạm tính và sẽ đổi khi giá đi tiếp' : '') + '. Mức ' + (f.den[1] > f.tu[1] ? 'lùi' : 'hồi') + ': ' +
+        f.muc.map(function (k) { return so(k[0], 1) + '% tại ' + so(k[1]); }).join('; ') + '. Phép đo 2012–2026: giá dừng gần các mức này chỉ nhỉnh hơn ngẫu nhiên, và các mức bất kỳ gần đó cũng vậy.' : 'Giá đã vượt qua điểm xoay gần nhất, chưa có nhịp nào để đo.') + '</dd>'; }
     if (m && BD && BD.khop) o += '<dt>Vùng giá</dt><dd>' + [m.dinh != null ? kc('Đỉnh', m.dinh) : '', m.day != null ? kcd(m.day) : ''].filter(Boolean).join('; ') + '. ' + WY[d.wy[0]] + '</dd>';
     o += '<dt>Giao dịch</dt><dd>' + (d.ma === 'VNINDEX' ? '' : so(d.gtgd, 0) + ' tỷ đồng mỗi phiên (trung bình 20 phiên); ') + 'khối lượng phiên cuối bằng ' + so(d.kl, 1) + ' lần trung bình</dd>';
     if (BD && BD.gan.length) o += '<dt>Sự kiện gần nhất</dt><dd>' + BD.gan.slice(0, 3).map(function (e) { return '<details><summary>' + dmy(e.ngay) + ' · ' + esc(e.ten) + '</summary><p>' + esc(e.ly) + '</p></details>'; }).join('') + '</dd>';
@@ -263,6 +271,11 @@
   $('dx-ql').addEventListener('click', ve_); $('dx-lui').addEventListener('click', function () { sang(-1); }); $('dx-toi').addEventListener('click', function () { sang(1); });
   [].forEach.call(goc.querySelectorAll('.dx-khung button'), function (b) {
     b.addEventListener('click', function () { soPhien = +b.dataset.n; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b); }); if (chart && bars.length) khoang(); });
+  });
+  $('dx-fibo').setAttribute('aria-pressed', fiboBat);
+  $('dx-fibo').addEventListener('click', function () {
+    fiboBat = !fiboBat; this.setAttribute('aria-pressed', fiboBat); try { localStorage.setItem('itcc_dxh_fibo', fiboBat ? '1' : '0'); } catch (e) {}
+    if (chart && bars.length) toMau(); if (MA && D[MA]) chuDuoi(D[MA]);
   });
   document.addEventListener('keydown', function (e) {
     var t = e.target; if (!MA || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (t.closest && t.closest('input,select,textarea,[contenteditable],[role=tablist],[role=separator],nav,aside,dialog'))) return;

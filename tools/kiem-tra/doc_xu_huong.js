@@ -22,7 +22,9 @@ const TONG = () => ({ phien, vni: dong('VNINDEX'), tang: [40, 35], nguong: 10, n
 function nhan(ma, lech) {
   const b = nen(ma), c = b.map(x => x[4] / 1000), k = b.length - 1;
   return { bd: { vung: [{ tu: b[k - 70][0], den: null, day: c[k] * .9, dinh: c[k] * 1.1, loai: 'Đang hình thành', huong: null }], sk: [{ i: b[k - 60][0], k: b[k - 55][0], t: 'SC', g: b[k - 60][3] / 1000, d: 1 }, { i: b[k - 1][0], k: b[k - 1][0], t: 'SOS', g: c[k - 1], d: 0 }],
-    chinh: [[b[0][0], 'giam'], [b[k - 90][0], 'tang']], trung: [[b[0][0], 'di_ngang'], [b[k - 30][0], 'giam']], gan: [{ ngay: b[k - 1][0], ten: 'Vượt đỉnh vùng (SOS)', ly: 'Lý do giả' }], kiem: [[b[k][0], c[k] * (lech ? 1.1 : 1)]] } };
+    chinh: [[b[0][0], 'giam'], [b[k - 90][0], 'tang']], trung: [[b[0][0], 'di_ngang'], [b[k - 30][0], 'giam']], gan: [{ ngay: b[k - 1][0], ten: 'Vượt đỉnh vùng (SOS)', ly: 'Lý do giả' }],
+    song: { chinh: { ten: 'Sóng 3 tăng đang chạy', mo: 'Mô tả giả cấp chính', c: 1 }, trung: { ten: 'Chưa có lượt đếm', mo: 'Mô tả giả cấp trung', c: 0 } },
+    fibo: ma === 'GAS' ? null : { tu: [b[k - 40][0], +(c[k] * .9).toFixed(2)], den: [b[k - 10][0], +(c[k] * 1.1).toFixed(2)], tam: ma === 'SSI', muc: [38.2, 50, 61.8].map(r => [r, +(c[k] * (1.1 - .002 * r)).toFixed(2)]) }, kiem: [[b[k][0], c[k] * (lech ? 1.1 : 1)]] } };
 }
 (async () => {
   const b = await chromium.launch(), loi = [];
@@ -59,6 +61,13 @@ function nhan(ma, lech) {
     const ds = await maDS(p);
     await p.click(`.dx-dong[data-ma="${ds[1]}"]`); await p.xong(); await p.waitForTimeout(300);
     assert.strictEqual(await p.textContent('#dx-ma'), ds[1], ten('mở đúng mã'));
+    if (!GOI) {   // đếm sóng luôn hiện; mức Fibonacci chỉ hiện khi bật, nhớ lựa chọn
+      const chu = () => p.innerText('#dx-chu');
+      assert.ok(/Đếm sóng/.test(await chu()) && /Chính: Sóng 3 tăng đang chạy/.test(await chu()) && !/Nhịp tăng cấp trung hạn/.test(await chu()), ten('đếm sóng có, Fibonacci mặc định tắt'));
+      await p.click('#dx-fibo'); assert.ok(/Nhịp tăng cấp trung hạn từ .* 38,2% tại .* 61,8% tại /.test(await chu()), ten('bật Fibonacci: ' + await chu()));
+      assert.strictEqual(/tạm tính/.test(await chu()), ds[1] === 'SSI', ten('nhịp tạm tính chỉ ghi khi đúng'));
+      assert.strictEqual(await p.evaluate(() => [document.getElementById('dx-fibo').getAttribute('aria-pressed'), localStorage.itcc_dxh_fibo].join()), 'true,1', ten('nhớ lựa chọn Fibonacci'));
+    }
     const t = await tran(p); assert.ok(t[0] <= 0 && !t[1].length, ten('tràn khi mở biểu đồ ' + JSON.stringify(t)));
     await chup(p, `${w}-${che}-bieu-do`);
     if (w < 768) { await p.evaluate(() => document.getElementById('dx-bd').scrollTo(0, 9999)); await chup(p, `${w}-${che}-bieu-do-duoi`); }
@@ -95,6 +104,13 @@ function nhan(ma, lech) {
     viec.push(async () => { const p = await trang(375, 'light', { hong: 1 }); await p.mo(); await p.click('#dx-bao button'); await p.waitForSelector('#dx-list .dx-dong'); });
     viec.push(async () => { const p = await trang(375, 'light'); await p.mo('#ma=HPG'); await p.xong(); await p.click('#dx-ql'); await p.waitForTimeout(200); assert.ok(/doc-xu-huong\.html$/.test(p.url()) && await p.locator('#dx-list').isVisible(), 'mở thẳng link mã rồi về danh sách'); });
   }
+  if (!GOI) viec.push(async () => {   // gói cũ chưa có đếm sóng, và mã chưa có nhịp để đo: không lỗi, có câu báo
+    const p = await trang(1366, 'light'); await p.mo('#ma=GAS'); await p.xong(); await p.click('#dx-fibo');
+    assert.ok(/chưa có nhịp nào để đo/.test(await p.innerText('#dx-chu')), 'mã không có nhịp Fibonacci');
+    await p.route('**/*.supabase.co/**/doc_xu_huong*khoa=eq.HPG*', r => { const g = nhan('HPG'); delete g.bd.song; delete g.bd.fibo; r.fulfill({ json: [{ phien, du_lieu: g }] }); });
+    await p.click('#dx-t2'); await p.click('.dx-dong[data-ma="HPG"]'); await p.xong(); const c = await p.innerText('#dx-chu');
+    assert.ok(!/Đếm sóng|Fibonacci|undefined/.test(c) && /Xu hướng/.test(c), 'gói cũ không có đếm sóng: ' + c);
+  });
   if (!GOI) {
     const xem = p => p.evaluate(() => Object.keys(JSON.parse(localStorage.itcc_dxh_xem || '{}')));
     const cham = (p, ms) => p.route('**/assets/data/{hpg,ssi,ree,fpt,mwg}.json*', async r => { await new Promise(x => setTimeout(x, ms)); r.continue(); });
