@@ -1,6 +1,7 @@
 /* Bộ biểu đồ BCTC quý của tab Phân tích trang mã (dac-ta/phan-tich-tai-chinh.md). SVG tự vẽ, không thư viện.
    ITCC_TC.ve(khung, số, nhóm): khung = phần tử trống, số = build/data/tai_chinh/<ma>.json, nhóm = 'buc-tranh' | 'tang-truong'.
-   Hai đại lượng khác đơn vị không vẽ chung một khung hai trục: tỷ lệ nằm ở dải riêng ngay dưới, chung trục quý. */
+   Hai đại lượng khác đơn vị không vẽ chung một khung hai trục: tỷ lệ nằm ở dải riêng ngay dưới, chung trục quý.
+   Xem theo năm (dac-ta/bctc-theo-nam.md): S.nam cùng dạng với số quý; theoNam(S) và boNam(b) đổi số, nhãn rồi dùng lại nguyên phần vẽ. */
 (function () {
   'use strict';
   // Màu theo khoản mục, lấy từ biến của build/token_css.py. Chuỗi: [khóa, tên, màu, {d: đường, an: ẩn sẵn, m: nét đứt}]
@@ -25,7 +26,7 @@
         c: [['lc_kd', 'Kinh doanh', CHU], ['lc_dt', 'Đầu tư', NHAT], ['lc_tc', 'Tài chính', DO], ['tien_ck', 'Tiền cuối kỳ', DUONG, { d: 1 }]] }],
     'tang-truong': [
       { id: 'tang', ten: 'Tăng trưởng so cùng kỳ', kieu: 'nhom', dv: '%', moc: ['tt_dt', 'Doanh thu'],
-        c: [['tt_dt', 'Doanh thu', CHU], ['tt_ln', 'LNST công ty mẹ', DO]], ghi: 'Quý có mức cùng kỳ âm, gần 0 hoặc tăng trên 300% để trống vì tỷ lệ không có nghĩa.' },
+        c: [['tt_dt', 'Doanh thu', CHU], ['tt_ln', 'LNST công ty mẹ', DO]], ghi: 'Kỳ có mức cùng kỳ âm, gần 0 hoặc tăng trên 300% để trống vì tỷ lệ không có nghĩa.' },
       { id: 'bien', ten: 'Biên lợi nhuận', dv: '%', moc: ['bg4', 'Biên gộp 12 tháng'],
         c: [['bg4', 'Biên gộp 12 tháng', CHU, { d: 1 }], ['br4', 'Biên ròng 12 tháng', DO, { d: 1 }], ['bg', 'Biên gộp từng quý', DUONG, { d: 1, m: 1 }], ['br', 'Biên ròng từng quý', VANG, { d: 1, m: 1 }]] },
       { id: 'lai-tang', ten: 'Các tầng lợi nhuận', kieu: 'nhom', moc: ['gop', 'Lãi gộp'],
@@ -38,7 +39,7 @@
         dai: { ten: 'Tồn kho / tổng tài sản', c: [['r_ton', 'Tồn kho / tổng tài sản', CHU, { d: 1 }]] } }],
     'suc-khoe': [
       { id: 'tien-lai', ten: 'Lợi nhuận có thành tiền không', kieu: 'nhom', moc: ['kd4', 'Tiền từ kinh doanh 12 tháng'],
-        c: [['ln4', 'LNST công ty mẹ 12 tháng', NHAT], ['kd4', 'Tiền từ kinh doanh 12 tháng', CHU]], ghi: 'Tiền thấp hơn lợi nhuận nhiều quý liền: xem phải thu, tồn kho tăng ở biểu đồ vòng quay vốn.' },
+        c: [['ln4', 'LNST công ty mẹ 12 tháng', NHAT], ['kd4', 'Tiền từ kinh doanh 12 tháng', CHU]], ghi: 'Tiền thấp hơn lợi nhuận nhiều kỳ liền: xem phải thu, tồn kho tăng ở biểu đồ vòng quay vốn.' },
       { id: 'no-rong', ten: 'Nợ vay ròng', kieu: 'chong', moc: ['no_rong', 'Nợ vay ròng'],
         c: [['no_rong', 'Nợ vay trừ tiền, tiền gửi', DO]], dai: { ten: 'Nợ vay ròng / EBITDA 12 tháng', dv: 'lần', c: [['no_ebitda', 'Nợ vay ròng / EBITDA 12 tháng', CHU, { d: 1 }]] }, ghi: 'Số âm: tiền và tiền gửi nhiều hơn nợ vay.' },
       { id: 'tra-lai', ten: 'Khả năng trả lãi vay', kieu: 'nhom', moc: ['ebit4', 'EBIT 12 tháng'],
@@ -62,7 +63,7 @@
         dai: { ten: 'Chi phí / thu nhập (CIR)', c: [['cir', 'Chi phí / thu nhập (CIR)', CHU, { d: 1 }]] } }],
     'tang-truong': [
       { id: 'tang', ten: 'Tăng trưởng so cùng kỳ', kieu: 'nhom', dv: '%', moc: ['tt_dt', 'Tổng thu nhập'],
-        c: [['tt_dt', 'Tổng thu nhập', CHU], ['tt_ln', 'LNST công ty mẹ', DO]], ghi: 'Quý có mức cùng kỳ âm, gần 0 hoặc tăng trên 300% để trống vì tỷ lệ không có nghĩa.' },
+        c: [['tt_dt', 'Tổng thu nhập', CHU], ['tt_ln', 'LNST công ty mẹ', DO]], ghi: 'Kỳ có mức cùng kỳ âm, gần 0 hoặc tăng trên 300% để trống vì tỷ lệ không có nghĩa.' },
       { id: 'nim', ten: 'Biên lãi (NIM)', dv: '%', moc: ['nim', 'NIM 12 tháng'],
         c: [['nim', 'NIM', DO, { d: 1 }], ['loi_suat', 'Lợi suất tài sản sinh lãi', CHU, { d: 1 }], ['cp_von', 'Chi phí vốn', DUONG, { d: 1 }]] },
       { id: 'no-xau', ten: 'Nợ xấu', kieu: 'chong', dv: '%', tong: ['npl', 'Tỷ lệ nợ xấu'],
@@ -89,10 +90,10 @@
       { id: 'doanh-thu', ten: 'Cơ cấu doanh thu', kieu: 'chong', tong: ['dt', 'Doanh thu hoạt động'],
         c: [['dt_cv', 'Cho vay', DO], ['dt_td', 'Tự doanh, đầu tư', CHU], ['dt_mg', 'Môi giới', HONG], ['dt_nh', 'Ngân hàng đầu tư, tư vấn, lưu ký', DUONG], ['dt_khac', 'Khác', NHAT]], ghi: 'Tự doanh là phần lãi, chưa trừ lỗ. Phần lỗ nằm ở biểu đồ chi phí.' },
       { id: 'chi-phi', ten: 'Cơ cấu chi phí', kieu: 'chong', tong: [null, 'Tổng chi phí'],
-        c: [['lai_vay', 'Lãi vay', DO], ['cp_lo', 'Lỗ tự doanh (FVTPL)', CHU], ['cp_hd', 'Hoạt động khác, dự phòng', HONG], ['cp_ql', 'Quản lý, bán hàng', DUONG], ['cp_tc', 'Tài chính khác', NHAT]], ghi: 'Số âm là khoản hoàn nhập trong quý.' }],
+        c: [['lai_vay', 'Lãi vay', DO], ['cp_lo', 'Lỗ tự doanh (FVTPL)', CHU], ['cp_hd', 'Hoạt động khác, dự phòng', HONG], ['cp_ql', 'Quản lý, bán hàng', DUONG], ['cp_tc', 'Tài chính khác', NHAT]], ghi: 'Số âm là khoản hoàn nhập trong kỳ.' }],
     'tang-truong': [
       { id: 'tang', ten: 'Tăng trưởng so cùng kỳ', kieu: 'nhom', dv: '%', moc: ['tt_dt', 'Doanh thu hoạt động'],
-        c: [['tt_dt', 'Doanh thu hoạt động', CHU], ['tt_ln', 'LNST công ty mẹ', DO]], ghi: 'Quý có mức cùng kỳ âm, gần 0 hoặc tăng trên 300% để trống vì tỷ lệ không có nghĩa.' },
+        c: [['tt_dt', 'Doanh thu hoạt động', CHU], ['tt_ln', 'LNST công ty mẹ', DO]], ghi: 'Kỳ có mức cùng kỳ âm, gần 0 hoặc tăng trên 300% để trống vì tỷ lệ không có nghĩa.' },
       { id: 'cho-vay', ten: 'Dư nợ cho vay', kieu: 'chong', moc: ['cho_vay', 'Dư nợ'],
         c: [['cho_vay', 'Dư nợ cho vay (ký quỹ, ứng trước)', CHU]], dai: { ten: 'Cho vay / vốn chủ', c: [['r_cv', 'Cho vay / vốn chủ', DO, { d: 1 }]] } },
       { id: 'tu-doanh', ten: 'Lãi, lỗ tự doanh (FVTPL)', kieu: 'chong', moc: ['fv_rong', 'Lãi ròng'],
@@ -119,7 +120,7 @@
         c: [['ln_bh4', 'Lãi gộp bảo hiểm 12 tháng', CHU], ['ln_dt4', 'Lãi đầu tư tài chính 12 tháng', DO]], ghi: 'Lãi gộp bảo hiểm chưa trừ chi phí quản lý, bán hàng.' }],
     'tang-truong': [
       { id: 'tang', ten: 'Tăng trưởng so cùng kỳ', kieu: 'nhom', dv: '%', moc: ['tt_dt', 'Doanh thu thuần bảo hiểm'],
-        c: [['tt_dt', 'Doanh thu thuần bảo hiểm', CHU], ['tt_ln', 'LNST công ty mẹ', DO]], ghi: 'Quý có mức cùng kỳ âm, gần 0 hoặc tăng trên 300% để trống vì tỷ lệ không có nghĩa.' },
+        c: [['tt_dt', 'Doanh thu thuần bảo hiểm', CHU], ['tt_ln', 'LNST công ty mẹ', DO]], ghi: 'Kỳ có mức cùng kỳ âm, gần 0 hoặc tăng trên 300% để trống vì tỷ lệ không có nghĩa.' },
       { id: 'phi', ten: 'Phí bảo hiểm', kieu: 'chong', tong: ['phi', 'Tổng phí bảo hiểm'],
         c: [['phi_goc', 'Phí bảo hiểm gốc', CHU], ['phi_nhan', 'Phí nhận tái bảo hiểm', HONG]],
         dai: { ten: 'Phí giữ lại / tổng phí', c: [['r_giu', 'Phí giữ lại / tổng phí', DO, { d: 1 }]] }, ghi: 'Phí giữ lại là phần còn lại sau khi nhượng tái bảo hiểm.' },
@@ -131,16 +132,46 @@
   var BO = { thuong: THUONG, ngan_hang: NGAN_HANG, chung_khoan: CHUNG_KHOAN, bao_hiem: BAO_HIEM };
   function boCua(loai, nhom) { return (BO[loai] || THUONG)[nhom] || []; }
   // Biểu đồ của một mã: bỏ biểu đồ tùy mã khi không có số nào
-  function dsCua(S, nhom) { return boCua(S.loai, nhom).filter(function (b) { return !b.tuy || b.c.some(function (c) { return (S.s[c[0]] || []).some(function (v) { return v !== null; }); }); }); }
+  function dsCua(S, nhom) {
+    var ds = boCua(S.loai, nhom).filter(function (b) { return !b.tuy || b.c.some(function (c) { return (S.s[c[0]] || []).some(function (v) { return v !== null; }); }); });
+    return S.laNam ? ds.map(boNam) : ds;
+  }
+  // Bản theo năm của một biểu đồ: bỏ chuỗi từng quý (trùng chuỗi 12 tháng), bỏ chữ "12 tháng" vì cột nào cũng đủ 12 tháng
+  function chuNam(t) { return t && t.replace(/,? 12 tháng/g, '').replace(/so cùng kỳ/g, 'so năm trước').replace(/mức cùng kỳ/g, 'mức năm trước').replace(/^Kỳ có/, 'Năm có'); }
+  function boNam(b) {
+    var o = {}, k, doi = function (c) { return [c[0], chuNam(c[1])].concat(c.slice(2)); };
+    for (k in b) o[k] = b[k];
+    o.ten = chuNam(b.ten); o.ghi = chuNam(b.ghi);
+    if (b.c) o.c = b.c.filter(function (c) { return !o3(c).m; }).map(doi);
+    if (b.dai) { o.dai = {}; for (k in b.dai) o.dai[k] = b.dai[k]; o.dai.ten = chuNam(b.dai.ten); o.dai.c = b.dai.c.map(doi); }
+    if (b.moc) o.moc = [b.moc[0], chuNam(b.moc[1])];
+    return o;
+  }
+  // Số theo năm của mã, null khi chưa có. Cột áp chót của file số là 12 tháng tới cùng kỳ năm trước (tr = 1): chỉ để so sánh, lấy ra khỏi dãy vẽ
+  function theoNam(S) {
+    if (!S.nam) return null;
+    if (S.nam.ma) return S.nam;
+    var N = S.nam, n = N.quy.length, k; N.ma = S.ma; N.loai = S.loai; N.ghi_chu = S.ghi_chu; N.laNam = 1; suy(N); N.truoc = {};
+    for (k in N.s) N.truoc[k] = N.tr ? N.s[k].splice(n - 2, 1)[0] : N.s[k][n - 2];
+    if (N.tr) { N.quy.splice(n - 2, 1); N.den = N.quy[n - 2]; N.quy[n - 2] = '12T'; }
+    return N;
+  }
+  // Tên kỳ i. dai: tên đầy đủ trong hộp số, dòng số mới nhất
+  function tenKy(S, i, dai) {
+    var q = S.quy[i];
+    if (!S.laNam) return dai ? q.replace('/', '/20') : q;
+    return q === '12T' ? (dai ? '12 tháng đến ' : '12T đến ') + (dai ? S.den.replace('/', '/20') : S.den) : dai ? 'Năm ' + q : q;
+  }
 
   // Chỉ tiêu suy ra từ số đã có, tính trên máy người xem nên bảng Supabase giữ nguyên. Thiếu một quý trong 12 tháng thì để trống.
+  // Theo năm: mỗi cột đã là 12 tháng, cùng kỳ là cột ngay trước, số dư bình quân 4 quý có sẵn trong file (khóa _bq).
   function suy(S) {
     if (S.suy) return; S.suy = 1;
-    var s = S.s, n = S.quy.length, day = function (g) { var o = [], i; for (i = 0; i < n; i++) { var v = g(i); o.push(v === null || v === undefined || !isFinite(v) ? null : v); } return o; };
-    var t4 = function (k) { return day(function (i) { if (i < 3 || !s[k]) return null; var t = 0; for (var j = 0; j < 4; j++) { var v = s[k][i - j]; if (v === null || v === undefined) return null; t += v; } return t; }); };
+    var s = S.s, n = S.quy.length, L = S.laNam ? 1 : 4, day = function (g) { var o = [], i; for (i = 0; i < n; i++) { var v = g(i); o.push(v === null || v === undefined || !isFinite(v) ? null : v); } return o; };
+    var t4 = function (k) { return day(function (i) { if (S.laNam) return s[k] ? s[k][i] : null; if (i < 3 || !s[k]) return null; var t = 0; for (var j = 0; j < 4; j++) { var v = s[k][i - j]; if (v === null || v === undefined) return null; t += v; } return t; }); };
     var chia = function (a, b, he, tran) { return a === null || a === undefined || !(b > 0) || Math.abs(a / b * he) > tran ? null : a / b * he; };
-    var yoy = function (k) { return day(function (i) { return i < 4 || s[k][i] === null ? null : chia(s[k][i] - s[k][i - 4], s[k][i - 4], 100, 300); }); };
-    var bq = function (k, m) { return day(function (i) { if (i < m - 1) return null; var t = 0; for (var j = 0; j < m; j++) { if (s[k][i - j] === null) return null; t += s[k][i - j]; } return t / m; }); };
+    var yoy = function (k) { return day(function (i) { return i < L || s[k][i] === null || s[k][i - L] === null ? null : chia(s[k][i] - s[k][i - L], s[k][i - L], 100, 300); }); };
+    var bq = function (k, m) { return S.laNam ? s[k + '_bq'] : day(function (i) { if (i < m - 1) return null; var t = 0; for (var j = 0; j < m; j++) { if (s[k][i - j] === null) return null; t += s[k][i - j]; } return t / m; }); };
     s.tt_ln = yoy('lnst');
     if (S.loai === 'ngan_hang') {
       s.tt_dt = yoy('toi'); var dp4 = t4('du_phong'), dn4 = bq('du_no', 4); s.cp_rr = day(function (i) { return chia(dp4[i], dn4[i], 100, 100); }); return;
@@ -194,7 +225,7 @@
       R += '<line x1="' + x0 + '" x2="' + W + '" y1="' + Y(t) + '" y2="' + Y(t) + '" class="' + (Math.abs(t) < T[2] / 1e3 && cot.length ? 'tc-truc' : 'tc-luoi') + '"/>' +
         '<text x="' + (x0 - 6) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + f(Math.abs(t) < 1e-9 ? 0 : t / chia, le) + (b.dv === '%' ? '%' : '') + '</text>';
     }
-    var w = Math.min(24, bw * .68);
+    var w = Math.min(S.laNam ? 40 : 24, bw * .68);
     for (i = 0; i < n; i++) {
       var cx = x0 + bw * (i + .5), tren = Y(0), duoi = Y(0);
       cot.forEach(function (c, j) {
@@ -237,16 +268,16 @@
       var y2 = day + 34, dv2 = khungVe(g, con(b.dai), S, x0, bw, W - 6, y2, hDai, 2);
       g.push('<text x="0" y="' + (y2 - 12) + '" class="tc-ten2">' + b.dai.ten + ' (' + dv2 + ')</text>'); day = y2 + hDai;
     }
-    var buoc = Math.ceil(52 / bw);
+    var buoc = Math.ceil((S.laNam ? 36 : 52) / bw);
     for (var i = n - 1; i >= 0; i -= buoc) g.push('<text x="' + Math.min(W - 20, x0 + bw * (i + .5)).toFixed(1) + '" y="' + (day + 18) + '" text-anchor="middle">' + S.quy[i] + '</text>');
-    v.innerHTML = '<svg width="' + W + '" height="' + (day + 24) + '" viewBox="0 0 ' + W + ' ' + (day + 24) + '" tabindex="0" role="img" aria-label="' + b.ten + ', ' + S.quy[0] + ' đến ' + S.quy[n - 1] + '. Phím trái, phải để xem từng quý.">' +
+    v.innerHTML = '<svg width="' + W + '" height="' + (day + 24) + '" viewBox="0 0 ' + W + ' ' + (day + 24) + '" tabindex="0" role="img" aria-label="' + b.ten + ', ' + tenKy(S, 0) + ' đến ' + (S.den || S.quy[n - 1]) + '. Phím trái, phải để xem từng ' + (S.laNam ? 'năm' : 'quý') + '.">' +
       '<rect class="tc-dai" x="0" y="16" width="' + bw.toFixed(1) + '" height="' + (day - 16) + '" visibility="hidden"/>' + g.join('') + '</svg><div class="tc-hop" hidden></div>';
     var svg = v.firstChild, dai = svg.firstChild, hop = v.lastChild, cur = -1;
     function hien(i) {
       cur = Math.max(0, Math.min(n - 1, i));
       dai.setAttribute('x', (x0 + bw * cur).toFixed(1)); dai.setAttribute('visibility', 'visible');
       var t = tongCua(b, S, cur);
-      hop.innerHTML = '<b>' + S.quy[cur].replace('/', '/20') + '</b>' + (b.dv ? '' : '<small>tỷ đồng</small>') +
+      hop.innerHTML = '<b>' + (S.den && cur === n - 1 && laSoDu(b) ? S.den.replace('/', '/20') : tenKy(S, cur, 1)) + '</b>' + (b.dv ? '' : '<small>tỷ đồng</small>') +
         dong(b).filter(function (c) { return !an[c[0]]; }).map(function (c) {
           return '<div><i class="' + (o3(c).d ? 'tc-net' : '') + (o3(c).m ? ' tc-manh' : '') + '" style="background:' + mau(c[2]) + '"></i><span>' + c[1] + '</span><b>' + so(S.s[c[0]][cur], dvCua(b, c)) + '</b></div>'; }).join('') +
         (t !== null ? '<div class="tc-tong"><span>' + b.tong[1] + '</span><b>' + so(t, b.dv) + '</b></div>' : '');
@@ -265,15 +296,22 @@
     });
   }
 
+  // Số dư cuối kỳ, không phải số cộng dồn 12 tháng: dòng số mới nhất ghi mốc thời gian khác nhau
+  var SO_DU = ' ts ton_kho no_rong cho_vay du_no tg_kh npl ';
+  function laSoDu(b) { var m = b.moc || b.tong; return !!m && SO_DU.indexOf(' ' + m[0] + ' ') >= 0; }
+  function tongTruoc(b, S) { var v = b.c.map(function (c) { return S.truoc[c[0]]; }); return v.some(function (x) { return x === null || x === undefined; }) ? null : v.reduce(function (a, c) { return a + c; }, 0); }
+
   // Dòng số mới nhất, so cùng kỳ
   function moiNhat(b, S) {
     var m = b.moc || (b.tong && b.tong[0] ? b.tong : null), n = S.quy.length, a, c, t = '';
-    if (!m) { a = tongCua(b, S, n - 1); c = tongCua(b, S, n - 5); m = b.tong; } else { a = S.s[m[0]][n - 1]; c = S.s[m[0]][n - 5]; }
+    if (!m) { a = tongCua(b, S, n - 1); c = S.laNam ? tongTruoc(b, S) : tongCua(b, S, n - 5); m = b.tong; } else { a = S.s[m[0]][n - 1]; c = S.laNam ? S.truoc[m[0]] : S.s[m[0]][n - 5]; }
     if (a === null) return '';
-    if (c !== null && b.dv === '%') t = ', ' + (a >= c ? '+' : '−') + f(Math.abs(a - c), 1) + ' điểm % so cùng kỳ';
-    else if (c > 0 && a > 0) t = ', ' + (a >= c ? '+' : '−') + f(Math.abs(a / c - 1) * 100, 1) + '% so cùng kỳ';
+    if (c === undefined) c = null;
+    var ss = S.laNam && !S.den ? ' so năm trước' : ' so cùng kỳ';
+    if (c !== null && b.dv === '%') t = ', ' + (a >= c ? '+' : '−') + f(Math.abs(a - c), 1) + ' điểm %' + ss;
+    else if (c > 0 && a > 0) t = ', ' + (a >= c ? '+' : '−') + f(Math.abs(a / c - 1) * 100, 1) + '%' + ss;
     if (b.id === 'tang') t = '; LNST công ty mẹ: <b>' + so(S.s.tt_ln[n - 1], '%') + '</b>';
-    return m[1] + ' ' + S.quy[n - 1] + ': <b>' + so(a, b.dv) + (b.dv ? '' : ' tỷ') + '</b>' + t;
+    return m[1] + ' ' + (!S.laNam ? S.quy[n - 1] : laSoDu(b) ? S.den || 'cuối năm ' + S.quy[n - 1] : S.den ? '12 tháng đến ' + S.den : 'năm ' + S.quy[n - 1]) + ': <b>' + so(a, b.dv) + (b.dv ? '' : ' tỷ') + '</b>' + t;
   }
 
   function chuGiai(o, b, an, veLai) {
@@ -291,7 +329,7 @@
   }
 
   function bang(b, S) {
-    var t = '<table class="tc-bang"><caption>' + b.ten + ' (' + (b.dv || 'tỷ đồng') + ')</caption><thead><tr><th scope="col">Khoản mục</th>' + S.quy.slice().reverse().map(function (q) { return '<th scope="col">' + q + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var t = '<table class="tc-bang"><caption>' + b.ten + ' (' + (b.dv || 'tỷ đồng') + ')</caption><thead><tr><th scope="col">Khoản mục</th>' + S.quy.map(function (_, i) { return '<th scope="col">' + tenKy(S, S.quy.length - 1 - i) + '</th>'; }).join('') + '</tr></thead><tbody>';
     dong(b).forEach(function (c) { t += '<tr><th scope="row">' + c[1] + '</th>' + S.s[c[0]].slice().reverse().map(function (x) { return '<td>' + so(x, dvCua(b, c)) + '</td>'; }).join('') + '</tr>'; });
     if (b.tong) t += '<tr class="tc-tong"><th scope="row">' + b.tong[1] + '</th>' + S.quy.map(function (_, i) { return '<td>' + so(tongCua(b, S, S.quy.length - 1 - i), b.dv) + '</td>'; }).join('') + '</tr>';
     return t + '</tbody></table>';
@@ -299,18 +337,18 @@
 
   // Tải số ra CSV mở được bằng Excel (dấu ; và dấu phẩy thập phân theo máy tiếng Việt)
   function taiCSV(S, ds, ten) {
-    var o = [['Biểu đồ', 'Khoản mục', 'Đơn vị'].concat(S.quy).join(';')];
+    var o = [['Biểu đồ', 'Khoản mục', 'Đơn vị'].concat(S.quy.map(function (_, i) { return tenKy(S, i); })).join(';')];
     ds.filter(function (b) { return !b.bang; }).forEach(function (b) {
       dong(b).forEach(function (c) { o.push([b.ten, c[1], dvCua(b, c) || 'tỷ đồng'].concat(S.s[c[0]].map(function (v) { return v === null || v === undefined ? '' : String(+v.toFixed(3)).replace('.', ','); })).join(';')); });
     });
-    var a = the('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + o.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = S.ma + '-' + ten + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    var a = the('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + o.join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = S.ma + '-' + ten + (S.laNam ? '-nam' : '') + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   }
 
   // Bảng DuPont: cùng quý của các năm, đọc được yếu tố nào kéo ROE
   function dungDuPont(S) {
-    var o = the('section', 'card tc-o'), n = S.quy.length, q = [n - 1, n - 5, n - 9, n - 13].filter(function (i) { return i >= 0 && S.s.roe[i] !== null && S.s.vong[i] !== null; }); if (q.length < 2) return null;
+    var o = the('section', 'card tc-o'), n = S.quy.length, q = (S.laNam ? [n - 1, n - 2, n - 3, n - 4, n - 5] : [n - 1, n - 5, n - 9, n - 13]).filter(function (i) { return i >= 0 && S.s.roe[i] !== null && S.s.vong[i] !== null; }); if (q.length < 2) return null;
     var h = function (ten, k, dv, l) { return '<tr' + (l ? ' class="tc-tong"' : '') + '><th scope="row">' + ten + '</th>' + q.map(function (i) { return '<td>' + (dv === '%' ? so(S.s[k][i], '%') : S.s[k][i] === null ? '–' : f(S.s[k][i], 2) + ' lần') + '</td>'; }).join('') + '</tr>'; };
-    o.innerHTML = '<div class="tc-dau"><h3>ROE đến từ đâu</h3></div><p class="tc-moi">ROE = biên ròng × vòng quay tài sản × đòn bẩy</p><div class="tc-cuon" tabindex="0" role="region" aria-label="Bảng phân tích ROE"><table class="tc-bang"><thead><tr><th scope="col">12 tháng đến</th>' + q.map(function (i) { return '<th scope="col">' + S.quy[i] + '</th>'; }).join('') +
+    o.innerHTML = '<div class="tc-dau"><h3>ROE đến từ đâu</h3></div><p class="tc-moi">ROE = biên ròng × vòng quay tài sản × đòn bẩy</p><div class="tc-cuon" tabindex="0" role="region" aria-label="Bảng phân tích ROE"><table class="tc-bang"><thead><tr><th scope="col">' + (S.laNam ? 'Năm' : '12 tháng đến') + '</th>' + q.map(function (i) { return '<th scope="col">' + tenKy(S, i) + '</th>'; }).join('') +
       '</tr></thead><tbody>' + h('Biên lợi nhuận ròng', 'br4', '%') + h('Doanh thu / tổng tài sản', 'vong') + h('Tổng tài sản / vốn chủ', 'don_bay') + h('ROE', 'roe', '%', 1) + '</tbody></table></div><p class="tc-ghi">Biên tăng là bán có lãi hơn, vòng quay tăng là dùng tài sản hiệu quả hơn, đòn bẩy tăng là vay nợ nhiều hơn.</p>';
     return o;
   }
@@ -332,8 +370,8 @@
       c.font = '500 12px ' + ph;
       cg.forEach(function (q) { c.fillStyle = m(q[0][2]); c.fillRect(q[1], H + 70 + q[2] - (o3(q[0]).d ? 5 : 9), o3(q[0]).m ? 4 : 10, o3(q[0]).d ? 3 : 10); if (o3(q[0]).m) c.fillRect(q[1] + 7, H + 65 + q[2], 4, 3); c.fillStyle = m('chu-3'); c.fillText(q[0][1], q[1] + 15, H + 70 + q[2]); });
       c.fillStyle = m('do'); c.font = '700 13px ' + ph; c.fillText('itchoichung', le, H + y + 102);
-      c.fillStyle = m('chu-phu'); c.font = '400 12px ' + ph; c.fillText('Số theo BCTC hợp nhất quý, đến ' + S.quy[S.quy.length - 1], le + 92, H + y + 102);
-      cv.toBlob(function (bl) { var a = the('a'); a.href = URL.createObjectURL(bl); a.download = S.ma + '-' + b.id + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); });
+      c.fillStyle = m('chu-phu'); c.font = '400 12px ' + ph; c.fillText('Số theo BCTC hợp nhất ' + (S.laNam ? 'năm' : 'quý') + ', đến ' + (S.den || S.quy[S.quy.length - 1]) + (S.den ? ' (12T: 12 tháng gần nhất)' : ''), le + 92, H + y + 102);
+      cv.toBlob(function (bl) { var a = the('a'); a.href = URL.createObjectURL(bl); a.download = S.ma + '-' + b.id + (S.laNam ? '-nam' : '') + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); });
     };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(k));
   }
@@ -377,6 +415,10 @@
     }
     return tai;
   }
+  // Quý hay năm: nhớ trên máy, đổi ở một mục thì các mục đã mở cùng đổi
+  var NGHE = [], KY = null;
+  function kyDang() { if (KY === null) try { KY = localStorage.getItem('itcc_tc_ky') === 'nam' ? 'nam' : 'quy'; } catch (e) { KY = 'quy'; } return KY; }
+  function datKy(k) { KY = k; try { localStorage.setItem('itcc_tc_ky', k); } catch (e) {} NGHE.forEach(function (h) { h(); }); }
   function bao(o, chu) { o.innerHTML = '<section class="card"><p class="tm-cau tc-bao">' + chu + '</p></section>'; }
   function khoa(o, nhom, dn) {
     var ds = nhom === 'du-an' ? ['Dự án bất động sản'] : window.ITCC_TC.tenBieuDo(o.getAttribute('data-loai'), nhom);
@@ -392,9 +434,21 @@
       return lay().then(function (S) {
         if (!S || nhom === 'du-an' && !S.du_an) { bao(o, 'Chưa có số liệu cho mã này.'); return; }
         if (nhom === 'du-an') { o.innerHTML = S.du_an; return; }
-        o.textContent = ''; var k = the('div'); o.appendChild(k); window.ITCC_TC.ve(k, S, nhom);
-        var bt = the('button', 'tc-csv', 'Tải số liệu (CSV)'); bt.type = 'button'; bt.onclick = function () { taiCSV(S, dsCua(S, nhom), nhom); }; o.appendChild(bt);
-        o.appendChild(the('p', 'tc-ghi', 'Số theo báo cáo tài chính hợp nhất từng quý. "12 tháng" là cộng bốn quý gần nhất. Quý thiếu số để trống.'));
+        var g = the('div', 'tc-ky'), k = the('div'), bt = the('button', 'tc-csv', 'Tải số liệu (CSV)'), gc = the('p', 'tc-ghi'), dang = null; bt.type = 'button';
+        function lam() {
+          var y = kyDang() === 'nam' && theoNam(S), X = y || S; if (X === dang) return; dang = X;
+          [].forEach.call(g.children, function (n) { n.setAttribute('aria-pressed', n.getAttribute('data-ky') === (y ? 'nam' : 'quy')); });
+          window.ITCC_TC.ve(k, X, nhom); bt.onclick = function () { taiCSV(X, dsCua(X, nhom), nhom); };
+          gc.textContent = y ? 'Số theo báo cáo tài chính hợp nhất cả năm, tính theo năm dương lịch.' + (y.den ? ' 12T là bốn quý gần nhất, đến ' + y.den + '.' : '') + ' Tài sản, nợ và vốn là số cuối kỳ. Năm thiếu số để trống.' :
+            'Số theo báo cáo tài chính hợp nhất từng quý. "12 tháng" là cộng bốn quý gần nhất. Quý thiếu số để trống.';
+        }
+        o.textContent = '';
+        if (S.nam) {
+          g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Xem số theo');
+          [['quy', 'Theo quý'], ['nam', 'Theo năm']].forEach(function (x) { var n = the('button', '', x[1]); n.type = 'button'; n.setAttribute('data-ky', x[0]); n.onclick = function () { datKy(x[0]); }; g.appendChild(n); });
+          o.appendChild(g);
+        }
+        o.appendChild(k); o.appendChild(bt); o.appendChild(gc); NGHE.push(lam); lam();
       });
     }).catch(function () {
       bao(o, 'Không tải được số liệu. ');
@@ -418,6 +472,7 @@
     },
     mo: mo,
     lay: lay,
+    theoNam: theoNam,
     tenBieuDo: function (loai, nhom) { return boCua(loai, nhom).filter(function (b) { return !b.tuy; }).map(function (b) { return b.ten; }); }
   };
 })();
