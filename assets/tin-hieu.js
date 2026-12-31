@@ -37,10 +37,10 @@
   // Thứ tự dòng = thứ tự hiện. Bỏ một phương pháp: xóa dòng; ẩn tạm: thêm mã vào PP_AN trong auth.js. Mã lạ coi là phương pháp chính. =====
   var PP = [
     ['BOT', 'Bot 3 lớp', 'Xu hướng tăng', 0, /^Bot 3 lớp/i],
-    ['GCMA', 'Giao cắt MA', 'Giao cắt MA20/50', 0, /Giao cắt MA/i],
     ['MR', 'MACD + RSI', 'MACD + RSI', 0, /MACD/i],
-    ['SW', 'Sideway', 'Đi ngang: mua đáy 2', 0, /^Sideway/i],
     ['TANG', 'Tăng trưởng', 'Tăng trưởng lợi nhuận', 0, /Tăng trưởng/i],
+    ['GCMA', 'Giao cắt MA', 'Giao cắt MA20/50', 1, /Giao cắt MA/i],
+    ['SW', 'Sideway', 'Đi ngang: mua đáy 2', 1, /^Sideway/i],
     ['R2', 'RSI(2)', 'RSI(2) bắt nhịp hồi', 1, /RSI\(2\)/i],
     ['ST', 'Supertrend', 'Supertrend', 1, /^Supertrend/i],
     ['GX', 'MA50/200', 'MA50 cắt MA200', 1, /^MA50 cắt lên MA200/i],
@@ -58,6 +58,7 @@
   ].map(function (c, i) { return { ma: c[0], ten: c[1], mo: c[2], nhom: c[3], bt: c[4], i: i }; });
   var PPM = {}; PP.forEach(function (p) { PPM[p.ma] = p; });
   var PP_HIEN = PP.filter(function (p) { return PP_AN.indexOf(p.ma) < 0; });
+  function conDung(r) { return PP_AN.indexOf(r.phuong_phap) < 0; }   // bỏ dòng của phương pháp đã dừng ngay lúc tải
   var TEN_NHOM = ['Chính', 'Chạy thử', 'Tham khảo'];
   function nhomPP(k) { return PPM[k] ? PPM[k].nhom : 0; }
   function thuTu(k) { return PPM[k] ? PPM[k].i : 99; }
@@ -237,7 +238,7 @@
   }
   function napDau() {
     var kb = lay('kich_ban?select=ma,phuong_phap,trang_thai,vt:them->vt,lb:them->lenh_ban,tre:them->tre,tyt:them->ty_trong,cat_loi1,gia,ngay,ngay_tin_hieu&or=(trang_thai.not.like.KHONG*,them->vt.not.is.null)')
-      .then(function (a) { D.kb = a; tinh(); ve('vi-the'); }, function () { D.kb = false; ['vh', 'vh-thu', 'nganh-box', 'vt-box'].forEach(function (id) { $(id).innerHTML = LOI_TAI; }); $('dem-viec').textContent = '—'; });
+      .then(function (a) { D.kb = a.filter(conDung); tinh(); ve('vi-the'); }, function () { D.kb = false; ['vh', 'vh-thu', 'nganh-box', 'vt-box'].forEach(function (id) { $(id).innerHTML = LOI_TAI; }); $('dem-viec').textContent = '—'; });
     kb.then(nhanDuLieu);
     var sap = lay('kich_ban?select=ma,phuong_phap,gia,ngay,sap:them->sap&them->sap=not.is.null')
       .then(function (a) { D.sap = a.filter(function (r) { return r.sap && r.sap.cau && PP_AN.indexOf(r.phuong_phap) < 0; }); D.sapTT = true; tinh(); ve('sap'); dem(); }, function () { D.sapTT = false; ve('sap'); });
@@ -602,7 +603,7 @@
   }
   function napBieuDo() {
     var kbb = $('kb-box');
-    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=196ff88d', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=3e1a1962']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=196ff88d', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=0ff32b95']).then(function () {
       if (window.ITCC_CANH_BAO) new MutationObserver(gonCanhBao).observe($('cbg-box'), { childList: true });
       if (window.ITCC_CANH_BAO) ITCC_CANH_BAO.bang($('cbg-box'), function (ma) { var P = window.ITCC_PAGES || {}; if (P[ma]) location.href = P[ma]; else moBieuDo(ma, 'BOT'); });
       ITCC_KB.khiDoi = function (ma, pp) {
@@ -800,9 +801,9 @@
   NAP['hieu-qua'] = function () {
     napBacktest();
     var cot = 'ma,phuong_phap,ngay_mua,ngay_ban,gia_von,gia_ban,lai,ly_do,so_phien';
-    lay('lenh_dong?select=' + cot + ',ty_trong,theo_doi&order=ngay_ban.desc&limit=5000').then(function (a) { D.lenh = a; ve('hieu-qua'); }, function () { $('ls-box').innerHTML = LOI_TAI; });
+    lay('lenh_dong?select=' + cot + ',ty_trong,theo_doi&order=ngay_ban.desc&limit=5000').then(function (a) { D.lenh = a.filter(conDung); ve('hieu-qua'); }, function () { $('ls-box').innerHTML = LOI_TAI; });
     // Sổ lệnh thật (chỉ ghi thêm): lệnh có cả mua lẫn bán được ghi đúng phiên. lenh_dong = mô phỏng lại theo luật hôm nay
-    lay('lenh_that?select=' + cot + ',theo_doi&ngay_ban=not.is.null&order=ngay_ban.desc&limit=5000').then(function (a) { D.that = a; ve('hieu-qua'); }, function () { D.that = null; ve('hieu-qua'); });
+    lay('lenh_that?select=' + cot + ',theo_doi&ngay_ban=not.is.null&order=ngay_ban.desc&limit=5000').then(function (a) { D.that = a.filter(conDung); ve('hieu-qua'); }, function () { D.that = null; ve('hieu-qua'); });
   };
   NAP.backtest = function () { napBacktest(); ve('backtest'); };
   NAP['trong-phien'] = function () {
@@ -831,7 +832,13 @@
   };
 
   // ---- Backtest từng bước
-  function boBT(b) { return /không dùng/i.test(b.ten); }
+  function ppBT(b) { return /tham khảo|không dùng/i.test(b.ten) ? null : PP.filter(function (p) { return p.nhom < 2 && p.bt.test(b.ten); })[0]; }
+  function dungBT(b) { var p = ppBT(b); return !!p && PP_AN.indexOf(p.ma) >= 0; }   // phương pháp đã dừng
+  function boBT(b) { return /không dùng/i.test(b.ten) || dungBT(b); }
+  function tenBT(b) {   // vai trò theo bảng PP ở đầu file, không theo chữ trong tên dòng (tên ghi lúc chạy backtest)
+    var p = ppBT(b), t = b.ten.replace(/\s*[—–-]?\s*\(?đã thử, không dùng\)?/i, ''), goc = t.replace(/\s*\(đang chạy thử\)/i, '');
+    return !p ? t : dungBT(b) ? goc + ' (đã dừng)' : p.nhom === 1 ? goc + ' (đang chạy thử)' : goc;
+  }
   function dongChay(d) { return d.filter(function (x) { return /đang chạy/i.test(x.ten); })[0] || d[d.length - 1]; }
   function tomBT(bt) {   // số đang chạy của từng phương pháp, để đặt cạnh lệnh thực tế
     var o = {};
@@ -848,13 +855,13 @@
     var el = $('bt-box'), bt = D.btGoc; if (bt === undefined) return;
     if (!bt) { el.innerHTML = LOI_TAI; return; }
     if (!bt.length) { el.innerHTML = sub('Chưa có kết quả backtest.'); return; }
-    var phu = function (b) { return /tham khảo/i.test(b.ten) ? 2 : /chạy thử/i.test(b.ten) ? 1 : 0; }, thu = bt.filter(boBT), dung = bt.filter(function (b) { return !boBT(b); }).sort(function (a, b) { return phu(a) - phu(b); });
+    var phu = function (b) { return /tham khảo/i.test(b.ten) ? 2 : (ppBT(b) || { nhom: 0 }).nhom; }, thu = bt.filter(boBT), dung = bt.filter(function (b) { return !boBT(b); }).sort(function (a, b) { return phu(a) - phu(b); });
     var veBT = function (b) {
       var k = b.ket_qua || {}, d = k.dong || [], c = dongChay(d);
-      return '<details><summary>' + esc(b.ten.replace(/\s*[—–-]?\s*\(?đã thử, không dùng\)?/i, '')) + (c ? ' <small>' + fmt(c.so_lenh) + ' lệnh · thắng ' + Math.round(c.thang * 100) + '% · lãi TB ' + pct(c.lai_tb) + '/lệnh</small>' : '') + '</summary><div class="th-cuon"><table class="rt"><thead><tr><th>Nhóm lệnh</th><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB/lệnh</th></tr></thead><tbody>' +
+      return '<details><summary>' + esc(tenBT(b)) + (c ? ' <small>' + fmt(c.so_lenh) + ' lệnh · thắng ' + Math.round(c.thang * 100) + '% · lãi TB ' + pct(c.lai_tb) + '/lệnh</small>' : '') + '</summary><div class="th-cuon"><table class="rt"><thead><tr><th>Nhóm lệnh</th><th class="r">Số lệnh</th><th class="r">Thắng</th><th class="r">Lãi TB/lệnh</th></tr></thead><tbody>' +
         d.map(function (x) { return '<tr' + (x === c ? ' class="dang"' : '') + '><td class="dai">' + esc(x.ten) + '</td><td class="r">' + fmt(x.so_lenh) + '</td><td class="r">' + Math.round(x.thang * 100) + '%</td><td class="r">' + pct(x.lai_tb) + '</td></tr>'; }).join('') + '</tbody></table></div>' + (k.ghi_chu ? sub(esc(k.ghi_chu)) : '') + '</details>'; };
     el.innerHTML = sub('Kết quả kiểm tra luật trên dữ liệu quá khứ, đã trừ phí. Bấm một dòng để xem từng bước.') + '<div class="th-ds">' + dung.map(veBT).join('') +
-      (thu.length ? '<details class="bt-thu"><summary>Đã thử, không dùng <small>' + thu.length + ' cách</small></summary><div class="th-ds">' + thu.map(veBT).join('') + '</div></details>' : '') + '</div>';
+      (thu.length ? '<details class="bt-thu"><summary>Đã dừng hoặc đã thử, không dùng <small>' + thu.length + ' cách</small></summary><div class="th-ds">' + thu.map(veBT).join('') + '</div></details>' : '') + '</div>';
   };
 
   // ---- Vị thế đang giữ của mọi phương pháp (kich_ban.them.vt)

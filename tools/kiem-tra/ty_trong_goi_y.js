@@ -11,12 +11,13 @@ const sv = http.createServer((q, r) => fs.readFile(path.join(process.cwd(), deco
 })).listen(0);
 const N = '2026-12-24', d = (ma, pp, tyt, tt) => ({ ma, phuong_phap: pp, trang_thai: tt || 'MUA', vt: null, lb: null, tre: null, tyt, cat_loi1: 20000, gia: 25000, ngay: N, ngay_tin_hieu: N });
 const KB = [
-  d('HPG', 'GCMA', { pt: 12, atr: 2.6 }), d('HPG', 'MR', { pt: 12, atr: 2.6 }),   // hai phương pháp chính: vẫn một tỷ trọng
-  d('SSI', 'SW', null),                                                            // dữ liệu cũ, thiếu ty_trong: không hiện
+  d('HPG', 'TANG', { pt: 12, atr: 2.6 }), d('HPG', 'MR', { pt: 12, atr: 2.6 }),   // hai phương pháp chính: vẫn một tỷ trọng
+  d('SSI', 'TANG', null),                                                            // dữ liệu cũ, thiếu ty_trong: không hiện
   d('VNM', 'BOT', { pt: 15, atr: 1.8 }),
   d('DIG', 'TANG', { pt: 5, atr: 7.1 }),
-  d('FPT', 'RSI', null), d('FPT', 'GCMA', { pt: 9, atr: 3.4 }, 'SAP_MUA'),         // chỉ phương pháp tham khảo báo mua: không hiện dù mã có số
-  d('NVL', 'XA', { pt: 5, toi_da: 4 }), d('PDR', 'R2', null),                      // khối Chạy thử: chỉ XA có gợi ý
+  d('FPT', 'RSI', null), d('FPT', 'TANG', { pt: 9, atr: 3.4 }, 'SAP_MUA'),         // chỉ phương pháp tham khảo báo mua: không hiện dù mã có số
+  d('NVL', 'XA', { pt: 5, toi_da: 4 }), d('PDR', 'R2', null), d('GEX', 'SW', { pt: 9, atr: 3.4 }), d('QCG', 'P3', null),   // SW đã hạ xuống chạy thử, P3 đã dừng (không hiện)
+                                          // khối Chạy thử: chỉ XA có gợi ý
 ];
 (async () => {
   const b = await chromium.launch(), loi = [];
@@ -39,7 +40,7 @@ const KB = [
       if (ANH) await p.locator('#vh .vh-viec').screenshot({ path: path.join(ANH, `ty-trong-${w}.png`) });
       await p.click('#tab-td'); await p.click('#con-thu'); await p.waitForTimeout(200);
       const c = await docKhung(), s = { chinh: a.chinh, thu: c.thu, ghi: a.ghi, tran: Math.max(a.tran, c.tran) }; assert.strictEqual(c.rong, 'xem-thu', ten('phải sang khung Chạy thử'));
-      assert.deepStrictEqual([Object.keys(s.chinh).sort().join(), Object.keys(s.thu).sort().join()], ['DIG,FPT,HPG,SSI,VNM', 'NVL,PDR'], ten('mã ở từng khung: phương pháp chạy thử không lẫn sang Hôm nay'));
+      assert.deepStrictEqual([Object.keys(s.chinh).sort().join(), Object.keys(s.thu).sort().join()], ['DIG,FPT,HPG,SSI,VNM', 'GEX,NVL,PDR'], ten('mã ở từng khung: phương pháp chạy thử không lẫn sang Hôm nay'));
       assert.strictEqual(s.chinh.HPG.ty, '12% vốn', ten('HPG'));
       assert.strictEqual(s.chinh.HPG.nho, 'đóng cửa · 12% vốn', ten('dòng nhỏ của HPG'));
       assert.ok(/biến động 20 phiên 2,6%/.test(s.chinh.HPG.title) && /không phải khuyến nghị đầu tư/.test(s.chinh.HPG.title), ten('chú thích khi rê chuột: ' + s.chinh.HPG.title));
@@ -52,6 +53,7 @@ const KB = [
       assert.strictEqual(s.thu.NVL.ty, '5% vốn', ten('XA ở khung Chạy thử'));
       assert.ok(/tối đa 4 mã, chỉ dùng tiền đang rảnh/.test(s.thu.NVL.title), ten('chú thích XA: ' + s.thu.NVL.title));
       assert.strictEqual(s.thu.PDR.ty, null, ten('phương pháp thử khác không có gợi ý'));
+      assert.strictEqual(s.thu.GEX.ty, null, ten('phương pháp hạ xuống chạy thử thì không còn gợi ý tỷ trọng'));
       assert.ok(s.tran <= 0, ten('tràn ngang ' + s.tran + ' px'));
       for (const [ma, x] of Object.entries({ ...s.chinh, ...s.thu })) assert.ok(x.tran <= 1, ten(`dòng ${ma} tràn ${x.tran} px`));
       if (ANH) await p.locator('#vh-thu').screenshot({ path: path.join(ANH, `ty-trong-thu-${w}.png`) });

@@ -15,7 +15,8 @@ const THAT = [...Array(12)].map((_, i) => L('HPG', 'PPA', i, i % 3 ? 0.04 : -0.0
 // Xếp hạng phương pháp: ket_qua.xh do máy nhà tính, web chỉ đọc (số giả)
 const XH = (hang, de_xuat, them) => ({ hang, de_xuat, ly_do: 'lý do ' + de_xuat, nguon: 'mo_phong', n: 40, lai: 0.01, n6: 14, thang6: 0.5, lai6: 0.0415, ...them });
 const BTD = (ten, xh) => ({ ten, ket_qua: { dong: [{ ten: 'Bản đang chạy', so_lenh: 100, thang: 0.4, lai_tb: 0.05 }], xh } });
-const BT = [BTD('Tăng trưởng', XH(3, 'XUONG', { n6: 2 })), BTD('IBS thấp trong xu hướng tăng (đang chạy thử)', XH(4, 'DUNG', { thu_tu: '2025-01-01', han: '2025-04-02' })),
+const BT = [BTD('Hồi sau 3 phiên giảm (đang chạy thử)', XH(5, 'DUNG', { thu_tu: '2025-01-01', han: '2025-04-02' })),   // đã dừng 31/12/2026: không có dòng, không tính vào câu tổng
+  BTD('Tăng trưởng', XH(3, 'XUONG', { n6: 2 })), BTD('Giao cắt MA20 / MA50', XH(4, 'DUNG', { thu_tu: '2025-01-01', han: '2025-04-02' })),
   BTD('Supertrend + ngành (đang chạy thử)', XH(1, 'LEN', { thu_tu: '2026-12-10', han: '2099-03-11' })), BTD('Bot 3 lớp (chỉ lớp Uptrend)', XH(2, 'GIU'))];
 (async () => {
   const b = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }), loi = [], anh = process.argv[2];
@@ -29,11 +30,11 @@ const BT = [BTD('Tăng trưởng', XH(3, 'XUONG', { n6: 2 })), BTD('IBS thấp t
       });
       await p.addInitScript(() => { localStorage.itcc_phien = JSON.stringify({ access_token: 'gia', refresh_token: 'gia', het_han: Date.now() / 1000 + 3600 }); });
       await p.goto(`http://localhost:${sv.address().port}/tin-hieu.html#hieu-qua`); await p.waitForSelector('tr[data-hq="PPA"]'); await p.waitForSelector('tr[data-hq="BOT"]');
-      // lọc nhóm: mặc định Chính, câu tổng vẫn đếm mọi phương pháp; Chạy thử chỉ có ST, IBS
+      // lọc nhóm: mặc định Chính, câu tổng vẫn đếm mọi phương pháp; Chạy thử có ST và GCMA (hạ xuống 31/12/2026, tên dòng backtest không có chữ chạy thử)
       const nhom = () => p.$$eval('tr[data-hq]', a => a.map(e => e.getAttribute('data-hq')).sort().join());
-      assert.strictEqual(await p.getAttribute('[data-hqn="0"]', 'aria-pressed'), 'true', 'mặc định phải là nhóm Chính'); assert.ok(!/ST|IBS/.test(await nhom()), 'nhóm Chính lẫn phương pháp chạy thử: ' + await nhom());
+      assert.strictEqual(await p.getAttribute('[data-hqn="0"]', 'aria-pressed'), 'true', 'mặc định phải là nhóm Chính'); assert.ok(!/ST|GCMA|P3/.test(await nhom()), 'nhóm Chính lẫn phương pháp chạy thử: ' + await nhom());
       assert.ok(/1 phương pháp xét xuống hạng · 1 xét lên hạng · 1 xét dừng · 1 quá hạn thử/.test(await p.$eval('.hq-tom', e => e.textContent)), 'câu tổng ở nhóm Chính phải đếm mọi phương pháp');
-      await p.click('[data-hqn="1"]'); assert.strictEqual(await nhom(), 'IBS,ST', 'nhóm Chạy thử'); await p.click('[data-hqn="ALL"]');
+      await p.click('[data-hqn="1"]'); assert.strictEqual(await nhom(), 'GCMA,ST', 'nhóm Chạy thử'); await p.click('[data-hqn="ALL"]');
       await p.waitForFunction(() => !/Đang tải/.test(document.getElementById('ls-box').textContent));
       const o = k => p.$eval(`tr[data-hq="${k}"]`, e => e.children[7].textContent.replace(/\s+/g, ' '));
       const a = await o('PPA'), bb = await o('PPB'), c = await o('PPC');
@@ -48,14 +49,14 @@ const BT = [BTD('Tăng trưởng', XH(3, 'XUONG', { n6: 2 })), BTD('IBS thấp t
       // xếp hạng: dòng theo hạng (phương pháp chưa có hạng xếp sau), tóm tắt, hạn thử, cột 6 tháng, nhãn đề xuất
       await p.waitForSelector('tr[data-hq="ST"]', { state: 'attached' });
       const thuTu = await p.$$eval('tr[data-hq]', a => a.map(e => e.getAttribute('data-hq')));
-      assert.deepStrictEqual(thuTu.slice(0, 4), ['ST', 'BOT', 'TANG', 'IBS'], 'thứ tự theo hạng: ' + thuTu);
+      assert.deepStrictEqual(thuTu.slice(0, 4), ['ST', 'BOT', 'TANG', 'GCMA'], 'thứ tự theo hạng: ' + thuTu);
       const hop = await p.$eval('#ls-box', e => e.textContent.replace(/\s+/g, ' '));
       assert.ok(/1 phương pháp xét xuống hạng · 1 xét lên hạng · 1 xét dừng · 1 quá hạn thử/.test(hop), 'dòng tóm tắt');
       const st = await p.$eval('tr[data-hq="ST"]', e => [...e.children].map(c => c.textContent.replace(/\s+/g, ' ')));
       assert.ok(/^▸ 1\. Supertrend/.test(st[0]) && /Thử từ 10\/12\/2026 · còn \d+ ngày/.test(st[0]), 'ô tên ST: ' + st[0]);
       assert.strictEqual(st[8], '14 lệnh · thắng 50% · +4,2%/lệnh'); assert.ok(/Xét lên hạng/.test(st[0]), 'nhãn đề xuất dưới tên');
       assert.strictEqual(await p.$eval('tr[data-hq="TANG"]', e => e.children[8].textContent), 'ít lệnh (2)');
-      assert.ok(/Quá hạn \d+ ngày/.test(await p.$eval('tr[data-hq="IBS"] td', e => e.textContent)), 'IBS quá hạn');
+      assert.ok(/Quá hạn \d+ ngày/.test(await p.$eval('tr[data-hq="GCMA"] td', e => e.textContent)), 'GCMA quá hạn');
       assert.strictEqual(await p.$eval('tr[data-hq="TANG"] .hq-nhan span', e => e.title), 'lý do XUONG');
       const hien = s => p.$eval(s, e => getComputedStyle(e).display !== 'none');   // 375 px: ẩn Backtest
       assert.strictEqual(await hien('tr[data-hq="ST"] td.hq-bt'), w > 600);
