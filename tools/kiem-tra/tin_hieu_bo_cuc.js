@@ -155,6 +155,7 @@ const CO_CHU = { 'hom-nay': '#vh .vh-giu .vh-gd', khach: '#dk-box tr[data-ma]', 
   };
   CA['địa chỉ cũ'] = async () => {
     const thu = async (dc, k, ma, pp) => { const p = await trang(1366, 768, bang()); await vao(p, dc); assert.strictEqual(await hien(p), k, dc); if (ma) { assert.strictEqual(await maBD(p), ma, dc); assert.ok(new RegExp(`ma=${ma}&pp=${pp}`).test(await p.evaluate(() => location.hash)), dc + ' phải giữ mã, phương pháp'); } await p.context().close(); };
+    { const p = await trang(1366, 768, bang()); await vao(p, '#bieu-do&ma=HPG&pp=P3'); await p.waitForSelector('.kb-ppc'); assert.strictEqual(await p.$eval('.kb-ppc', e => e.value), 'BOT', 'địa chỉ của phương pháp đã dừng phải mở Bot 3 lớp'); await p.context().close(); }
     const ds = [['', 'hom-nay'], ['#bieu-do&ma=HPG&pp=BOT', 'bieu-do', 'HPG', 'BOT'], ['#ma=PVD&pp=EMA', 'bieu-do', 'PVD', 'EMA'], ['#khong-co-khung-nay', 'hom-nay']].concat(Object.keys(KHUNG).map(k => ['#' + k, k]));
     await Promise.all([0, 1, 2].map(async i => { for (let j = i; j < ds.length; j += 3) await thu(...ds[j]); }));   // ba trang cùng lúc
   };

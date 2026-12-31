@@ -244,7 +244,7 @@
       var phien = ds.reduce(function (a, r) { return r.ngay > a ? r.ngay : a; }, '');
 
       // Danh sách phương pháp: các phương pháp đã biết (theo thứ tự PP) rồi phương pháp mới có trong dữ liệu
-      var DS_PP = Object.keys(PP).slice();   // phương pháp đã biết luôn có trong danh sách (kể cả phiên này chưa mã nào có tín hiệu)
+      var DS_PP = Object.keys(PP).filter(function (k) { return AN.indexOf(k) < 0; });   // phương pháp đã biết luôn có trong danh sách (kể cả phiên này chưa mã nào có tín hiệu)
       ds.forEach(function (r) { if (DS_PP.indexOf(r.phuong_phap) < 0) DS_PP.push(r.phuong_phap); });
       DS_PP.sort(function (a, b) { var n = function (k) { return THAM_KHAO.indexOf(k) >= 0 ? 2 : DANG_THU.indexOf(k) >= 0 ? 1 : 0; }; return n(a) - n(b); });   // nhóm Đang thử rồi Tham khảo xuống cuối (sort ổn định giữ thứ tự còn lại)
       function tenPP(k) { return PP[k] || k; }
@@ -315,8 +315,8 @@
       function GM(s) { try { return decodeURIComponent(s); } catch (e) { return ''; } }   // địa chỉ gõ tay có thể hỏng mã %
       location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var a = kv.split('='); if (a[0] in tt && a[1]) tt[a[0]] = GM(a[1]).toUpperCase(); });
       function veOpsPP() { var h = opsPP(); box.querySelectorAll('.kb-ppc').forEach(function (s) { s.innerHTML = h; s.value = tt.pp; }); }
-      veOpsPP();
       if (DS_PP.indexOf(tt.pp) < 0) tt.pp = DS_PP.indexOf('BOT') >= 0 ? 'BOT' : DS_PP[0];
+      veOpsPP();
       if (!theo[tt.ma]) tt.ma = (dongPP(tt.pp)[0] || {}).ma || mas[0];
       if (!KHUNG[tt.k]) tt.k = '6M';
       var chon = (CB_PP[tt.pp] || []).slice();

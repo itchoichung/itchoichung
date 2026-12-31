@@ -603,7 +603,7 @@
   }
   function napBieuDo() {
     var kbb = $('kb-box');
-    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=196ff88d', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=0ff32b95']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=196ff88d', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=54eed8f1']).then(function () {
       if (window.ITCC_CANH_BAO) new MutationObserver(gonCanhBao).observe($('cbg-box'), { childList: true });
       if (window.ITCC_CANH_BAO) ITCC_CANH_BAO.bang($('cbg-box'), function (ma) { var P = window.ITCC_PAGES || {}; if (P[ma]) location.href = P[ma]; else moBieuDo(ma, 'BOT'); });
       ITCC_KB.khiDoi = function (ma, pp) {
