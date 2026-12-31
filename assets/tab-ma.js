@@ -298,14 +298,18 @@
     try {
       var G = JSON.parse(document.getElementById('sk-du-lieu').textContent), hom = new Date().toISOString().slice(0, 10);
       return G.muc.filter(function (m) { return m.n <= hom; }).sort(function (a, b) { return a.n < b.n ? 1 : -1; }).slice(0, 5)
-        .map(function (m) { return '<li><div>' + esc(m.t) + '<br><span class="tm-mo" style="font-size:12px">' + m.n.slice(8, 10) + '/' + m.n.slice(5, 7) + '/' + m.n.slice(0, 4) + ' · ' + esc(m.g) + '</span></div></li>'; }).join('');
+        .map(function (m) { return '<li><div>' + esc(m.t) + '<br><span class="tm-mo" style="font-size:var(--co-12,12px)">' + m.n.slice(8, 10) + '/' + m.n.slice(5, 7) + '/' + m.n.slice(0, 4) + ' · ' + esc(m.g) + '</span></div></li>'; }).join('');
     } catch (e) { return ''; }
   }
   if (tin) {
+    tin.addEventListener('error', function (ev) {   // báo gỡ hoặc chặn ảnh: bỏ ô ảnh, dòng tin trở lại như không có ảnh
+      var a = ev.target.closest && ev.target.closest('.tm-tin-a'); if (a) a.remove();
+    }, true);
     fetch('assets/data/tin-ma.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
       var ds = (d.ma && d.ma[MA] || []).slice(0, 4);
       tin.innerHTML = ds.length ? ds.map(function (x) {
-        return '<li><div><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><br><span class="tm-mo" style="font-size:12px">' + esc(x.bao) + ' · ' + x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7) + ' ' + x.luc.slice(11, 16) + '</span></div></li>';
+        return '<li><div><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><br><span class="tm-mo" style="font-size:var(--co-12,12px)">' + esc(x.bao) + ' · ' + x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7) + ' ' + x.luc.slice(11, 16) + '</span></div>' +
+          (x.a ? '<a class="tm-tin-a" href="' + esc(x.u) + '" target="_blank" rel="noopener nofollow" tabindex="-1" aria-hidden="true"><img src="' + esc(x.a) + '" alt="" width="120" height="75" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>' : '') + '</li>';
       }).join('') : (suKienGan() || '<li class="tm-mo">Chưa có tin mới.</li>');
     }).catch(function () { tin.innerHTML = suKienGan() || '<li class="tm-mo">Chưa có tin mới.</li>'; });
   }
