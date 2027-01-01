@@ -70,7 +70,7 @@
   function soNganh(rows) {   // trang ngành: {mã: {pe, pb}} của nganh-dinh-gia.json, đúng tệp tab Định giá đang đọc, kéo tới phiên mới nhất bằng giá
     return fetch('assets/data/nganh-dinh-gia.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       var t = d && d.trang[location.pathname.split('/').pop().replace(/(\.html)?$/, '.html')], o = {}; if (!t) return o;
-      return Promise.all(rows.map(function (r) { var v = t.ma[r.sym]; return v && load(r.sym).then(function (g) {
+      return Promise.all(rows.map(function (r) { var v = t.ma[r.sym]; return v && (r.nogia ? Promise.resolve(null) : load(r.sym)).then(function (g) {
         var b = g && g.bars, c = b && b.length ? closeOn(g, t.ngay) : 0; if (!b) o[r.sym] = { pe: v[0], pb: v[1] }; else if (c) o[r.sym] = { pe: v[0] && v[0] * b[b.length - 1][4] / c, pb: v[1] && v[1] * b[b.length - 1][4] / c };
       }); })).then(function () { return o; });
     }).catch(function () { return {}; });
