@@ -358,6 +358,95 @@ var d = Object.keys(T).map(function (o) { return T[o]; }), mx = Math.max.apply(0
     if (c.kieu === 'ma') nen.addEventListener('click', function (e) { var r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(N - 1, Math.floor(((e.clientX - r.left) * W / r.width - L) / bw))); noiMa(NOI === c.nhan[i] ? '' : c.nhan[i]); });
   };
 
+  // ---- định giá ngành tự cập nhật mỗi tối: assets/data/nganh-dinh-gia.json (cong-cu-moi/nganh/dinh_gia_nganh.py) ----
+  // Số dựng sẵn trong trang là số gốc lấy tay; có file thì nối thêm điểm mới, sửa câu đọc, ô đầu trang, bảng và thanh từng mã. Không có file: giữ nguyên.
+  (function () {
+    var trang = location.pathname.split('/').pop().replace(/(\.html)?$/, '.html'), tong = trang === 'nganh.html', tab = document.getElementById('tab-dinh-gia');
+    if (!tong && !tab) return;
+    function dmy(s) { return s.slice(8) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4); }
+    function iso(s) { return s.slice(6) + '-' + s.slice(3, 5) + '-' + s.slice(0, 2); }
+    function so(t) { var v = parseFloat((t || '').replace(/\./g, '').replace(',', '.').replace('−', '-')); return isNaN(v) ? null : v; }
+    function thapCao(a, b) { return a < b ? 'thấp' : 'cao'; }
+    function doiChu(goc, tu, sang) { var w = document.createTreeWalker(goc, 4), n; while ((n = w.nextNode())) if (tu.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(tu, sang); }
+    function cauHinh(b, sua) { // sửa cấu hình một biểu đồ, đã vẽ hay chưa
+      var t = b.querySelector('script[type="application/json"]'), c = b.__b ? b.__b.c : JSON.parse(t.textContent); sua(c);
+      if (b.__b) b.__b.doi(c); else t.textContent = JSON.stringify(c);
+    }
+    function lech(td, x) { // ô "Chênh lệch" của bảng từng mã
+      td.className = x === null ? '' : x < -.15 ? 'nt-re' : x > .15 ? 'nt-dat' : ''; td.textContent = x === null ? '—' : dau(x * 100, 0) + '%';
+    }
+
+    function trangCon(d) {
+      var ngay = dmy(d.ngay);
+      [['pb', 'P/B'], ['pe', 'P/E']].forEach(function (k) {
+        var s = d[k[0]], f = [].filter.call(tab.querySelectorAll('figure.nt-o'), function (x) { return x.querySelector('figcaption b').textContent.indexOf(k[1] + ' ngành') === 0; })[0]; if (!s || !f) return;
+        var nay = s.v[s.v.length - 1], tb = s.tb, sd = s.sd;
+        cauHinh(f.querySelector('[data-bdn]'), function (c) {
+          var q = c.chuoi[0], giu = []; c.nhan.forEach(function (n, i) { var t = iso(n); if (t >= d.tu && t !== d.bo && t < d.n[0]) giu.push(i); });
+          c.nhan = giu.map(function (i) { return c.nhan[i]; }).concat(d.n.map(dmy)); q.du_lieu = giu.map(function (i) { return q.du_lieu[i]; }).concat(s.v);
+          c.dai.tren = c.nhan.map(function () { return +(tb + sd).toFixed(2); }); c.dai.duoi = c.nhan.map(function () { return +(tb - sd).toFixed(2); });
+          c.vach[0] = { gia: +tb.toFixed(2), ten: 'bình quân 3 năm ' + vn(tb, 2) };
+        });
+        var p = f.querySelector('.nt-doc'), pc = vn(Math.abs(nay / tb - 1) * 100, 0) + '%';
+        p.innerHTML = p.innerHTML.replace(/hiện <b>[\s\S]*?dải thường gặp\./, 'hiện <b>' + vn(nay, 2) + ' lần</b>, <b>' + thapCao(nay, tb) + ' hơn bình quân 3 năm ' + pc + '</b>' + (nay < tb - sd ? ' và dưới đáy dải thường gặp.' : nay > tb + sd ? ' và trên đỉnh dải thường gặp.' : ', vẫn trong dải thường gặp.'))
+          .replace(/ (Đây là mức (thấp|cao) nhất 3 năm\.|Cao nhất 3 năm [\d,.]+, thấp nhất [\d,]+\.)/, nay <= s.min ? ' Đây là mức thấp nhất 3 năm.' : nay >= s.max ? ' Đây là mức cao nhất 3 năm.' : ' Cao nhất 3 năm ' + vn(s.max, 2) + ', thấp nhất ' + vn(s.min, 2) + '.');
+        document.querySelectorAll('.nv-kpi').forEach(function (o) {
+          if (o.querySelector('span').textContent.indexOf(k[1] + ' ngành,') !== 0) return;
+          o.querySelector('span').textContent = k[1] + ' ngành, ' + ngay.slice(0, 5); o.querySelector('b').textContent = vn(nay, 2) + ' lần'; o.querySelector('em').textContent = thapCao(nay, tb) + ' hơn bình quân 3 năm ' + pc;
+        });
+      });
+      var bang = tab.querySelector('[data-block="bang-dinh-gia"]');
+      if (bang) {
+        var trungVi = /Trung vị 3 năm/.test(bang.textContent);   // bốn ngành tiêu dùng: P/E trên 60 lần thì không so
+        bang.querySelectorAll('.nt-dg tbody tr').forEach(function (r) {
+          var td = r.children, ca = r.classList.contains('nt-tong'), x = ca ? null : d.ma[td[0].textContent.trim()]; if (!ca && !x) return;
+          [['pe', 1], ['pb', 4]].forEach(function (k, i) {
+            var s = d[k[0]], a = ca ? s && s.v[s.v.length - 1] : x[i], b = ca ? s && s.tb : so(td[k[1] + 1].textContent); if (ca && !s) return;
+            td[k[1]].textContent = a > 0 ? vn(a, 2) : '—'; if (ca) td[k[1] + 1].textContent = vn(b, 2);
+            lech(td[k[1] + 2], !(a > 0) || !b || (!ca && trungVi && !i && a > 60) ? null : a / b - 1);
+          });
+        });
+        doiChu(bang, /(giá (?:đóng cửa|phiên)) \d\d\/\d\d\/\d{4}/, '$1 ' + ngay);
+      }
+      var dai = tab.querySelector('.nv-dai'), fd = dai && dai.closest('figure'); if (!fd) return;
+      fd.querySelectorAll('.nv-dai').forEach(function (o) {
+        var pb = o.getAttribute('data-lop') === 'PB', le = pb ? 2 : 1, thap = [], cao = [], ds = [];
+        o.querySelectorAll('.nv-dai-o').forEach(function (r) {
+          var m = r.getAttribute('data-m'), v = d.ma[m] && d.ma[m][pb ? 1 : 0], sm = r.querySelectorAll('small'), lo = so(sm[0].textContent), hi = so(sm[1].textContent), u = r.querySelector('u'), i = r.querySelector('i'), vt = parseFloat(i.style.left) / 100;
+          if (v > 0 && v < (pb ? 15 : 60)) {
+            var a = Math.min(lo, v), b = Math.max(hi, v), w = (b - a) || 1, t = parseFloat(u.style.left) / 100, g = parseFloat(u.style.width) / 100;
+            u.style.left = ((lo - a + t * (hi - lo)) / w * 100).toFixed(1) + '%'; u.style.width = Math.max(1, g * (hi - lo) / w * 100).toFixed(1) + '%';
+            sm[0].textContent = vn(a, le); sm[1].textContent = vn(b, le); r.querySelector('em').textContent = vn(v, le);
+            vt = (v - a) / w; i.style.left = (vt * 100).toFixed(1) + '%'; i.className = vt < .25 ? 'thap' : vt > .75 ? 'cao' : '';
+          } else if (d.ma[m]) { r.hidden = true; return; }        // quý mới lỗ: không còn P/E để đặt chấm
+          ds.push([vt, r]);
+        });
+        ds.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x) { o.appendChild(x[1]); var m = x[1].getAttribute('data-m'); if (x[0] < .25) thap.push(m); else if (x[0] > .75) cao.push(m); });
+        var c = fd.querySelector('.nt-doc [data-lop="' + o.getAttribute('data-lop') + '"]'), ten = function (a) { return a.length ? '<b>' + a.join(', ') + '</b>' : 'không mã nào'; };
+        if (c) c.innerHTML = (pb ? 'P/B' : 'P/E') + ' nằm ở <b>phần tư thấp nhất</b> của vùng 3 năm: ' + ten(thap) + '; phần tư cao nhất: ' + ten(cao) + '.';
+      });
+      doiChu(fd.querySelector('figcaption'), /hiện tại, ngày \d\d\/\d\d\/\d{4}/, 'hiện tại, ngày ' + ngay);
+    }
+
+    function trangTong(T) {
+      var L = {}, n = 0, du = 0; Object.keys(T).forEach(function (t) { var s = T[t].pb; if (s) { var v = s.v[s.v.length - 1]; L[t] = { v: v, tb: s.tb, p: (v / s.tb - 1) * 100 }; } });
+      document.querySelectorAll('figure.nt-o [data-bdn]').forEach(function (b) {
+        if (b.closest('figure').querySelector('figcaption b').textContent.indexOf('Lãi tăng rồi, giá') !== 0) return;
+        var re = [], cao = [];
+        cauHinh(b, function (c) { c.diem.forEach(function (x) {
+          var s = L[x.link]; du++; if (s) { x.y = +s.p.toFixed(1); x.phu = x.phu.replace(/(P\/B ngành<\/span><em>)[^<]*/, '$1' + vn(s.v, 2) + ' lần').replace(/(Bình quân 3 năm<\/span><em>)[^<]*/, '$1' + vn(s.tb, 2) + ' lần'); }
+          x.mau = x.x > 0 && x.y < 0 ? 'var(--bn-tot)' : 'var(--bn-1)'; if (x.y < 0) n++; else cao.push(x.ten); if (x.x > 0 && x.y < 0) re.push(x);
+        }); });
+        re.sort(function (a, z) { return a.y - z.y; });
+        b.closest('figure').querySelector('.nt-doc').innerHTML = '<b>' + re.length + ' ngành</b> lãi tăng mà P/B thấp hơn thường lệ; chênh nhiều nhất: <b>' + re.slice(0, 3).map(function (x) { return x.ten + ' (' + dau(x.y, 0) + '%)'; }).join(', ') + '</b>. ' + (cao.length ? 'P/B cao hơn bình quân: ' + cao.join(', ') + '. ' : '') + 'Giá thấp có thể vì thị trường lo lợi nhuận đã qua đỉnh, không có nghĩa là sẽ tăng.';
+      });
+      if (du) document.querySelectorAll('.nv-dau-t p').forEach(function (p) { p.innerHTML = p.innerHTML.replace(/<b>\d+\/\d+ ngành<\/b> có P\/B/, '<b>' + n + '/' + du + ' ngành</b> có P/B'); });
+      var bg = document.querySelector('.nv-xep'), cot = bg ? [].map.call(bg.querySelectorAll('thead th'), function (t) { return t.textContent.trim(); }) : [], a = cot.indexOf('P/B'), z = cot.indexOf('P/B so bình quân 3 năm');
+      if (a > 0 && z > 0) bg.querySelectorAll('tbody tr').forEach(function (r) { var k = r.querySelector('a'), s = k && L[k.getAttribute('href')]; if (!s) return; r.children[a].textContent = vn(s.v, 2); r.children[a].setAttribute('data-v', s.v); r.children[z].textContent = dau(s.p, 0) + '%'; r.children[z].setAttribute('data-v', s.p.toFixed(3)); });
+    }
+    phien('nganh-dinh-gia', function (d) { if (tong) trangTong(d.trang); else if (d.trang[trang]) trangCon(d.trang[trang]); }).catch(function () {});
+  })();
+
   // vẽ khi biểu đồ sắp vào màn hình và tab đang mở
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); veO(e.target); } }); }, { rootMargin: '120px' }) : null;
   function veO(b) { if (!b.__b) b.__b = new Bieu(b); }
