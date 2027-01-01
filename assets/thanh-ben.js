@@ -978,7 +978,7 @@
   function linkMa(m, c) { var u = trang(m); return u ? '<a class="' + c + '" href="' + u + '">' + esc(m) + '</a>' : '<b class="' + c + '">' + esc(m) + '</b>'; }
   function ngayThang(iso) { return dmy(iso).slice(0, 5); }
   // Bảng: mỗi mã một nhóm dòng, mỗi phương pháp một dòng với ngày mua và lãi/lỗ của chính nó (Hưng 24/12/2026).
-  var THU = ['GCMA', 'SW', 'R2', 'ST', 'GX', 'SEPA', 'EMA', 'GS', 'DAY', 'XA'];   // đang chạy thử: nhãn viền
+  var THU = ['GCMA', 'SW', 'R2', 'ST', 'GX', 'SEPA', 'EMA', 'ICHI', 'GS', 'DAY', 'XA'];   // đang chạy thử: nhãn viền
   Object.assign(TH, { tab: 'th', xep: 'moi', tb: null, loc: 'tc', xem: null, daDoc: {}, cu: false });   // gộp vào TH ở trên: khai báo lại sẽ làm hỏng nút Tín hiệu của Watchlist
   var XEP_TH = { moi: 'Mới mua', lai: 'Lãi nhiều', lo: 'Lỗ nhiều' };
   var LS_TB = 'itcc_tb_thong_bao';   // id thông báo mới nhất đã xem trên máy này

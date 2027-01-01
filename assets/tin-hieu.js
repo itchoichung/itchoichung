@@ -46,6 +46,7 @@
     ['GX', 'MA50/200', 'MA50 cắt MA200', 1, /^MA50 cắt lên MA200/i],
     ['SEPA', 'SEPA', 'SEPA Minervini', 1, /^SEPA/i],
     ['EMA', 'EMA9/26', 'EMA9 cắt EMA26: vào sớm', 1, /^EMA9 cắt EMA26/i],
+    ['ICHI', 'Ichimoku', 'Ichimoku: Tenkan cắt Kijun trên mây', 1, /^Ichimoku/i],
     ['P3', '3 phiên giảm', 'Hồi sau 3 phiên giảm', 1, /^Hồi sau 3 phiên giảm/i],
     ['IBS', 'IBS', 'IBS thấp trong xu hướng tăng', 1, /^IBS thấp/i],
     ['GS', 'Giảm sâu', 'Giảm sâu 5 phiên', 1, /^Giảm sâu 5 phiên/i],
@@ -603,7 +604,7 @@
   }
   function napBieuDo() {
     var kbb = $('kb-box');
-    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=196ff88d', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=54eed8f1']).then(function () {
+    napJS(['assets/vendor/lightweight-charts-5.4.0.js', 'assets/chi-bao.js?v=5328faa2', 'assets/canh-bao.js?v=196ff88d', 'assets/ve-lop.js?v=4441959b', 'assets/kich-ban.js?v=538e2736']).then(function () {
       if (window.ITCC_CANH_BAO) new MutationObserver(gonCanhBao).observe($('cbg-box'), { childList: true });
       if (window.ITCC_CANH_BAO) ITCC_CANH_BAO.bang($('cbg-box'), function (ma) { var P = window.ITCC_PAGES || {}; if (P[ma]) location.href = P[ma]; else moBieuDo(ma, 'BOT'); });
       ITCC_KB.khiDoi = function (ma, pp) {
