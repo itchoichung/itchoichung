@@ -447,6 +447,45 @@ var d = Object.keys(T).map(function (o) { return T[o]; }), mx = Math.max.apply(0
     phien('nganh-dinh-gia', function (d) { if (tong) trangTong(d.trang); else if (d.trang[trang]) trangCon(d.trang[trang]); }).catch(function () {});
   })();
 
+  // ---- giá hàng hóa, tỷ giá, lợi suất tự cập nhật mỗi tối: assets/data/nganh-hang-hoa.json (cong-cu-moi/nganh/hang_hoa.py) ----
+  // Nối điểm mới vào khối Yếu tố đẩy kéo và khối chọn yếu tố, tính lại hướng 3 tháng cùng luật với nganh_v3.huong. Yếu tố không có trong tệp: giữ số dựng sẵn.
+  (function () {
+    var the = document.querySelector('.nv-dl'), kp = document.querySelector('.dsk[data-dsk]'); if (!the || !kp) return;
+    var NG = 864e5;
+    function ms(s) { return new Date(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10)).getTime(); }
+    function hai(n) { return ('0' + n).slice(-2); }
+    function ngay(t) { var d = new Date(t); return hai(d.getDate()) + '/' + hai(d.getMonth() + 1) + '/' + d.getFullYear(); }
+    function noi(p, moi) { // nối theo nhịp sẵn có của đường (tháng, tuần, ngày): điểm mới cùng kỳ thay điểm cũ
+      var k = p.slice(-13).map(function (x, i, a) { return i ? x[0] - a[i - 1][0] : 0; }).slice(1).sort(function (a, b) { return a - b; }), nhip = k[k.length >> 1] / NG, cuoi = p[p.length - 1][0], r = p.slice();
+      function ky(t) { var d = new Date(t); return nhip > 20 ? d.getFullYear() * 12 + d.getMonth() : nhip >= 5 ? Math.floor((t / NG + 3.3) / 7) : t; }
+      moi.forEach(function (x) { var t = ms(x[0]); if (t <= cuoi) return; if (ky(r[r.length - 1][0]) === ky(t)) r.pop(); r.push([t, x[1]]); });
+      return r;
+    }
+    function huong(c) {
+      var p = c.p, z = p[p.length - 1], a = p.reduce(function (m, x) { return Math.abs(x[0] - z[0] + 88 * NG) < Math.abs(m[0] - z[0] + 88 * NG) ? x : m; });
+      if (Math.abs(a[0] - z[0] + 88 * NG) > 25 * NG) return null;
+      var phan = c.dv.charAt(0) === '%', x = phan ? z[1] - a[1] : (z[1] / a[1] - 1) * 100, d = Math.abs(x) < (phan ? .1 : 1.5) ? 0 : x > 0 ? 1 : -1;
+      return [d * c.tot, d > 0 ? '▲' : d < 0 ? '▼' : '■', phan ? dau(x, 2) + ' điểm % trong 3 tháng' : dau(x, 1) + '% trong 3 tháng'];
+    }
+    function chay(d) {
+      var K = kp._dsk, cfg = K ? K.c : null, doi = false; if (!cfg) return;
+      Object.keys(cfg.cs).forEach(function (id) {
+        var c = cfg.cs[id], m = d.cs[id]; if (!m || !m.length || !c.tot) return;
+        if (ms(m[m.length - 1][0]) <= c.p[c.p.length - 1][0]) return;
+        c.p = noi(c.p, m); var h = huong(c); if (!h) return; c.nghia = h; doi = true;
+        var li = the.querySelector('li[data-id="' + id + '"]'), z = c.p[c.p.length - 1]; if (!li) return;
+        li.className = 'n' + h[0]; li.querySelector('.nv-dl-s b').textContent = vn(z[1], c.so_le); li.querySelector('.nv-dl-s span').textContent = c.dv + ' · ' + ngay(z[0]);
+        li.querySelector('.nv-dl-h').innerHTML = '<i>' + h[1] + '</i><b>' + (h[0] > 0 ? 'Có lợi' : h[0] < 0 ? 'Bất lợi' : 'Đi ngang') + '</b><span>' + h[2] + '</span>';
+      });
+      if (!doi) return;
+      var n = { '1': 0, '-1': 0, '0': 0 }, li = the.querySelectorAll('li'), ids = Object.keys(cfg.cs); li.forEach(function (x) { n[x.className.slice(1)]++; });
+      var chu = the.parentNode.querySelector('.nt-doc'); chu.innerHTML = chu.innerHTML.replace(/Trong \d+ yếu tố: <b>\d+ đang có lợi<\/b>, <b>\d+ bất lợi<\/b>, \d+ đi ngang/, 'Trong ' + li.length + ' yếu tố: <b>' + n[1] + ' đang có lợi</b>, <b>' + n[-1] + ' bất lợi</b>, ' + n[0] + ' đi ngang');
+      cfg.nhom = [[1, 'Đang có lợi cho lợi nhuận'], [-1, 'Đang bất lợi'], [0, 'Đi ngang']].map(function (g) { return { ten: g[1], ids: ids.filter(function (i) { return cfg.cs[i].nghia[0] === g[0]; }) }; }).filter(function (g) { return g.ids.length; });
+      var chon = K.id; K.ids.length = 0; cfg.chon = chon; kp._dsk = ITCC_DSK.gan(kp, cfg);   // ids rỗng: bản cũ thôi nghe đổi link sâu
+    }
+    phien('nganh-hang-hoa', function (d) { if (kp._dsk) chay(d); else window.addEventListener('load', function () { chay(d); }); }).catch(function () {});
+  })();
+
   // vẽ khi biểu đồ sắp vào màn hình và tab đang mở
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); veO(e.target); } }); }, { rootMargin: '120px' }) : null;
   function veO(b) { if (!b.__b) b.__b = new Bieu(b); }

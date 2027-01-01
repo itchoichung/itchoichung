@@ -37,7 +37,9 @@ for (const m of ma) {
     const tre = (Date.now() - Date.parse(cuoi)) / 864e5;
     if (!cuoi || tre > 7) canh.push(`${m}: giá cũ, phiên cuối ${cuoi || 'không có'}`);
     const co = new Set(bars.map(b => b[0]));
-    for (const p of PHIEN10) if (bars.length && p >= bars[0][0] && !co.has(p)) (lo[p] = lo[p] || []).push(m);
+    // Phiên kề sau có khối lượng 0: mã nghỉ giao dịch (ví dụ 9 mã chuyển HNX sang HOSE nghỉ 24 và 25/12/2026), không phải thiếu giá.
+    const nghi = p => { const b = bars.find(x => x[0] > p); return !!b && b[5] === 0; };
+    for (const p of PHIEN10) if (bars.length && p >= bars[0][0] && !co.has(p) && !nghi(p)) (lo[p] = lo[p] || []).push(m);
   } catch (e) { loi.push(`${m}: file giá không đọc được (${e.message})`); }
 }
 
