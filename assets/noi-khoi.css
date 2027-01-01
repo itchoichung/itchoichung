@@ -56,20 +56,28 @@
 :root:root .nv-chon.co{border-color:var(--chu)}
 :root:root :is(.ttc-chon,.bd-cc label,.skt-chon,.nv-chon) select:focus-visible{outline:none}
 :root:root :is(.ttc-chon,.bd-cc label,.skt-chon,.nv-chon):has(select:focus-visible){outline:2px solid var(--chu);outline-offset:1px}
-/* thanh menu là một khối nổi 3 px đứng yên; mục nào được nhấn hoặc đang mở thì lõm xuống trong khối. Tổng chiều cao đầu trang giữ nguyên --cao-dau */
+/* thanh menu là một khối nổi 3 px đứng yên; mỗi mục là một phím đàn cao hết thanh, phím được nhấn hoặc đang mở thì chìm xuống 3 px. Tổng chiều cao đầu trang giữ nguyên --cao-dau */
 :root [role=banner]{padding:3px 8px 6px;border-bottom:0!important;background:var(--nen)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 :root [role=banner]>div{min-height:calc(var(--cao-dau) - 9px);max-width:none!important;border:1px solid var(--vien);border-radius:var(--bo-the);background:var(--trang);box-shadow:1px 1px 0 var(--ben-khoi),2px 2px 0 var(--ben-khoi),3px 3px 0 var(--ben-khoi)}
-/* ô lõm vẽ bằng ::before nên vùng bấm và chỗ đứng của chữ không đổi; vách ô nằm ở mép trên và trái, ngược với mặt bên khối nổi. Viền trong suốt chỉ hiện ở chế độ tương phản cao */
-:root{--lom:inset 1px 1px 0 var(--ben-khoi),inset 2px 2px 0 var(--ben-khoi);--lom-nen:var(--nen);--lom-le:-6px}
+/* phím chìm vẽ bằng ::before phủ trọn phím và cả mặt bên của khối bên dưới phím: vách hốc ở mép trên và trái, mặt phím tụt xuống dưới. Viền trong suốt chỉ hiện ở chế độ tương phản cao */
+:root{--lom:inset 1px 1px 0 var(--ben-khoi),inset 2px 2px 0 var(--ben-khoi);--lom-nen:var(--mat-2);--phim-le:14px}
 :root[data-theme="dark"]{--lom-nen:rgb(0,0,0)}
-:root nav.nav .nav-dd-btn,:root nav.nav>a:not(.nut-dang-nhap){position:relative;isolation:isolate}
-:root:root nav.nav>:is(a[aria-current="page"],a[style*="--do"]),:root:root nav.nav .nav-dd:not(.nav-tk)>.nav-dd-btn.is-active{box-shadow:none}
-:root:root nav.nav>a[aria-current="page"]{color:var(--chu)!important}
-:root nav.nav :is(.nav-dd:not(.nav-tk)>.nav-dd-btn:is(.is-active,:active),.nav-dd.open:not(.nav-tk)>.nav-dd-btn)::before,:root nav.nav>a:not(.nut-dang-nhap):is([aria-current="page"],[style*="--do"],:active)::before{content:"";position:absolute;inset:0 var(--lom-le);height:max(100% - 8px,30px);margin:auto 0;z-index:-1;border-radius:var(--bo-o);outline:1px solid transparent;background:var(--lom-nen);box-shadow:var(--lom)}
-@media (min-width:901px) and (max-width:1000px){:root{--lom-le:-3px}}
-/* chữ tụt theo ô 1 px */
-@media (min-width:901px){:root nav.nav :is(.nav-dd:not(.nav-tk)>.nav-dd-btn:is(.is-active,:active),.nav-dd.open:not(.nav-tk)>.nav-dd-btn),:root nav.nav>a:not(.nut-dang-nhap):is([aria-current="page"],[style*="--do"],:active){padding:11px 3px 9px 5px}}
-:root:root .nav .nav-dd-menu :is(a[aria-current="page"],a:active,button:active),:root:root nav.nav .nav-tk>.nav-dd-btn:is(.is-active,:active),:root:root nav.nav .nav-tk.open>.nav-dd-btn,:root:root nav.nav>.nut-che-do:active{background:var(--lom-nen);box-shadow:var(--lom)}
+:root:root nav.nav>:is(a:not(.nut-dang-nhap),.nut-che-do),:root:root nav.nav>.nav-dd:not(.nav-tk)>.nav-dd-btn{position:relative;isolation:isolate}
+:root:root nav.nav>a:not(.nut-dang-nhap):is([aria-current="page"],[style*="--do"],:active),:root:root nav.nav>.nut-che-do:active,:root:root nav.nav>.nav-dd:not(.nav-tk)>.nav-dd-btn:is(.is-active,:active),:root:root nav.nav>.nav-dd.open:not(.nav-tk)>.nav-dd-btn{box-shadow:none;color:var(--chu)!important}
+:root:root nav.nav>a:not(.nut-dang-nhap):is([aria-current="page"],[style*="--do"],:active)::before,:root:root nav.nav>.nut-che-do:active::before,:root:root nav.nav>.nav-dd:not(.nav-tk)>.nav-dd-btn:is(.is-active,:active)::before,:root:root nav.nav>.nav-dd.open:not(.nav-tk)>.nav-dd-btn::before{content:"";position:absolute;inset:-1px -12px 0;z-index:-1;outline:1px solid transparent;background:var(--lom-nen);box-shadow:var(--lom),inset 3px 3px 0 var(--ben-khoi)}
+@media (min-width:901px) and (max-width:1180px){:root{--phim-le:10px}}
+@media (min-width:901px) and (max-width:1000px){:root{--phim-le:7px}}
+@media (min-width:901px){
+:root:root [role=banner] nav.nav{align-self:stretch;align-items:stretch!important;gap:0!important}
+:root:root nav.nav>:is(.nut-dang-nhap,.nav-tk){align-self:center;margin-left:var(--phim-le)}
+:root:root nav.nav>:is(a:not(.nut-dang-nhap),.nut-che-do),:root:root nav.nav>.nav-dd:not(.nav-tk)>.nav-dd-btn{display:inline-flex;align-items:center;width:auto;height:auto;margin:0;padding:0 var(--phim-le);border:0;border-left:1px solid var(--vien);border-radius:0;background:none}
+:root:root nav.nav>.nut-che-do{border-right:1px solid var(--vien)}
+:root:root nav.nav>a:not(.nut-dang-nhap):is([aria-current="page"],[style*="--do"],:active),:root:root nav.nav>.nut-che-do:active,:root:root nav.nav>.nav-dd:not(.nav-tk)>.nav-dd-btn:is(.is-active,:active),:root:root nav.nav>.nav-dd.open:not(.nav-tk)>.nav-dd-btn{padding:4px calc(var(--phim-le) - 2px) 0 calc(var(--phim-le) + 2px)}
+:root:root nav.nav>a:not(.nut-dang-nhap):is([aria-current="page"],[style*="--do"],:active)::before,:root:root nav.nav>.nut-che-do:active::before,:root:root nav.nav>.nav-dd:not(.nav-tk)>.nav-dd-btn:is(.is-active,:active)::before,:root:root nav.nav>.nav-dd.open:not(.nav-tk)>.nav-dd-btn::before{inset:-1px 0 -4px -1px;border-bottom:1px solid var(--vien)}
+:root:root nav.nav>.nav-dd:not(.nav-tk)>.nav-dd-menu{margin-top:5px;left:0}
+:root:root nav.nav>.nav-dd:not(.nav-tk)>.nav-dd-menu::before{content:"";position:absolute;inset:-7px 0 100%}
+}
+:root:root .nav .nav-dd-menu :is(a[aria-current="page"],a:active,button:active),:root:root nav.nav .nav-tk>.nav-dd-btn:is(.is-active,:active),:root:root nav.nav .nav-tk.open>.nav-dd-btn{background:var(--lom-nen);box-shadow:var(--lom)}
 :root:root nav.nav>a.nut-dang-nhap:active{box-shadow:inset 1px 1px 0 var(--ben-do),inset 2px 2px 0 var(--ben-do)}
 @media print{:root [role=banner]>div{box-shadow:none}}
 /* mục đang mở đã có gạch dưới riêng: rê chuột không gạch thêm */
