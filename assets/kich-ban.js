@@ -10,12 +10,12 @@
   function M(h) { return toi() && TOI[h] || h; }
   function MH(h) { return 'var(--kb-mau,' + M(h) + ')'; }   // màu ghi trong HTML: bọc var() để bộ đổi màu tối của trang không đổi thêm lần nữa
   // Phương pháp: thêm phương pháp mới ở máy nhà (kich_ban.py) là tự hiện trong danh sách, kể cả chưa có tên ở đây (hiện mã phương pháp)
-  var PP = { BOT: 'Bot 3 lớp', MR: 'MACD + RSI', TANG: 'Tăng trưởng', GCMA: 'Giao cắt MA20 / MA50 · đang thử', SW: 'Sideway · đang thử', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', SEPA: 'SEPA · đang thử', EMA: 'EMA9 cắt EMA26 · đang thử', P3: 'Hồi sau 3 phiên giảm · đã dừng', IBS: 'IBS thấp trong xu hướng tăng · đã dừng', GS: 'Giảm sâu 5 phiên · đang thử', DAY: 'Dò đáy · đang thử', XA: 'Xả đáy khối lượng lớn · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
+  var PP = { BOT: 'Bot 3 lớp', MR: 'MACD + RSI', TANG: 'Tăng trưởng', GCMA: 'Giao cắt MA20 / MA50 · đang thử', SW: 'Sideway · đang thử', R2: 'Bắt nhịp hồi RSI(2) · đang thử', ST: 'Supertrend + ngành · đang thử', GX: 'MA50 cắt MA200 + ngành · đang thử', SEPA: 'SEPA · đang thử', EMA: 'EMA9 cắt EMA26 · đang thử', ICHI: 'Ichimoku · đang thử', P3: 'Hồi sau 3 phiên giảm · đã dừng', IBS: 'IBS thấp trong xu hướng tăng · đã dừng', GS: 'Giảm sâu 5 phiên · đang thử', DAY: 'Dò đáy · đang thử', XA: 'Xả đáy khối lượng lớn · đang thử', MA: 'Hồi về MA20 / MA50', NEN: 'Nền giá', FIBO: 'Fibonacci', RSI: 'RSI hồi' };
   var THAM_KHAO = ['MA', 'NEN', 'FIBO', 'RSI'];   // phương pháp tham khảo: cuối danh sách, nhóm riêng
-  var DANG_THU = ['GCMA', 'SW', 'R2', 'ST', 'GX', 'SEPA', 'EMA', 'P3', 'IBS', 'GS', 'DAY', 'XA'];
+  var DANG_THU = ['GCMA', 'SW', 'R2', 'ST', 'GX', 'SEPA', 'EMA', 'ICHI', 'P3', 'IBS', 'GS', 'DAY', 'XA'];
   var AN = window.ITCC_PP_AN || [];   // phương pháp ẩn khỏi bộ chọn (khai báo một chỗ ở auth.js); dữ liệu cũ của nó vẫn đọc được   // phương pháp đang chạy thử (vai trò Theo dõi): nhóm riêng trước Tham khảo
-  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA thử', MR: 'MACD RSI', SW: 'Sideway thử', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', SEPA: 'SEPA thử', EMA: 'EMA thử', P3: '3 phiên giảm', IBS: 'IBS', GS: 'Giảm sâu thử', DAY: 'Dò đáy thử', XA: 'Xả đáy thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
-  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', SEPA: 'Trend Template (8 điều kiện)', EMA: 'EMA9 so với EMA26', P3: 'Giá so với MA200', IBS: 'Giá so với MA50, MA200', GS: 'Giá so với MA200', DAY: 'Giá so với MA200', XA: 'Nhịp bán tháo của thị trường', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
+  var PP_NGAN = { BOT: 'Bot', GCMA: 'GC MA thử', MR: 'MACD RSI', SW: 'Sideway thử', TANG: 'Tăng trưởng', R2: 'RSI(2) thử', ST: 'Supertrend thử', GX: 'MA50/200 thử', SEPA: 'SEPA thử', EMA: 'EMA thử', ICHI: 'Ichimoku thử', P3: '3 phiên giảm', IBS: 'IBS', GS: 'Giảm sâu thử', DAY: 'Dò đáy thử', XA: 'Xả đáy thử', MA: 'MA', NEN: 'Nền', FIBO: 'Fibo', RSI: 'RSI' };
+  var PP_MO = { BOT: 'Theo bộ lọc của bot', GCMA: 'MA20 so với MA50', MR: 'Giá so với MA50', SW: 'Theo bộ lọc của bot', TANG: 'Giá so với MA50', R2: 'Giá so với MA200', ST: 'Hướng Supertrend', GX: 'MA50 so với MA200', SEPA: 'Trend Template (8 điều kiện)', EMA: 'EMA9 so với EMA26', ICHI: 'Giá so với mây', P3: 'Giá so với MA200', IBS: 'Giá so với MA50, MA200', GS: 'Giá so với MA200', DAY: 'Giá so với MA200', XA: 'Nhịp bán tháo của thị trường', MA: 'Theo MA50', NEN: 'Theo MA50, MA200', FIBO: 'Theo MA50, MA200', RSI: 'Theo MA50, MA200' };
   // Nhóm tín hiệu của bảng lọc theo từng phương pháp (thứ tự = thứ tự tab). Phương pháp không có ở đây dùng NHOM.
   var NHOM_PP = { GCMA: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['CHO_GIAO_CAT', 'Chờ giao cắt'], ['BAN_SOM', 'Bán sớm'], ['BAN', 'Bán']],
     MR: [['MUA_SOM', 'Mua sớm'], ['MUA_GIA_TANG', 'Mua gia tăng'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán hết']],
@@ -29,7 +29,8 @@
     ST: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     GX: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['BAN', 'Bán']],
     SEPA: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['SAP_MUA', 'Gần pivot'], ['BAN', 'Bán']],
-    EMA: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['SAP_MUA', 'Sắp cắt'], ['BAN', 'Bán']] };
+    EMA: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['SAP_MUA', 'Sắp cắt'], ['BAN', 'Bán']],
+    ICHI: [['MUA', 'Tín hiệu mua'], ['DANG_GIU', 'Đang giữ'], ['SAP_MUA', 'Sắp cắt'], ['BAN', 'Bán']] };
   var MO_PP = {};   // giải thích luật: lấy từ them.luat do máy nhà ghi (chỉ admin đọc), không viết luật vào file công khai này
   var TT = {
     MUA: ['pos', 'Tín hiệu mua'], DANG_GIU: ['pos', 'Đang giữ'], CHO: ['mid', 'Chờ về vùng mua'],
@@ -55,6 +56,7 @@
     { k: 'EMA26', loai: 'tb', ten: 'EMA26', mau: '#EC407A', n: 26, ema: true, mo: 'Trung bình hàm mũ 26 phiên (bot dùng)' },
     { k: 'BB', loai: 'muc', ten: 'Bollinger (20, 2)', mau: '#8E8E93', mo: 'MA20 ± 2 độ lệch chuẩn: dải hẹp lại thường báo trước một nhịp biến động mạnh' },
     { k: 'ST', loai: 'muc', ten: 'Supertrend (10, 3)', mau: '#0B7A35', mo: 'Đường xanh dưới giá là xu hướng tăng, đường đỏ trên giá là xu hướng giảm' },
+    { k: 'ICHI', loai: 'muc', ten: 'Ichimoku (9, 26, 52)', mau: '#2962FF', mo: 'Giá trên mây là xu hướng tăng, dưới mây là xu hướng giảm; hai mép mây vẽ nét đứt, là vùng hỗ trợ và kháng cự' },
     { k: 'D52', loai: 'muc', ten: 'Đỉnh, đáy 52 tuần', mau: '#8D6E63', mo: 'Giá cao nhất và thấp nhất 250 phiên gần nhất' },
     { k: 'HTKC', loai: 'muc', ten: 'Hỗ trợ, kháng cự', mau: '#0B7A35', mo: 'Tự tìm từ các đỉnh, đáy cũ gần nhau (±1,5%): 2 vùng gần nhất trên và dưới giá' },
     { k: 'FIB', loai: 'muc', ten: 'Fibonacci', mau: '#7B1FA2', mo: 'Các mức hồi 23,6% – 78,6% của đợt sóng lớn nhất 6 tháng' },
@@ -74,7 +76,7 @@
   } catch (e) {}
   CB_K.RSI2.mau = CB_K.RSI.mau;
   // Chỉ báo của từng phương pháp: chọn phương pháp nào thì chỉ hiện đúng nhóm này (Hưng 24/12/2026); bật thêm bằng nút Chỉ báo, đổi phương pháp thì về lại nhóm
-  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], R2: ['MA5', 'MA200', 'RSI2'], P3: ['MA5', 'MA200'], IBS: ['MA50', 'MA200'], GS: ['MA5', 'MA200'], DAY: ['MA20', 'MA50', 'RSI'], XA: ['MA20'], ST: ['MA50', 'ST'], GX: ['MA50', 'MA200'], SEPA: ['MA50', 'MA150', 'MA200'], EMA: ['EMA9', 'EMA26', 'MA50'], MA: ['MA20', 'MA50'], NEN: ['MA20', 'MA50'], FIBO: ['MA50', 'FIB'], RSI: ['MA50', 'RSI'] };
+  var CB_PP = { BOT: ['EMA9', 'EMA26'], GCMA: ['MA20', 'MA50'], MR: ['MA50', 'RSI', 'MACD'], SW: ['EMA9'], TANG: ['MA50', 'MA200'], R2: ['MA5', 'MA200', 'RSI2'], P3: ['MA5', 'MA200'], IBS: ['MA50', 'MA200'], GS: ['MA5', 'MA200'], DAY: ['MA20', 'MA50', 'RSI'], XA: ['MA20'], ST: ['MA50', 'ST'], GX: ['MA50', 'MA200'], SEPA: ['MA50', 'MA150', 'MA200'], EMA: ['EMA9', 'EMA26', 'MA50'], ICHI: ['ICHI'], MA: ['MA20', 'MA50'], NEN: ['MA20', 'MA50'], FIBO: ['MA50', 'FIB'], RSI: ['MA50', 'RSI'] };
   // Mã penny (dưới 10.000 đ) đã bị loại ngay khi ghi bảng, trừ vài mã lớn, thanh khoản tốt bị kéo xuống do thị trường: bảng hiện mọi dòng có trong dữ liệu
   // Các mức kịch bản (mã cột, tên, màu, kiểu nét). 'gv' = giá vốn bình quân của vị thế đang giữ (them.vt.gia_von), không phải cột của bảng.
   var MUC = [['chot_loi', 'Chốt lời', MAU.chot, 0], ['gv', 'Giá vốn', '#111111', 1], ['mua1', 'Mua 1', MAU.mua1, 0], ['mua2', 'Mua 2', MAU.mua2, 0], ['cat_loi1', 'Cắt lỗ 1', MAU.cat, 0], ['cat_loi2', 'Cắt lỗ 2', MAU.cat, 2],
@@ -457,6 +459,8 @@
         var b = bars[i], tr = i ? bars[i - 1].close : b.open;
         var dong2 = CB.filter(function (d) { return d.loai === 'tb' && cbGT[d.k]; }).map(function (d) { return '<i style="background:' + MH(d.mau) + '"></i>' + d.ten + ' ' + soG(cbGT[d.k][i]); });
         if (cbGT.BB) dong2.push('<i style="background:' + MH(CB_K.BB.mau) + '"></i>BB ' + soG(cbGT.BB.duoi[i]) + ' – ' + soG(cbGT.BB.tren[i]));
+        if (cbGT.ICHI) dong2.push('<i style="background:' + MH(ICHI_MAU[0]) + '"></i>Tenkan ' + soG(cbGT.ICHI.t[i]), '<i style="background:' + MH(ICHI_MAU[1]) + '"></i>Kijun ' + soG(cbGT.ICHI.k[i]),
+          '<i style="background:' + MH(ICHI_MAU[2]) + '"></i>Mây ' + (cbGT.ICHI.a[i] == null || cbGT.ICHI.b[i] == null ? '—' : soG(Math.min(cbGT.ICHI.a[i], cbGT.ICHI.b[i])) + ' – ' + soG(Math.max(cbGT.ICHI.a[i], cbGT.ICHI.b[i]))));
         if (cbGT.ST) dong2.push('<i style="background:' + MH(cbGT.ST.huong[i] < 0 ? MAU.DN : MAU.UP) + '"></i>Supertrend ' + soG(cbGT.ST.gia[i]));
         elCG.innerHTML = '<b>' + tt.ma + '</b> ' + ngay(b.time) + '<span class="kb-ohl"> · Mở ' + soG(b.open) + ' Cao ' + soG(b.high) + ' Thấp ' + soG(b.low) + '</span> · Đóng <b style="color:' + (b.close >= tr ? TANG : GIAM) + '">' + soG(b.close) + ' ' + pt(b.close / tr - 1) + '</b>' +
           (dong2.length ? '<br>' + dong2.join('') : '') + (t ? chuMoc(i) : '');
@@ -732,6 +736,19 @@
         if (!cbS[k]) cbS[k] = chart.addSeries(LightweightCharts.LineSeries, { lineWidth: kieu ? 1 : 2, lineStyle: kieu || 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: khongCo });
         cbS[k].applyOptions({ color: M(mau) }); return cbS[k];
       }
+      var ICHI_MAU = ['#2962FF', '#C62828', '#0B7A35', '#E08A00'];   // chuyển đổi, cơ sở, mép mây A, mép mây B
+      function ichimoku(b, n1, n2, n3) {   // như bieu-do-ve.js: điểm giữa giá cao nhất và thấp nhất n phiên; mây dời tới trước (n2 − 1) phiên
+        function giua(n) {
+          return b.map(function (x, i) {
+            if (i < n - 1) return null;
+            for (var h = -Infinity, l = Infinity, j = i - n + 1; j <= i; j++) { if (b[j].high > h) h = b[j].high; if (b[j].low < l) l = b[j].low; }
+            return (h + l) / 2;
+          });
+        }
+        var t = giua(n1), k = giua(n2), s = giua(n3), d = n2 - 1;
+        function doi(v) { return v.map(function (x, i) { return i < d ? null : v[i - d]; }); }
+        return { t: t, k: k, a: doi(t.map(function (x, i) { return x === null || k[i] === null ? null : (x + k[i]) / 2; })), b: doi(s) };
+      }
       function veChiBao() {
         cbGT = {}; timeIdx = {}; bars.forEach(function (b, i) { timeIdx[b.time] = i; });
         var c = C.cot(bars, 'close'), co = bars.length > 0;
@@ -749,6 +766,12 @@
           var st = cbGT.ST = C.supertrend(bars, 10, 3);
           duongTB('ST', CB_K.ST.mau).setData(duLieu(st.gia).map(function (p, i) { return p.value == null ? p : { time: p.time, value: p.value, color: M(st.huong[i] < 0 ? MAU.DN : MAU.UP) }; }));
         } else if (cbS.ST) cbS.ST.setData([]);
+        if (co && bat('ICHI')) {   // đường chuyển đổi, đường cơ sở và hai mép mây đang nằm ở từng phiên (mây đã dời tới trước 25 phiên); phần mây tương lai xem ở trang mã
+          var ic = cbGT.ICHI = ichimoku(bars, 9, 26, 52);
+          duongTB('ICt', ICHI_MAU[0]).setData(duLieu(ic.t)); duongTB('ICk', ICHI_MAU[1]).setData(duLieu(ic.k));
+          duongTB('ICa', ICHI_MAU[2], 2).setData(duLieu(ic.a)); duongTB('ICb', ICHI_MAU[3], 2).setData(duLieu(ic.b));
+          ['ICt', 'ICk'].forEach(function (k) { cbS[k].applyOptions({ lineWidth: 1 }); });
+        } else ['ICt', 'ICk', 'ICa', 'ICb'].forEach(function (k) { if (cbS[k]) cbS[k].setData([]); });
         // mức ngang: kẻ trên chuỗi nến, chỉ có chữ trong biểu đồ (không chiếm nhãn trục giá của kịch bản)
         dongMuc.forEach(function (l) { nen.removePriceLine(l); }); dongMuc = []; mucNhan = [];
         function ke(gia, mau, ten, kieu) { dongMuc.push(nen.createPriceLine({ price: gia, color: M(mau), lineWidth: 1, lineStyle: kieu, axisLabelVisible: false, title: '' })); mucNhan.push({ gia: gia, mau: mau, ten: ten }); }
